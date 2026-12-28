@@ -13,8 +13,8 @@ Find your problem in the bold lines. If it is not here, the last section says ho
 **`cargo` or `git`: command not found.** The terminal was open while you installed the tools, and does not know them yet. Close it and open a
 new one. If that does not help, the installation did not finish; repeat it (Chapter 2).
 
-**`git clone` says that the repository was not found, or asks for a password.** The repository is still private. It works only for people
-who were invited, and only if Git knows who you are.
+**`git clone` says that the repository was not found, or asks for a password.** There is a typing mistake in the address. GitHub
+answers like this when it does not know a repository. Copy the line from Chapter 2; it needs no account and no password.
 
 **`could not find Cargo.toml`.** You are in the wrong folder. Type `cd orbiter-rs` first.
 

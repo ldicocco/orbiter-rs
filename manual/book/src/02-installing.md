@@ -69,8 +69,7 @@ cargo run --release
 ```
 
 The first line downloads the source code, the second goes into its folder, and the third builds the
-program and starts it. While the repository is private, the first line works only for people who
-were invited.
+program and starts it. You need no account and no password for it.
 
 The words `--release` matter. They ask for a fast program. Without them the build is a little
 shorter, and the simulator is much slower.

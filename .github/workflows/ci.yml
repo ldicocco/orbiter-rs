@@ -1,6 +1,6 @@
-# On every push: everything that Linux can check. The other systems cost many times more
-# minutes while the repository is private, so they run on request (Actions > CI > Run
-# workflow) and, once it is public, with every push.
+# On every push to the main branch and every pull request: the tests on Linux, macOS and
+# Windows, and everything else on Linux. In a private copy of the repository, where macOS and
+# Windows cost many times more minutes, they run only on request (Actions > CI > Run workflow).
 name: CI
 
 on:
