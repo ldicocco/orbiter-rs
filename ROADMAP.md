@@ -35,7 +35,7 @@ porting.
 |---|---|---|---|
 | macOS (Apple silicon) | all tests pass | runs | 2026-12-28 |
 | Ubuntu 26.04 (ARM, virtual machine, 2 cores) | all tests pass; outputs, figures and generated chapters are the same as on macOS, except for the last digits of sines in three examples | runs, slowly (Wayland, software rendering, about 4 frames per second) | 2026-12-28 |
-| Linux (x86-64, GitHub's machines) | tests, examples, and figures the same as on macOS, for Chapters 1 to 3 | builds | 2026-12-28 |
+| Linux (x86-64, GitHub's machines) | all tests pass, also those with the original's files; figures and generated chapters are the same as on macOS | builds | 2026-12-28 |
 | Windows 11 (x86-64) | not tried | not tried | |
 
 `tools/test_on.sh user@host --window` repeats the test on another machine over SSH.
@@ -48,8 +48,8 @@ Windows DLLs.
 **M1 is written.** Volume 1, Chapters 1 to 15 explain how orbits, integrators, the original's files,
 the planets, their moons, their rotation and their gravity are computed, and `orbiter-core` does it.
 Its example `positions` prints the state of the solar system and of a scenario's ships. Before the
-repository becomes public, the automatic tests have to pass on Windows and on Linux with an x86-64
-processor, and the community around the original should hear about it first.
+repository becomes public, the automatic tests have to pass on Windows too, and the community around
+the original should hear about it first.
 
 Next is M2, the orrery: the bodies become entities (Chapter 16), and at the end a camera flies among
 them (Chapter 23).
