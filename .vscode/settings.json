@@ -1,6 +1,7 @@
 {
     "rust-analyzer.linkedProjects": ["Cargo.toml"],
     "rust-analyzer.check.workspace": false,
+    "git.ignoredRepositories": ["upstream"],
     "files.watcherExclude": {
         "**/target/**": true,
         "upstream/**": true,
