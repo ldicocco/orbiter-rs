@@ -27,7 +27,7 @@ For anybody who wants to fly. You need no mathematics and no programming, and yo
 flown anything before. Where a maneuver depends on physics, the manual explains it in a sentence
 or two, and that is enough to do it.
 
-If you want to know more, there are four other books. *Slow Down to Catch Up* builds this
+If you want to know more, there are four other books. *Falling Around the World* builds this
 simulator step by step and derives everything that happens in it. This manual refers to its
 volumes now and then: "Volume 2, Chapter 5" is a place where you find the reason, never something
 that you must read first.

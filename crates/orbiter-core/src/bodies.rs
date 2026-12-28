@@ -1,7 +1,7 @@
 //! A small catalogue of the solar system, for programs that need no data files.
 //!
-//! New: the original reads every body from its configuration file, and so will this port
-//!   (Volume 1, Chapter 10). The masses, radii and periods of rotation here are copied
+//! New: the original reads every body from its configuration file, and so does
+//!   [`system`](crate::system). The masses, radii and periods of rotation here are copied
 //!   from those files; `tests/catalogue.rs` compares them.
 
 use crate::constants::{ASTRONOMICAL_UNIT, GRAVITATIONAL_CONSTANT};

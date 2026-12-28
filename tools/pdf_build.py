@@ -146,7 +146,7 @@ The text of this book, its diagrams and its figures are licensed under the Creat
 Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA
 4.0). The code, including the excerpts shown in the book, is available under the MIT
 license or the Apache License, Version 2.0, at your option. Parts of it are translated
-from the C++ code of Orbiter, Copyright © 2000--2021 Martin Schweiger, which is under the MIT
+from the C++ code of Orbiter, Copyright © 2000--2026 Martin Schweiger, which is under the MIT
 license.
 """
 

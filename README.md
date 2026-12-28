@@ -1,40 +1,41 @@
 # orbiter-rs
 
-A port of the space flight simulator [Orbiter](https://github.com/orbitersim/orbiter) to
-idiomatic Rust and [Bevy](https://bevy.org), and a book that builds it step by step.
+A port of the space flight simulator [Orbiter](https://github.com/orbitersim/orbiter) to idiomatic
+Rust and [Bevy](https://bevy.org), and a book that builds it step by step.
 
-In Orbiter a ship that stops its engine keeps moving, and a ship that wants to catch up with
-another one has to slow down. The port keeps the physics, compared with the original digit by
-digit, and the file formats, so that scenarios and planets made for Orbiter can be loaded. The
-program around them is new. It is developed on macOS; Linux and Windows are scheduled
+In Orbiter a ship that stops its engine keeps moving, and a ship that wants to catch up with another
+one has to slow down. The port keeps the physics, compared with the results of the original's own
+code, and the file formats, so that planets and scenarios made for Orbiter can be read. The program
+around them is new. It is developed on macOS and tested on Linux; Windows is scheduled
 ([ROADMAP.md](ROADMAP.md)).
 
 ![The simulator's first picture: the Earth in sunlight, with its atmosphere.](volume-1/book/images/screens/ch01-first-light.png)
 
 > [!NOTE]
-> **Early days.** So far there are the foundations: the simulated clock, the update of the
-> world, the border between simulation and picture, the tests against the original, and the
-> first scene above. Nothing can be flown yet.
+> **Nothing can be flown yet.** What works is the physics of the solar system, as a library and in a
+> terminal: orbits, integrators, the planets and their moons at any date, their rotation, and
+> gravity with all its disturbances. The program shows no more than the scene above. The next
+> milestone is a flight through the solar system with a camera, and then come the ships.
 
 ## The books
 
-*Slow Down to Catch Up* explains both the code and the physics behind it, for readers who
-know mathematics and physics from the end of high school and some Rust. The *User Manual* is
-for people who only want to fly.
+*Falling Around the World* explains both the code and the physics behind it, for readers who know
+mathematics and physics from the end of high school and some Rust. The *User Manual* is for people
+who only want to fly.
 
 <!-- volumes:start -->
 | Book | Title | Contents | Read |
 |---|---|---|---|
-| [Volume 1](volume-1/README.md) | Orbits | chapters: 3 written, 20 as sketches; appendices: 9 written, 1 as a sketch | [PDF](volume-1/book/Slow-Down-to-Catch-Up-Volume-1.pdf) · [chapters](volume-1/README.md#contents) |
-| [Volume 2](volume-2/README.md) | Ships | chapters: 19 as sketches; 4 appendices | [PDF](volume-2/book/Slow-Down-to-Catch-Up-Volume-2.pdf) · [chapters](volume-2/README.md#contents) |
-| [Volume 3](volume-3/README.md) | Air and Ground | chapters: 17 as sketches; 3 appendices | [PDF](volume-3/book/Slow-Down-to-Catch-Up-Volume-3.pdf) · [chapters](volume-3/README.md#contents) |
-| [Volume 4](volume-4/README.md) | The Program | chapters: 16 as sketches; 3 appendices | [PDF](volume-4/book/Slow-Down-to-Catch-Up-Volume-4.pdf) · [chapters](volume-4/README.md#contents) |
+| [Volume 1](volume-1/README.md) | Orbits | chapters: 15 written, 8 as sketches; appendices: 9 written, 1 as a sketch | [PDF](volume-1/book/Falling-Around-the-World-Volume-1.pdf) · [chapters](volume-1/README.md#contents) |
+| [Volume 2](volume-2/README.md) | Ships | chapters: 19 as sketches; 4 appendices | [PDF](volume-2/book/Falling-Around-the-World-Volume-2.pdf) · [chapters](volume-2/README.md#contents) |
+| [Volume 3](volume-3/README.md) | Air and Ground | chapters: 17 as sketches; 3 appendices | [PDF](volume-3/book/Falling-Around-the-World-Volume-3.pdf) · [chapters](volume-3/README.md#contents) |
+| [Volume 4](volume-4/README.md) | The Program | chapters: 16 as sketches; 3 appendices | [PDF](volume-4/book/Falling-Around-the-World-Volume-4.pdf) · [chapters](volume-4/README.md#contents) |
 | [User Manual](manual/README.md) | How to Fly the Simulator | 27 chapters; 7 appendices | [PDF](manual/book/Orbiter-rs-User-Manual.pdf) · [chapters](manual/README.md#contents) |
 <!-- volumes:end -->
 
-A chapter marked as a *sketch* is planned, with its ideas, formulas and figures, but not
-written. The appendices are complete, and useful on their own: formulas, tables of planets and
-delta-v, instruments, file formats.
+A chapter marked as a *sketch* is planned, with its ideas, formulas and figures, but not written.
+The appendices are complete, except for the answers to exercises, which grow with the chapters. They
+are useful on their own: formulas, tables of planets and delta-v, instruments, file formats.
 
 ## Running it
 
@@ -46,6 +47,84 @@ cargo run --release                             # the simulator, such as it is
 cargo run -p volume-1 --example ch01_orbit      # an example of the book
 cargo test -p orbiter-core -p orbiter-sim       # physics and world, without a window
 ```
+
+Planets, moons and scenarios come from Orbiter's own files, which are not part of this repository. A
+script collects them from the original's repository (about 400 MB; it needs Python 3.11 or newer).
+The folder of an installed Orbiter has the same layout, but we have not tried one yet.
+
+```sh
+python3 tools/upstream.py fetch
+python3 tools/upstream.py data                  # makes the folder data/
+cargo run --release -p orbiter-core --example positions -- data "Scenarios/Space Stations/ISS.scn"
+```
+
+The program prints where everything is at the date of the scenario. Instead of a scenario you can
+give it a date such as `2026-12-28`. This is a part of what it says:
+
+```text
+Wed Mar 14 00:43:47 2001, MJD 51982.03041
+
+body       around         distance longitude latitude      km/s
+Mercury    Sun         0.464904 AU   247.412   -2.300    39.047
+Venus      Sun         0.719164 AU   163.362    3.389    35.223
+Earth      Sun         0.994198 AU   173.491   -0.000    29.950
+Moon       Earth         382671 km   230.406    3.996     1.026
+Mars       Sun         1.586202 AU   215.216    0.458    23.159
+...
+
+ISS           358.2 km above Earth, at 4.11° S 167.41° E, 7.700 km/s, once around in 91.7 minutes
+STS-101       358.2 km above Earth, at 4.11° S 167.41° E, 7.700 km/s, once around in 91.7 minutes
+Leonardo      near Earth, attached to another ship
+```
+
+## Using the physics in your own program
+
+`orbiter-core` depends on nothing but the vectors of `glam`. It is not on crates.io yet:
+
+```toml
+[dependencies]
+orbiter-core = { git = "https://github.com/ldicocco/orbiter-rs" }
+```
+
+```rust
+use orbiter_core::almanac::Almanac;
+use orbiter_core::dates::Date;
+use orbiter_core::files::{FileError, Installation};
+use orbiter_core::system::System;
+
+fn main() -> Result<(), FileError> {
+    let orbiter = Installation::new("/path/to/Orbiter");
+    let system = System::read(&orbiter, "Sol")?;
+    let almanac = Almanac::read(&orbiter, &system)?;
+
+    let states = almanac.states_at(Date::new(2026, 12, 28).mjd());
+    for (body, state) in system.bodies.iter().zip(&states) {
+        println!("{} is at {}", body.name, state.position);
+    }
+    Ok(())
+}
+```
+
+`cargo doc -p orbiter-core --no-deps --open` shows the rest, sorted by questions.
+
+## How far to trust it
+
+The original's C++ code computes thousands of reference values, and the tests compare ours with
+them. Where the port differs on purpose, the code says so and the
+[User Manual, Appendix F](manual/book/chapters/app-f-coming-from-orbiter.md) lists it. Against JPL's
+Horizons, on four dates between 1900 and 2090:
+
+| Bodies | Largest error |
+|---|---|
+| Earth, Moon | 83 km, 39 km |
+| Mercury, Venus, Mars | 673 km |
+| Jupiter, Saturn | 1,816 km |
+| Uranus, Neptune | 51,401 km, which are 2.4 arcseconds |
+| the four large moons of Jupiter | 3,076 km |
+| the large moons of Saturn, without Hyperion | 2,069 km |
+
+[Volume 1, Chapters 11 and 12](volume-1/README.md#contents) say how this was measured, and which
+moons are worse.
 
 ## What is where
 
@@ -65,11 +144,10 @@ cargo test -p orbiter-core -p orbiter-sim       # physics and world, without a w
 
 ## Credits and license
 
-Orbiter was created by **Martin Schweiger**, who published its source code under the MIT license
-in 2021, and is developed further by its community at
-[orbitersim/orbiter](https://github.com/orbitersim/orbiter). Whatever is right about the
-physics here is owed to them. This port is an independent project, not affiliated with or
-endorsed by them.
+Orbiter was created by **Martin Schweiger**, who published its source code under the MIT license in
+2021, and is developed further by its community at
+[orbitersim/orbiter](https://github.com/orbitersim/orbiter). Whatever is right about the physics
+here is owed to them. This port is an independent project, not affiliated with or endorsed by them.
 
 - Code: [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. Parts of it are
   translated from Orbiter, whose copyright notice and license are in

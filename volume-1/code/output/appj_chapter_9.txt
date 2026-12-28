@@ -1,0 +1,12 @@
+Exercise 3: 1000 steps of a minute forward, and 1000 backward
+  Euler       3.7e7 m
+  Rk2         1.8e6 m
+  Rk4         1.9e3 m
+  Sy2        1.0e-6 m
+  Sy4        3.4e-7 m
+
+Exercise 4: one revolution at 400 km, at 60 pictures per second
+  warp    100: Rk4, 3327 steps of   1.67 s, error   0.012 mm
+  warp   1000: Rk6,  333 steps of  16.67 s, error   0.010 mm
+  warp  10000: Rk8,   33 steps of 166.67 s, error   6.064 mm
+  warp 100000: Rk8,   30 steps of 185.19 s, error  14.657 mm

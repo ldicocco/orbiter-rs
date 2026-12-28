@@ -5,12 +5,20 @@
     tools/run_examples.py --volume 1         one volume
     tools/run_examples.py --only ch05        one chapter (or any name prefix)
     tools/run_examples.py --bless            rewrite the snapshots from the current output
+    tools/run_examples.py --need-data        fail instead of skipping without data/
 
 Two kinds of programs are checked:
 
 volume-N/code/examples/chNN_*.rs
     // harness: run [timeout=SECONDS]   must exit with code 0; its standard output is
                                         compared with volume-N/code/output/<name>.txt
+    // harness: run data                the same, but the program reads the original's files
+                                        and gets their folder, data/, as its argument.
+                                        Without that folder it is skipped
+    // harness: run last-digits=3,6-8   these lines of the output show rounding errors, and
+                                        every system has a sine of its own. The snapshot
+                                        comes from macOS. Elsewhere, only the words of these
+                                        lines are compared, and not the numbers
 volume-N/code/compile_fail/chNN_*.rs
     // harness: compile-fail E0308      must be rejected with these error codes; the
                                         diagnostics are compared with <name>.stderr
@@ -41,6 +49,8 @@ HARNESS_RE = re.compile(r"^//\s*harness:\s*(\S+)\s*(.*)$")
 TRAILER_RE = re.compile(
     r"^(error: aborting due to .*|For more information about (this|an) error.*|"
     r"Some errors have detailed explanations.*)$")
+NUMBER_RE = re.compile(r"\d+(?:\.\d+)?(?:e-?\d+)?")
+DATA = ROOT / "data"
 ENV = {**os.environ, "CARGO_TERM_COLOR": "never"}
 
 
@@ -50,6 +60,7 @@ class Result:
     name: str
     problem: str = ""
     seconds: float = 0.0
+    skipped: str = ""
 
 
 def run(cmd: list[str], cwd: Path, **options) -> subprocess.CompletedProcess:
@@ -61,7 +72,19 @@ def directive(path: Path) -> tuple[str, list[str]]:
     return (match.group(1), match.group(2).split()) if match else ("", [])
 
 
-def compare(snapshot: Path, actual: str, bless: bool) -> str:
+def line_numbers(text: str) -> set[int]:
+    """`3,6-8` as the indices 2, 5, 6 and 7."""
+    ranges = [part.partition("-") for part in text.split(",")]
+    return {n - 1 for first, _, last in ranges for n in range(int(first), int(last or first) + 1)}
+
+
+def without_numbers(text: str, lines: set[int]) -> list[str]:
+    """The lines of a text. In some of them, numbers and spaces do not count."""
+    return [" ".join(NUMBER_RE.sub("#", line).split()) if index in lines else line
+            for index, line in enumerate(text.splitlines())]
+
+
+def compare(snapshot: Path, actual: str, bless: bool, last_digits: set[int] = frozenset()) -> str:
     """The problem with an output, or an empty string."""
     if bless:
         snapshot.parent.mkdir(parents=True, exist_ok=True)
@@ -70,7 +93,8 @@ def compare(snapshot: Path, actual: str, bless: bool) -> str:
     if not snapshot.exists():
         return f"no snapshot {snapshot.relative_to(ROOT)} (run with --bless)"
     expected = snapshot.read_text()
-    if expected == actual:
+    loose = set() if sys.platform == "darwin" else last_digits
+    if without_numbers(expected, loose) == without_numbers(actual, loose):
         return ""
     lines = difflib.unified_diff(expected.splitlines(), actual.splitlines(),
                                  "snapshot", "actual", lineterm="", n=1)
@@ -84,14 +108,18 @@ def run_example(vol: Volume, path: Path, bless: bool) -> Result:
     if mode != "run":
         return Result("example", name, "line 1 must be '// harness: run'")
     timeout = next((float(o[8:]) for o in options if o.startswith("timeout=")), 60.0)
+    arguments = [str(DATA)] if "data" in options else []
+    if arguments and not DATA.exists():
+        return Result("example", name, skipped="needs data/: tools/upstream.py fetch, then data")
     try:
-        done = run([str(TARGET / "examples" / name)], vol.code, timeout=timeout)
+        done = run([str(TARGET / "examples" / name), *arguments], vol.code, timeout=timeout)
     except subprocess.TimeoutExpired:
         return Result("example", name, f"timed out after {timeout:.0f} s", timeout)
     if done.returncode:
         problem = f"exit code {done.returncode}\n{done.stdout[-1500:]}{done.stderr[-1500:]}"
     else:
-        problem = compare(vol.output / f"{name}.txt", done.stdout, bless)
+        last_digits = next((line_numbers(o[12:]) for o in options if o.startswith("last-digits=")), set())
+        problem = compare(vol.output / f"{name}.txt", done.stdout, bless, last_digits)
     return Result("example", name, problem, time.time() - start)
 
 
@@ -131,7 +159,8 @@ def orphans(vol: Volume) -> list[Result]:
 
 
 def report(result: Result) -> None:
-    print(f"{'FAIL' if result.problem else 'ok  '} {result.kind:<13}{result.name:<34}{result.seconds:6.2f}s")
+    mark = "FAIL" if result.problem else "skip" if result.skipped else "ok  "
+    print(f"{mark} {result.kind:<13}{result.name:<34}{result.seconds:6.2f}s  {result.skipped}".rstrip())
     if result.problem:
         print("     " + result.problem.replace("\n", "\n     "))
 
@@ -162,10 +191,14 @@ def main() -> int:
     volumes.add_argument(parser)
     parser.add_argument("--only", default="", help="only programs whose name starts with this")
     parser.add_argument("--bless", action="store_true", help="rewrite the snapshots")
+    parser.add_argument("--need-data", action="store_true", help="fail if data/ is missing")
     args = parser.parse_args()
+    if args.need_data and not DATA.exists():
+        parser.error("there is no data/: tools/upstream.py fetch, then data")
     results = [r for vol in volumes.select(args.volume) for r in check_volume(vol, args.only, args.bless)]
     failed = sum(bool(r.problem) for r in results)
-    print(f"\n{len(results) - failed} passed, {failed} failed")
+    skipped = sum(bool(r.skipped) for r in results)
+    print(f"\n{len(results) - failed - skipped} passed, {failed} failed, {skipped} skipped")
     return 1 if failed else 0
 
 

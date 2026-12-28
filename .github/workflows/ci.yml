@@ -52,6 +52,31 @@ jobs:
       - run: python3 tools/run_examples.py
         shell: bash
 
+  original:
+    # The tests and examples that read the original's files. They come from its own
+    # repository, at the commit in upstream.toml, and stay in GitHub's cache.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: data
+        with:
+          path: |
+            data/Config
+            data/GravityModels
+            data/Scenarios
+          key: data-${{ hashFiles('upstream.toml', 'tools/upstream.py') }}
+      - if: steps.data.outputs.cache-hit != 'true'
+        run: |
+          python3 tools/upstream.py fetch
+          python3 tools/upstream.py data
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: original
+      - run: cargo test -p orbiter-core -- --include-ignored
+      - run: python3 tools/run_examples.py --need-data
+      - run: cargo run -p orbiter-core --example positions -- data "Scenarios/Space Stations/ISS.scn"
+
   window:
     needs: systems
     strategy:

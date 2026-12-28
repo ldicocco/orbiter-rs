@@ -16,28 +16,28 @@ integration, planets and moons, the simulated world, and its first pictures.
 | 1 | [Falling Around the World](book/chapters/01-falling-around-the-world.md) |
 | 2 | [Vectors, Handedness and Frames](book/chapters/02-vectors-handedness-and-frames.md) |
 | 3 | [Time](book/chapters/03-time.md) |
-| 4 | [Golden Vectors](book/chapters/04-golden-vectors.md) *(sketch)* |
+| 4 | [Golden Vectors](book/chapters/04-golden-vectors.md) |
 
 **Part II — Two Bodies**
 
 | | Chapter |
 |---|---|
-| 5 | [Gravity and the Two-Body Problem](book/chapters/05-gravity-and-the-two-body-problem.md) *(sketch)* |
-| 6 | [Kepler's Clock](book/chapters/06-keplers-clock.md) *(sketch)* |
-| 7 | [Six Numbers for an Orbit](book/chapters/07-six-numbers-for-an-orbit.md) *(sketch)* |
-| 8 | [Stepping Through Time](book/chapters/08-stepping-through-time.md) *(sketch)* |
-| 9 | [Integrators That Keep the Energy](book/chapters/09-integrators-that-keep-the-energy.md) *(sketch)* |
+| 5 | [Gravity and the Two-Body Problem](book/chapters/05-gravity-and-the-two-body-problem.md) |
+| 6 | [Kepler's Clock](book/chapters/06-keplers-clock.md) |
+| 7 | [Six Numbers for an Orbit](book/chapters/07-six-numbers-for-an-orbit.md) |
+| 8 | [Stepping Through Time](book/chapters/08-stepping-through-time.md) |
+| 9 | [Integrators That Keep the Energy](book/chapters/09-integrators-that-keep-the-energy.md) |
 
 **Part III — The Solar System**
 
 | | Chapter |
 |---|---|
-| 10 | [Reading Orbiter's Files](book/chapters/10-reading-orbiters-files.md) *(sketch)* |
-| 11 | [Where the Planets Are](book/chapters/11-where-the-planets-are.md) *(sketch)* |
-| 12 | [The Moon and the Moons](book/chapters/12-the-moon-and-the-moons.md) *(sketch)* |
-| 13 | [A Turning Earth](book/chapters/13-a-turning-earth.md) *(sketch)* |
-| 14 | [Many Bodies](book/chapters/14-many-bodies.md) *(sketch)* |
-| 15 | [Lumpy Planets](book/chapters/15-lumpy-planets.md) *(sketch)* |
+| 10 | [Reading Orbiter's Files](book/chapters/10-reading-orbiters-files.md) |
+| 11 | [Where the Planets Are](book/chapters/11-where-the-planets-are.md) |
+| 12 | [The Moon and the Moons](book/chapters/12-the-moon-and-the-moons.md) |
+| 13 | [A Turning Earth](book/chapters/13-a-turning-earth.md) |
+| 14 | [Many Bodies](book/chapters/14-many-bodies.md) |
+| 15 | [Lumpy Planets](book/chapters/15-lumpy-planets.md) |
 
 **Part IV — The World as an ECS**
 

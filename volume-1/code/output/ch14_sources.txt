@@ -1,0 +1,27 @@
+400 km above the Earth: Earth, 0.9993 of all pulls
+  tides: Moon 1e-7, Sun 3e-8, Jupiter 5e-13, Venus 5e-13, Mars 2e-14
+in the geostationary orbit: Earth, 0.9733 of all pulls
+  tides: Moon 3e-5, Sun 8e-6, Jupiter 1e-10, Venus 1e-10, Mars 5e-12
+halfway to the Moon: Earth, 0.6522 of all pulls
+  tides: Moon 9e-3, Sun 9e-4, Jupiter 1e-8, Venus 7e-9, Mars 5e-10
+100 km above the Moon: Moon, 0.9938 of all pulls
+  tides: Earth 2e-5, Sun 5e-8, Jupiter 8e-13, Venus 8e-13, Mars 4e-14
+halfway to Mars: Sun, 0.9999 of all pulls
+  tides: Jupiter 3e-5, Earth 2e-5, Venus 2e-5, Mars 2e-6, Mercury 1e-6
+
+The way to the Moon, today 368349 km long
+  from Earth to Sun: 255 thousand km from the Earth, 113 from the Moon
+  from Sun to Moon: 340 thousand km from the Earth, 28 from the Moon
+
+Radius of the sphere of influence
+  Moon  66 thousand km
+  Earth 925 thousand km
+  equally good toward the Earth: 52
+  equally good to the side: 67
+  equally good away from it: 65
+
+A year in the geostationary orbit: apart by
+   30 days    2 km; list: Sun, Moon, Jupiter
+   91 days    6 km; list: Sun, Moon, Jupiter
+  182 days   37 km; list: Sun, Moon
+  365 days  319 km; list: Sun, Moon

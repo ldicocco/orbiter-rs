@@ -1,14 +1,15 @@
 # Appendix C · Configuration Files
 
 > [!NOTE]
-> **Status.** Today the program has no settings and reads no files. The planetary system is read from milestone M2 on. Most settings
-> will arrive with the launchpad in M5. The files of ships, planets and bases are the same as in Orbiter; the file with the
-> settings gets a new format.
+> **Status.** Today the program has no settings and reads no files. The planetary system is read
+> from milestone M2 on. Most settings will arrive with the launchpad in M5. The files of ships,
+> planets and bases are the same as in Orbiter; the file with the settings gets a new format.
 
-You can fly for years without opening one of these files, because the launchpad changes the settings for you (Chapter 4). This appendix
-is for people who like to look behind the panel: who want to change something that has no switch, or to find out what a
-strange line means. Volume 4, Appendix C explains every setting of Orbiter from the programmer's side, and Volume 1,
-Appendix F describes the files of planets.
+You can fly for years without opening one of these files, because the launchpad changes the settings
+for you (Chapter 4). This appendix is for people who like to look behind the panel: who want to
+change something that has no switch, or to find out what a strange line means. Volume 4, Appendix C
+explains every setting of Orbiter from the programmer's side, and Volume 1, Appendix F describes the
+files of planets.
 
 ![Four places are yours to change, and four belong to the program.](../images/appc-files.svg)
 
@@ -21,12 +22,13 @@ Appendix F describes the files of planets.
 - Upper and lower case do not matter.
 - Close the program first. It writes its settings when it ends, and your changes would be gone.
 
-If the program does not start after a change, rename the file. Without a file, it uses its normal settings.
+If the program does not start after a change, rename the file. Without a file, it uses its normal
+settings.
 
 ## Where the files are
 
-Orbiter keeps everything in one folder, its own. Modern systems do not like programs that write into their own folder. So
-orbiter-rs will separate what belongs to the program from what belongs to you:
+Orbiter keeps everything in one folder, its own. Modern systems do not like programs that write into
+their own folder. So orbiter-rs will separate what belongs to the program from what belongs to you:
 
 | | Settings and keys | Saved flights, recordings, pictures |
 |---|---|---|
@@ -34,13 +36,14 @@ orbiter-rs will separate what belongs to the program from what belongs to you:
 | Linux | `~/.config/orbiter-rs/` | `~/.local/share/orbiter-rs/` |
 | Windows | `%APPDATA%\orbiter-rs\` | the same folder |
 
-The files are called `settings.toml` and `keys.toml`. If you have used Orbiter, the launchpad can take over your `Orbiter.cfg` once.
+The files are called `settings.toml` and `keys.toml`. If you have used Orbiter, the launchpad can
+take over your `Orbiter.cfg` once.
 
 ## The settings: `Orbiter.cfg`
 
-The tables name each setting as Orbiter does, because these are the names that you find in forums and old guides. Orbiter
-writes only the settings that differ from the normal value. If you want to see all of them, add the line
-`EchoAllParams = TRUE`, start a flight and leave it.
+The tables name each setting as Orbiter does, because these are the names that you find in forums
+and old guides. Orbiter writes only the settings that differ from the normal value. If you want to
+see all of them, add the line `EchoAllParams = TRUE`, start a flight and leave it.
 
 ### How the flight behaves
 
@@ -58,14 +61,14 @@ writes only the settings that differ from the normal value. If you want to see a
 
 | Setting | Normal value | Meaning |
 |---|---|---|
-| `NonsphericalGravitySources` | `FALSE` | planets are a little flat; orbits turn slowly. Orbiter-rs plans to have this on |
+| `NonsphericalGravitySources` | `FALSE` | planets are a little flat and lumpy. The orbit of the ISS turns by five degrees per day, and a low orbit around the Moon can come down by itself |
 | `DistributedVesselMass` | `FALSE` | gravity turns long ships upright |
 | `RadiationPressure` | `FALSE` | sunlight pushes |
 | `AtmosphericWind` | `FALSE` | wind |
 | `StabiliseOrbits` | `TRUE` | keeps orbits stable at high time warp (Chapter 5). Leave it on |
 
-There are more, such as `PropStage0` and `StabilisePLimit`. They control how exactly the computer calculates. Do not touch them
-unless you have read Volume 1, Chapters 9 and 18.
+There are more, such as `PropStage0` and `StabilisePLimit`. They control how exactly the computer
+calculates. Do not touch them unless you have read Volume 1, Chapters 9 and 18.
 
 ### What you see
 
@@ -146,26 +149,26 @@ If the picture stutters, change `PlanetMaxPatchLevel` first, then the shadows, t
 | `ConfigDir`, `MeshDir`, `TextureDir`, `ScenarioDir` | folders beside the program | where these files are |
 | `PlanetTexDir` | `.\Textures\` | pictures of planets. They are large, and can be on another disk |
 
-Exhibitions use `DemoMode`, `MaxDemoTime` and `MaxLaunchpadIdleTime`: the program then starts scenarios by itself and changes
-to the next one after some time.
+Exhibitions use `DemoMode`, `MaxDemoTime` and `MaxLaunchpadIdleTime`: the program then starts
+scenarios by itself and changes to the next one after some time.
 
-The lines between `ACTIVE_MODULES` and `END_MODULES` name the extensions that are switched on. Use the page
-*Modules* on the launchpad for them.
+The lines between `ACTIVE_MODULES` and `END_MODULES` name the extensions that are switched on. Use
+the page *Modules* on the launchpad for them.
 
 ## The keys: `keymap.cfg`
 
-One line for each function, such as `Pause = P CTRL`. Chapter 10 shows how to change it, and Appendix A has all names. Delete the
-file to return to the normal keys.
+One line for each function, such as `Pause = P CTRL`. Chapter 10 shows how to change it, and
+Appendix A has all names. Delete the file to return to the normal keys.
 
 ## The menu: `MenuInfoBar.cfg`
 
-The order of the buttons in the menu bar, and which of them are visible. You do not have to edit it: drag the buttons with the mouse, or
-use the dialog for the menu bar (Chapter 8).
+The order of the buttons in the menu bar, and which of them are visible. You do not have to edit it:
+drag the buttons with the mouse, or use the dialog for the menu bar (Chapter 8).
 
 ## Ships: `Config/Vessels`
 
-There is one file for each class of ship. For simple objects, such as satellites and stations, it contains everything.
-This is the station *Wheel*:
+There is one file for each class of ship. For simple objects, such as satellites and stations, it
+contains everything. This is the station *Wheel*:
 
 ```text
 Meshname = Wheel
@@ -192,19 +195,21 @@ END_DOCKLIST
 | `EnableXPDR`, `XPDR` | a radio beacon and its channel (Appendix B explains channels) |
 | `BEGIN_DOCKLIST` | the docking ports: place, direction, which way is up, and channel |
 
-A class with engines may have `MaxFuel`, `Isp` (speed of the exhaust, in meters per second), `MaxMainThrust`, `MaxHoverThrust` and others.
-You can build a simple ship of your own with nothing but such a file and a shape from another ship. The big ships, such as the
-Delta-glider, have a line `Module`: they are programs of their own, and most of their numbers are not in the file.
-Those cannot be taken over from Orbiter; they have to be written again for orbiter-rs.
+A class with engines may have `MaxFuel`, `Isp` (speed of the exhaust, in meters per second),
+`MaxMainThrust`, `MaxHoverThrust` and others. You can build a simple ship of your own with nothing
+but such a file and a shape from another ship. The big ships, such as the Delta-glider, have a line
+`Module`: they are programs of their own, and most of their numbers are not in the file. Those
+cannot be taken over from Orbiter; they have to be written again for orbiter-rs.
 
 ## Planets, moons and bases
 
-`Config/Sol.cfg` lists the bodies of our system, and each has a file: `Earth.cfg`, `Moon.cfg` and so on. They contain the mass, the
-size, the rotation, the air, and how the path is calculated. Volume 1, Appendix F explains them. If you
-change the mass of the Earth, all orbits in all scenarios change with it. Try it with a copy; it is an instructive
-hour.
+`Config/Sol.cfg` lists the bodies of our system, and each has a file: `Earth.cfg`, `Moon.cfg` and so
+on. They contain the mass, the size, the rotation, the air, and how the path is calculated. Volume
+1, Appendix F explains them. If you change the mass of the Earth, all orbits in all scenarios change
+with it. Try it with a copy; it is an instructive hour.
 
-Bases are more useful to know. They are in a folder for each body, such as `Config/Moon/Base/Brighton.cfg`:
+Bases are more useful to know. They are in a folder for each body, such as
+`Config/Moon/Base/Brighton.cfg`:
 
 ```text
 BASE-V2.0
@@ -228,15 +233,15 @@ END_OBJECTLIST
 - `Name` is what a scenario uses after `BASE`.
 - `Location` is the longitude and the latitude in degrees. West and south are negative.
 - `Size` is a radius in meters.
-- A beacon has a type, a short name, a place, a frequency in megahertz and a range in kilometers. You tune your radio to it (Chapter
-  20).
-- The objects are the buildings, tanks, roads and landing pads. Their positions are in meters from the center of the base: the first
-  number to the south, the second up, and the third to the east.
+- A beacon has a type, a short name, a place, a frequency in megahertz and a range in kilometers.
+  You tune your radio to it (Chapter 20).
+- The objects are the buildings, tanks, roads and landing pads. Their positions are in meters from
+  the center of the base: the first number to the south, the second up, and the third to the east.
 
 ## The command line
 
-For people who start the program from a terminal. In Orbiter, a value stands behind `=` in the long form and behind a space in the
-short one. The last column is the plan for orbiter-rs.
+For people who start the program from a terminal. In Orbiter, a value stands behind `=` in the long
+form and behind a space in the short one. The last column is the plan for orbiter-rs.
 
 | Orbiter | Short | Meaning | orbiter-rs |
 |---|---|---|---|
@@ -267,7 +272,8 @@ orbiter-rs --scenario "Delta-glider/Docked at ISS" --paused
 
 ## The log
 
-When something goes wrong, the program writes down what happened. In Orbiter, the file is `Orbiter.log` in the program's folder. For
-orbiter-rs, it is planned at `~/Library/Logs/orbiter-rs/` on a Mac, `~/.local/state/orbiter-rs/` on Linux, and
-`%LOCALAPPDATA%\orbiter-rs\` on Windows. Today, messages appear in the terminal from which you started the
-program. The last lines are the interesting ones, and Appendix D says what to do with them.
+When something goes wrong, the program writes down what happened. In Orbiter, the file is
+`Orbiter.log` in the program's folder. For orbiter-rs, it is planned at `~/Library/Logs/orbiter-rs/`
+on a Mac, `~/.local/state/orbiter-rs/` on Linux, and `%LOCALAPPDATA%\orbiter-rs\` on Windows. Today,
+messages appear in the terminal from which you started the program. The last lines are the
+interesting ones, and Appendix D says what to do with them.

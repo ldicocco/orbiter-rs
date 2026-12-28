@@ -1,0 +1,33 @@
+         terms   error in km, 1900 to 2090           in arcseconds
+Sun        554   1034   1303   1097   1082               –
+Mercury    167    229     84     71    260            1.07
+Venus       79    243    139    579    338            1.11
+Earth     2564     83     60     59     47            0.12
+Mars       405    560    673    441    340            0.67
+Jupiter   1624    435    993   1172   1581            0.41
+Saturn    2904    786    934   1816   1389            0.27
+Uranus    1827   2083   6012  16313  13486            1.16
+Neptune    391   3872  16012  34055  51401            2.35
+
+The Earth, with fewer terms:
+  limit 1e-3:   12 terms,   31916.9 km
+  limit 1e-4:   31 terms,   10098.2 km
+  limit 1e-5:  106 terms,    1275.0 km
+  limit 1e-6:  449 terms,     163.0 km
+  limit 1e-7: 1539 terms,       9.9 km
+  limit 1e-8: 2564 terms,       0.0 km
+  all 2564 terms
+
+The curve between two samples of Mercury:
+  39 s              0.03 m
+  1 hour            0.06 m
+  6 hours          75.34 m
+  1 day         19901.14 m
+  4 days      5053999.02 m
+
+Mars, compared with the ellipse of 1 January 2000:
+  after  1 years:    98726 km
+  after  2 years:    58799 km
+  after  5 years:   154397 km
+  after 10 years:    93182 km
+  after 25 years:   170201 km

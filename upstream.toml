@@ -32,3 +32,17 @@ data = [
     "Script",
     "Flights",
 ]
+
+# Data of the orbital theories, which the original's build copies to these places.
+[renamed]
+"Src/Celbody/Vsop87/Data/Vsop87E_sun.dat" = "Config/Sun/Data/Vsop87E.dat"
+"Src/Celbody/Vsop87/Data/Vsop87B_mer.dat" = "Config/Mercury/Data/Vsop87B.dat"
+"Src/Celbody/Vsop87/Data/Vsop87B_ven.dat" = "Config/Venus/Data/Vsop87B.dat"
+"Src/Celbody/Vsop87/Data/Vsop87B_ear.dat" = "Config/Earth/Data/Vsop87B.dat"
+"Src/Celbody/Vsop87/Data/Vsop87B_mar.dat" = "Config/Mars/Data/Vsop87B.dat"
+"Src/Celbody/Vsop87/Data/Vsop87B_jup.dat" = "Config/Jupiter/Data/Vsop87B.dat"
+"Src/Celbody/Vsop87/Data/Vsop87B_sat.dat" = "Config/Saturn/Data/Vsop87B.dat"
+"Src/Celbody/Vsop87/Data/Vsop87B_ura.dat" = "Config/Uranus/Data/Vsop87B.dat"
+"Src/Celbody/Vsop87/Data/Vsop87B_nep.dat" = "Config/Neptune/Data/Vsop87B.dat"
+"Src/Celbody/Galsat/ephem_e15.dat" = "Config/Jupiter/Data/ephem_e15.dat"
+"Src/Celbody/Satsat/tass17.dat" = "Config/Saturn/Data/tass17.dat"

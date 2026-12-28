@@ -1,0 +1,16 @@
+Exercise 1: a jump of half a meter begins with 3.13 m/s
+  escape from the Moon: 2375 m/s
+  a moon of the same density for 3.13 m/s: radius 2293 m
+
+Exercise 2: from 400 km to infinity
+   1 % more than 10851 m/s: 1538 m/s are left
+   2 % more than 10851 m/s: 2181 m/s are left
+  10 % more than 10851 m/s: 4972 m/s are left
+
+Exercise 3: straight up from the ground
+   1 km/s:     51 km, and with constant gravity    51 km
+   5 km/s:   1591 km, and with constant gravity  1273 km
+  10 km/s:  25353 km, and with constant gravity  5092 km
+
+Exercise 4: the center of mass of the Sun and Jupiter
+  742291 km from the Sun's center; its radius is 696000 km

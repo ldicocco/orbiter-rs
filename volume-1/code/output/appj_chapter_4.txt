@@ -1,0 +1,21 @@
+Exercise 1: of all f32 between 1000 and 1024
+  with 7 digits 24000 of 393216 survive
+  with 8 digits 240000 of 393216 survive
+  with 9 digits 393216 of 393216 survive
+
+Exercise 2: (1 - cos x) / x²
+  x = 1e-1: 0.4995834721974178  0.4995834721974234
+  x = 1e-2: 0.4999958333473664  0.4999958333472221
+  x = 1e-4: 0.4999999969612645  0.4999999995833334
+  x = 1e-6: 0.5000444502911705  0.4999999999999583
+  x = 1e-8: 0.0000000000000000  0.5000000000000000
+
+Exercise 3: 90 degrees of longitude, in kilometers
+  at    0°: shortest  10008, along the parallel  10008, original 10008
+  at   30°: shortest   8398, along the parallel   8667, original 10008
+  at 52.5°: shortest   5670, along the parallel   6092, original 10008
+  at   89°: shortest    157, along the parallel    175, original 10008
+
+Exercise 4: a million times 0.7
+  f64:   699999.9999944658
+  Kahan: 700000.0000000000

@@ -14,6 +14,7 @@ path = "lib.rs"
 # The examples need them, the empty library does not.
 [dev-dependencies]
 orbiter-core.workspace = true
+orbiter-golden.workspace = true
 
 [lints]
 workspace = true

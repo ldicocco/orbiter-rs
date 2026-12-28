@@ -17,7 +17,8 @@ or, for code without a C++ original,
 
     //! New: why the original has nothing like it
 
-upstream/ and data/ are ignored by git. Nothing in Volume 1, Parts I and II needs them.
+upstream/ and data/ are ignored by git. Without them, tests of the original's files are ignored
+and the examples of Volume 1, Part III are skipped.
 """
 
 from __future__ import annotations
@@ -110,6 +111,11 @@ def cmd_fetch() -> int:
     return 0
 
 
+def copy(source: Path, target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, target)
+
+
 def cmd_data() -> int:
     """Orbiter's build scatters its data over the source tree; an installation merges it."""
     if not fetched():
@@ -125,10 +131,11 @@ def cmd_data() -> int:
             for source in sorted(p for p in folder.rglob("*") if p.is_file()):
                 if source.name == "CMakeLists.txt":
                     continue
-                target = DATA / name / source.relative_to(folder)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(source, target)
+                copy(source, DATA / name / source.relative_to(folder))
                 copied += 1
+    for source, target in pin()["renamed"].items():
+        copy(UPSTREAM / source, DATA / target)
+        copied += 1
     print(f"data/: {copied} files in {', '.join(names)}")
     return 0
 
@@ -136,13 +143,14 @@ def cmd_data() -> int:
 def cmd_check() -> int:
     problems = []
     found = modules()
+    files = set(git("ls-files").splitlines()) if fetched() else set()
     for module in found:
         name = module.path.relative_to(ROOT)
         if bool(module.port_of) == bool(module.new):
             problems.append(f"{name}: needs either a `//! Port of:` or a `//! New:` line")
-        if fetched():
-            problems += [f"{name}: {f} does not exist upstream"
-                         for f in module.port_of if not (UPSTREAM / f).exists()]
+        # Git's list, and not the disk: a Mac finds a file also by a name in the wrong case.
+        problems += [f"{name}: {f} does not exist upstream"
+                     for f in module.port_of if fetched() and f not in files]
     if PORTING.read_text() != with_table(PORTING.read_text(), found):
         problems.append("PORTING.md: the table is out of date (run `tools/upstream.py table`)")
     if fetched() and git("rev-parse", "HEAD").strip() != pin()["commit"]:

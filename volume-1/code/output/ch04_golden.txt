@@ -1,0 +1,26 @@
+The first course: angle and bearing, in radians
+  original  2.38711890637417712  2.03150968945727328
+  port      2.38711890637417667  2.03150968945727284
+
+results                                all   equal     largest
+x, y, z of a place                      36      36         0.0
+courses                                 11       5         2.4
+eccentricity of an orbit                 8       5         8.9
+
+mistake                                 largest difference
+nothing wrong                                      2.7e-16
+f32 on the way                                      2.1e-8
+a radius of 6371 instead of 6371.01                 1.6e-6
+east and west exchanged                             9.5e-1
+
+Of 100000 numbers, written and read again:
+  with 15 digits   6032 come back unchanged
+  with 16 digits  54784 come back unchanged
+  with 17 digits 100000 come back unchanged
+
+   numbers          random       all equal
+       100             2.7            17.0
+      1000             8.0            82.5
+     10000            23.9          1533.7
+    100000            83.6         16823.5
+   1000000           271.8         71209.7

@@ -28,7 +28,10 @@
 #include "Orbiter.h"
 #include "Element.h"
 #include "Rigidbody.h"
+// The coefficients that the reader has found are private.
+#define private public
 #include "PinesGrav.h"
+#undef private
 
 #ifndef ORBITER_ROOT_DIR
 #error "the Makefile defines ORBITER_ROOT_DIR"
@@ -458,6 +461,15 @@ static void section_pines ()
         key("loaded"); printf("%d", loaded);
         key("maxterms"); printf("%d", maxterms);
         key("coeffcutoff"); printf("%u", pg.GetCoeffCutoff());
+        key("radius"); printf("%.17g", pg.refRad);
+        key("mu"); printf("%.17g", pg.GM);
+        key("coefficients"); printf("[");
+        for (int n = 0; n <= cases[c].cutoff; n++)
+            for (int m = 0; m <= n; m++) {
+                int i = PinesGravProp::NM (n, m);
+                printf("%s\n[%.17g,%.17g]", i ? "," : "", pg.C[i], pg.S[i]);
+            }
+        printf("]");
         key("samples"); printf("[");
         for (int i = 0; i < 6; i++) {
             Vector p (cases[c].pts[i][0], cases[c].pts[i][1], cases[c].pts[i][2]);
@@ -829,6 +841,66 @@ static void section_timedata ()
     printf("}\n");
 }
 
+// Every integrator on an eccentric orbit, without rotation, and with the acceleration at
+// the start in `acc`, as after a step of the original.
+static void section_propagate ()
+{
+    const Vector pos0 (6.6e6, 1.0e5, -2.0e5);
+    const Vector vel0 (150.0, 4.0e3, 7.9e3);
+    const Vector zero (0,0,0), one (1,1,1);
+    const double simdt = 60.0;
+
+    printf(",\"propagate\":{\n");
+    key0("mu"); pd(Ggrav * M_EARTH);
+    key("step"); pd(simdt);
+    key("pos0"); pvec(pos0);
+    key("vel0"); pvec(vel0);
+    key("methods"); printf("[");
+    for (int m = 0; m < 10; m++) {
+        RigidBody rb;
+        Vector tau;
+        init_rb (rb, pos0, vel0, zero, zero, one, 0.0);
+        rb.GetIntermediateMoments (rb.acc, tau, *rb.S0(), 0.0, simdt);
+        if (m) printf(",");
+        printf("\n{"); key0("method"); printf("\"%s\"", method_name(m));
+        key("states"); printf("[");
+        for (int s = 1; s <= 100; s++) {
+            step_linang (rb, m, simdt, 1);
+            if (s == 1 || s == 10 || s == 100) {
+                if (s > 1) printf(",");
+                printf("{"); key0("steps"); printf("%d", s);
+                key("pos"); pvec(rb.S0()->Pos()); key("vel"); pvec(rb.S0()->Vel()); printf("}");
+            }
+        }
+        printf("]}");
+    }
+    printf("]}\n");
+}
+
+// The integrator and the number of substeps that the original's defaults select.
+static void section_choice ()
+{
+    static const double simdts[] = {0.01, 0.1, 0.3, 0.5, 1.0, 9.9, 10.0, 25.0, 99.0, 100.0, 700.0, 1e4};
+    static const double turns[] = {0.0, 0.5*RAD, 1.0*RAD, 3.0*RAD, 6.0*RAD, 45.0*RAD};
+    printf(",\"choice\":[");
+    for (int i = 0; i < 12; i++) {
+        for (int k = 0; k < 6; k++) {
+            RigidBody rb;
+            int plevel, nstep;
+            td.SimDT = simdts[i];
+            rb.S0()->SetAngVel (Vector (0, turns[k] / simdts[i], 0));
+            set_propagator (rb, plevel, nstep);
+            if (i || k) printf(",");
+            printf("\n{"); key0("simdt"); pd(simdts[i]);
+            key("omega"); pd(rb.S0()->AngVel().length());
+            key("plevel"); printf("%d", plevel);
+            key("nstep"); printf("%d", nstep);
+            printf("}");
+        }
+    }
+    printf("]\n");
+}
+
 // ============================================================== main
 
 int main()
@@ -844,6 +916,8 @@ int main()
     section_elp82();
     section_atmosphere();
     section_timedata();
+    section_propagate();
+    section_choice();
     printf("}\n");
     return 0;
 }

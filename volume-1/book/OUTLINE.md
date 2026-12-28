@@ -1,5 +1,7 @@
 # Outline of Volume 1 · Orbits
 
+Chapters 1 to 15 are written (milestone M1), the others are sketches.
+
 The scope of every chapter. The sketches in `src/` have the details; this page is for seeing the
 volume as a whole, and for deciding where something belongs.
 
@@ -24,10 +26,10 @@ them. This is milestone M2 (`ROADMAP.md`).
 | 10 Reading Orbiter's Files | – | parser, errors | `Config` |
 | 11 Where the Planets Are | perturbed planets | series, sampling | `Vsop87` |
 | 12 The Moon and the Moons | lunar theory, resonance | trait `Ephemeris` | `ELP82`, `Galsat`, `Tass17` |
-| 13 A Turning Earth | days, precession, ground track | rotation of a body | `CelBody` |
-| 14 Many Bodies | influence, Lagrange points | list of sources | `Psys` |
+| 13 A Turning Earth | days, precession, ground track | rotation of a body | `Celbody` |
+| 14 Many Bodies | tides, influence, Lagrange points | the sum over all bodies, without a list | `Psys`, `Rigidbody` |
 | 15 Lumpy Planets | J2, gravity fields | Pines's method | `PinesGrav` |
-| 16 Bodies as Entities | – | components, relations | `Body`, `CelBody` |
+| 16 Bodies as Entities | – | components, relations | `Body`, `Celbody` |
 | 17 The Update Order | – | custom schedule, two states | `Psys::Update` |
 | 18 Time Warp and Stable Orbits | Encke | stabilized mode | `Rigidbody` |
 | 19 Loading a Scenario | – | parse, spawn, save | `State` |

@@ -2,8 +2,10 @@
 
 > [!NOTE]
 > **Status.** Today the program shows the Earth with its atmosphere, the Moon and the Sun, and you
-> can move the camera around the Earth. There are no ships, no scenarios and no time yet. The first
-> ship that you can fly is planned for milestone M3. This chapter describes the whole plan.
+> can move the camera around the Earth. There are no ships, no scenarios and no time yet. In a
+> terminal, a small program already tells where all planets, moons and the ships of a scenario are
+> on any day; the README of the repository shows how to start it. The first ship that you can fly is
+> planned for milestone M3. This chapter describes the whole plan.
 
 Orbiter-rs is a space flight simulator for one person at a computer. It puts you into the seat of a
 spacecraft somewhere in the solar system and leaves you there. What happens next is decided by the
@@ -30,8 +32,8 @@ It has consequences that surprise everybody at first:
 - If you point at the Moon and burn, you miss it.
 - If you come home too steeply, the air destroys you, and if you come home too flat, you pass by.
 
-All of this follows from a few rules, and none of it is programmed as a special case. Chapters 21
-to 25 show how to use it.
+All of this follows from a few rules, and none of it is programmed as a special case. Chapters 21 to
+25 show how to use it.
 
 ## A place as large as it is
 
@@ -46,8 +48,8 @@ be made to run up to 100,000 times faster (Chapter 5).
 
 ## What will be in it
 
-- The Sun, the planets and their large moons, with atmospheres where there are any, and real
-  terrain on the Earth, the Moon and Mars.
+- The Sun, the planets and their large moons, with atmospheres where there are any, and real terrain
+  on the Earth, the Moon and Mars.
 - Ships: the Delta-glider, a comfortable spaceplane of the future on which most people learn; the
   Shuttle-A, a freighter; the small ShuttlePB; the Space Shuttle Atlantis; and stations to visit.
 - Cockpits with head-up display, multifunction displays and switches that you operate with the
@@ -60,9 +62,9 @@ Part VI describes the ships and the places in detail.
 
 ## What it is not
 
-It is not a trainer for one real spacecraft with every switch in its place. The ships of
-Orbiter, except for historical ones, are inventions with believable engines and generous tanks. The
-physics around them is real.
+It is not a trainer for one real spacecraft with every switch in its place. The ships of Orbiter,
+except for historical ones, are inventions with believable engines and generous tanks. The physics
+around them is real.
 
 It is not a game for several players, and it does not simulate the people on board. If you brake
 with thirty times your weight, nobody complains.
@@ -73,9 +75,9 @@ It is not a construction kit. You fly ships; you do not build them from parts.
 
 **Orbiter** was written by Martin Schweiger, a researcher at University College London, who wanted a
 program about space that respected Newton. The first version appeared in late 2000, and it was free
-from the start. Teachers used it in classrooms, and pilots all over the world built ships for it, from
-Vostok to the Apollo missions. In July 2021 the source code was published under an open license.
-The current version, Orbiter 2024, was released on the last day of that year.
+from the start. Teachers used it in classrooms, and pilots all over the world built ships for it,
+from Vostok to the Apollo missions. In July 2021 the source code was published under an open
+license. The current version, Orbiter 2024, was released on the last day of that year.
 
 Orbiter is made for Windows and written in C++. **Orbiter-rs** is a new program that does the same
 things, written in the language Rust, which explains the two letters. It is developed on a Mac and
@@ -119,6 +121,6 @@ There are no dates. The note at the beginning of each chapter is the truth about
 
 ## What it costs
 
-Nothing. The program is free and open; you may use it, pass it on and change it. This manual may
-be shared and adapted as long as you name its source, share your version in the same way, and do not
+Nothing. The program is free and open; you may use it, pass it on and change it. This manual may be
+shared and adapted as long as you name its source, share your version in the same way, and do not
 sell it. Appendix G has the details, and the names of those who deserve the credit.

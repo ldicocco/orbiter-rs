@@ -1,7 +1,7 @@
 # Authoring guide
 
-The conventions of the five books of this repository: the four volumes of *Slow Down to
-Catch Up* and the *Orbiter-rs User Manual*. Each book's `book/OUTLINE.md` defines the scope of its
+The conventions of the five books of this repository: the four volumes of *Falling Around the
+World* and the *Orbiter-rs User Manual*. Each book's `book/OUTLINE.md` defines the scope of its
 chapters. `PORTING.md` has the rules for the code.
 
 ## 1. The readers
@@ -30,7 +30,9 @@ together), American spelling. No hype, no filler, no emojis, no HTML.
 1. Rust code that claims to work is **included from a file that compiles** (`{{#include}}`).
    Anything else uses the fence `rust,ignore`, and the text says that it is not compiled.
 2. Every output shown comes from a **snapshot** in `code/output/`, written by
-   `tools/run_examples.py --bless` from a real run. Pictures of the program are screenshots
+   `tools/run_examples.py --bless` from a real run on macOS. Do not print rounding errors of a
+   sine: they differ on Linux. If they are the subject, name their lines with
+   `// harness: run last-digits=3,6-7`. Pictures of the program are screenshots
    made with `tools/screenshot.py`; drawings are never presented as screenshots.
 3. Say what the original does only after reading its source or its documentation, at the
    commit pinned in `upstream.toml`. Name the file. Where a sketch is not sure, it says

@@ -1,0 +1,30 @@
+                     energy   momentum    foretold, km         flown, km
+  km/s  direction     MJ/kg  10^9 m²/s   lowest  highest   lowest  highest
+ 7.673        0°    -29.43      51.95      400      401      400      402
+     9        0°    -18.37      60.94      400     8558      400     8558
+     9       20°    -18.37      57.26     -856     9814     -856     9812
+  10.5        0°     -3.74      71.10      400    93331      400    93331
+    11        0°      1.63      74.48      400        -      400   leaves
+    11       20°      1.63      69.99     -374        -      400   leaves
+
+              as in Chapter 1            lines exchanged
+  orbits     energy     momentum       energy     momentum
+    0.25     -1.4e-4      4.0e-15     -5.0e-3       1.8e-3
+     0.5     -9.4e-7      2.4e-15     -5.5e-3       2.2e-3
+    0.75      1.4e-4     -1.7e-15     -6.0e-3       2.6e-3
+       1      2.7e-6      8.9e-16     -1.0e-2       4.3e-3
+    1.25     -1.4e-4     -2.2e-16     -1.6e-2       6.1e-3
+     1.5     -1.1e-6     -1.7e-15     -1.6e-2       6.6e-3
+    1.75      1.4e-4      1.8e-15     -1.7e-2       6.9e-3
+       2      5.4e-6      6.4e-15     -2.0e-2       8.3e-3
+
+The Earth's center is 4671 km from the center of mass.
+  a month with the Earth alone  27.452 days
+  a month with both masses      27.285 days
+
+The pull of a shell with radius 1, and of a point in its center
+  at  0.3:  0.000000  11.111111
+  at  0.9:  0.000000   1.234568
+  at  1.1:  0.826446   0.826446
+  at    2:  0.250000   0.250000
+  at   10:  0.010000   0.010000

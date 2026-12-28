@@ -78,6 +78,9 @@ class CELBODY2 {
 public:
 	CELBODY2 () {}
 	CELBODY2 (OBJHANDLE hObj) {}
+	virtual ~CELBODY2 () {}
+	virtual bool bEphemeris () const { return false; }
+	virtual void clbkInit (FILEHANDLE cfg) {}
 	OBJHANDLE GetHandle () { return (OBJHANDLE)this; }
 	double SidRotPeriod () const { return sidrot_period; }
 	double sidrot_period = 86164.10132;

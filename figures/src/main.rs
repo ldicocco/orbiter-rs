@@ -8,6 +8,7 @@
 //! the widths of the letters, so look at the figure before you believe it.
 
 mod canvas;
+mod contour;
 mod instruments;
 mod manual;
 mod orbit;

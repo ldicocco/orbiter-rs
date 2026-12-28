@@ -10,6 +10,7 @@ publish.workspace = true
 
 [dependencies]
 orbiter-core.workspace = true
+orbiter-golden.workspace = true
 
 [lints.rust]
 unsafe_code = "warn"

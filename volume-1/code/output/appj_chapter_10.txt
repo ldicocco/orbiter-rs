@@ -1,0 +1,23 @@
+Exercise 1
+  6371 km    6371
+  6.371.000  6.371
+  1.4D3      1.4
+  -.5e-1x    -0.05
+  ,5         line 1: `Size = ,5`: expected a number
+  +-2        line 1: `Size = +-2`: expected a number
+Exercise 2
+  line 3: what is `Obliqity`?
+Exercise 3
+  Saturn       687 kg/m³
+  Nereid       700 kg/m³
+  Proteus      700 kg/m³
+  Venus       5244 kg/m³
+  Mercury     5430 kg/m³
+  Earth       5515 kg/m³
+Exercise 4
+  a day of  3.75 h:   13717 km above the clouds
+  a day of  9.92 h:   90097 km above the clouds
+Exercise 5
+  ISS         364 km above Earth   91.7 minutes
+  Mir         300 km above Earth   90.4 minutes
+  Luna-OB1    500 km above Moon   158.3 minutes

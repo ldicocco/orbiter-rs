@@ -1,0 +1,23 @@
+One revolution at 400 km: where the ship is afterward
+   step        Euler       Rk2       Rk4       Rk5       Rk6       Rk7       Rk8
+     1 s      459 km    31.9 m    1.8 µm    < 1 µm    < 1 µm    < 1 µm    < 1 µm
+    10 s     4178 km    3.2 km   17.2 mm   18.6 µm    < 1 µm    < 1 µm    < 1 µm
+    30 s    10277 km   29.8 km     1.6 m    3.4 mm  341.9 µm    < 1 µm    < 1 µm
+    60 s    16017 km    122 km    29.5 m   41.1 mm   22.5 mm   40.1 µm    1.2 µm
+   121 s    22517 km    496 km   602.9 m     5.0 m     1.5 m    5.1 mm  416.4 µm
+   241 s    29697 km   1884 km   13.8 km   663.5 m   113.8 m  626.5 mm  133.3 mm
+
+method   looks per step   measured order   looks for an error below 1 m
+Euler                 1             1.00           more than 10 million
+Rk2                   2             2.00                          64988
+Rk4                   4             4.09                            832
+Rk5                   6             4.92                            366
+Rk6                   8             6.04                            400
+Rk7                  11             6.99                            242
+Rk8                  13             8.19                            260
+
+Ten minutes with an engine that gives 2 m/s²
+  Rk2  with 60 steps:   115.0 m from the best answer
+  Rk4  with 60 steps:    1.2 mm from the best answer
+  Rk8  with  6 steps:    2.5 µm from the best answer
+  the ship is +1030 m/s faster, not +1200

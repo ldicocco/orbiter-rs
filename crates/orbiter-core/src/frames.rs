@@ -211,6 +211,7 @@ mod tests {
         }
     }
 
+    // ANCHOR: courses_test
     #[test]
     fn courses_are_those_of_the_original() {
         let astro = section("math", "astro");
@@ -233,6 +234,7 @@ mod tests {
             }
         }
     }
+    // ANCHOR_END: courses_test
 
     /// The original has two functions for this, with six products of sines each.
     #[test]
@@ -290,6 +292,26 @@ mod tests {
         let course = place(0.0).course_to(place(PI));
         assert_close(course.angle, FRAC_PI_3, 1e-15);
         assert!(course.bearing.min(TAU - course.bearing) < 1e-15);
+    }
+
+    /// Two things that the golden cases cannot show: all their radii are 1, and no place
+    /// is its own target.
+    #[test]
+    fn courses_do_not_depend_on_the_radius() {
+        let [from, to] =
+            [(0.3, 0.9), (-2.0, -0.4)].map(|(longitude, latitude)| Place {
+                longitude,
+                latitude,
+                radius: 1.0,
+            });
+        let high = Place {
+            radius: 6.8e6,
+            ..to
+        };
+        let [low, high] = [to, high].map(|target| from.course_to(target));
+        assert_close(low.angle, high.angle, 1e-15);
+        assert_close(low.bearing, high.bearing, 1e-15);
+        assert!(from.course_to(from).angle < 1e-15);
     }
 
     /// To the original's arc cosine, a step of six centimeters on the Earth is none.

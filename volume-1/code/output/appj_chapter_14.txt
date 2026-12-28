@@ -1,0 +1,21 @@
+Exercise 1: how much room a satellite has
+  Phobos: L1 16.6 km and L2 16.6 km from the center, radius 11.1 km
+  Moon: L1 58019.1 km and L2 64514.9 km from the center, radius 1738 km
+
+Exercise 2: the tide of the Sun, by a subtraction
+  1 m      10 to the power -5
+  1 km     10 to the power -8
+  7000 km  10 to the power -11
+  the Moon 10 to the power -13
+
+Exercise 4: the Earth in front of the Sun, seen from L2
+  Earth 0.484°, Sun 0.528°
+  covered: 84 %
+
+Exercise 5: L4 for heavier and heavier moons
+  share 0.012: up to 8e-6
+  share 0.030: up to 1e-5
+  share 0.038: up to 4e-5
+  share 0.039: up to 2e-1
+  share 0.042: gone
+  share 0.050: gone

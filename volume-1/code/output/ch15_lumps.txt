@@ -1,0 +1,22 @@
+400 km above the Earth, in millionths of the pull of the ball
+  degrees  2 to  2:  2795.5
+  degrees  3 to  4:    27.3
+  degrees  5 to 10:    26.3
+  degrees 11 to 20:    11.5
+  degrees 21 to 50:    10.8
+
+The bulge in the files, in parts of the measured one
+  Earth    1.00
+  Mars     1.00
+  Jupiter  0.96
+  Saturn   0.94
+  Uranus   3.53
+  Neptune  1.16
+
+A satellite 100 km above the Moon: its lowest height in km
+  day         0-9 10-19 20-29 30-39 40-49 50-59 60-69 70-79 80-89
+   0°         27    13    20    31    14    19    46    20    20
+  11°         24 crash
+  30°         68    60    54    30    33    15     6     5 crash
+  45°         73    58    62    32    32    29     9    11 crash
+  86°         80    73    73    79    74    80    79    76    78

@@ -546,6 +546,7 @@ static void section_astro()
     }
     printf("],\n");
 
+    // ANCHOR: orthodome
     printf("\"orthodome\":[");
     for (int i = 0; i < 6; i++) {
         double lng1 = rndr(-Pi, Pi), lat1 = rndr(-Pi05, Pi05);
@@ -565,6 +566,7 @@ static void section_astro()
         printf("}");
     }
     printf("],\n");
+    // ANCHOR_END: orthodome
 
     // epochs: the three ways to give a date in a scenario, and centuries for the theories
     printf("\"epochs\":[");
@@ -683,6 +685,55 @@ static void section_constants()
     printf("},\n");
 }
 
+// Kepler's equation for the shapes that are hard to solve, each asked for the first time:
+// a fresh object does not remember an answer from which it could start.
+static void section_kepler()
+{
+    static const double ecc[] = {0.0, 0.0167, 0.2, 0.6, 0.9, 0.99, 0.9999, 1.0001, 1.01, 1.5, 5.0};
+    static const double mas[] = {-3.0, -0.4, -1e-3, 1e-6, 1e-3, 0.05, 0.4, 1.0, 2.0, 3.14, 6.0, 40.0};
+    static const double M_EARTH = 5.973698968e24;
+    printf(",\"kepler\":[");
+    for (int n = 0; n < 11; n++) {
+        for (int k = 0; k < 12; k++) {
+            Elements el(ecc[n] < 1.0 ? 1e7 : -1e7, ecc[n], 0.0, 0.0, 0.0, 0.0, 51544.5);
+            el.Setup(0.0, M_EARTH, 51544.5);
+            double ea = el.EccAnomaly(mas[k]);
+            if (n || k) printf(",");
+            printf("\n{"); key0("e"); pd(ecc[n]);
+            key("ma"); pd(mas[k]);
+            key("ea"); pd(ea);
+            key("ta"); pd(el.TrueAnomaly_from_EccAnomaly(ea));
+            printf("}");
+        }
+    }
+    printf("]\n");
+}
+
+// ---------------------------------------------------------------- the format of files
+
+static void section_config()
+{
+    // What the original's GetItemReal and GetItemVector make of a value: sscanf decides.
+    static const char *texts[] = {
+        "1.5", "-3", "+7.25e3", "1.4D3", "2e", "2e+", "2 eggs", "5067034.512,[s]", ".5", "5.",
+        "-.5e-2x", "1 2 3 4", "1\t2", "1,2", "1.2.3", "TRUE", "", "-", ".", "e5", "--1",
+        "0001", "1e5 1e-5 1E5",
+    };
+    printf(",\"config\":[");
+    for (size_t i = 0; i < sizeof(texts)/sizeof(texts[0]); i++) {
+        double x[3];
+        int n = sscanf(texts[i], "%lf%lf%lf", x, x+1, x+2);
+        if (i) printf(",");
+        printf("\n{\"text\":\"");
+        for (const char *c = texts[i]; *c; c++)
+            if (*c == '\t') printf("\\t"); else putchar(*c);
+        printf("\",\"numbers\":[");
+        for (int k = 0; k < n; k++) { if (k) printf(","); pd(x[k]); }
+        printf("]}");
+    }
+    printf("]\n");
+}
+
 int main()
 {
     // The reference date of the sections with orbital elements.
@@ -700,6 +751,8 @@ int main()
     section_calculate();
     section_astro();
     section_frames();
+    section_kepler();
+    section_config();
     printf("}\n");
     return 0;
 }

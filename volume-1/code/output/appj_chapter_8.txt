@@ -1,0 +1,25 @@
+In 10 s the ship turns by 0.65 degrees
+
+Exercise 2: Heun's method with 1000, 2000 and 4000 steps
+  errors 2264 m, 563 m, 140 m
+  order 2.00
+
+Exercise 3: RK4, one revolution
+   5.5449 s:  1574.218 µm
+   1.8483 s:    18.646 µm
+   0.5545 s:     1.116 µm
+   0.1848 s:     0.553 µm
+   0.0554 s:     2.800 µm
+   0.0055 s:     3.199 µm
+
+Exercise 4: tea, 70 degrees too warm, after ten minutes
+  exact  25.751561
+  Heun, 1 steps: 35.000000, error 9.2e0
+  Heun, 2 steps: 27.343750, error 1.6e0
+  Heun, 4 steps: 26.077032, error 3.3e-1
+  Heun, 8 steps: 25.825327, error 7.4e-2
+
+Exercise 5: the error of one step of RK4
+   10 s: estimated 1.05e-5 m, true 1.05e-5 m
+   60 s: estimated 8.26e-2 m, true 8.26e-2 m
+  300 s: estimated 3.02e2 m, true 3.00e2 m

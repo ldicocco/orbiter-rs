@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="190" viewBox="0 0 560 190" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="36.00,128.00 102.70,128.00 102.70,94.00 36.00,94.00" fill="#1d4ed8" fill-opacity="0.2" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="69.35" y="115.29" text-anchor="middle" font-size="13" fill="#1d4ed8" xml:space="preserve">rounding</text>
+<polygon points="268.00,128.00 529.00,128.00 529.00,94.00 268.00,94.00" fill="#c2410c" fill-opacity="0.2" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="398.50" y="115.29" text-anchor="middle" font-size="13" fill="#c2410c" xml:space="preserve">mistakes</text>
+<polyline points="36.00,128.00 529.00,128.00" fill="none" stroke="#334155" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="65.00,132.00 65.00,128.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="65.00" y="145.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−16</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="123.00,132.00 123.00,128.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="123.00" y="145.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−14</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="181.00,132.00 181.00,128.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="181.00" y="145.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−12</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="239.00,132.00 239.00,128.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="239.00" y="145.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−10</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="297.00,132.00 297.00,128.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="297.00" y="145.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−8</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="355.00,132.00 355.00,128.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="355.00" y="145.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−6</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="413.00,132.00 413.00,128.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="413.00" y="145.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−4</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="471.00,132.00 471.00,128.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="471.00" y="145.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−2</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="529.00,132.00 529.00,128.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="529.00" y="145.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">1</text>
+<text x="282.50" y="176.12" text-anchor="middle" font-size="12.5" fill="#334155" xml:space="preserve">relative difference</text>
+<polyline points="123.00,130.00 123.00,66.00" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="123.00" y="59.80" text-anchor="middle" font-size="11.5" fill="#15803d" xml:space="preserve">the tolerance</text>
+<polyline points="306.34,94.00 306.34,74.00" fill="none" stroke="#c2410c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="306.34" y="69.80" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">an f32</text>
+<polyline points="360.92,94.00 360.92,52.00" fill="none" stroke="#c2410c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="360.92" y="47.80" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">a rounded radius</text>
+<polyline points="528.35,94.00 528.35,74.00" fill="none" stroke="#c2410c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="528.35" y="69.80" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">a wrong sign</text>
+</svg>

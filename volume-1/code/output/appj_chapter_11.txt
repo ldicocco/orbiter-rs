@@ -1,0 +1,21 @@
+Exercise 1
+   6283.0758:  365.26 days
+  12566.1517:  182.63 days
+   5753.3849:  398.88 days
+   7860.4194:  291.96 days
+  77713.7715:   29.53 days
+Exercise 2
+    240 hours before and after: 161.17871 m/s
+     24 hours before and after:   1.62690 m/s
+    2.4 hours before and after:   0.01627 m/s
+Exercise 3
+  one meter after 9.9 hours
+  in the middle: 1.67 m
+Exercise 4
+  the light is 470.0496 seconds old
+  the light is 470.0296 seconds old
+  the light is 470.0296 seconds old
+  the light is 470.0296 seconds old
+  since then, Mars has moved 10476 km
+Exercise 5
+  Sat Feb 20 00:00:00 2027: 101.4 million km

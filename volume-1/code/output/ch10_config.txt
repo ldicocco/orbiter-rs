@@ -1,0 +1,61 @@
+137 files .cfg with 12916 lines
+    2 with letters that are not ASCII
+    4 with END_PARSE
+   14 with invisible spaces at the end of a line
+152 files .scn with 13912 lines
+    1 with letters that are not ASCII
+    0 with END_PARSE
+   13 with invisible spaces at the end of a line
+
+Sun             1.989e30 kg  696000.0 km  Sun
+  Mercury       3.302e23 kg    2439.4 km  Mercury
+  Venus         4.869e24 kg    6051.8 km  Venus
+  Earth         5.974e24 kg    6371.0 km  Earth
+    Moon        7.348e22 kg    1738.0 km  Moon
+  Mars          6.419e23 kg    3390.0 km  Mars
+    Phobos      1.080e16 kg      11.1 km  Phobos
+    Deimos      1.800e15 kg       6.5 km  Deimos
+  Vesta         2.591e20 kg     261.6 km  six numbers
+  Jupiter       1.899e27 kg   69911.0 km  Jupiter
+    Io          8.933e22 kg    1821.0 km  Io
+    Europa      4.797e22 kg    1565.0 km  Europa
+    Ganymede    1.482e23 kg    2634.0 km  Ganymede
+    Callisto    1.076e23 kg    2403.0 km  Callisto
+  Saturn        5.685e26 kg   58232.0 km  Saturn
+    Mimas       3.800e19 kg     196.0 km  Mimas
+    Enceladus   7.300e19 kg     249.0 km  Enceladus
+    Tethys      6.220e20 kg     530.0 km  Tethys
+    Dione       1.050e21 kg     560.0 km  Dione
+    Rhea        2.490e21 kg     764.0 km  Rhea
+    Titan       1.350e23 kg    2575.0 km  Titan
+    Hyperion    1.770e19 kg     143.0 km  six numbers
+    Iapetus     1.600e21 kg     730.0 km  Iapetus
+  Uranus        8.683e25 kg   25362.0 km  Uranus
+    Miranda     6.330e19 kg     235.8 km  Miranda
+    Ariel       1.270e21 kg     578.9 km  Ariel
+    Umbriel     1.270e21 kg     584.7 km  Umbriel
+    Titania     3.490e21 kg     788.9 km  Titania
+    Oberon      3.030e21 kg     761.4 km  Oberon
+  Neptune       1.025e26 kg   24624.0 km  Neptune
+    Triton      2.140e22 kg    1352.5 km  six numbers
+    Proteus     2.346e19 kg     200.0 km  six numbers
+    Nereid      1.317e19 kg     165.0 km  six numbers
+
+scenarios\demo\TODAY.scn, now
+  ISS       ProjectAlpha_ISS  semi-major axis 6735 km, Earth
+  Mir       Mir               semi-major axis 6671 km, Earth
+  Luna-OB1  Wheel             semi-major axis 2238 km, Moon
+  GL-01     DeltaGlider       on the ground, Earth
+  GL-02     DeltaGlider       on the ground, Mars
+  SH-01     ShuttleA          on the ground, Earth
+Scenarios/Demo/Docked at ISS.scn, MJD 51982.0290
+  ISS       ProjectAlpha_ISS  semi-major axis 6735 km, Earth
+  Mir       Mir               semi-major axis 6671 km, Earth
+  Luna-OB1  Wheel             semi-major axis 2238 km, Moon
+  GL-01     DeltaGlider       on the ground, Earth
+  GL-02     DeltaGlider       docked, Earth
+  SH-01     ShuttleA          on the ground, Moon
+
+Ok(Some(6371.0))
+line 3: `Mass = heavy`: expected a number
+Missing

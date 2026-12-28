@@ -4,9 +4,11 @@ use std::f64::consts::{FRAC_PI_2, PI, SQRT_2, TAU};
 
 use orbiter_core::bodies::find;
 use orbiter_core::glam::{DMat3, DVec2, DVec3};
+use orbiter_core::gravity::{StateVector, pull};
+use orbiter_core::integrators::{Method, Motion, Rate, falling};
 
 use crate::canvas::{Anchor, Canvas, Color, ring, steps, unit, v};
-use crate::orbit::{Ellipse, Projection, eccentric_anomaly, fall};
+use crate::orbit::{Ellipse, Projection, eccentric_anomaly, fall, path};
 use crate::plot::{Axis, Plot};
 use crate::shapes::planet;
 
@@ -226,7 +228,7 @@ pub fn anomalies() -> Canvas {
     c.line(center, clock, Color::Motion);
     c.turn(center, 0.62, [0.0, eccentric], Color::Frame);
     c.turn(center, 1.3, [0.0, mean], Color::Motion);
-    c.turn(DVec2::ZERO, 0.32, [0.0, ship.y.atan2(ship.x)], Color::Orbit);
+    c.turn(DVec2::ZERO, 0.24, [0.0, ship.y.atan2(ship.x)], Color::Orbit);
     c.label(
         center + unit(0.95) * 0.76,
         "𝐸",
@@ -239,7 +241,7 @@ pub fn anomalies() -> Canvas {
         Anchor::Center,
         Color::Motion,
     );
-    c.label(unit(0.75) * 0.5, "ν", Anchor::Center, Color::Orbit);
+    c.label(unit(0.42) * 0.4, "ν", Anchor::Center, Color::Orbit);
     c.disc(DVec2::ZERO, 0.09, Color::Planet);
     c.dot(center, Color::Neutral);
     c.dot(ship, Color::Orbit);
@@ -281,21 +283,18 @@ pub fn kepler_equation() -> Canvas {
         });
         plot.curve(points.collect::<Vec<_>>(), color);
     }
-    let left = |color| (Anchor::Left, color);
-    plot.label([12.0, 150.0], v(0.0, 0.0), "𝑒 = 0.95", left(Color::Motion));
-    plot.label(
-        [36.0, 84.0],
-        v(-2.0, 0.0),
-        "0.6",
-        (Anchor::Right, Color::Orbit),
-    );
-    plot.label(
-        [250.0, 232.0],
-        v(-14.0, 14.0),
-        "0.3",
-        (Anchor::Right, Color::Frame),
-    );
-    plot.label([90.0, 82.0], v(6.0, -6.0), "0", left(Color::Neutral));
+    for (line, (text, color)) in [
+        ("𝑒 = 0.95", Color::Motion),
+        ("𝑒 = 0.6", Color::Orbit),
+        ("𝑒 = 0.3", Color::Frame),
+        ("𝑒 = 0", Color::Neutral),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let down = v(0.0, -17.0 * line as f64);
+        plot.label([14.0, 335.0], down, text, (Anchor::Left, color));
+    }
     plot.finish()
 }
 
@@ -336,6 +335,33 @@ pub fn newton_iterations() -> Canvas {
     plot.label([4.0, 1e-10], v(8.0, 6.0), "𝑒 = 0.7", left(Color::Orbit));
     plot.label([6.0, 1e-4], v(-30.0, 18.0), "𝑒 = 0.97", left(Color::Motion));
     plot.finish()
+}
+
+/// Halley's comet, with a dot for every year.
+pub fn halley() -> Canvas {
+    let comet = Ellipse {
+        a: 17.834,
+        e: 0.96714,
+    };
+    let mut c = Canvas::new(v(-38.0, -11.6), v(48.2, 23.2), 11.6);
+    for (name, radius) in [("Jupiter", 5.2), ("Saturn", 9.54)] {
+        c.stroke(ring(DVec2::ZERO, radius), Color::Faint, 1.2, "");
+        c.note(v(0.0, -radius - 0.75), name, Anchor::Center, Color::Neutral);
+    }
+    // Neptune's orbit is so large that only a part of it is in the picture.
+    let neptune = steps(0.89 * PI, 1.11 * PI, 60).map(|angle| unit(angle) * 30.1);
+    c.stroke(neptune, Color::Faint, 1.2, "");
+    c.note(v(-29.0, -10.6), "Neptune", Anchor::Left, Color::Neutral);
+    c.curve(comet.points(), Color::Orbit);
+    let period = comet.a.powf(1.5);
+    let years = period.floor() as i32 / 2;
+    for year in -years..=years {
+        let mean = TAU * f64::from(year) / period;
+        c.dot(comet.at_mean(mean.rem_euclid(TAU)), Color::Orbit);
+    }
+    c.disc(DVec2::ZERO, 0.35, Color::Amber);
+    c.note(v(1.2, 0.6), "Sun", Anchor::Left, Color::Neutral);
+    c
 }
 
 pub fn ellipse() -> Canvas {
@@ -393,6 +419,46 @@ pub fn ellipse() -> Canvas {
             v(0.08, 0.16)
         };
         c.note(at + shift, text, anchor, Color::Neutral);
+    }
+    c
+}
+
+/// What a push does to a circular orbit: forward on the left, upward on the right.
+pub fn pushes() -> Canvas {
+    let mut c = Canvas::new(v(-1.75, -2.55), v(7.0, 4.2), 78.0);
+    let start = v(0.0, 1.0);
+    for (x, push, name) in [
+        (0.0, v(0.16, 0.0), "a push forward"),
+        (3.7, v(0.0, 0.3), "a push upward"),
+    ] {
+        let center = v(x, 0.0);
+        planet(&mut c, center, 0.55, PI * 0.75);
+        c.stroke(ring(center, 1.0), Color::Neutral, 1.0, "4 3");
+        let state = StateVector {
+            position: start.extend(0.0),
+            velocity: (v(1.0, 0.0) + push).extend(0.0),
+        };
+        let after = path(state, 10.0);
+        let lowest = after
+            .iter()
+            .copied()
+            .min_by(|a, b| a.length().total_cmp(&b.length()));
+        let highest = after
+            .iter()
+            .copied()
+            .max_by(|a, b| a.length().total_cmp(&b.length()));
+        for end in [lowest, highest].into_iter().flatten() {
+            c.dot(center + end, Color::Orbit);
+        }
+        c.curve(after.into_iter().map(|p| p + center), Color::Orbit);
+        let direction = push.normalize();
+        c.arrow(
+            center + start,
+            center + start + direction * 0.55,
+            Color::Motion,
+        );
+        c.dot(center + start, Color::Motion);
+        c.note(v(x, -2.38), name, Anchor::Center, Color::Motion);
     }
     c
 }
@@ -558,40 +624,138 @@ pub fn conics() -> Canvas {
     c
 }
 
-/// One step of an integrator for a body around the origin, with μ = 1.
-type Step = fn([DVec2; 2], f64) -> [DVec2; 2];
-
-fn pull(r: DVec2) -> DVec2 {
-    -r / r.length().powi(3)
+/// The velocity, split into a part along the radius and a part across it.
+pub fn speed_split() -> Canvas {
+    let mut c = Canvas::new(v(-2.75, -0.6), v(5.6, 3.6), 84.0);
+    let orbit = Ellipse { a: 3.1, e: 0.45 };
+    let turned = |p: DVec2| DVec2::from_angle(0.35).rotate(p);
+    let arc = steps(-0.35, 2.05, 60).map(|angle| turned(orbit.at_true(angle)));
+    c.curve(arc, Color::Orbit);
+    planet(&mut c, DVec2::ZERO, 0.32, PI * 0.75);
+    let angle = 1.1;
+    let at = turned(orbit.at_true(angle));
+    let velocity = turned(orbit.heading(angle)) * 1.75;
+    let outward = at.normalize();
+    let along = outward * velocity.dot(outward);
+    let across = velocity - along;
+    c.dashed(DVec2::ZERO, at, Color::Neutral);
+    c.dashed(at + along, at + velocity, Color::Faint);
+    c.dashed(at + across, at + velocity, Color::Faint);
+    c.arrow(at, at + along, Color::Frame);
+    c.arrow(at, at + across, Color::Other);
+    c.arrow(at, at + velocity, Color::Motion);
+    c.arrow(at, at - outward * 0.85, Color::Neutral);
+    c.dot(at, Color::Orbit);
+    c.label(at / 2.0 + v(0.12, -0.12), "𝑟", Anchor::Left, Color::Neutral);
+    c.label(
+        at + along + v(0.1, 0.02),
+        "𝑣_{𝑟}",
+        Anchor::Left,
+        Color::Frame,
+    );
+    c.label(
+        at + across + v(0.0, -0.2),
+        "ℎ/𝑟",
+        Anchor::Center,
+        Color::Other,
+    );
+    c.label(
+        at + velocity + v(0.0, 0.17),
+        "𝐯",
+        Anchor::Center,
+        Color::Motion,
+    );
+    c.note(
+        at - outward * 0.7 + v(0.16, -0.06),
+        "gravity",
+        Anchor::Left,
+        Color::Neutral,
+    );
+    c
 }
 
-fn euler([r, w]: [DVec2; 2], h: f64) -> [DVec2; 2] {
-    [r + w * h, w + pull(r) * h]
+/// Throws of equal speed from one point: one energy, one size, one period.
+pub fn directions() -> Canvas {
+    let mut c = Canvas::new(v(-2.75, -1.75), v(5.5, 3.95), 84.0);
+    planet(&mut c, DVec2::ZERO, 0.3, PI * 0.75);
+    let start = v(0.0, 1.0);
+    // The semi-major axis of all of them is 1.2.
+    let speed = (2.0_f64 - 1.0 / 1.2).sqrt();
+    for (degrees, color) in [
+        (0.0, Color::Orbit),
+        (30.0, Color::Frame),
+        (60.0, Color::Other),
+        (150.0, Color::Motion),
+    ] {
+        let heading = unit(f64::to_radians(degrees));
+        let state = StateVector {
+            position: start.extend(0.0),
+            velocity: (heading * speed).extend(0.0),
+        };
+        c.curve(path(state, 10.0), color);
+        c.arrow(start, start + heading * 0.75, color);
+    }
+    c.dot(start, Color::Neutral);
+    c
 }
 
-fn midpoint([r, w]: [DVec2; 2], h: f64) -> [DVec2; 2] {
-    let [r2, w2] = [r + w * h / 2.0, w + pull(r) * h / 2.0];
-    [r + w2 * h, w + pull(r2) * h]
+/// A shell cut into rings, and a ship outside.
+pub fn shell() -> Canvas {
+    let mut c = Canvas::new(v(-1.35, -1.25), v(5.4, 2.5), 104.0);
+    let ship = v(3.3, 0.0);
+    let angle = 1.12;
+    c.curve(ring(DVec2::ZERO, 1.0), Color::Orbit);
+    // The ring, seen a little from the side.
+    let [near, far] = [angle - 0.06, angle + 0.06].map(unit);
+    let band = |edge: DVec2, from: f64| {
+        steps(from, from + PI, 40).map(move |turn| {
+            v(edge.x - 0.16 * edge.y * turn.sin(), edge.y * turn.cos())
+        })
+    };
+    let front: Vec<_> = band(near, 0.0)
+        .chain(band(far, 0.0).collect::<Vec<_>>().into_iter().rev())
+        .collect();
+    c.fill(front, Color::Motion, 0.35);
+    c.stroke(band(near, PI), Color::Motion, 0.8, "4 3");
+    c.dashed(DVec2::ZERO, ship, Color::Neutral);
+    let at = unit(angle);
+    c.line(DVec2::ZERO, at, Color::Neutral);
+    c.line(at, ship, Color::Frame);
+    c.arc(DVec2::ZERO, 0.17, [0.0, angle], Color::Neutral);
+    c.dot(DVec2::ZERO, Color::Neutral);
+    c.dot(ship, Color::Frame);
+    c.label(v(0.165, 0.12), "θ", Anchor::Left, Color::Neutral);
+    c.label(v(0.18, 0.55), "𝑅", Anchor::Right, Color::Neutral);
+    c.label(v(2.1, 0.62), "𝑠", Anchor::Left, Color::Frame);
+    c.label(v(1.9, -0.16), "𝑟", Anchor::Center, Color::Neutral);
+    c.note(ship + v(0.0, -0.2), "ship", Anchor::Center, Color::Frame);
+    c.note(
+        v(at.x, 1.08),
+        "the same distance for the whole ring",
+        Anchor::Left,
+        Color::Motion,
+    );
+    c
 }
 
-fn runge_kutta(state: [DVec2; 2], h: f64) -> [DVec2; 2] {
-    let [r, w] = state;
-    fall(r, w, h).nth(1).expect("an endless iterator")
-}
-
-fn leapfrog([r, w]: [DVec2; 2], h: f64) -> [DVec2; 2] {
-    let w = w + pull(r) * h / 2.0;
-    let r = r + w * h;
-    [r, w + pull(r) * h / 2.0]
-}
-
-fn run(step: Step, start: [DVec2; 2], h: f64) -> impl Iterator<Item = [DVec2; 2]> {
-    std::iter::successors(Some(start), move |&state| Some(step(state, h)))
+/// The path of a body around the origin with μ = 1, by one of the simulator's methods.
+fn run(
+    method: Method,
+    start: StateVector,
+    step: f64,
+) -> impl Iterator<Item = StateVector> {
+    let gravity = falling(|_, position| pull(-position, 1.0));
+    std::iter::successors(Some(start), move |&state| {
+        Some(method.step(state, step, &gravity))
+    })
 }
 
 /// The state at the periapsis of an orbit with the semi-major axis 1.
-fn periapsis(e: f64) -> [DVec2; 2] {
-    [v(1.0 - e, 0.0), v(0.0, ((1.0 + e) / (1.0 - e)).sqrt())]
+fn periapsis(e: f64) -> StateVector {
+    StateVector {
+        position: DVec3::X * (1.0 - e),
+        velocity: DVec3::Y * ((1.0 + e) / (1.0 - e)).sqrt(),
+    }
 }
 
 pub fn spiral() -> Canvas {
@@ -599,21 +763,21 @@ pub fn spiral() -> Canvas {
     let start = periapsis(0.0);
     let h = TAU / 60.0;
     c.curve(ring(DVec2::ZERO, 1.0), Color::Faint);
-    let outward: Vec<_> = run(euler, start, h).map(|[r, _]| r).take(121).collect();
+    let outward: Vec<_> = run(Method::Euler, start, h)
+        .map(|state| state.position.truncate())
+        .take(121)
+        .collect();
     c.curve(outward.iter().copied(), Color::Motion);
     for r in &outward {
         c.dot(*r, Color::Motion);
     }
-    for [r, _] in run(runge_kutta, start, h).take(120) {
-        c.dot(r, Color::Orbit);
+    for state in run(Method::Rk4, start, h).take(120) {
+        c.dot(state.position.truncate(), Color::Orbit);
     }
     c.disc(DVec2::ZERO, 0.12, Color::Planet);
-    c.note(
-        v(0.0, 0.7),
-        "Runge–Kutta, 4th order",
-        Anchor::Center,
-        Color::Orbit,
-    );
+    for (y, line) in [(0.52, "Runge–Kutta,"), (0.3, "4th order")] {
+        c.note(v(0.0, y), line, Anchor::Center, Color::Orbit);
+    }
     c.note(
         v(-3.2, 1.8),
         "Euler: two revolutions",
@@ -623,32 +787,143 @@ pub fn spiral() -> Canvas {
     c
 }
 
+/// One long step of three methods, with the places where they look at gravity.
+pub fn looks() -> Canvas {
+    let mut c = Canvas::new(v(-0.42, -0.35), v(4.75, 1.8), 120.0);
+    let start = StateVector {
+        position: DVec3::Y,
+        velocity: DVec3::X,
+    };
+    let step = 0.9;
+    let rate = falling(|_, position| pull(-position, 1.0));
+    let look = |from: StateVector, time: f64| start.moved(rate(0.0, from), time);
+    let middle = look(start, step / 2.0);
+    let better = look(middle, step / 2.0);
+    let end = look(better, step);
+    for (x, name, method, trials) in [
+        (0.0, "Euler", Method::Euler, vec![start]),
+        (1.6, "RK2", Method::Rk2, vec![start, middle]),
+        (3.2, "RK4", Method::Rk4, vec![start, middle, better, end]),
+    ] {
+        let origin = v(x, 0.0);
+        let place = |state: &StateVector| origin + state.position.truncate();
+        let arc = steps(FRAC_PI_2, 0.42, 40).map(|angle| origin + unit(angle));
+        c.curve(arc, Color::Faint);
+        for trial in &trials {
+            let at = place(trial);
+            c.dashed(place(&start), at, Color::Neutral);
+            let toward = pull(-trial.position, 1.0).truncate();
+            c.arrow(at, at + toward * 0.3, Color::Motion);
+            c.dot(at, Color::Motion);
+        }
+        let result = method.step(start, step, &rate);
+        c.disc(origin + unit(FRAC_PI_2 - step), 0.035, Color::Faint);
+        c.disc(place(&result), 0.035, Color::Orbit);
+        planet(&mut c, origin, 0.13, PI * 0.75);
+        c.note(origin + v(0.0, 1.28), name, Anchor::Center, Color::Neutral);
+    }
+    c
+}
+
 pub fn order() -> Canvas {
-    let mut plot = Plot::new(
-        Axis::log("steps for one revolution", [1, 5]),
+    let mut plot = Plot::sized(
+        Axis::log("looks at gravity for one revolution", [1, 5]),
         Axis::log("error of the position (𝑎 = 1)", [-14, 1]),
+        v(560.0, 340.0),
     );
     let start = periapsis(0.3);
-    let methods: [(Step, Color, &str); 3] = [
-        (euler, Color::Motion, "Euler, order 1"),
-        (midpoint, Color::Frame, "midpoint, order 2"),
-        (runge_kutta, Color::Orbit, "Runge–Kutta, order 4"),
-    ];
-    for (step, color, name) in methods {
-        let points: Vec<_> = steps(1.2, 5.0, 19)
-            .map(|exponent| 10f64.powf(exponent).round() as u32)
+    for (method, color, name, at) in [
+        (Method::Euler, Color::Motion, "Euler", [2.2e3, 2.0]),
+        (Method::Rk2, Color::Frame, "RK2", [5e3, 2e-3]),
+        (Method::Rk4, Color::Orbit, "RK4", [3.4e3, 2e-7]),
+        (Method::Rk6, Color::Other, "RK6", [3.4e3, 1e-10]),
+        (Method::Rk8, Color::Neutral, "RK8", [3.2e2, 1e-9]),
+    ] {
+        let points: Vec<_> = steps(0.9, 5.0, 24)
+            .map(|exponent| (10f64.powf(exponent) / f64::from(method.looks())).round())
+            .filter(|&count| count >= 8.0)
             .map(|count| {
-                let h = TAU / f64::from(count);
-                let end = run(step, start, h).nth(count as usize);
-                let [r, _] = end.expect("an endless iterator");
-                (f64::from(count), (r - start[0]).length())
+                let end = run(method, start, TAU / count).nth(count as usize);
+                let end = end.expect("an endless iterator");
+                let error = (end.position - start.position).length();
+                (count * f64::from(method.looks()), error)
             })
             .collect();
-        plot.curve(points.clone(), color);
-        let (count, error) = points[9];
-        plot.label([count, error], v(8.0, 8.0), name, (Anchor::Left, color));
+        plot.curve(points, color);
+        plot.label(at, DVec2::ZERO, name, (Anchor::Left, color));
     }
     plot.finish()
+}
+
+/// A patch of states of a pendulum: position to the right, velocity upward. A kick and a
+/// drift are shears, and Euler's step is not.
+pub fn shears() -> Canvas {
+    let mut c = Canvas::new(v(-0.25, -0.45), v(7.1, 2.05), 78.0);
+    let square: Vec<_> = [v(0.0, 0.0), v(1.0, 0.0), v(1.0, 1.0), v(0.0, 1.0)]
+        .windows(2)
+        .chain([[v(0.0, 1.0), v(0.0, 0.0)].as_slice()])
+        .flat_map(|side| steps(0.0, 1.0, 12).map(|t| side[0].lerp(side[1], t)))
+        .collect();
+    let step = 0.55;
+    let kick = |p: DVec2| p - v(0.0, p.x * step);
+    let drift = |p: DVec2| p + v(p.y * step, 0.0);
+    let euler = |p: DVec2| p + v(p.y, -p.x) * step;
+    type Change<'a> = &'a dyn Fn(DVec2) -> DVec2;
+    let shapes: [(f64, &str, Change, Color); 4] = [
+        (0.0, "before", &|p| p, Color::Neutral),
+        (1.55, "after a kick", &kick, Color::Orbit),
+        (3.1, "and a drift", &|p| drift(kick(p)), Color::Orbit),
+        (5.15, "Euler: larger", &euler, Color::Motion),
+    ];
+    for (x, name, change, color) in shapes {
+        let origin = v(x, 0.45);
+        let shape = square.iter().map(|&p| origin + change(p));
+        c.stroke(square.iter().map(|&p| origin + p), Color::Faint, 1.0, "4 3");
+        c.area(shape.clone(), color);
+        c.curve(shape, color);
+        c.note(v(x + 0.5, -0.33), name, Anchor::Center, color);
+    }
+    c
+}
+
+/// A patch of states of a pendulum, carried on by two methods.
+pub fn patches() -> Canvas {
+    let mut c = Canvas::new(v(-2.35, -2.3), v(9.0, 4.55), 62.0);
+    // The pendulum swings with a period of 2π; position to the right, velocity upward.
+    let falls = |_: f64, state: StateVector| Rate {
+        velocity: state.velocity,
+        acceleration: DVec3::X * -state.position.x.sin(),
+    };
+    let patch = ring(v(1.1, 0.0), 0.32).collect::<Vec<_>>();
+    for (x, name, method, color) in [
+        (0.0, "Euler", Method::Euler, Color::Motion),
+        (4.4, "leapfrog", Method::Sy2, Color::Orbit),
+    ] {
+        let origin = v(x, 0.0);
+        c.stroke([v(x - 2.2, 0.0), v(x + 2.2, 0.0)], Color::Faint, 1.0, "");
+        c.stroke([v(x, -1.9), v(x, 1.9)], Color::Faint, 1.0, "");
+        let mut states: Vec<_> = patch
+            .iter()
+            .map(|p| StateVector {
+                position: DVec3::X * p.x,
+                velocity: DVec3::X * p.y,
+            })
+            .collect();
+        for count in 0..=20 {
+            if count % 5 == 0 {
+                let shape = states
+                    .iter()
+                    .map(|state| origin + v(state.position.x, state.velocity.x));
+                c.area(shape.clone(), color);
+                c.curve(shape, color);
+            }
+            for state in &mut states {
+                *state = method.step(*state, 0.27, falls);
+            }
+        }
+        c.note(v(x, -2.12), name, Anchor::Center, color);
+    }
+    c
 }
 
 pub fn drift() -> Canvas {
@@ -657,15 +932,12 @@ pub fn drift() -> Canvas {
         Axis::linear("relative error of the energy, in 0.1 %", [-16.0, 16.0], 4.0),
     );
     let start = periapsis(0.3);
-    let energy = |[r, w]: [DVec2; 2]| w.length_squared() / 2.0 - r.length().recip();
     let count = 40;
-    let methods: [(Step, Color); 2] =
-        [(leapfrog, Color::Orbit), (runge_kutta, Color::Motion)];
-    for (step, color) in methods {
+    for (method, color) in [(Method::Sy2, Color::Orbit), (Method::Rk4, Color::Motion)] {
         let h = TAU / f64::from(count);
-        let points = run(step, start, h)
+        let points = run(method, start, h)
             .zip((0..=100 * count).map(|i| f64::from(i) / f64::from(count)))
-            .map(|(state, t)| (t, (energy(state) / energy(start) - 1.0) * 1e3));
+            .map(|(state, t)| (t, (state.energy(1.0) / start.energy(1.0) - 1.0) * 1e3));
         plot.curve(points.collect::<Vec<_>>(), color);
     }
     let left = |color| (Anchor::Left, color);

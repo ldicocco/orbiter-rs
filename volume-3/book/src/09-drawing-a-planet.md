@@ -3,7 +3,7 @@
 > [!NOTE]
 > **Sketch.** This chapter is planned, not written.
 > *Builds on:* Chapters 7 and 8, and Volume 1, Chapters 20 and 21. *Orbiter:* only the data
-> (`Textures/`, Appendix C) and the interface `Src/Orbiter/GraphicsAPI.h`. *Programs:*
+> (`Textures/`, Appendix C) and the interface `Orbitersdk/include/GraphicsAPI.h`. *Programs:*
 > `ch09_mesh`, and the simulator.
 
 We have tiles, and we know which ones we want. What remains is to put them on the screen, and

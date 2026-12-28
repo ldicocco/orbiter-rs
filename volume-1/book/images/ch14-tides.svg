@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="260" viewBox="0 0 560 260" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="64.00,214.00 64.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="64.00" y="229.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−12</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="143.67,214.00 143.67,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="143.67" y="229.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−10</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="223.33,214.00 223.33,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="223.33" y="229.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−8</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="303.00,214.00 303.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303.00" y="229.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−6</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="382.67,214.00 382.67,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="382.67" y="229.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−4</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="462.33,214.00 462.33,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="462.33" y="229.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−2</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="542.00,214.00 542.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="542.00" y="229.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">1</text>
+<polyline points="64.00,214.00 542.00,214.00 542.00,18.00 64.00,18.00 64.00,214.00" fill="none" stroke="#334155" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303.00" y="250.12" text-anchor="middle" font-size="12.5" fill="#334155" xml:space="preserve">part of the Earth's pull</text>
+<polygon points="64.00,197.01 263.80,197.01 263.80,185.91 64.00,185.91" fill="#334155" fill-opacity="0.55" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="64.00,209.43 97.29,209.43 97.29,198.32 64.00,198.32" fill="#1d4ed8" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="201.46" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Saturn</text>
+<polygon points="64.00,164.35 242.99,164.35 242.99,153.24 64.00,153.24" fill="#334155" fill-opacity="0.55" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="64.00,176.76 124.76,176.76 124.76,165.65 64.00,165.65" fill="#1d4ed8" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="168.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Mars</text>
+<polygon points="64.00,131.68 309.18,131.68 309.18,120.57 64.00,120.57" fill="#334155" fill-opacity="0.55" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="64.00,144.09 154.93,144.09 154.93,132.99 64.00,132.99" fill="#1d4ed8" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="136.12" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Jupiter</text>
+<polygon points="64.00,99.01 300.14,99.01 300.14,87.91 64.00,87.91" fill="#334155" fill-opacity="0.55" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="64.00,111.43 192.94,111.43 192.94,100.32 64.00,100.32" fill="#1d4ed8" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="103.47" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Venus</text>
+<polygon points="64.00,66.35 479.17,66.35 479.17,55.24 64.00,55.24" fill="#334155" fill-opacity="0.55" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="64.00,78.76 349.75,78.76 349.75,67.65 64.00,67.65" fill="#1d4ed8" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="70.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Sun</text>
+<polygon points="64.00,33.68 393.47,33.68 393.47,22.57 64.00,22.57" fill="#334155" fill-opacity="0.55" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="64.00,46.09 366.25,46.09 366.25,34.99 64.00,34.99" fill="#1d4ed8" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="38.12" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Moon</text>
+<text x="399.47" y="31.93" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">pull</text>
+<text x="372.25" y="44.34" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">tide</text>
+</svg>

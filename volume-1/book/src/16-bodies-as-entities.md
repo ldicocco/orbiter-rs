@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > **Sketch.** This chapter is planned, not written.
-> *Builds on:* Chapters 11 and 14. *Orbiter:* `Src/Orbiter/Body.h`, `CelBody.h`, `Psys.h`.
+> *Builds on:* Chapters 11 and 14. *Orbiter:* `Src/Orbiter/Body.h`, `Celbody.h`, `Psys.h`.
 > *Programs:* `ch16_world`.
 
 In Orbiter, a planet is a `Planet`, which is a `CelestialBody`, which is a `RigidBody`, which is
@@ -28,8 +28,9 @@ pick the ones it needs.
 | `Body::s0`, `Body::s1` | `State`, `NextState` |
 | `Body::mass`, `size` | `Mass`, `Radius` |
 | `CelestialBody::cbody` | `Orbits(Entity)`, a relation |
-| `CelestialBody` ephemeris functions | `Ephemeris(Box<dyn …>)` or an `enum` |
-| `RigidBody::gfielddata` | `GravitySources` |
+| `CelestialBody` ephemeris functions | the `Almanac` of Chapter 12 as a resource, or a component for each body |
+| `CelestialBody` rotation | `Spin` |
+| `RigidBody::gfielddata` | nothing: every ship feels all bodies (Chapter 14) |
 
 `State` and `NextState` exist, in `orbiter-sim`:
 
@@ -47,8 +48,8 @@ step, and despawning the Earth can take the Moon along or leave it alone, as we 
 ## Order
 
 An ECS does not promise an order of iteration. Sums of rounded numbers depend on the order, and
-a simulation should give the same result twice. So the gravity sources get an index at
-startup, and all sums follow it.
+a simulation should give the same result twice. So the bodies keep their index in the `System` of
+Chapter 10, and all sums follow it.
 
 ## A world without a window
 
@@ -62,5 +63,6 @@ chapter fills this world with the solar system from the configuration files.
 
 ## Open questions
 
-- `Box<dyn Ephemeris>` is open to plugins (Volume 4, Chapter 10), an `enum` is faster and
-  easier to inspect. With at most 50 celestial bodies, speed does not decide.
+- One `Almanac` for all bodies computes the barycenters easily, because it sees the whole family of a
+  planet. A component for each body is easier to inspect and to replace by a plugin (Volume 4,
+  Chapter 10). With at most 50 celestial bodies, speed does not decide.

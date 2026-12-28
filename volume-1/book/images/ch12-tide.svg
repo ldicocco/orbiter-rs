@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="577" height="273" viewBox="0 0 577 273" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<circle cx="257.40" cy="136.50" r="93.60" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<circle cx="257.40" cy="136.50" r="17.16" fill="#60a5fa"/>
+<polygon points="257.40,153.66 258.52,153.62 259.64,153.51 260.75,153.33 261.84,153.08 262.92,152.75 263.97,152.35 264.99,151.89 265.98,151.36 266.93,150.77 267.85,150.11 268.71,149.40 269.53,148.63 270.30,147.81 271.01,146.95 271.67,146.03 272.26,145.08 272.79,144.09 273.25,143.07 273.65,142.02 273.98,140.94 274.23,139.85 274.41,138.74 274.52,137.62 274.56,136.50 274.52,135.38 274.41,134.26 274.23,133.15 273.98,132.06 273.65,130.98 273.25,129.93 272.79,128.91 272.26,127.92 271.67,126.97 271.01,126.05 270.30,125.19 269.53,124.37 268.71,123.60 267.85,122.89 266.93,122.23 265.98,121.64 264.99,121.11 263.97,120.65 262.92,120.25 261.84,119.92 260.75,119.67 259.64,119.49 258.52,119.38 257.40,119.34" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="257.40" y="171.49" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Earth</text>
+<polyline points="351.00,136.50 412.39,136.50" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="418.39,136.50 408.39,132.70 408.39,140.30" fill="#c2410c"/>
+<circle cx="351.00" cy="136.50" r="5.46" fill="#a8a29e"/>
+<polyline points="323.59,70.31 365.87,91.46" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="371.24,94.14 363.99,86.27 360.59,93.07" fill="#c2410c"/>
+<circle cx="323.59" cy="70.31" r="5.46" fill="#a8a29e"/>
+<polyline points="257.40,42.90 257.40,70.60" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="257.40,76.60 261.20,66.60 253.60,66.60" fill="#c2410c"/>
+<circle cx="257.40" cy="42.90" r="5.46" fill="#a8a29e"/>
+<polyline points="191.21,70.31 148.93,91.46" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="143.56,94.14 154.21,93.07 150.81,86.27" fill="#c2410c"/>
+<circle cx="191.21" cy="70.31" r="5.46" fill="#a8a29e"/>
+<polyline points="163.80,136.50 102.41,136.50" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="96.41,136.50 106.41,140.30 106.41,132.70" fill="#c2410c"/>
+<circle cx="163.80" cy="136.50" r="5.46" fill="#a8a29e"/>
+<polyline points="191.21,202.69 148.93,181.54" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="143.56,178.86 150.81,186.73 154.21,179.93" fill="#c2410c"/>
+<circle cx="191.21" cy="202.69" r="5.46" fill="#a8a29e"/>
+<polyline points="257.40,230.10 257.40,202.40" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="257.40,196.40 253.60,206.40 261.20,206.40" fill="#c2410c"/>
+<circle cx="257.40" cy="230.10" r="5.46" fill="#a8a29e"/>
+<polyline points="323.59,202.69 365.87,181.54" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="371.24,178.86 360.59,179.93 363.99,186.73" fill="#c2410c"/>
+<circle cx="323.59" cy="202.69" r="5.46" fill="#a8a29e"/>
+<polyline points="62.40,206.70 21.60,206.70" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="15.60,206.70 25.60,210.50 25.60,202.90" fill="#f59e0b"/>
+<polyline points="62.40,136.50 21.60,136.50" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="15.60,136.50 25.60,140.30 25.60,132.70" fill="#f59e0b"/>
+<polyline points="62.40,66.30 21.60,66.30" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="15.60,66.30 25.60,70.10 25.60,62.50" fill="#f59e0b"/>
+<text x="42.90" y="42.80" text-anchor="middle" font-size="11.5" fill="#f59e0b" xml:space="preserve">to the Sun</text>
+<text x="440.70" y="116.89" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">away</text>
+<text x="440.70" y="134.05" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">from the Earth</text>
+<text x="257.40" y="23.30" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">toward the Earth</text>
+</svg>

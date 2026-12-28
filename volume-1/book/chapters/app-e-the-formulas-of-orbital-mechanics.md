@@ -1,7 +1,7 @@
 # Appendix E · The Formulas of Orbital Mechanics
 
-All formulas are for one body around another, with $\mu = GM$ and the distance $r$ measured
-from the *center* of the planet. Volume 2, Appendix A continues with maneuvers.
+All formulas are for one body around another, with $\mu = GM$ and the distance $r$ measured from the
+*center* of the planet. Volume 2, Appendix A continues with maneuvers.
 
 ## Circular orbits
 
@@ -40,9 +40,8 @@ Mars     altitude     speed    escape    period  degrees per minute
          17032 km  1448 m/s  2048 m/s  1476.8 min     0.244
 ```
 
-The first table ends with the geostationary orbit: 1435.7 minutes are the 23 hours and 56
-minutes of a sidereal day. An orbit with the period of the Martian day is 17,032 kilometers
-high.
+The first table ends with the geostationary orbit: 1435.7 minutes are the 23 hours and 56 minutes of
+a sidereal day. An orbit with the period of the Martian day is 17,032 kilometers high.
 
 ## Any orbit
 
@@ -138,13 +137,12 @@ $$
 \mathbf{r} = r\thinspace (\cos\nu, \sin\nu, 0), \qquad \mathbf{v} = \sqrt{\frac{\mu}{p}}\thinspace (-\sin\nu,\enspace  e + \cos\nu,\enspace  0),
 $$
 
-and then a turn by $\omega$ about $z$, by $i$ about $x$, and by $\Omega$ about $z$, in this
-order.
+and then a turn by $\omega$ about $z$, by $i$ about $x$, and by $\Omega$ about $z$, in this order.
 
 ## Hyperbolas
 
-With the speed $v _\infty$ far away and the distance $b$ at which the ship would pass if there
-were no gravity,
+With the speed $v _\infty$ far away and the distance $b$ at which the ship would pass if there were
+no gravity,
 
 $$
 a = -\frac{\mu}{v_\infty^2}, \qquad e = 1 + \frac{r_p v_\infty^2}{\mu}, \qquad b = \lvert a \rvert \sqrt{e^2-1}.
@@ -165,8 +163,10 @@ At the periapsis the speed is $v_p = \sqrt{v _\infty^2 + v _\text{esc}^2}$.
 | drift of the node by the bulge | $\dot\Omega = -\frac32 J_2 (R/p)^2\thinspace  n \cos i$ |
 | drift of the periapsis by the bulge | $\dot\omega = \frac34 J_2 (R/p)^2\thinspace  n\thinspace (5\cos^2 i - 1)$ |
 | sun-synchronous | $\dot\Omega = 360°/365.24$ per day |
+| tide of a distant body | about $\mu_3\thinspace r/d^3$ sideways, and twice that along the line to it |
 | sphere of influence | $r _\text{SOI} = a\thinspace (m/M)^{2/5}$ |
-| Hill sphere | $r_H = a\thinspace (m/3M)^{1/3}$ |
+| Hill sphere; L1 and L2 are near its edge | $r_H = a\thinspace (m/3M)^{1/3}$ |
+| Jacobi's constant; $v$ is the speed in the turning frame, $\varrho$ the distance from its axis | $C = \frac12 v^2 - \mu_1/r_1 - \mu_2/r_2 - \frac12\thinspace (\omega\thinspace \varrho)^2$ |
 | loss of altitude by drag, circular orbit | $\dot a = -\varrho\thinspace v\thinspace a\thinspace c_D A/m$ |
 
 ## On the ground

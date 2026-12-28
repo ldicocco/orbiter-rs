@@ -1,11 +1,14 @@
-//! What the figures need to know about orbits before the simulator knows it.
+//! What the figures need to know about orbits, in the plane of the drawing.
 //!
-//! The simulator gets its elements in Volume 1, Chapter 7. Until then this module has the
-//! few textbook formulas for pictures. Lengths and times are in the figure's units.
+//! Lengths and times are in the figure's units. The physics comes from `orbiter-core`.
 
 use std::f64::consts::TAU;
 
+use orbiter_core::elements::Orbit;
 use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::gravity::{StateVector, pull};
+use orbiter_core::integrators::{Method, falling};
+use orbiter_core::kepler::eccentric_from_mean;
 
 use crate::canvas::{steps, unit, v};
 
@@ -62,32 +65,42 @@ impl Ellipse {
     }
 }
 
-/// Solves Kepler's equation `M = E - e sin E` with Newton's method.
+/// The solution of Kepler's equation for a closed orbit.
 pub fn eccentric_anomaly(mean: f64, e: f64) -> f64 {
-    let start = if e > 0.8 { std::f64::consts::PI } else { mean };
-    (0..30).fold(start, |angle, _| {
-        angle - (angle - e * angle.sin() - mean) / (1.0 - e * angle.cos())
-    })
+    eccentric_from_mean(mean, e, None)
 }
 
-/// The path of a body around the origin with μ = 1, integrated with the fourth-order
-/// method of Runge and Kutta, as pairs of position and velocity.
+/// The path of a body around the origin with μ = 1, as pairs of position and velocity.
 pub fn fall(
     position: DVec2,
     velocity: DVec2,
     step: f64,
 ) -> impl Iterator<Item = [DVec2; 2]> {
-    let rate = |[r, w]: [DVec2; 2]| [w, -r / r.length().powi(3)];
-    let add =
-        |[r, w]: [DVec2; 2], [dr, dw]: [DVec2; 2], h: f64| [r + dr * h, w + dw * h];
-    std::iter::successors(Some([position, velocity]), move |&state| {
-        let k1 = rate(state);
-        let k2 = rate(add(state, k1, step / 2.0));
-        let k3 = rate(add(state, k2, step / 2.0));
-        let k4 = rate(add(state, k3, step));
-        let sum = [0, 1].map(|i| (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]) / 6.0);
-        Some(add(state, sum, step))
+    let rate = falling(|_, position| pull(-position, 1.0));
+    let start = StateVector {
+        position: position.extend(0.0),
+        velocity: velocity.extend(0.0),
+    };
+    std::iter::successors(Some(start), move |&state| {
+        Some(Method::Rk4.step(state, step, &rate))
     })
+    .map(|state| [state.position.truncate(), state.velocity.truncate()])
+}
+
+/// The path from `state` with μ = 1 until it is `distance` away or, on a closed orbit, back
+/// again.
+pub fn path(state: StateVector, distance: f64) -> Vec<DVec2> {
+    let orbit = Orbit::from_state(state, 1.0);
+    let start = orbit.true_anomaly_at(0.0);
+    steps(0.0, TAU, 720)
+        .map(|angle| {
+            orbit
+                .state_at_true_anomaly(start + angle)
+                .position
+                .truncate()
+        })
+        .take_while(|position| position.length() < distance)
+        .collect()
 }
 
 /// A parallel projection of space for drawings, with z upward and right-handed axes, as in

@@ -2,11 +2,16 @@
 
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
-use orbiter_core::bodies::{BODIES, find};
+use orbiter_core::bodies::find;
 use orbiter_core::constants::DAY;
+use orbiter_core::elements::Orbit;
+use orbiter_core::ephemeris::between;
 use orbiter_core::glam::{DQuat, DVec2, DVec3};
+use orbiter_core::gravity::{StateVector, pull};
+use orbiter_core::integrators::{Method, falling};
+use orbiter_golden::horizons;
 
-use crate::canvas::{Anchor, Canvas, Color, ring, steps, unit, v};
+use crate::canvas::{Anchor, Canvas, Color, steps, unit, v};
 use crate::orbit::{Ellipse, Projection};
 use crate::plot::{Axis, Plot};
 use crate::shapes::{planet, sun};
@@ -79,6 +84,217 @@ const EARTH_L0: [f64; 63] = [
     30.0,
     25.0,
 ];
+
+/// A body at J2000, relative to its parent, from JPL Horizons.
+fn at_j2000(name: &str) -> StateVector {
+    let [_, (_, state), ..] = horizons("centuries", name)[..] else {
+        panic!("Horizons has no {name} at J2000");
+    };
+    state.into()
+}
+
+/// How far Mars is from the ellipse on which it was at J2000, because planets pull it.
+pub fn pull_on_mars() -> Canvas {
+    const STEP: f64 = 4.0 * DAY;
+    const YEARS: f64 = 12.0;
+    let mu = |name: &str| find(name).expect("a body").mu();
+    let sun = mu("Sun");
+    let mars = at_j2000("Mars");
+    let ellipse = Orbit::from_state(mars, sun);
+    let distances = |names: &[&str]| {
+        let planets: Vec<_> = names
+            .iter()
+            .map(|name| (Orbit::from_state(at_j2000(name), sun + mu(name)), mu(name)))
+            .collect();
+        // The planets pull Mars, and they pull the Sun, from which we measure.
+        let rate = falling(|time, position: DVec3| {
+            let pulls = planets.iter().map(|(orbit, mu)| {
+                let place = orbit.state_at(time).position;
+                pull(place - position, *mu) - pull(place, *mu)
+            });
+            pull(-position, sun) + pulls.sum::<DVec3>()
+        });
+        let count = (YEARS * 365.25 * DAY / STEP) as u32;
+        let mut state = mars;
+        (0..count)
+            .map(|step| {
+                let time = f64::from(step) * STEP;
+                state =
+                    Method::Rk4.step(state, STEP, |ahead, at| rate(time + ahead, at));
+                let time = time + STEP;
+                let error = state.position.distance(ellipse.state_at(time).position);
+                (time / (365.25 * DAY), error / 1e6)
+            })
+            .collect::<Vec<_>>()
+    };
+    let mut plot = Plot::new(
+        Axis::linear("years after 1 January 2000", [0.0, YEARS], 2.0),
+        Axis::linear("distance from the ellipse, in 1000 km", [0.0, 250.0], 50.0),
+    );
+    plot.curve(distances(&["Jupiter"]), Color::Orbit);
+    plot.curve(
+        distances(&["Venus", "Earth", "Jupiter", "Saturn"]),
+        Color::Motion,
+    );
+    for (at, text, color) in [
+        ([6.0, 200.0], "Jupiter alone", Color::Orbit),
+        (
+            [6.0, 225.0],
+            "with Venus, the Earth and Saturn",
+            Color::Motion,
+        ),
+    ] {
+        plot.label(at, DVec2::ZERO, text, (Anchor::Left, color));
+    }
+    plot.finish()
+}
+
+/// What remains of the Sun's pull on the Moon when the Earth's share is taken away.
+pub fn pull_of_the_sun() -> Canvas {
+    let mut c = Canvas::new(v(-3.3, -1.75), v(7.4, 3.5), 78.0);
+    let radius = 1.2;
+    c.circle(DVec2::ZERO, radius, Color::Orbit);
+    planet(&mut c, DVec2::ZERO, 0.22, PI);
+    c.note(v(0.0, -0.4), "Earth", Anchor::Center, Color::Neutral);
+    for step in 0..8 {
+        let place = unit(f64::from(step) * PI / 4.0) * radius;
+        // The difference is 2x along the line to the Sun and -y across it.
+        let tide = v(2.0 * place.x, -place.y) * 0.36;
+        c.arrow(place, place + tide, Color::Motion);
+        c.disc(place, 0.07, Color::Ground);
+    }
+    for y in [-0.9, 0.0, 0.9] {
+        c.arrow(v(-2.5, y), v(-3.1, y), Color::Sun);
+    }
+    c.note(v(-2.75, 1.25), "to the Sun", Anchor::Center, Color::Sun);
+    c.note(v(2.35, 0.3), "away", Anchor::Left, Color::Motion);
+    c.note(v(2.35, 0.08), "from the Earth", Anchor::Left, Color::Motion);
+    c.note(
+        v(0.0, 1.5),
+        "toward the Earth",
+        Anchor::Center,
+        Color::Motion,
+    );
+    c
+}
+
+/// The eccentricity of the Moon's ellipse of the moment, over a year and a half.
+pub fn evection() -> Canvas {
+    const STEP: f64 = 3600.0;
+    const DAYS: u32 = 560;
+    let mu = |name: &str| find(name).expect("a body").mu();
+    let [sun, both] = [mu("Sun"), mu("Earth") + mu("Moon")];
+    let year = Orbit::from_state(at_j2000("Earth"), sun + both);
+    let to_sun = |time: f64| -year.state_at(time).position;
+    let rate = falling(|time, position: DVec3| {
+        let offset = to_sun(time);
+        pull(-position, both) + pull(offset - position, sun) - pull(offset, sun)
+    });
+    let mut state = at_j2000("Moon");
+    let orbits: Vec<_> = (0..DAYS * 24)
+        .map(|step| {
+            let time = f64::from(step) * STEP;
+            state = Method::Rk4.step(state, STEP, |ahead, at| rate(time + ahead, at));
+            let elements = Orbit::from_state(state, both).elements;
+            let sun = to_sun(time + STEP);
+            let angle = sun.z.atan2(sun.x) - elements.periapsis;
+            ((time + STEP) / DAY, elements.eccentricity, angle)
+        })
+        .collect();
+    let mut plot = Plot::new(
+        Axis::linear("days after 1 January 2000", [0.0, f64::from(DAYS)], 80.0),
+        Axis::linear("eccentricity", [0.0, 0.10], 0.02),
+    );
+    // The line through perigee and apogee points to the Sun where the sine changes sign.
+    // The ellipse of the moment trembles, so only the first of several changes counts.
+    let mut last = f64::NEG_INFINITY;
+    for pair in orbits.windows(2) {
+        let [(day, _, before), (_, _, after)] = [pair[0], pair[1]];
+        if before.sin() * after.sin() < 0.0 && day > last + 60.0 {
+            last = day;
+            plot.dashed([(day, 0.0), (day, 0.1)], Color::Sun);
+        }
+    }
+    plot.curve(
+        orbits
+            .iter()
+            .map(|&(day, eccentricity, _)| (day, eccentricity)),
+        Color::Motion,
+    );
+    let mean = 0.0549;
+    plot.dashed([(0.0, mean), (f64::from(DAYS), mean)], Color::Neutral);
+    plot.finish()
+}
+
+/// The path of Jupiter's center around the barycenter with its moons, in a month.
+pub fn jupiters_dance() -> Canvas {
+    let jupiter = find("Jupiter").expect("a body");
+    let moons = JUPITERS_MOONS.map(|(name, longitude, _)| {
+        let moon = find(name).expect("a body");
+        let distance = moon.orbit.expect("an orbit").semi_major_axis;
+        let rate = (jupiter.mu() / distance.powi(3)).sqrt() * DAY;
+        (distance * moon.mass / jupiter.mass / 1e3, longitude, rate)
+    });
+    let place = |day: f64| {
+        let offsets = moons
+            .iter()
+            .map(|(size, longitude, rate)| -*size * unit(longitude + rate * day));
+        offsets.sum::<DVec2>()
+    };
+    let mut plot = Plot::sized(
+        Axis::linear("km", [-250.0, 250.0], 50.0),
+        Axis::linear("km", [-250.0, 250.0], 50.0),
+        v(440.0, 422.0),
+    );
+    let path = steps(0.0, 30.0, 1500).map(|day| place(day).into());
+    plot.curve(path, Color::Orbit);
+    plot.dot(0.0, 0.0, Color::Motion);
+    plot.label(
+        [0.0, 0.0],
+        v(8.0, -12.0),
+        "barycenter",
+        (Anchor::Left, Color::Motion),
+    );
+    let start = place(0.0);
+    plot.dot(start.x, start.y, Color::Orbit);
+    plot.label(
+        start.into(),
+        v(-8.0, 0.0),
+        "day 0",
+        (Anchor::Right, Color::Orbit),
+    );
+    plot.finish()
+}
+
+/// A path between two samples: a straight line, and the curve that also has the velocities.
+pub fn curve_between_samples() -> Canvas {
+    let mut c = Canvas::new(v(-1.25, -0.08), v(2.5, 1.26), 200.0);
+    let state = |angle: f64| StateVector {
+        position: DVec3::new(angle.cos(), angle.sin(), 0.0),
+        velocity: DVec3::new(-angle.sin(), angle.cos(), 0.0),
+    };
+    let [from, to] = [0.12 * PI, 0.88 * PI];
+    let ends = [state(from), state(to)];
+    let path = |angles: [f64; 2]| steps(angles[0], angles[1], 80).map(unit);
+    c.stroke(path([from, to]), Color::Faint, 7.0, "");
+    let curve =
+        steps(0.0, 1.0, 60).map(|u| between(ends, to - from, u).position.truncate());
+    c.curve(curve, Color::Orbit);
+    let [a, b] = ends.map(|state| state.position.truncate());
+    c.dashed(a, b, Color::Neutral);
+    for end in ends {
+        let at = end.position.truncate();
+        c.arrow(at, at + end.velocity.truncate() * 0.42, Color::Motion);
+        c.dot(at, Color::Orbit);
+    }
+    let low = Anchor::Center;
+    c.note(v(0.0, a.y - 0.09), "a straight line", low, Color::Neutral);
+    c.note(v(0.0, 0.8), "the cubic curve", low, Color::Orbit);
+    c.note(v(0.0, 1.1), "the real path", low, Color::Neutral);
+    c.note(a + v(0.05, 0.0), "sample 1", Anchor::Left, Color::Orbit);
+    c.note(b + v(-0.05, 0.03), "sample 2", Anchor::Right, Color::Orbit);
+    c
+}
 
 pub fn series() -> Canvas {
     let mut plot = Plot::new(
@@ -163,6 +379,14 @@ pub fn outer_planets() -> Canvas {
     c
 }
 
+/// Longitudes at the start that obey Laplace's relation: l1 - 3 l2 + 2 l3 = 180°.
+const JUPITERS_MOONS: [(&str, f64, Color); 4] = [
+    ("Io", PI, Color::Motion),
+    ("Europa", 0.0, Color::Orbit),
+    ("Ganymede", 0.0, Color::Frame),
+    ("Callisto", 2.0, Color::Other),
+];
+
 pub fn moons_of_jupiter() -> Canvas {
     let jupiter = find("Jupiter").expect("a body");
     let mut c = Canvas::new(v(-30.5, -27.6), v(60.0, 29.6), 9.6);
@@ -173,20 +397,13 @@ pub fn moons_of_jupiter() -> Canvas {
         c.stroke([v(-27.0, y), v(27.0, y)], Color::Faint, 0.6, "");
         c.note(v(-27.5, y), &day.to_string(), Anchor::Right, Color::Neutral);
     }
-    c.note(v(-27.5, 0.9), "day", Anchor::Right, Color::Neutral);
+    c.note(v(-27.5, 1.35), "day", Anchor::Right, Color::Neutral);
     c.fill(
         [v(-1.0, 0.0), v(1.0, 0.0), v(1.0, -25.2), v(-1.0, -25.2)],
         Color::Sun,
         0.5,
     );
-    // The longitudes at the start obey Laplace's relation: l1 - 3 l2 + 2 l3 = 180°.
-    let moons = [
-        ("Io", PI, Color::Motion),
-        ("Europa", 0.0, Color::Orbit),
-        ("Ganymede", 0.0, Color::Frame),
-        ("Callisto", 2.0, Color::Other),
-    ];
-    for (name, longitude, color) in moons {
+    for (name, longitude, color) in JUPITERS_MOONS {
         let distance = find(name)
             .and_then(|moon| moon.orbit)
             .expect("an orbit")
@@ -202,7 +419,7 @@ pub fn moons_of_jupiter() -> Canvas {
             "Io" => v(0.0, -26.3),
             "Europa" => v(-12.5, -10.0),
             "Ganymede" => v(19.0, -6.4),
-            _ => v(21.5, -2.4),
+            _ => v(16.8, -1.2),
         };
         c.note(label, name, Anchor::Center, color);
     }
@@ -255,6 +472,62 @@ pub fn two_kinds_of_day() -> Canvas {
         Color::Orbit,
     );
     c
+}
+
+/// The point of the Moon that is below the Earth, over a year.
+pub fn libration() -> Canvas {
+    const ECCENTRICITY: f64 = 0.0549;
+    // The angle between the Moon's equator and its orbit.
+    const TILT: f64 = 6.68;
+    let place = |day: f64| {
+        let mean = TAU * day / 27.5546;
+        let from_node = TAU * day / 27.2122 + 0.9;
+        let ellipse = 2.0 * ECCENTRICITY * mean.sin()
+            + 1.25 * ECCENTRICITY.powi(2) * (2.0 * mean).sin();
+        let latitude = -TILT * from_node.sin();
+        (ellipse.to_degrees(), latitude)
+    };
+    let mut plot = Plot::sized(
+        Axis::linear("longitude, in degrees", [-10.0, 10.0], 2.0),
+        Axis::linear("latitude, in degrees", [-10.0, 10.0], 2.0),
+        v(400.0, 382.0),
+    );
+    plot.curve(steps(0.0, 365.0, 3000).map(place), Color::Faint);
+    plot.curve(steps(0.0, 27.5, 200).map(place), Color::Orbit);
+    plot.dot(0.0, 0.0, Color::Neutral);
+    plot.finish()
+}
+
+/// How far a launch pad is from the plane of an orbit, in the course of a day.
+pub fn launch_window() -> Canvas {
+    let latitude = 28.6_f64.to_radians();
+    let inclination = 51.64_f64.to_radians();
+    let away = |hour: f64| {
+        let angle = TAU * hour / 23.934_5;
+        let sine = latitude.sin() * inclination.cos()
+            - latitude.cos() * inclination.sin() * angle.cos();
+        sine.asin().to_degrees()
+    };
+    let mut plot = Plot::new(
+        Axis::linear("hours", [0.0, 24.0], 2.0),
+        Axis::linear("degrees from the plane", [-40.0, 100.0], 20.0),
+    );
+    plot.dashed([(0.0, 0.0), (24.0, 0.0)], Color::Neutral);
+    plot.function(away, Color::Orbit);
+    let half = (latitude.tan() / inclination.tan()).acos() * 23.934_5 / TAU;
+    for (hour, text, shift, anchor) in [
+        (half, "to the northeast", v(10.0, -14.0), Anchor::Left),
+        (
+            23.934_5 - half,
+            "to the southeast",
+            v(-10.0, -14.0),
+            Anchor::Right,
+        ),
+    ] {
+        plot.dot(hour, 0.0, Color::Motion);
+        plot.label([hour, 0.0], shift, text, (anchor, Color::Motion));
+    }
+    plot.finish()
 }
 
 pub fn precession() -> Canvas {
@@ -371,245 +644,6 @@ pub fn ground_track() -> Canvas {
         &text,
         (Anchor::Center, Color::Neutral),
     );
-    plot.finish()
-}
-
-/// The pieces of the curve `f = level`, found cell by cell (marching squares).
-fn contour(
-    f: impl Fn(DVec2) -> f64,
-    [low, high]: [DVec2; 2],
-    cells: u32,
-    level: f64,
-) -> Vec<[DVec2; 2]> {
-    let size = (high - low) / f64::from(cells);
-    let corner = |i: u32, j: u32| low + size * v(f64::from(i), f64::from(j));
-    let cross = |a: DVec2, b: DVec2| {
-        let [fa, fb] = [f(a) - level, f(b) - level];
-        ((fa < 0.0) != (fb < 0.0)).then(|| a.lerp(b, fa / (fa - fb)))
-    };
-    let cell = |i: u32, j: u32| {
-        let corners = [
-            corner(i, j),
-            corner(i + 1, j),
-            corner(i + 1, j + 1),
-            corner(i, j + 1),
-        ];
-        let edges = [(0, 1), (1, 2), (2, 3), (3, 0)];
-        let cuts: Vec<_> = edges
-            .iter()
-            .filter_map(|&(a, b)| cross(corners[a], corners[b]))
-            .collect();
-        cuts.as_chunks::<2>().0.to_vec()
-    };
-    (0..cells)
-        .flat_map(|j| (0..cells).map(move |i| (i, j)))
-        .flat_map(|(i, j)| cell(i, j))
-        .collect()
-}
-
-pub fn lagrange() -> Canvas {
-    let [earth, moon] = ["Earth", "Moon"].map(|name| find(name).expect("a body").mass);
-    let share = moon / (earth + moon);
-    let [at_earth, at_moon] = [v(-share, 0.0), v(1.0 - share, 0.0)];
-    let mut c = Canvas::new(v(-1.45, -1.25), v(2.95, 2.5), 180.0);
-    // Jacobi's constant of a body at rest in the frame that turns with the Moon.
-    let jacobi = |p: DVec2| {
-        let pull = (1.0 - share) / p.distance(at_earth) + share / p.distance(at_moon);
-        p.length_squared() + 2.0 * pull
-    };
-    // The points on the line are where the forces cancel: the slope of `jacobi` is zero.
-    let slope = |x: f64| (jacobi(v(x + 1e-6, 0.0)) - jacobi(v(x - 1e-6, 0.0))) / 2e-6;
-    let zero = |mut low: f64, mut high: f64| {
-        for _ in 0..60 {
-            let middle = low.midpoint(high);
-            match slope(low) * slope(middle) > 0.0 {
-                true => low = middle,
-                false => high = middle,
-            }
-        }
-        v(low, 0.0)
-    };
-    let line = [zero(0.6, 0.95), zero(1.02, 1.5), zero(-1.5, -0.6)];
-    let area = [v(-1.45, -1.25), v(1.5, 1.25)];
-    let mut draw = |level: f64, color: Color| {
-        for piece in contour(jacobi, area, 240, level) {
-            c.stroke(piece, color, 1.0, "");
-        }
-    };
-    for (point, color) in line.iter().zip([Color::Orbit, Color::Frame, Color::Other]) {
-        draw(jacobi(*point), color);
-    }
-    draw(2.997, Color::Faint);
-    draw(3.6, Color::Faint);
-    let triangle = [1.0, -1.0].map(|side| v(0.5 - share, side * 0.75f64.sqrt()));
-    for peak in triangle {
-        c.dashed(at_earth, peak, Color::Neutral);
-        c.dashed(at_moon, peak, Color::Neutral);
-    }
-    c.disc(at_earth, 0.05, Color::Planet);
-    c.disc(at_moon, 0.025, Color::Ground);
-    let shifts = [
-        v(-0.07, 0.07),
-        v(0.08, 0.07),
-        v(0.08, 0.07),
-        v(0.0, 0.09),
-        v(0.0, -0.09),
-    ];
-    for ((point, shift), i) in line.iter().chain(&triangle).zip(shifts).zip(1..) {
-        c.dot(*point, Color::Motion);
-        c.label(
-            *point + shift,
-            &format!("L{i}"),
-            Anchor::Center,
-            Color::Motion,
-        );
-    }
-    c.note(
-        at_earth + v(0.0, -0.1),
-        "Earth",
-        Anchor::Center,
-        Color::Neutral,
-    );
-    c.note(
-        at_moon + v(0.0, -0.09),
-        "Moon",
-        Anchor::Center,
-        Color::Neutral,
-    );
-    c
-}
-
-pub fn influence() -> Canvas {
-    let planets: Vec<_> = BODIES
-        .iter()
-        .filter_map(|body| {
-            let center = find(body.orbit?.around)?;
-            Some((body, body.sphere_of_influence(center)? / 1e3))
-        })
-        .collect();
-    let mut plot = Plot::sized(
-        Axis::log("km", [3, 9]),
-        Axis::linear("", [0.0, planets.len() as f64], 100.0),
-        v(580.0, 340.0),
-    );
-    for ((body, influence), row) in
-        planets.iter().rev().zip((0..).map(|i| f64::from(i) + 0.5))
-    {
-        let radius = body.radius / 1e3;
-        for (from, to, color) in [
-            (1e3, radius, Color::Neutral),
-            (radius, *influence, Color::Orbit),
-        ] {
-            let [low, high] = [plot.at(from, row - 0.32), plot.at(to, row + 0.32)];
-            plot.canvas().fill(
-                [low, v(high.x, low.y), high, v(low.x, high.y)],
-                color,
-                0.45,
-            );
-        }
-        let style = (Anchor::Right, Color::Neutral);
-        plot.label([1e3, row], v(-5.0, 0.0), body.name, style);
-        let text = format!("{:.0} radii", influence / radius);
-        plot.label(
-            [*influence, row],
-            v(6.0, 0.0),
-            &text,
-            (Anchor::Left, Color::Orbit),
-        );
-    }
-    plot.finish()
-}
-
-pub fn bulge() -> Canvas {
-    let mut c = Canvas::new(v(-3.1, -1.9), v(6.2, 3.9), 92.0);
-    let globe = ring(DVec2::ZERO, 1.0).map(|p| p * v(1.15, 0.9));
-    c.fill(globe, Color::Planet, 0.5);
-    c.curve(ring(DVec2::ZERO, 0.9), Color::Faint);
-    c.dashed(v(0.0, -1.5), v(0.0, 1.6), Color::Neutral);
-    c.dashed(v(-2.6, 0.0), v(2.6, 0.0), Color::Neutral);
-    let tilt = 0.62;
-    let along = unit(tilt);
-    c.line(along * -2.5, along * 2.5, Color::Orbit);
-    for side in [1.0, -1.0] {
-        let ship = along * 2.1 * side;
-        c.dot(ship, Color::Orbit);
-        // The bulge pulls toward the equator, off the line to the center.
-        c.arrow(ship, ship - along * side * 0.75, Color::Neutral);
-        c.arrow(ship, ship - v(0.0, side * 0.5), Color::Motion);
-    }
-    let normal = along.perp();
-    c.arrow(DVec2::ZERO, normal * 1.6, Color::Orbit);
-    c.label(
-        normal * 1.6 + v(-0.12, 0.1),
-        "𝐡",
-        Anchor::Center,
-        Color::Orbit,
-    );
-    c.turn(DVec2::ZERO, 1.35, [0.0, tilt], Color::Frame);
-    c.label(unit(tilt / 2.0) * 1.52, "𝑖", Anchor::Center, Color::Frame);
-    c.note(v(0.08, 1.7), "axis", Anchor::Left, Color::Neutral);
-    c.note(v(-2.65, 0.14), "equator", Anchor::Left, Color::Neutral);
-    c.note(v(1.85, 0.62), "pull of the", Anchor::Left, Color::Motion);
-    c.note(v(1.85, 0.45), "bulge", Anchor::Left, Color::Motion);
-    c.note(
-        v(-2.95, -1.7),
-        "the orbit, seen from its edge",
-        Anchor::Left,
-        Color::Orbit,
-    );
-    c
-}
-
-pub fn node_drift() -> Canvas {
-    const J2: f64 = 1.0826e-3;
-    const EQUATOR: f64 = 6.378_137e6;
-    let earth = find("Earth").expect("a body");
-    let mut plot = Plot::new(
-        Axis::linear("inclination, in degrees", [0.0, 180.0], 30.0),
-        Axis::linear("drift of the node, in degrees per day", [-9.0, 9.0], 3.0),
-    );
-    let drift = |altitude: f64, inclination: f64| {
-        let radius = EQUATOR + altitude;
-        let rate = (earth.mu() / radius.powi(3)).sqrt();
-        let precession = -1.5
-            * J2
-            * rate
-            * (EQUATOR / radius).powi(2)
-            * inclination.to_radians().cos();
-        precession.to_degrees() * DAY
-    };
-    for (altitude, color) in [
-        (400e3, Color::Orbit),
-        (800e3, Color::Frame),
-        (2_000e3, Color::Other),
-    ] {
-        plot.function(|inclination| drift(altitude, inclination), color);
-    }
-    let year = 360.0 / 365.2422;
-    plot.dashed([(0.0, year), (180.0, year)], Color::Sun);
-    let station = 51.64;
-    plot.dot(station, drift(400e3, station), Color::Motion);
-    let left = |color| (Anchor::Left, color);
-    plot.label(
-        [station, drift(400e3, station)],
-        v(8.0, -8.0),
-        "ISS",
-        left(Color::Motion),
-    );
-    plot.label(
-        [4.0, year],
-        v(0.0, 9.0),
-        "once a year: the orbit follows the Sun",
-        left(Color::Sun),
-    );
-    plot.label(
-        [128.0, 6.2],
-        v(-10.0, 0.0),
-        "400 km",
-        (Anchor::Right, Color::Orbit),
-    );
-    plot.label([150.0, 4.6], DVec2::ZERO, "800 km", left(Color::Frame));
-    plot.label([155.0, 2.6], DVec2::ZERO, "2000 km", left(Color::Other));
     plot.finish()
 }
 

@@ -39,6 +39,7 @@ typedef unsigned long DWORD;
 typedef void *OBJHANDLE;
 typedef void *HINSTANCE;
 typedef void *FILEHANDLE;
+inline bool oapiReadItem_float (FILEHANDLE, char *, double &) { return false; }
 #define DLLCLBK inline
 #define DLLEXPORT
 

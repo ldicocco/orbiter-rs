@@ -9,6 +9,7 @@ The words of this volume. The User Manual, Appendix E explains the words of pilo
 | **argument of periapsis** | the angle from the ascending node to the periapsis, in the plane of the orbit |
 | **ascending node** | the point where an orbit crosses the reference plane toward the north |
 | **astronomical unit (AU)** | about the mean distance of the Earth from the Sun, 149.6 million km |
+| **atomic time (TAI)** | the time of the world's atomic clocks, without leap seconds |
 | **barycenter** | the common center of mass of several bodies |
 | **component** | a piece of data attached to an entity |
 | **conic** | ellipse, parabola or hyperbola |
@@ -25,16 +26,21 @@ The words of this volume. The User Manual, Appendix E explains the words of pilo
 | **escape speed** | the speed that is just enough to leave forever |
 | **flight-path angle** | the angle between the velocity and the horizon |
 | **frame** | an origin and three axes; also one picture of an animation |
+| **frozen orbit** | an orbit whose shape survives the waves of the field of gravity (Chapter 15) |
+| **geoid** | the height at which the sea would stand if nothing but gravity and rotation moved it |
 | **golden vector** | input and output of the original, stored for a test |
 | **gravitational parameter** | $\mu = GM$ |
 | **ground track** | the path of the point below a satellite |
+| **Hill radius** | the distance from a planet up to which it can keep a satellite for good |
 | **inclination** | the angle between an orbit and the reference plane |
 | **inertial frame** | a frame in which Newton's laws hold: it does not turn or accelerate |
 | **integrator** | a method that advances a state by a step |
 | **J2** | the number that describes a planet's bulge at the equator |
 | **J2000** | noon on 1 January 2000, MJD 51544.5 |
+| **Jacobi's constant** | the energy of a small body in the frame that turns with two large ones; it does not change |
 | **kick** | the part of a symplectic step that changes only velocities |
 | **Lagrange point** | a place where a small body can keep up with two large ones |
+| **mascon** | a place under the surface of the Moon with too much mass |
 | **mean motion** | the average angular speed, $n = 2\pi/T$ |
 | **MJD** | Modified Julian Date, days since midnight on 17 November 1858 |
 | **obliquity** | the tilt of a planet's axis |
@@ -44,6 +50,7 @@ The words of this volume. The User Manual, Appendix E explains the words of pilo
 | **perturbation** | any force besides the pull of the central body |
 | **precession** | the slow turn of an axis or of the plane of an orbit |
 | **propagate** | to compute a later state |
+| **resonance** | two periods in the ratio of small whole numbers, so that small pushes add up |
 | **resource** | data that exists once in a Bevy world |
 | **schedule** | an ordered set of systems |
 | **semi-latus rectum** | the distance $p$ at a right angle to the periapsis |
@@ -51,10 +58,14 @@ The words of this volume. The User Manual, Appendix E explains the words of pilo
 | **sidereal** | relative to the stars |
 | **solar day** | from noon to noon |
 | **sphere of influence** | the region in which a moon or planet is the better center for a description |
+| **spherical harmonics** | waves around a globe, of which a field of gravity is a sum; each has a degree and an order |
 | **state** | position and velocity; for a ship also attitude and angular velocity |
+| **sun-synchronous** | said of an orbit whose plane turns once a year, so that it always sees the same time of day |
 | **symplectic** | said of integrators that keep areas in phase space, and with them the energy |
 | **system** | a function that Bevy calls with parts of the world |
+| **tide** | the difference between the pull on a body and the pull on what it goes around |
 | **time warp** | how many times faster than real time the simulation runs |
 | **vessel** | the original's word for a ship |
 | **VSOP87** | a theory of the motion of the planets by Bretagnon and Francou |
 | **zero-velocity curve** | a border that a body with a given energy cannot cross in the restricted three-body problem |
+| **zonal harmonics** | the waves that are the same at every longitude: $J_2$, $J_3$ ... |

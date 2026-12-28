@@ -44,9 +44,13 @@ impl Axis {
         (value - self.from) / (self.to - self.from)
     }
 
-    /// The numbers on the axis: their places from 0 to 1, and their texts.
+    /// The numbers on the axis: their places from 0 to 1, and their texts. An axis that is
+    /// shorter than its step has none.
     fn ticks(&self) -> Vec<(f64, String)> {
         let span = self.to - self.from;
+        if self.step.is_some_and(|step| step > span) {
+            return Vec::new();
+        }
         // At most ten powers of ten get a number.
         let step = self.step.unwrap_or_else(|| (span / 10.0).ceil());
         let count = (span / step + 1e-9).floor() as u32;

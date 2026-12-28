@@ -1,0 +1,21 @@
+Exercise 1: the periods of the largest terms
+  [0, 0, 1, 0]: 27.55 days
+  [2, 0, -1, 0]: 31.81 days
+  [2, 0, 0, 0]: 14.77 days
+  [0, 1, 0, 0]: 365.26 days
+
+Exercise 2: the pull of the Sun, in parts of the planet's
+  Moon     2.08116
+  Deimos   0.02815
+  Iapetus  0.02176
+  Callisto 0.00581
+
+Exercise 3: the next full moon
+  Fri Jan 22 12:17:48 2027 UTC
+
+Exercise 4: Jupiter without moons
+  Thu Jul 28 04:00:00 2033
+
+Exercise 5: a better orbit for Ariel
+  a = 190950.0 km:      314   35756   70890 km
+  a = 190923.8 km:      316      77     341 km

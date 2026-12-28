@@ -1,0 +1,79 @@
+Accelerations on 1 January 2000, in millimeters per second squared:
+  the Moon by the Earth     2.461
+  the Moon by the Sun       6.151
+  the Earth by the Sun      6.133
+  the difference of those   0.023
+
+The Moon's ellipse of the moment:
+  date         Sun–perigee line   eccentricity   perigee of this ellipse
+  2026-01-01            19°          0.0629            360271 km
+  2026-01-28            37°          0.0419            365821 km
+  2026-02-25            84°          0.0266            370135 km
+  2026-03-24            42°          0.0362            366866 km
+  2026-04-21            20°          0.0556            361386 km
+  2026-05-18             7°          0.0701            357934 km
+  2026-06-15             3°          0.0748            357186 km
+  2026-07-12            14°          0.0680            359091 km
+  2026-08-09            28°          0.0522            363218 km
+  2026-09-05            56°          0.0338            368269 km
+  2026-10-03            69°          0.0284            369443 km
+  2026-10-31            29°          0.0445            364247 km
+
+The seven largest oscillations of the Moon's longitude:
+      D   l'   l   F
+     0   0   1   0     6.289°
+     2   0  -1   0     1.274°
+     2   0   0   0     0.658°
+     0   0   2   0     0.214°
+     0   1   0   0    -0.185°
+     0   0   0   2    -0.114°
+     2   0  -2   0     0.059°
+  244 of 829 terms are used
+
+The Moon in the years 2020 to 2029:
+  nearest   356568 km on 2023-01-21
+  farthest  406691 km on 2025-11-20
+
+Jupiter in January 1610, at 17:00 in Greenwich; east is on the left:
+   7 |    C                 *     O              G             |
+   8 | C                          O    I  E    G               |
+   9 |   C                     I  O GE                         |
+  10 |        C         *         OI                           |
+  11 |             G C            O*                           |
+  12 |                   G     *  O        E                   |
+  13 |                       E    O   GI C                     |
+
+Longitudes around Jupiter, and Laplace's sum:
+  date              Io   Europa  Ganymede  l1 - 3 l2 + 2 l3
+  1610-01-01      256°     261°      353°          180°
+  1800-01-01      215°     140°      194°          183°
+  2000-01-01      276°     161°      195°          182°
+  2026-01-01      331°     277°      341°          183°
+  2200-01-01      181°     285°      246°          177°
+
+Errors in km, on four dates between 1900 and 2090:
+  Moon             27       39       19       23
+  Io              303       58      272     1062
+  Europa          342       76      281      475
+  Ganymede        143       50      477     2193
+  Callisto        599      108      458     3076
+  Mimas           616     2069      278     1538
+  Enceladus       314      233      671     1222
+  Tethys           57      131      140      370
+  Dione           159      134       76      570
+  Rhea            194      142      210      728
+  Titan           268      204      127      398
+  Iapetus         999      806      415      904
+  Phobos         2332      149     1076     4958
+  Deimos          707      361      735     1506
+  Proteus        6283      476     1041     4937
+  Nereid       856393    55335   731077  1177604
+
+Errors of the other mean orbits, on 1 January of 2010, 2011 and 2012:
+  Miranda         269    72523   139881   period 1.4140 days
+  Ariel           314    35756    70890   period 2.5209 days
+  Umbriel         586    27754    56672   period 4.1450 days
+  Titania         676    50487    99911   period 8.7021 days
+  Oberon          782     8336    19304   period 13.4620 days
+  Triton           96   121247   239015   period 5.8820 days
+  Hyperion      85680   779297  1023429   period 21.1996 days

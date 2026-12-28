@@ -5,6 +5,7 @@
 #     tools/test_on.sh user@host            the crates without a window, and the examples
 #     tools/test_on.sh user@host --window   also the renderer, and a picture of the simulator
 #
+# If there is a folder data/, the files of the original that the tests read go along (19 MB).
 # The other machine needs rustup, Python 3 and rsync, and for --window the packages of
 # Volume 1, Appendix A. Everything stays in the folder ~/orbiter-rs-test.
 set -eu
@@ -18,6 +19,10 @@ rsync -a --delete \
     --exclude planning --exclude '*.pdf' \
     ./ "$host:orbiter-rs-test/"
 
+if [ -d data ]; then
+    rsync -a data/Config data/GravityModels data/Scenarios "$host:orbiter-rs-test/data/"
+fi
+
 # Without debug information the build takes much less space, which virtual machines lack.
 ssh "$host" 'cat > /tmp/orbiter-rs-test.sh && sh /tmp/orbiter-rs-test.sh' <<REMOTE
 set -eu
@@ -25,6 +30,9 @@ cd ~/orbiter-rs-test
 export PATH="\$HOME/.cargo/bin:\$PATH" CARGO_PROFILE_DEV_DEBUG=0
 uname -sm
 cargo test -q -p orbiter-core -p orbiter-golden -p orbiter-sim -p 'volume-*'
+if [ -d data ]; then
+    cargo test -q -p orbiter-core --test installation --test catalogue -- --ignored
+fi
 python3 tools/run_examples.py
 if [ "$window" = --window ]; then
     cargo test -q -p orbiter-view

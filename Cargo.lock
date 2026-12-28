@@ -2644,6 +2644,7 @@ name = "figures"
 version = "0.1.0"
 dependencies = [
  "orbiter-core",
+ "orbiter-golden",
 ]
 
 [[package]]
@@ -5550,6 +5551,7 @@ name = "volume-1"
 version = "0.1.0"
 dependencies = [
  "orbiter-core",
+ "orbiter-golden",
 ]
 
 [[package]]

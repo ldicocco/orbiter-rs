@@ -1,8 +1,8 @@
 # Appendix G · From Orbiter to Rust
 
 For readers who know the original's source code, and for those who want to read it next to this
-book. `PORTING.md` in the root of the repository has the current table of ported files, made
-from the headers of the Rust modules.
+book. `PORTING.md` in the root of the repository has the current table of ported files, made from
+the headers of the Rust modules.
 
 ## Classes and where their parts went
 
@@ -14,12 +14,18 @@ from the headers of the Rust modules.
 | `date2mjd`, `mjddate`, `DateStr`, `UTC_CT_diff` | `Date` and the functions in `orbiter_core::dates` | 1, 3 |
 | `StateVectors` | `State` and `NextState`, components | 1, 17 |
 | `TimeData` | `orbiter_core::time::SimClock`, resource `Clock` | 1, 3 |
-| `Elements` | `Elements` and `Conic` | 1, 7 |
-| `RigidBody` (integrators) | tables and functions in `orbiter-core` | 1, 8 and 9 |
-| `CELBODY2`, `VSOPOBJ` and other modules | trait `Ephemeris` | 1, 11 |
-| `CelestialBody`, `Planet` | entities with components | 1, 16 |
-| `PlanetarySystem` | the ECS world, schedule `SimStep` | 1, 17 |
-| `Config`, `State` | crate for Orbiter's files | 1, 10 and 19 |
+| `Elements` | `Elements`, the six numbers, and `Orbit`, with everything that follows from them | 1, 6 and 7 |
+| `RigidBody` (integrators) | `enum Method` in `orbiter_core::integrators` | 1, 8 and 9 |
+| `GetItemString`, `GetItemReal` and the rest of `Config.cpp` | `Config` and `Item` in `orbiter_core::config`, `Installation` in `files` | 1, 10 |
+| `CELBODY`, `CELBODY2` | trait `Ephemeris` | 1, 11 |
+| `VSOPOBJ`; the modules `Moon`, `Galsat`, `Satsat` | `Vsop87`; `Elp82`, `E15`, `Tass17` | 1, 11 and 12 |
+| `CelestialBody::Update`, `RelTrueAndBaryState` | `Almanac::states_at` | 1, 12 |
+| `CelestialBody::UpdatePrecession`, `UpdateRotation` | `Spin::attitude_at` | 1, 13 |
+| `GFieldData`, `ScanGFieldSources`, `Gacc_intermediate` | `Source` and `sources::acceleration`; no list | 1, 14 |
+| `PinesGravProp`, `SingleGacc_perturbation` | `Harmonics` | 1, 15 |
+| `CelestialBody`, `Planet` | `CelestialBody` in `orbiter_core::system`; in the world, entities with components | 1, 10 and 16 |
+| `PlanetarySystem` | `System` in `orbiter_core::system`; the ECS world, schedule `SimStep` | 1, 10 and 17 |
+| `State`, `VESSELSTATUS2` | `Scenario` and `Whereabouts`, for now without the rest of the file | 1, 10 and 19 |
 | `Camera` | resource `Eye`, `enum TrackMode` | 1, 22 |
 | `VesselBase`, `Vessel` | many components and systems | 2, 3 |
 | `SuperVessel` | an entity of its own with relations | 2, 15 |
@@ -38,7 +44,6 @@ from the headers of the Rust modules.
 | `a.unit()`, `a.unify()` | `a.normalize()`, `a = a.normalize()` |
 | `mul(R, a)`, `tmul(R, a)` | `r * a`, `r.transpose() * a` |
 | `R.premul(A)`, `R.postmul(A)` | `r = a * r`, `r = r * a` |
-
 | `R.Set(rot)` with three angles | `frames::attitude(angles)` |
 | `Quaternion(qvx, qvy, qvz, qs)` | `DQuat::from_xyzw(-qvx, -qvy, -qvz, qs)` |
 
@@ -63,9 +68,8 @@ there.
 
 ## Names
 
-Names of physical quantities follow the book: `position`, `velocity`, `mass`. If the original's
-name helps to find something, the documentation of the Rust item says it, as in "C++:
-`SimT1`".
+Names of physical quantities follow the book: `position`, `velocity`, `mass`. If the original's name
+helps to find something, the documentation of the Rust item says it, as in "C++: `SimT1`".
 
 ## Numbers
 

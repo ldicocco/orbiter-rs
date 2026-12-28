@@ -1,0 +1,28 @@
+Exercise 1: the launch window for the ISS
+  a ball         3.9 minutes earlier every day
+  with the bulge 23.6 minutes earlier every day
+
+Exercise 2: orbits that follow the Sun
+  Earth: 97.0°
+  Mars: 92.9°
+
+Exercise 3: the period of Ariel
+  measured bulge      39 s shorter
+  bulge of the file  138 s shorter
+
+Exercise 4: the energy, over the ground and over a ball
+  energy of the ball      2e-3
+  with the bulge          less than 1e-11
+  direction of h          7e-2
+  its part along the axis less than 1e-11
+
+Exercise 5: what it costs to stay over a place
+   -150°: 1.7 m/s per year
+   -105°: 0.0 m/s per year
+    -60°: 1.5 m/s per year
+    -15°: 0.2 m/s per year
+     20°: 1.6 m/s per year
+     75°: 0.0 m/s per year
+    118°: 2.1 m/s per year
+    165°: 0.2 m/s per year
+  the most at 117°

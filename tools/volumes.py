@@ -31,7 +31,7 @@ TARGET = ROOT / "target" / "debug"
 
 # The only place where the title is defined. The PDFs, their file names and the table in
 # README.md take it from here.
-SERIES_TITLE = "Slow Down to Catch Up"
+SERIES_TITLE = "Falling Around the World"
 SERIES_SUBTITLE = "Space Flight, Simulated Step by Step in Rust and Bevy"
 MANUAL_TITLE = "Orbiter-rs User Manual"
 AUTHOR = "Luciano Di Cocco"
