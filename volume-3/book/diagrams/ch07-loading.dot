@@ -1,0 +1,21 @@
+digraph loading {
+  rankdir=LR; nodesep=0.3; ranksep=0.4;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.14,0.08"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  wanted [label="tile wanted"];
+  memory [label="in memory?"];
+  queue [label="queue\nnearest first"];
+  folder [label="folder\nsingle files"];
+  archive [label="archive\nSurf.tree"];
+  upload [label="unpack, upload"];
+  draw [label="draw it", fillcolor="#f0fdf4", color="#15803d"];
+  parent [label="draw a quarter\nof the parent", fillcolor="#fff7ed", color="#c2410c"];
+  wanted -> memory;
+  memory -> draw [label="yes"];
+  memory -> parent [label="no"];
+  memory -> queue [label="no"];
+  queue -> folder -> archive [label=""];
+  folder -> upload;
+  archive -> upload;
+  upload -> memory [style=dashed, constraint=false];
+}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="218" viewBox="0 0 440 218" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="6.00" y="7.00" width="40.00" height="26.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="26.00" y="23.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">F1</text>
+<text x="53.00" y="23.17" text-anchor="start" font-size="9.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">cockpit or outside view</text>
+<rect x="6.00" y="47.00" width="40.00" height="26.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="26.00" y="63.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Ctrl</text>
+<rect x="50.00" y="47.00" width="40.00" height="26.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="70.00" y="63.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">P</text>
+<text x="97.00" y="63.17" text-anchor="start" font-size="9.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">pause and continue</text>
+<rect x="6.00" y="87.00" width="40.00" height="26.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="26.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">T</text>
+<text x="53.00" y="103.17" text-anchor="start" font-size="9.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">time ten times faster</text>
+<rect x="6.00" y="127.00" width="40.00" height="26.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="26.00" y="143.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">R</text>
+<text x="53.00" y="143.17" text-anchor="start" font-size="9.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">time ten times slower</text>
+<rect x="6.00" y="167.00" width="40.00" height="26.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="26.00" y="183.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">F4</text>
+<text x="53.00" y="183.17" text-anchor="start" font-size="9.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">menu always or on demand</text>
+<rect x="220.00" y="7.00" width="40.00" height="26.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="240.00" y="23.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Num +</text>
+<text x="267.00" y="23.17" text-anchor="start" font-size="9.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">main engines, while pressed</text>
+<rect x="220.00" y="47.00" width="40.00" height="26.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="240.00" y="63.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Num 5</text>
+<text x="267.00" y="63.17" text-anchor="start" font-size="9.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">stop turning</text>
+<rect x="220.00" y="87.00" width="40.00" height="26.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="240.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">[</text>
+<text x="267.00" y="103.17" text-anchor="start" font-size="9.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">nose into the flight direction</text>
+<rect x="220.00" y="127.00" width="40.00" height="26.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="240.00" y="143.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">H</text>
+<text x="267.00" y="143.17" text-anchor="start" font-size="9.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">change the head-up display</text>
+<rect x="220.00" y="167.00" width="40.00" height="26.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="240.00" y="183.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Ctrl</text>
+<rect x="264.00" y="167.00" width="40.00" height="26.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="284.00" y="183.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">S</text>
+<text x="311.00" y="183.17" text-anchor="start" font-size="9.6" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">save this moment</text>
+</svg>

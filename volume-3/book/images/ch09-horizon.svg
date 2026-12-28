@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="471" height="209" viewBox="0 0 471 209" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="26.06,244.50 29.03,236.15 32.34,227.92 36.00,219.85 39.99,211.93 44.30,204.18 48.93,196.62 53.88,189.26 59.13,182.12 64.67,175.20 70.49,168.51 76.59,162.07 82.95,155.90 89.56,149.99 96.41,144.36 103.49,139.03 110.79,133.99 118.29,129.26 125.98,124.85 133.85,120.76 141.88,117.01 150.06,113.59 158.37,110.51 166.81,107.79 175.35,105.42 183.99,103.40 192.70,101.75 201.47,100.46 210.29,99.54 219.14,98.98 228.00,98.80 236.86,98.98 245.71,99.54 254.53,100.46 263.30,101.75 272.01,103.40 280.65,105.42 289.19,107.79 297.63,110.51 305.94,113.59 314.12,117.01 322.15,120.76 330.02,124.85 337.71,129.26 345.21,133.99 352.51,139.03 359.59,144.36 366.44,149.99 373.05,155.90 379.41,162.07 385.51,168.51 391.33,175.20 396.87,182.12 402.12,189.26 407.07,196.62 411.70,204.18 416.01,211.93 420.00,219.85 423.66,227.92 426.97,236.15 429.94,244.50 486.40,235.60 -30.40,235.60" fill="#60a5fa" fill-opacity="0.35" stroke="#60a5fa" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="276.76,104.46 305.61,85.89 316.94,118.28" fill="#a8a29e" fill-opacity="1"/>
+<polyline points="60.12,120.19 343.24,80.63" fill="none" stroke="#c2410c" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="64.08,124.70 83.73,147.10" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="87.68,151.62 83.95,141.59 78.23,146.60" fill="#1d4ed8"/>
+<polygon points="60.12,120.19 63.86,130.21 69.57,125.20" fill="#1d4ed8"/>
+<text x="82.17" y="133.27" text-anchor="middle" font-size="14" fill="#1d4ed8" xml:space="preserve">ℎ</text>
+<circle cx="60.12" cy="120.19" r="3.20" fill="#1d4ed8"/>
+<circle cx="198.55" cy="100.85" r="3.20" fill="#c2410c"/>
+<text x="52.52" y="113.41" text-anchor="middle" font-size="14" fill="#1d4ed8" xml:space="preserve">eye</text>
+<text x="225.15" y="137.39" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">horizon, √(2𝑅ℎ) away</text>
+<text x="305.61" y="73.79" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">still in sight</text>
+<polyline points="303.66,91.56 299.14,104.69" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="297.19,110.36 304.04,102.14 296.85,99.67" fill="#334155"/>
+<polygon points="305.61,85.89 298.76,94.11 305.95,96.58" fill="#334155"/>
+<text x="309.40" y="102.75" text-anchor="start" font-size="14" fill="#334155" xml:space="preserve">𝐻</text>
+</svg>

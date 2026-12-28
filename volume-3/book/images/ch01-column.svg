@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="262" viewBox="0 0 440 262" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="20.00,254.00 420.00,254.00 420.00,238.00 20.00,238.00" fill="#a8a29e" fill-opacity="1"/>
+<polyline points="70.00,238.00 170.00,238.00" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,234.20 170.00,234.20" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,230.20 170.00,230.20" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,225.97 170.00,225.97" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,221.49 170.00,221.49" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,216.71 170.00,216.71" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,211.61 170.00,211.61" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,206.12 170.00,206.12" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,200.20 170.00,200.20" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,193.76 170.00,193.76" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,186.71 170.00,186.71" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,178.91 170.00,178.91" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,170.19 170.00,170.19" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,160.31 170.00,160.31" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,148.91 170.00,148.91" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,135.41 170.00,135.41" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,118.90 170.00,118.90" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,97.61 170.00,97.61" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,67.61 170.00,67.61" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.00,16.32 170.00,16.32" fill="none" stroke="#60a5fa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="70.00,238.00 170.00,238.00 170.00,16.00 70.00,16.00" fill="#60a5fa" fill-opacity="0.12" stroke="#60a5fa" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="70.00,154.00 170.00,154.00 170.00,130.00 70.00,130.00" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="120.00,200.00 120.00,160.00" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="120.00,154.00 116.20,164.00 123.80,164.00" fill="#15803d"/>
+<polyline points="120.00,84.00 120.00,124.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="120.00,130.00 123.80,120.00 116.20,120.00" fill="#c2410c"/>
+<text x="200.00" y="184.62" text-anchor="start" font-size="14" fill="#15803d" xml:space="preserve">from below: 𝑝(ℎ) 𝐴</text>
+<text x="200.00" y="108.62" text-anchor="start" font-size="14" fill="#c2410c" xml:space="preserve">from above: 𝑝(ℎ + dℎ) 𝐴</text>
+<text x="200.00" y="146.62" text-anchor="start" font-size="14" fill="#1d4ed8" xml:space="preserve">weight of the slice: ϱ 𝑔 𝐴 dℎ</text>
+<polyline points="48.00,148.00 48.00,136.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="48.00,130.00 44.20,140.00 51.80,140.00" fill="#334155"/>
+<polygon points="48.00,154.00 51.80,144.00 44.20,144.00" fill="#334155"/>
+<text x="38.00" y="146.62" text-anchor="end" font-size="14" fill="#334155" xml:space="preserve">dℎ</text>
+<text x="200.00" y="39.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">All slices between thin lines weigh the same.</text>
+</svg>

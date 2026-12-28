@@ -1,0 +1,155 @@
+# Appendix D · The Keyboard
+
+These are the actions that a port needs, with the default keys of the original, from
+`Src/Orbiter/Keymap.cpp`. The table for pilots, with all explanations, is in the User Manual,
+Appendix A. `Num` means a key of the numeric pad.
+
+## How it works
+
+The original separates *logical* keys, which are actions like `RCSPitchUp`, from the physical
+ones. There are 105 logical keys and 95 physical ones, and the file `keymap.cfg` connects them,
+one line for each action:
+
+```text
+RCSPitchUp = NUMPAD2
+LPRCSPitchUp = NUMPAD2 CTRL
+HUDTarget = R CTRL ALT
+```
+
+- The modifiers are `SHIFT`, `CTRL` and `ALT`, and with a letter in front only the left or the
+  right key: `LSHIFT`, `RCTRL`.
+- The keys are *places*, not letters. On a German keyboard the action on `Z` is on the key with
+  the Y. Bevy's `KeyCode` works the same way. On the screen the port should show the letter that is
+  printed on the key.
+- Some actions work as long as the key is held, others once when it is pressed. In the original
+  they are asked in different functions of `Orbiter.cpp` (`KbdInputImmediate_…` and
+  `KbdInputBuffered_…`). In the port the kind is part of the action.
+- The same key may have several actions, if only one of them can be meant at a time: the
+  arrows move the panel, the camera on the ground, or nothing.
+- MFD keys are not in the file. They are the left or right Shift key and a letter (Appendix C).
+- A module gets every key before or after the simulator, depending on the function. The keys for
+  landing gear, doors and so on belong to the ships.
+
+## Engines
+
+![The numeric pad in its two modes. The key with the slash changes between them.](../images/appd-pad.svg)
+
+| Action | Key | Kind |
+|---|---|---|
+| main engine more, less | `Ctrl`+`Num +`, `Ctrl`+`Num −` | held |
+| main engine full while held | `Num +` | held |
+| retro engine full while held | `Num −` | held |
+| main and retro off | `Num ∗` | held |
+| hover engine more, less | `Num 0`, `Num .` | held |
+| thruster mode: turn or move | `Num /` | pressed |
+| thrusters off and on | `Ctrl`+`Num /` | pressed |
+
+| Pad key | Turning | Moving |
+|---|---|---|
+| `Num 2`, `Num 8` | nose up, nose down | up, down |
+| `Num 1`, `Num 3` | nose left, nose right | left, right |
+| `Num 4`, `Num 6` | bank left, bank right | (none), forward |
+| `Num 9` | | back |
+
+With `Ctrl` the same keys push with a tenth of the force. The engine lever moves by 20 percent of
+its way per second of simulated time.
+
+## Autopilots and ship
+
+| Action | Key |
+|---|---|
+| stop the rotation | `Num 5` |
+| prograde, retrograde | `[`, `]` |
+| normal, antinormal | `;`, `'` |
+| level with the horizon | `L` |
+| hold the altitude | `A` |
+| undock | `Ctrl`+`D` |
+| elevator trim up, down | `Delete`, `Insert` |
+| wheel brakes left, right | `,` and `.` (held) |
+
+Pressing the key of an active autopilot switches it off.
+
+## Instruments, time and view
+
+| Action | Key |
+|---|---|
+| HUD on and off, next mode, color | `Ctrl`+`H`, `H`, `Alt`+`H` |
+| HUD reference, target | `Ctrl`+`R`, `Ctrl`+`Alt`+`R` |
+| time faster, slower | `T`, `R` |
+| pause | `Ctrl`+`P` |
+| field of view wider, narrower | `X`, `Z` (held), in steps with `Ctrl` |
+| inside, outside | `F1` |
+| next kind of outside camera | `F2` |
+| next kind of cockpit | `F8` |
+| look around in the cockpit | `Alt`+arrows, back with `Home` |
+| lean left, right, forward, back to normal | `Ctrl`+`Alt`+arrows |
+| move the panel, change to the next | arrows, `Ctrl`+arrows |
+| outside camera around the target | `Ctrl`+arrows |
+| outside camera nearer, farther | `Page Down`, `Page Up` |
+| camera on the ground: tilt | arrows |
+| planetarium, labels on the ground | `F9`, `Alt`+`F9` |
+
+## Program
+
+| Action | Key |
+|---|---|
+| choose a ship, previous ship | `F3`, `Ctrl`+`F3` |
+| main menu, options | `F4`, `F6` |
+| help, camera, time, ship commands | `Alt`+`F1`, `Ctrl`+`F1`, `Ctrl`+`F2`, `Ctrl`+`F4` |
+| visual helpers, recorder | `Ctrl`+`F9`, `Ctrl`+`F5` |
+| object information, map | `Ctrl`+`I`, `Ctrl`+`M` |
+| record or play | `Ctrl`+`C` |
+| save now, quit | `Ctrl`+`S`, `Ctrl`+`Q` |
+| picture of the screen | `Ctrl`+`Print` |
+
+## What has to change
+
+The defaults are from 2000 and for a big keyboard under Windows. Three things do not fit any
+more:
+
+- **macOS** takes `Ctrl` with the arrows to switch between desktops, uses the F keys for brightness
+  and sound, and has `Cmd` where Windows has `Ctrl`. The port keeps `Ctrl` for flying and accepts `Cmd`
+  for the program (`Cmd`+`S`, `Cmd`+`Q`). `Ctrl`+arrows gets a second key.
+- **Two actions on one key.** `Ctrl`+`C` starts the recorder, and in the original a vessel also
+  uses it to ask for the clearance to land. In the port the recorder is started from its dialog, `Ctrl`+`F5`.
+- **No numeric pad.** Most portable computers have none, and the pad is where the ship is flown.
+
+## The compact layout
+
+Laptops of the 1990s had a pad hidden under the right hand, and its keys lie nearly like the real
+ones. The plan uses the same place. It is active while the left thumb holds the **space bar**. A
+short tap on the space bar locks it, and another one releases it.
+
+![The plan for keyboards without a numeric pad. While the space bar is held, the colored keys are the pad.](../images/appd-compact.svg)
+
+| Pad | Compact | Pad | Compact |
+|---|---|---|---|
+| `Num 7` `8` `9` | `7` `8` `9` | `Num +` | `;` |
+| `Num 4` `5` `6` | `U` `I` `O` | `Num −` | `P` |
+| `Num 1` `2` `3` | `J` `K` `L` | `Num ∗` | `0` |
+| `Num 0` | `M` | `Num /` | `/` |
+| `Num .` | `.` | | |
+
+`Ctrl` has the same meaning as with the pad.
+
+A layout without a switch would be one key less to hold, but it does not work. The block has
+the keys of the autopilots, and the Delta-glider uses `U`, `O` and `K` for its doors. Other ships use
+others, and we do not know which. The original gives the space bar a meaning only together with `Ctrl`.
+
+The layout is a plan. It is right when a stranger can dock with it, and that will be tested in
+Chapter 5. Not every keyboard reports four keys at once, for example, and a lock may be needed more
+often than we think.
+
+## In the port
+
+```rust
+/// What a pilot can want. Keys, buttons, a joystick and autopilots all end here.
+enum Action {
+    Hold(Lever),     // as long as the key is down
+    Press(Command),  // once
+}
+```
+
+A keymap is a list of pairs of a key with modifiers and an action. It can be read from the
+original's `keymap.cfg`, so pilots can bring their own. The simulator checks it at the start and
+reports two actions on one key that could be meant at the same time.

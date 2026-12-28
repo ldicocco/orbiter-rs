@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="172" viewBox="0 0 440 172" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="10.00,60.00 217.77,60.00 217.77,22.00 10.00,22.00" fill="#c2410c" fill-opacity="0.55" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="113.89" y="39.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">booster propellant</text>
+<text x="113.89" y="53.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">1003 t</text>
+<polygon points="217.77,60.00 254.05,60.00 254.05,22.00 217.77,22.00" fill="#334155" fill-opacity="0.6" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="254.05,60.00 404.95,60.00 404.95,22.00 254.05,22.00" fill="#1d4ed8" fill-opacity="0.5" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="329.50" y="39.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">tank propellant</text>
+<text x="329.50" y="53.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">729 t</text>
+<polygon points="404.95,60.00 411.15,60.00 411.15,22.00 404.95,22.00" fill="#fbbf24" fill-opacity="0.7" stroke="#fbbf24" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="411.15,60.00 430.00,60.00 430.00,22.00 411.15,22.00" fill="#15803d" fill-opacity="0.6" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="235.91,60.00 235.91,76.00" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="235.91" y="87.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">empty boosters: 175 t</text>
+<polyline points="408.05,60.00 408.05,98.00" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="400.05" y="109.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">empty tank: 30 t</text>
+<polyline points="420.58,60.00 420.58,120.00" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="430.00" y="131.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">orbiter with its own propellant: 91 t</text>
+<polyline points="16.00,12.00 424.00,12.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="430.00,12.00 420.00,8.20 420.00,15.80" fill="#334155"/>
+<polygon points="10.00,12.00 20.00,15.80 20.00,8.20" fill="#334155"/>
+<text x="220.00" y="160.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">2028 tonnes on the launch pad</text>
+</svg>

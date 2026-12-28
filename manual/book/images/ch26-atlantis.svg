@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="262" viewBox="0 0 560 262" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="223.64,18.91 234.30,34.90 239.22,55.40 239.22,211.20 204.78,211.20 204.78,55.40 209.70,34.90 220.36,18.91" fill="#c2410c" fill-opacity="0.35" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="223.64,18.91 234.30,34.90 239.22,55.40 239.22,211.20 204.78,211.20 204.78,55.40 209.70,34.90 220.36,18.91 223.64,18.91" fill="none" stroke="#334155" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="222.82,57.45 229.59,75.90 229.59,231.70 233.07,244.00 210.93,244.00 214.42,231.70 214.42,75.90 221.18,57.45" fill="#cbd5e1" fill-opacity="0.35" stroke="#cbd5e1" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="222.82,57.45 229.59,75.90 229.59,231.70 233.07,244.00 210.93,244.00 214.42,231.70 214.42,75.90 221.18,57.45 222.82,57.45" fill="none" stroke="#334155" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="240.86,227.60 240.86,96.40 248.24,84.10 256.44,98.04 264.64,108.70 265.46,194.80 293.34,216.94 294.16,231.70 267.10,225.14 264.64,234.16" fill="#1d4ed8" fill-opacity="0.35" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="240.86,227.60 240.86,96.40 248.24,84.10 256.44,98.04 264.64,108.70 265.46,194.80 293.34,216.94 294.16,231.70 267.10,225.14 264.64,234.16 240.86,227.60" fill="none" stroke="#334155" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="211.34,80.00 158.00,66.00" fill="none" stroke="#f59e0b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="211.34" cy="80.00" r="2.00" fill="#f59e0b"/>
+<text x="154.00" y="69.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">external tank, 729 t</text>
+<polyline points="217.90,170.20 158.00,166.00" fill="none" stroke="#f59e0b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="217.90" cy="170.20" r="2.00" fill="#f59e0b"/>
+<text x="154.00" y="169.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">two boosters, 502 t each</text>
+<polyline points="256.44,153.80 282.00,138.00" fill="none" stroke="#f59e0b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="256.44" cy="153.80" r="2.00" fill="#f59e0b"/>
+<text x="286.00" y="141.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">orbiter, 78 t</text>
+<polygon points="440.00,33.56 448.64,41.12 454.04,58.40 454.58,101.60 458.36,128.60 469.70,161.00 504.26,198.80 504.26,210.68 457.28,219.32 456.20,234.44 440.00,234.44 440.00,234.44 423.80,234.44 422.72,219.32 375.74,210.68 375.74,198.80 410.30,161.00 421.64,128.60 425.42,101.60 425.96,58.40 431.36,41.12 440.00,33.56" fill="#1d4ed8" fill-opacity="0.35" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="440.00,33.56 448.64,41.12 454.04,58.40 454.58,101.60 458.36,128.60 469.70,161.00 504.26,198.80 504.26,210.68 457.28,219.32 456.20,234.44 440.00,234.44 440.00,234.44 423.80,234.44 422.72,219.32 375.74,210.68 375.74,198.80 410.30,161.00 421.64,128.60 425.42,101.60 425.96,58.40 431.36,41.12 440.00,33.56 440.00,33.56" fill="none" stroke="#334155" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="427.58,177.20 452.42,177.20 452.42,78.38 427.58,78.38" fill="#cbd5e1" fill-opacity="0.35" stroke="#cbd5e1" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="427.58,177.20 452.42,177.20 452.42,78.38 427.58,78.38 427.58,177.20" fill="none" stroke="#334155" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="436.22,233.36 425.42,233.36 425.42,196.64 436.22,196.64" fill="#c2410c" fill-opacity="0.35" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="436.22,233.36 425.42,233.36 425.42,196.64 436.22,196.64 436.22,233.36" fill="none" stroke="#334155" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="443.78,233.36 454.58,233.36 454.58,196.64 443.78,196.64" fill="#c2410c" fill-opacity="0.35" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="443.78,233.36 454.58,233.36 454.58,196.64 443.78,196.64 443.78,233.36" fill="none" stroke="#334155" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="445.40,87.56 474.00,62.00" fill="none" stroke="#f59e0b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="445.40" cy="87.56" r="2.00" fill="#f59e0b"/>
+<text x="478.00" y="65.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">payload bay</text>
+<polyline points="440.00,80.00 404.00,48.00" fill="none" stroke="#f59e0b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="440.00" cy="80.00" r="2.00" fill="#f59e0b"/>
+<text x="400.00" y="51.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">dock</text>
+<polyline points="449.72,209.60 486.00,248.00" fill="none" stroke="#f59e0b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="449.72" cy="209.60" r="2.00" fill="#f59e0b"/>
+<text x="490.00" y="251.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">OMS engines</text>
+</svg>

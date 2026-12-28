@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="153" viewBox="0 0 576 153" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<circle cx="108.23" cy="72.00" r="51.23" fill="#f59e0b"/>
+<text x="108.23" y="138.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Mercury</text>
+<text x="108.23" y="150.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">1.38°</text>
+<circle cx="222.89" cy="72.00" r="27.42" fill="#f59e0b"/>
+<text x="222.89" y="138.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Venus</text>
+<text x="222.89" y="150.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">0.74°</text>
+<circle cx="306.14" cy="72.00" r="19.83" fill="#f59e0b"/>
+<text x="306.14" y="138.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Earth</text>
+<text x="306.14" y="150.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">0.53°</text>
+<circle cx="376.15" cy="72.00" r="13.02" fill="#f59e0b"/>
+<text x="376.15" y="138.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Mars</text>
+<text x="376.15" y="150.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">0.35°</text>
+<circle cx="436.96" cy="72.00" r="3.81" fill="#f59e0b"/>
+<text x="436.96" y="138.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Jupiter</text>
+<text x="436.96" y="150.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">0.10°</text>
+<circle cx="496.04" cy="72.00" r="2.08" fill="#f59e0b"/>
+<text x="496.04" y="138.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Saturn</text>
+<text x="496.04" y="150.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">0.06°</text>
+<circle cx="553.70" cy="72.00" r="0.66" fill="#f59e0b"/>
+<text x="553.70" y="138.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Neptune</text>
+<text x="553.70" y="150.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">0.02°</text>
+</svg>

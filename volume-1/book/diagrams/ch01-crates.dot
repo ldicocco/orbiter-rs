@@ -1,0 +1,16 @@
+digraph crates {
+  rankdir=LR; nodesep=0.35; ranksep=0.55;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  core [label="orbiter-core\nformulas in f64"];
+  sim [label="orbiter-sim\nbodies as entities"];
+  view [label="orbiter-view\nthe picture"];
+  app [label="orbiter-app\nwindow, keys, dialogs"];
+  golden [label="orbiter-golden\nresults of the C++ code", fillcolor="#f0fdf4", color="#15803d"];
+  bevy [label="Bevy", fillcolor="#fff7ed", color="#c2410c"];
+  core -> sim -> view -> app;
+  golden -> core [style=dashed, label="tests"];
+  golden -> sim [style=dashed];
+  bevy -> sim [label="ECS only"];
+  bevy -> view [label="renderer"];
+}

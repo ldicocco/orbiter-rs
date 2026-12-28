@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="475" height="389" viewBox="0 0 475 389" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="190.80,3.60 207.00,46.80 219.60,118.80 230.40,172.80 345.60,291.60 349.20,309.60 234.00,309.60 226.80,342.00 190.80,342.00 190.80,342.00 154.80,342.00 147.60,309.60 32.40,309.60 36.00,291.60 151.20,172.80 162.00,118.80 174.60,46.80 190.80,3.60" fill="#cbd5e1" fill-opacity="0.6" stroke="#cbd5e1" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="90.00,327.60 36.00,327.60 36.00,311.40 90.00,311.40" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="145.80,327.60 93.60,327.60 93.60,311.40 145.80,311.40" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="147.60,270.00 133.20,270.00 133.20,234.00 147.60,234.00" fill="#334155" fill-opacity="0.5" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="291.60,327.60 345.60,327.60 345.60,311.40 291.60,311.40" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="235.80,327.60 288.00,327.60 288.00,311.40 235.80,311.40" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="234.00,270.00 248.40,270.00 248.40,234.00 234.00,234.00" fill="#334155" fill-opacity="0.5" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="187.56,351.00 194.04,351.00 192.96,273.60 188.64,273.60" fill="#15803d" fill-opacity="0.8" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="190.80,378.00 190.80,3.60" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="7.20,190.80 374.40,190.80" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="190.80" cy="190.80" r="3.20" fill="#334155"/>
+<polyline points="351.00,320.40 367.20,340.20" fill="none" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="370.80" y="344.82" text-anchor="start" font-size="14" fill="#c2410c" xml:space="preserve">ailerons: roll</text>
+<polyline points="280.80,329.40 295.20,363.60" fill="none" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="298.80" y="368.22" text-anchor="start" font-size="14" fill="#1d4ed8" xml:space="preserve">elevator: pitch</text>
+<polyline points="194.40,351.00 212.40,378.00" fill="none" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="216.00" y="382.62" text-anchor="start" font-size="14" fill="#15803d" xml:space="preserve">rudder: yaw</text>
+<polyline points="250.20,244.80 356.40,234.00" fill="none" stroke="#334155" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="360.00" y="238.62" text-anchor="start" font-size="14" fill="#334155" xml:space="preserve">airbrakes</text>
+<text x="198.00" y="181.02" text-anchor="start" font-size="14" fill="#334155" xml:space="preserve">center of mass</text>
+<text x="352.80" y="181.99" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">pitch axis</text>
+<text x="198.00" y="16.39" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">  roll axis</text>
+</svg>

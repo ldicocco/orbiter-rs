@@ -1,0 +1,22 @@
+Cape Canaveral, in kilometers:
+from                                        x       y           z    distance
+Sun      0°, ecliptic north, 90°  -26551463.7  3539.4 144638313.9 147055166.8
+Earth    0° E, north pole, 90° E        908.7  3048.2     -5520.2      6371.0
+horizon  east, up, north                326.8  -415.1       291.5       603.3
+ship     right, up, forward              25.0  -415.1       437.1       603.3
+eye      right, up, ahead                25.0   -37.0       601.7       603.3
+
+The Sun is overhead at longitude +1.2°, latitude -23.0°.
+
+To the eye and back, a place moves by up to
+  5e-9 m within the frame of the Earth
+  3e-5 m by way of the Sun
+
+From Cape Canaveral, the shortest way
+  to Kourou     is   3926 km long and begins toward 126°
+  to Baikonur   is  10969 km long and begins toward  24°
+  to Vandenberg is   3819 km long and begins toward 290°
+
+The Earth's angular momentum points
+  to y = -1 if it is r × v
+  to y = +1 if it is v × r

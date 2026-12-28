@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="64.00,254.00 64.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="64.00" y="269.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−1</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="223.33,254.00 223.33,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="223.33" y="269.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">1</text>
+<polyline points="382.67,254.00 382.67,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="382.67" y="269.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10</text>
+<polyline points="542.00,254.00 542.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="542.00" y="269.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">2</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,254.00 542.00,254.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="257.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−2</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,214.67 542.00,214.67" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="218.46" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−1</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,175.33 542.00,175.33" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="179.12" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">1</text>
+<polyline points="64.00,136.00 542.00,136.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="139.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10</text>
+<polyline points="64.00,96.67 542.00,96.67" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="100.47" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">2</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,57.33 542.00,57.33" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="61.12" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">3</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,18.00 542.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="21.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">4</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,254.00 542.00,254.00 542.00,18.00 64.00,18.00 64.00,254.00" fill="none" stroke="#334155" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303.00" y="290.12" text-anchor="middle" font-size="12.5" fill="#334155" xml:space="preserve">acceleration, m/s²</text>
+<text x="14.00" y="140.12" text-anchor="middle" font-size="12.5" fill="#334155" transform="rotate(-90.00 14.00 136.00)" xml:space="preserve">loss, m/s</text>
+<polyline points="64.00,43.27 71.97,43.54 79.93,43.96 87.90,44.58 95.87,44.92 103.83,45.23 111.80,45.89 119.77,46.76 127.73,47.49 135.70,47.93 143.67,48.23 151.63,48.66 159.60,49.43 167.57,50.61 175.53,52.18 183.50,54.09 191.47,56.26 199.43,58.65 207.40,61.22 215.37,63.94 223.33,66.80 231.30,69.77 239.27,72.86 247.23,76.06 255.20,79.35 263.17,82.73 271.13,86.18 279.10,89.71 287.07,93.31 295.03,96.96 303.00,100.66 310.97,104.40 318.93,108.18 326.90,111.98 334.87,115.81 342.83,119.66 350.80,123.53 358.77,127.41 366.73,131.30 374.70,135.20 382.67,139.11 390.63,143.02 398.60,146.94 406.57,150.86 414.53,154.78 422.50,158.70 430.47,162.63 438.43,166.56 446.40,170.49 454.37,174.41 462.33,178.34 470.30,182.27 478.27,186.20 486.23,190.14 494.20,194.08 502.17,198.01 510.13,201.95 518.10,205.90 526.07,209.84 534.03,213.79 542.00,217.74" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="289.45" y="75.95" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">to the Moon: 3084 m/s</text>
+<circle cx="187.99" cy="55.28" r="3.20" fill="#c2410c"/>
+<text x="195.99" y="52.08" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">Atlantis</text>
+<circle cx="401.35" cy="148.29" r="3.20" fill="#c2410c"/>
+<text x="409.35" y="145.08" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">Delta-glider</text>
+<polyline points="64.00,178.59 71.97,182.17 79.93,185.81 87.90,189.52 95.87,193.27 103.83,197.06 111.80,200.88 119.77,204.72 127.73,208.59 135.70,212.46 143.67,216.35 151.63,220.25 159.60,224.16 167.57,228.08 175.53,231.99 183.50,235.91 191.47,239.86 199.43,243.88 207.40,247.70 215.37,251.65" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="96.52" y="180.92" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">to 1000 km: 161 m/s</text>
+</svg>

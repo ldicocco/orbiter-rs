@@ -1,0 +1,17 @@
+digraph components {
+    rankdir=LR; nodesep=0.26; ranksep=0.55;
+    node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#334155", fontname="Helvetica", fontsize=11];
+    edge [color="#334155", fontname="Helvetica", fontsize=10];
+    ship [label="ship\nVessel, Position, Velocity,\nAttitude, Spin, MassProperties", fillcolor="#dbeafe"];
+    tank [label="tank\nmass, capacity"];
+    engine [label="thruster\nplace, direction, thrust, level"];
+    group [label="thruster group\nmain, hover, nose up, ..."];
+    port [label="docking port\nplace, direction, up"];
+    hook [label="attachment\nplace, direction, up"];
+    radio [label="radio\nfrequency"];
+    module [label="module\nwhat only this ship does", fillcolor="#ffedd5"];
+    ship -> tank; ship -> engine; ship -> group; ship -> port; ship -> hook; ship -> radio;
+    ship -> module [style=dashed];
+    engine -> tank [label="               drinks from", style=dashed, constraint=false];
+    group -> engine [label="                   moves together", style=dashed, constraint=false];
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="206" viewBox="0 0 460 206" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="262.00,98.00 272.00,98.00 272.00,18.00 262.00,18.00" fill="#a8a29e" fill-opacity="1"/>
+<polygon points="98.60,58.00 85.60,53.84 72.60,51.76 54.40,36.16 48.16,36.16 49.20,58.00 48.16,79.84 54.40,79.84 72.60,64.24 85.60,62.16" fill="#1d4ed8" fill-opacity="1"/>
+<text x="70.00" y="93.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">step 1</text>
+<polygon points="224.60,58.00 211.60,53.84 198.60,51.76 180.40,36.16 174.16,36.16 175.20,58.00 174.16,79.84 180.40,79.84 198.60,64.24 211.60,62.16" fill="#1d4ed8" fill-opacity="1"/>
+<text x="196.00" y="93.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">step 2</text>
+<polygon points="350.60,58.00 337.60,53.84 324.60,51.76 306.40,36.16 300.16,36.16 301.20,58.00 300.16,79.84 306.40,79.84 324.60,64.24 337.60,62.16" fill="#1d4ed8" fill-opacity="1"/>
+<text x="322.00" y="93.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">step 3</text>
+<text x="362.00" y="62.62" text-anchor="start" font-size="14" fill="#c2410c" xml:space="preserve">nothing was hit</text>
+<polygon points="262.00,198.00 272.00,198.00 272.00,118.00 262.00,118.00" fill="#a8a29e" fill-opacity="1"/>
+<polygon points="172.00,181.00 352.00,181.00 352.00,135.00 172.00,135.00" fill="#c2410c" fill-opacity="0.2" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="224.60,158.00 211.60,153.84 198.60,151.76 180.40,136.16 174.16,136.16 175.20,158.00 174.16,179.84 180.40,179.84 198.60,164.24 211.60,162.16" fill="#1d4ed8" fill-opacity="1"/>
+<polygon points="261.60,158.00 248.60,153.84 235.60,151.76 217.40,136.16 211.16,136.16 212.20,158.00 211.16,179.84 217.40,179.84 235.60,164.24 248.60,162.16" fill="#c2410c" fill-opacity="1"/>
+<polygon points="350.60,158.00 337.60,153.84 324.60,151.76 306.40,136.16 300.16,136.16 301.20,158.00 300.16,179.84 306.40,179.84 324.60,164.24 337.60,162.16" fill="#cbd5e1" fill-opacity="1"/>
+<text x="362.00" y="162.62" text-anchor="start" font-size="14" fill="#c2410c" xml:space="preserve">swept path</text>
+</svg>

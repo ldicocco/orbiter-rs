@@ -1,0 +1,20 @@
+[package]
+name = "orbiter-view"
+description = "Draws the simulated world with Bevy"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bevy = { workspace = true, features = ["3d", "ui", "png"] }
+orbiter-core.workspace = true
+orbiter-sim.workspace = true
+
+[dev-dependencies]
+orbiter-golden.workspace = true
+
+[lints]
+workspace = true

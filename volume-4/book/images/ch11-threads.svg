@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="210" viewBox="0 0 440 210" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="220.00" y="14.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">The original: one thread for each script</text>
+<text x="74.00" y="43.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">simulation</text>
+<polyline points="84.00,40.00 432.00,40.00" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="74.00" y="79.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">script</text>
+<polyline points="84.00,76.00 432.00,76.00" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="220.00" y="118.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">The port: coroutines on one thread</text>
+<text x="74.00" y="151.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">simulation</text>
+<polyline points="84.00,148.00 432.00,148.00" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="84.00,49.00 150.00,49.00 150.00,31.00 84.00,31.00" fill="#1d4ed8" fill-opacity="0.6" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="156.00,85.00 182.00,85.00 182.00,67.00 156.00,67.00" fill="#c2410c" fill-opacity="0.6" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="151.00,40.00 154.82,59.12" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="156.00,65.00 157.77,54.45 150.31,55.94" fill="#334155"/>
+<polyline points="182.00,76.00 193.16,55.28" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="196.00,50.00 187.91,57.00 194.60,60.61" fill="#334155"/>
+<polygon points="84.00,157.00 150.00,157.00 150.00,139.00 84.00,139.00" fill="#1d4ed8" fill-opacity="0.6" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="151.00,157.00 177.00,157.00 177.00,139.00 151.00,139.00" fill="#c2410c" fill-opacity="0.6" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="84.00,168.00 84.00,128.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="84.00,94.00 84.00,22.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="142.00" y="181.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">frame 1</text>
+<polygon points="200.00,49.00 266.00,49.00 266.00,31.00 200.00,31.00" fill="#1d4ed8" fill-opacity="0.6" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="272.00,85.00 298.00,85.00 298.00,67.00 272.00,67.00" fill="#c2410c" fill-opacity="0.6" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="267.00,40.00 270.82,59.12" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="272.00,65.00 273.77,54.45 266.31,55.94" fill="#334155"/>
+<polyline points="298.00,76.00 309.16,55.28" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="312.00,50.00 303.91,57.00 310.60,60.61" fill="#334155"/>
+<polygon points="200.00,157.00 266.00,157.00 266.00,139.00 200.00,139.00" fill="#1d4ed8" fill-opacity="0.6" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="267.00,157.00 293.00,157.00 293.00,139.00 267.00,139.00" fill="#c2410c" fill-opacity="0.6" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="200.00,168.00 200.00,128.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="200.00,94.00 200.00,22.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="258.00" y="181.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">frame 2</text>
+<polygon points="316.00,49.00 382.00,49.00 382.00,31.00 316.00,31.00" fill="#1d4ed8" fill-opacity="0.6" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="388.00,85.00 414.00,85.00 414.00,67.00 388.00,67.00" fill="#c2410c" fill-opacity="0.6" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="383.00,40.00 386.82,59.12" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="388.00,65.00 389.77,54.45 382.31,55.94" fill="#334155"/>
+<polyline points="414.00,76.00 425.16,55.28" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="428.00,50.00 419.91,57.00 426.60,60.61" fill="#334155"/>
+<polygon points="316.00,157.00 382.00,157.00 382.00,139.00 316.00,139.00" fill="#1d4ed8" fill-opacity="0.6" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="383.00,157.00 409.00,157.00 409.00,139.00 383.00,139.00" fill="#c2410c" fill-opacity="0.6" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="316.00,168.00 316.00,128.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="316.00,94.00 316.00,22.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="374.00" y="181.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">frame 3</text>
+<text x="84.00" y="202.97" text-anchor="start" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#c2410c" xml:space="preserve">proc.skip()</text>
+<text x="152.00" y="203.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">gives the control back until the next frame</text>
+</svg>

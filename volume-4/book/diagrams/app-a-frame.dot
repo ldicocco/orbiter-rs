@@ -1,0 +1,11 @@
+digraph app_a_frame {
+  rankdir=TB; nodesep=0.3; ranksep=0.3; 
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  subgraph cluster_a { label="Orbiter"; fontname="Helvetica"; fontsize=12; color="#cbd5e1"; style=rounded;
+  a1 [label="clbkPreStep\nmodules, then ships", fillcolor="#fff7ed", color="#c2410c"]; a2 [label="planets, forces,\nintegration", fillcolor="#f8fafc", color="#475569"]; a3 [label="clbkPostStep\nships, then modules", fillcolor="#fff7ed", color="#c2410c"]; a4 [label="drawing\nclbkDrawHUD, clbkRenderHUD,\npanel redraws", fillcolor="#f8fafc", color="#475569"];
+  a1 -> a2 -> a3 -> a4; }
+  subgraph cluster_b { label="The port"; fontname="Helvetica"; fontsize=12; color="#cbd5e1"; style=rounded;
+  b1 [label="your system,\nbefore Forces", fillcolor="#f0fdf4", color="#15803d"]; b2 [label="SimStep\nCelestials, Forces,\nComposites, Vessels"]; b3 [label="your system,\nafter Publish", fillcolor="#f0fdf4", color="#15803d"]; b4 [label="Update\npanels, HUD, sound"];
+  b1 -> b2 -> b3 -> b4; }
+}

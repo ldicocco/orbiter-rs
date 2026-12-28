@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="282" viewBox="0 0 456 282" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="30.00,91.50 99.00,97.50 108.00,49.50 54.00,31.50" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="126.00,76.50 195.00,55.50 147.00,16.50" fill="#15803d" fill-opacity="0.16" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="57.00" y="75.12" text-anchor="middle" font-size="14" fill="#1d4ed8" xml:space="preserve">𝐴</text>
+<text x="162.00" y="54.12" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">𝐵</text>
+<polygon points="340.80,83.70 373.20,94.50 414.60,81.90 429.00,45.90 400.20,22.50 358.80,18.90 346.20,54.90" fill="#7e22ce" fill-opacity="0.16" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="252.00,67.50 432.00,67.50" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="330.00,121.50 330.00,1.50" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="330.00,67.50 337.47,68.90" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="343.37,70.01 334.24,64.43 332.84,71.90" fill="#c2410c"/>
+<circle cx="330.00" cy="67.50" r="3.20" fill="#334155"/>
+<text x="401.70" y="55.75" text-anchor="middle" font-size="14" fill="#7e22ce" xml:space="preserve">𝐵 − 𝐴</text>
+<text x="228.00" y="137.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">apart: the origin is outside</text>
+<polygon points="30.00,226.50 99.00,232.50 108.00,184.50 54.00,166.50" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="73.50,219.00 142.50,198.00 94.50,159.00" fill="#15803d" fill-opacity="0.16" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="57.00" y="210.12" text-anchor="middle" font-size="14" fill="#1d4ed8" xml:space="preserve">𝐴</text>
+<text x="109.50" y="196.62" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">𝐵</text>
+<polygon points="309.30,223.20 341.70,234.00 383.10,221.40 397.50,185.40 368.70,162.00 327.30,158.40 314.70,194.40" fill="#7e22ce" fill-opacity="0.16" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="252.00,202.50 432.00,202.50" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="330.00,256.50 330.00,136.50" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="330.00,202.50 319.65,200.56" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="313.75,199.45 322.88,205.03 324.28,197.56" fill="#c2410c"/>
+<circle cx="330.00" cy="202.50" r="3.20" fill="#334155"/>
+<text x="359.70" y="196.75" text-anchor="middle" font-size="14" fill="#7e22ce" xml:space="preserve">𝐵 − 𝐴</text>
+<text x="228.00" y="272.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">overlapping: the origin is inside</text>
+</svg>

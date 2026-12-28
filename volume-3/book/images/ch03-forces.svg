@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="456.00,204.00 406.00,204.00" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="400.00,204.00 410.00,207.80 410.00,200.20" fill="#60a5fa"/>
+<polyline points="456.00,178.00 406.00,178.00" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="400.00,178.00 410.00,181.80 410.00,174.20" fill="#60a5fa"/>
+<polyline points="456.00,148.00 406.00,148.00" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="400.00,148.00 410.00,151.80 410.00,144.20" fill="#60a5fa"/>
+<polyline points="456.00,118.00 406.00,118.00" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="400.00,118.00 410.00,121.80 410.00,114.20" fill="#60a5fa"/>
+<polyline points="456.00,92.00 406.00,92.00" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="400.00,92.00 410.00,95.80 410.00,88.20" fill="#60a5fa"/>
+<text x="456.00" y="73.80" text-anchor="end" font-size="11.5" fill="#60a5fa" xml:space="preserve">air</text>
+<polygon points="326.96,130.33 284.91,123.29 246.97,125.74 194.60,140.55 156.68,114.97 143.49,118.26 162.43,152.08 165.30,177.64 287.78,148.86" fill="#cbd5e1" fill-opacity="1"/>
+<polyline points="235.00,148.00 385.00,148.00" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="235.00,148.00 380.54,111.71" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="355.00,148.00 355.00,147.39 354.99,146.78 354.99,146.17 354.98,145.56 354.96,144.95 354.94,144.34 354.92,143.72 354.90,143.11 354.87,142.50 354.84,141.89 354.81,141.28 354.78,140.67 354.74,140.06 354.70,139.46 354.65,138.85 354.60,138.24 354.55,137.63 354.50,137.02 354.44,136.41 354.38,135.80 354.31,135.20 354.25,134.59 354.18,133.98 354.11,133.38 354.03,132.77 353.95,132.16 353.87,131.56 353.78,130.95 353.69,130.35 353.60,129.75 353.51,129.14 353.41,128.54 353.31,127.94 353.21,127.33 353.10,126.73 352.99,126.13 352.88,125.53 352.76,124.93 352.64,124.33 352.52,123.73 352.40,123.14 352.27,122.54 352.14,121.94 352.00,121.35 351.87,120.75 351.73,120.16 351.58,119.56 351.44,118.97" fill="none" stroke="#334155" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="367.01" y="136.41" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">α</text>
+<polyline points="235.00,148.00 235.00,42.00" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="235.00,36.00 231.20,46.00 238.80,46.00" fill="#1d4ed8"/>
+<text x="245.00" y="44.62" text-anchor="start" font-size="14" fill="#1d4ed8" xml:space="preserve">lift 𝐿 = 𝑐<tspan dy="3.08" font-size="10.08">𝐿</tspan><tspan dy="-3.08">&#8203;</tspan> 𝑞<tspan dy="3.08" font-size="10.08">∞</tspan><tspan dy="-3.08">&#8203;</tspan> 𝑆</text>
+<polyline points="235.00,148.00 123.00,148.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="117.00,148.00 127.00,151.80 127.00,144.20" fill="#c2410c"/>
+<text x="61.00" y="152.62" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">drag 𝐷 = 𝑐<tspan dy="3.08" font-size="10.08">𝐷</tspan><tspan dy="-3.08">&#8203;</tspan> 𝑞<tspan dy="3.08" font-size="10.08">∞</tspan><tspan dy="-3.08">&#8203;</tspan> 𝑆</text>
+<polyline points="235.00,148.00 235.00,234.00" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="235.00,240.00 238.80,230.00 231.20,230.00" fill="#15803d"/>
+<text x="245.00" y="238.62" text-anchor="start" font-size="14" fill="#15803d" xml:space="preserve">weight 𝑚𝑔</text>
+<circle cx="235.00" cy="148.00" r="3.20" fill="#334155"/>
+<text x="388.31" y="109.58" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">nose</text>
+</svg>

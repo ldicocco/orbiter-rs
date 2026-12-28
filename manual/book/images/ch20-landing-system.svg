@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="344" viewBox="0 0 440 344" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="392.00,88.00 67.01,145.30 67.01,30.70" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="392.00,88.00 47.00,88.00" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="392.00,93.00 432.00,93.00 432.00,83.00 392.00,83.00" fill="#334155" fill-opacity="1"/>
+<polygon points="159.11,70.56 151.61,68.16 144.11,66.96 133.61,57.96 130.01,57.96 130.61,70.56 130.01,83.16 133.61,83.16 144.11,74.16 151.61,72.96" fill="#1d4ed8" fill-opacity="1"/>
+<text x="110.00" y="16.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">from above</text>
+<polygon points="392.00,320.00 64.52,228.57 53.40,289.18" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="392.00,320.00 41.85,255.74" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="10.00,320.00 432.00,320.00" fill="none" stroke="#334155" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="162.35,266.79 156.59,263.72 150.98,262.23 142.66,261.82 138.41,256.26 136.34,256.10 137.44,261.92 136.61,265.77 155.76,267.56" fill="#1d4ed8" fill-opacity="1"/>
+<text x="110.00" y="188.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">from the side</text>
+<text x="214.00" y="41.80" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">left of the course: needle on the right</text>
+<text x="60.00" y="161.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">10° to the side: needle at its stop</text>
+<text x="394.00" y="111.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">runway</text>
+<text x="200.00" y="235.79" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">above the glide slope: bar low</text>
+<text x="76.00" y="211.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">6° and more: bar at the lower stop</text>
+<text x="76.00" y="337.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">2° and less: bar at the upper stop</text>
+<text x="38.85" y="257.54" text-anchor="end" font-size="11.5" fill="#1d4ed8" xml:space="preserve">4°</text>
+</svg>

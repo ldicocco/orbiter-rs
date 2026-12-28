@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="605" height="302" viewBox="0 0 605 302" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="134.40,172.20 237.60,172.20" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="243.60,172.20 233.60,168.40 233.60,176.00" fill="#15803d"/>
+<text x="255.60" y="176.82" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">𝑥</text>
+<polyline points="134.40,172.20 134.40,69.00" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="134.40,63.00 130.60,73.00 138.20,73.00" fill="#15803d"/>
+<text x="134.40" y="55.62" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">𝑦</text>
+<polyline points="134.40,172.20 86.56,220.04" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="82.32,224.28 92.08,219.90 86.70,214.52" fill="#15803d"/>
+<text x="73.83" y="237.39" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">𝑧</text>
+<polyline points="470.40,172.20 573.60,172.20" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="579.60,172.20 569.60,168.40 569.60,176.00" fill="#c2410c"/>
+<text x="591.60" y="176.82" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">𝑥</text>
+<polyline points="470.40,172.20 470.40,69.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="470.40,63.00 466.60,73.00 474.20,73.00" fill="#c2410c"/>
+<text x="470.40" y="55.62" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">𝑦</text>
+<polyline points="470.40,172.20 518.24,124.36" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="522.48,120.12 512.72,124.50 518.10,129.88" fill="#c2410c"/>
+<text x="530.97" y="116.25" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">𝑧</text>
+<polyline points="169.43,167.98 169.30,167.01 169.14,166.04 168.95,165.08 168.74,164.13 168.51,163.18 168.24,162.24 167.95,161.30 167.64,160.37 167.30,159.46 166.93,158.55 166.54,157.65 166.13,156.77 165.69,155.90 165.22,155.03 164.73,154.19 164.22,153.35 163.69,152.53 163.13,151.73 162.55,150.94 161.95,150.17 161.33,149.41 160.69,148.67 160.03,147.95 159.35,147.25 158.65,146.57 157.93,145.91 157.19,145.27 156.43,144.65 155.66,144.05 154.87,143.47 154.07,142.91 153.25,142.38 152.41,141.87 151.57,141.38 150.70,140.91 149.83,140.47 148.95,140.06 148.05,139.67 147.14,139.30 146.23,138.96 145.30,138.65 144.36,138.36 143.42,138.09 142.47,137.86 141.52,137.65 140.56,137.46 139.59,137.30 138.62,137.17" fill="none" stroke="#15803d" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="138.62,137.17 147.47,143.18 149.23,135.79" fill="#15803d"/>
+<circle cx="134.40" cy="172.20" r="3.20" fill="#15803d"/>
+<polyline points="505.43,167.98 505.30,167.01 505.14,166.04 504.95,165.08 504.74,164.13 504.51,163.18 504.24,162.24 503.95,161.30 503.64,160.37 503.30,159.46 502.93,158.55 502.54,157.65 502.13,156.77 501.69,155.90 501.22,155.03 500.73,154.19 500.22,153.35 499.69,152.53 499.13,151.73 498.55,150.94 497.95,150.17 497.33,149.41 496.69,148.67 496.03,147.95 495.35,147.25 494.65,146.57 493.93,145.91 493.19,145.27 492.43,144.65 491.66,144.05 490.87,143.47 490.07,142.91 489.25,142.38 488.41,141.87 487.57,141.38 486.70,140.91 485.83,140.47 484.95,140.06 484.05,139.67 483.14,139.30 482.23,138.96 481.30,138.65 480.36,138.36 479.42,138.09 478.47,137.86 477.52,137.65 476.56,137.46 475.59,137.30 474.62,137.17" fill="none" stroke="#c2410c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="474.62,137.17 483.47,143.18 485.23,135.79" fill="#c2410c"/>
+<circle cx="470.40" cy="172.20" r="3.20" fill="#c2410c"/>
+<text x="142.80" y="25.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">right-handed</text>
+<text x="478.80" y="25.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">left-handed</text>
+<text x="142.80" y="264.19" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">𝑧 comes out of the page</text>
+<text x="478.80" y="264.19" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">𝑧 goes into the page</text>
+<text x="142.80" y="285.19" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Bevy, textbooks</text>
+<text x="478.80" y="285.19" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Orbiter, Direct3D</text>
+</svg>

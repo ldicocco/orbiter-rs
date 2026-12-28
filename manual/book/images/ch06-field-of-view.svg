@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="366" viewBox="0 0 440 366" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="28.00,124.00 140.00,12.00 140.00,236.00" fill="#c2410c" fill-opacity="0.12" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="156.00" y="20.62" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">90°</text>
+<polygon points="28.00,124.00 140.00,71.77 140.00,176.23" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="156.00" y="80.39" text-anchor="middle" font-size="14" fill="#1d4ed8" xml:space="preserve">50°</text>
+<polygon points="28.00,124.00 140.00,104.25 140.00,143.75" fill="#15803d" fill-opacity="0.12" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="156.00" y="112.87" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">20°</text>
+<polygon points="157.60,124.96 150.24,121.76 143.20,120.48 132.96,120.80 127.20,114.40 124.64,114.40 126.56,121.44 125.92,126.24 149.60,126.56" fill="#334155" fill-opacity="1"/>
+<polygon points="14.00,119.00 28.00,119.00 28.00,129.00 14.00,129.00" fill="#334155" fill-opacity="1"/>
+<polygon points="28.00,122.00 34.00,119.00 34.00,129.00 28.00,126.00" fill="#334155" fill-opacity="1"/>
+<text x="194.00" y="73.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">The field of view is the angle between the</text>
+<text x="194.00" y="87.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">upper and the lower edge of the picture.</text>
+<text x="194.00" y="115.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">A small angle works like a telescope:</text>
+<text x="194.00" y="129.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">the ship is as far away as before, but it</text>
+<text x="194.00" y="143.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">fills the picture.</text>
+<rect x="8.00" y="254.00" width="132.00" height="88.00" rx="4" fill="#0b1220" stroke="#c2410c" stroke-width="1.2"/>
+<polygon points="80.91,298.38 78.02,297.12 75.26,296.62 71.23,296.74 68.97,294.23 67.97,294.23 68.72,296.99 68.47,298.88 77.77,299.01" fill="#cbd5e1" fill-opacity="1"/>
+<text x="74.00" y="358.62" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">90°</text>
+<rect x="154.00" y="254.00" width="132.00" height="88.00" rx="4" fill="#0b1220" stroke="#1d4ed8" stroke-width="1.2"/>
+<polygon points="234.83,298.81 228.63,296.11 222.70,295.03 214.07,295.30 209.22,289.91 207.06,289.91 208.68,295.84 208.14,299.89 228.09,300.16" fill="#cbd5e1" fill-opacity="1"/>
+<text x="220.00" y="358.62" text-anchor="middle" font-size="14" fill="#1d4ed8" xml:space="preserve">50°</text>
+<rect x="300.00" y="254.00" width="132.00" height="88.00" rx="4" fill="#0b1220" stroke="#15803d" stroke-width="1.2"/>
+<polygon points="405.21,300.14 388.81,293.01 373.13,290.16 350.31,290.87 337.48,276.61 331.78,276.61 336.06,292.30 334.63,302.99 387.39,303.70" fill="#cbd5e1" fill-opacity="1"/>
+<text x="366.00" y="358.62" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">20°</text>
+</svg>

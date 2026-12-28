@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="508" height="346" viewBox="0 0 508 346" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="13.50" y="253.80" width="102.60" height="48.60" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2"/>
+<polygon points="13.50,302.40 116.10,302.40 116.10,253.80 13.50,253.80" fill="#7e22ce" fill-opacity="0.12" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="64.80" y="270.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">0</text>
+<text x="64.80" y="291.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">hover +</text>
+<rect x="13.50" y="199.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<polygon points="13.50,248.40 62.10,248.40 62.10,199.80 13.50,199.80" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="37.80" y="216.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">1</text>
+<text x="37.80" y="237.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">nose left</text>
+<rect x="67.50" y="199.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<polygon points="67.50,248.40 116.10,248.40 116.10,199.80 67.50,199.80" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="91.80" y="216.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">2</text>
+<text x="91.80" y="237.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">nose up</text>
+<rect x="121.50" y="199.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<polygon points="121.50,248.40 170.10,248.40 170.10,199.80 121.50,199.80" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="145.80" y="216.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">3</text>
+<text x="145.80" y="237.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">nose right</text>
+<rect x="13.50" y="145.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<polygon points="13.50,194.40 62.10,194.40 62.10,145.80 13.50,145.80" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="37.80" y="162.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">4</text>
+<text x="37.80" y="183.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">bank left</text>
+<rect x="67.50" y="145.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.2"/>
+<polygon points="67.50,194.40 116.10,194.40 116.10,145.80 67.50,145.80" fill="#c2410c" fill-opacity="0.12" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="91.80" y="162.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">5</text>
+<text x="91.80" y="183.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">stop turn</text>
+<rect x="121.50" y="145.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<polygon points="121.50,194.40 170.10,194.40 170.10,145.80 121.50,145.80" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="145.80" y="162.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">6</text>
+<text x="145.80" y="183.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">bank right</text>
+<rect x="13.50" y="91.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="37.80" y="119.73" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#a8a29e" xml:space="preserve">7</text>
+<rect x="67.50" y="91.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<polygon points="67.50,140.40 116.10,140.40 116.10,91.80 67.50,91.80" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="91.80" y="108.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">8</text>
+<text x="91.80" y="129.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">nose down</text>
+<rect x="121.50" y="91.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="145.80" y="119.73" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#a8a29e" xml:space="preserve">9</text>
+<rect x="121.50" y="253.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2"/>
+<polygon points="121.50,302.40 170.10,302.40 170.10,253.80 121.50,253.80" fill="#7e22ce" fill-opacity="0.12" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="145.80" y="270.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">.</text>
+<text x="145.80" y="291.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">hover −</text>
+<rect x="67.50" y="37.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2"/>
+<polygon points="67.50,86.40 116.10,86.40 116.10,37.80 67.50,37.80" fill="#7e22ce" fill-opacity="0.12" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="91.80" y="54.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">/</text>
+<text x="91.80" y="75.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">turn, move</text>
+<rect x="121.50" y="37.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2"/>
+<polygon points="121.50,86.40 170.10,86.40 170.10,37.80 121.50,37.80" fill="#7e22ce" fill-opacity="0.12" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="145.80" y="54.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">∗</text>
+<text x="145.80" y="75.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">engines off</text>
+<rect x="175.50" y="37.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2"/>
+<polygon points="175.50,86.40 224.10,86.40 224.10,37.80 175.50,37.80" fill="#7e22ce" fill-opacity="0.12" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="199.80" y="54.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">−</text>
+<text x="199.80" y="75.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">retro</text>
+<rect x="175.50" y="91.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2"/>
+<polygon points="175.50,140.40 224.10,140.40 224.10,91.80 175.50,91.80" fill="#7e22ce" fill-opacity="0.12" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="199.80" y="108.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">+</text>
+<text x="199.80" y="129.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">main</text>
+<text x="118.80" y="23.02" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">turning</text>
+<rect x="283.50" y="253.80" width="102.60" height="48.60" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2"/>
+<polygon points="283.50,302.40 386.10,302.40 386.10,253.80 283.50,253.80" fill="#7e22ce" fill-opacity="0.12" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="334.80" y="270.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">0</text>
+<text x="334.80" y="291.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">hover +</text>
+<rect x="283.50" y="199.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<polygon points="283.50,248.40 332.10,248.40 332.10,199.80 283.50,199.80" fill="#15803d" fill-opacity="0.12" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="307.80" y="216.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">1</text>
+<text x="307.80" y="237.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">left</text>
+<rect x="337.50" y="199.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<polygon points="337.50,248.40 386.10,248.40 386.10,199.80 337.50,199.80" fill="#15803d" fill-opacity="0.12" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="361.80" y="216.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">2</text>
+<text x="361.80" y="237.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">up</text>
+<rect x="391.50" y="199.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<polygon points="391.50,248.40 440.10,248.40 440.10,199.80 391.50,199.80" fill="#15803d" fill-opacity="0.12" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="415.80" y="216.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">3</text>
+<text x="415.80" y="237.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">right</text>
+<rect x="283.50" y="145.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="307.80" y="173.73" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#a8a29e" xml:space="preserve">4</text>
+<rect x="337.50" y="145.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.2"/>
+<polygon points="337.50,194.40 386.10,194.40 386.10,145.80 337.50,145.80" fill="#c2410c" fill-opacity="0.12" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="361.80" y="162.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">5</text>
+<text x="361.80" y="183.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">stop turn</text>
+<rect x="391.50" y="145.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<polygon points="391.50,194.40 440.10,194.40 440.10,145.80 391.50,145.80" fill="#15803d" fill-opacity="0.12" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="415.80" y="162.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">6</text>
+<text x="415.80" y="183.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">forward</text>
+<rect x="283.50" y="91.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="307.80" y="119.73" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#a8a29e" xml:space="preserve">7</text>
+<rect x="337.50" y="91.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<polygon points="337.50,140.40 386.10,140.40 386.10,91.80 337.50,91.80" fill="#15803d" fill-opacity="0.12" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="361.80" y="108.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">8</text>
+<text x="361.80" y="129.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">down</text>
+<rect x="391.50" y="91.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<polygon points="391.50,140.40 440.10,140.40 440.10,91.80 391.50,91.80" fill="#15803d" fill-opacity="0.12" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="415.80" y="108.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">9</text>
+<text x="415.80" y="129.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">back</text>
+<rect x="391.50" y="253.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2"/>
+<polygon points="391.50,302.40 440.10,302.40 440.10,253.80 391.50,253.80" fill="#7e22ce" fill-opacity="0.12" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="415.80" y="270.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">.</text>
+<text x="415.80" y="291.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">hover −</text>
+<rect x="337.50" y="37.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2"/>
+<polygon points="337.50,86.40 386.10,86.40 386.10,37.80 337.50,37.80" fill="#7e22ce" fill-opacity="0.12" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="361.80" y="54.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">/</text>
+<text x="361.80" y="75.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">turn, move</text>
+<rect x="391.50" y="37.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2"/>
+<polygon points="391.50,86.40 440.10,86.40 440.10,37.80 391.50,37.80" fill="#7e22ce" fill-opacity="0.12" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="415.80" y="54.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">∗</text>
+<text x="415.80" y="75.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">engines off</text>
+<rect x="445.50" y="37.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2"/>
+<polygon points="445.50,86.40 494.10,86.40 494.10,37.80 445.50,37.80" fill="#7e22ce" fill-opacity="0.12" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="469.80" y="54.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">−</text>
+<text x="469.80" y="75.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">retro</text>
+<rect x="445.50" y="91.80" width="48.60" height="48.60" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="1.2"/>
+<polygon points="445.50,140.40 494.10,140.40 494.10,91.80 445.50,91.80" fill="#7e22ce" fill-opacity="0.12" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="469.80" y="108.93" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">+</text>
+<text x="469.80" y="129.87" text-anchor="middle" font-size="9" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">main</text>
+<text x="388.80" y="23.02" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">moving</text>
+<text x="253.80" y="331.57" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">With Ctrl, the small thrusters work at a tenth, and + and − move the lever.</text>
+</svg>

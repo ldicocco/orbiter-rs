@@ -1,0 +1,60 @@
+# Appendix H · Glossary
+
+The words of this volume. The User Manual, Appendix E explains the words of pilots.
+
+| Term | Meaning |
+|---|---|
+| **anomaly** | an angle that says where on its orbit a body is: true, eccentric or mean (Chapter 6) |
+| **apoapsis** | the highest point of an orbit; *apogee* at the Earth, *aphelion* at the Sun |
+| **argument of periapsis** | the angle from the ascending node to the periapsis, in the plane of the orbit |
+| **ascending node** | the point where an orbit crosses the reference plane toward the north |
+| **astronomical unit (AU)** | about the mean distance of the Earth from the Sun, 149.6 million km |
+| **barycenter** | the common center of mass of several bodies |
+| **component** | a piece of data attached to an entity |
+| **conic** | ellipse, parabola or hyperbola |
+| **coordinate time** | the even time of the planets; here the same as TT |
+| **drift** | the part of a symplectic step that changes only positions |
+| **eccentricity** | how far a conic is from a circle: 0 for a circle, 1 for a parabola |
+| **ecliptic** | the plane of the Earth's orbit, the reference plane of the solar system |
+| **ECS** | entity component system: entities have components, and systems work on them |
+| **element** | one of the six numbers that describe an orbit |
+| **Encke's method** | integrating only the deviation from a known orbit |
+| **ephemeris** | a table or a formula for the positions of a body |
+| **epoch** | the date to which an element or a frame belongs |
+| **equinox, vernal** | the direction from the Earth to the Sun at the beginning of spring; the first axis of the global frame |
+| **escape speed** | the speed that is just enough to leave forever |
+| **flight-path angle** | the angle between the velocity and the horizon |
+| **frame** | an origin and three axes; also one picture of an animation |
+| **golden vector** | input and output of the original, stored for a test |
+| **gravitational parameter** | $\mu = GM$ |
+| **ground track** | the path of the point below a satellite |
+| **inclination** | the angle between an orbit and the reference plane |
+| **inertial frame** | a frame in which Newton's laws hold: it does not turn or accelerate |
+| **integrator** | a method that advances a state by a step |
+| **J2** | the number that describes a planet's bulge at the equator |
+| **J2000** | noon on 1 January 2000, MJD 51544.5 |
+| **kick** | the part of a symplectic step that changes only velocities |
+| **Lagrange point** | a place where a small body can keep up with two large ones |
+| **mean motion** | the average angular speed, $n = 2\pi/T$ |
+| **MJD** | Modified Julian Date, days since midnight on 17 November 1858 |
+| **obliquity** | the tilt of a planet's axis |
+| **order** | how fast the error shrinks with the step: order 4 means 16 times with half the step |
+| **osculating** | touching: the orbit that a body would follow if all disturbances stopped now |
+| **periapsis** | the lowest point of an orbit; *perigee* at the Earth, *perihelion* at the Sun |
+| **perturbation** | any force besides the pull of the central body |
+| **precession** | the slow turn of an axis or of the plane of an orbit |
+| **propagate** | to compute a later state |
+| **resource** | data that exists once in a Bevy world |
+| **schedule** | an ordered set of systems |
+| **semi-latus rectum** | the distance $p$ at a right angle to the periapsis |
+| **semi-major axis** | half of the longest diameter of an ellipse; it determines the period |
+| **sidereal** | relative to the stars |
+| **solar day** | from noon to noon |
+| **sphere of influence** | the region in which a moon or planet is the better center for a description |
+| **state** | position and velocity; for a ship also attitude and angular velocity |
+| **symplectic** | said of integrators that keep areas in phase space, and with them the energy |
+| **system** | a function that Bevy calls with parts of the world |
+| **time warp** | how many times faster than real time the simulation runs |
+| **vessel** | the original's word for a ship |
+| **VSOP87** | a theory of the motion of the planets by Bretagnon and Francou |
+| **zero-velocity curve** | a border that a body with a given energy cannot cross in the restricted three-body problem |

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="262" viewBox="0 0 440 262" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="220.00,136.00 220.00,40.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="220.00" y="28.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">000</text>
+<polyline points="220.00,136.00 268.00,52.86" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="275.50" y="43.66" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">030</text>
+<polyline points="220.00,136.00 303.14,88.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="316.13" y="84.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">060</text>
+<polyline points="220.00,136.00 316.00,136.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="331.00" y="139.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">090</text>
+<polyline points="220.00,136.00 303.14,184.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="316.13" y="195.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">120</text>
+<polyline points="220.00,136.00 268.00,219.14" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="275.50" y="235.92" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">150</text>
+<polyline points="220.00,136.00 220.00,232.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="220.00" y="250.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">180</text>
+<polyline points="220.00,136.00 172.00,219.14" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="164.50" y="235.92" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">210</text>
+<polyline points="220.00,136.00 136.86,184.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="123.87" y="195.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">240</text>
+<polyline points="220.00,136.00 124.00,136.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="109.00" y="139.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">270</text>
+<polyline points="220.00,136.00 136.86,88.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="123.87" y="84.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">300</text>
+<polyline points="220.00,136.00 172.00,52.86" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="164.50" y="43.66" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">330</text>
+<polyline points="220.00,136.00 136.86,184.00" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="152.45,175.00 204.41,145.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="209.61,142.00 199.05,143.71 202.85,150.29" fill="#c2410c"/>
+<circle cx="220.00" cy="136.00" r="3.20" fill="#1d4ed8"/>
+<polygon points="156.96,162.60 153.11,167.58 150.15,172.89 140.52,178.32 139.53,181.02 149.17,184.02 158.47,187.92 159.46,185.21 155.57,174.86 156.72,168.89" fill="#1d4ed8" fill-opacity="1"/>
+<polyline points="152.45,145.00 153.76,145.03 155.06,145.11 156.37,145.26 157.66,145.46 158.94,145.71 160.21,146.02 161.47,146.39 162.71,146.81 163.93,147.28 165.13,147.81 166.30,148.39 167.45,149.02 168.57,149.70 169.66,150.43 170.71,151.20 171.73,152.02 172.72,152.88 173.66,153.79 174.57,154.73 175.43,155.72 176.25,156.74 177.02,157.79 177.75,158.88 178.43,160.00" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="152.45,175.00 152.45,131.00" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="12.00" y="213.79" text-anchor="start" font-size="11.5" fill="#15803d" xml:space="preserve">you are on</text>
+<text x="12.00" y="228.79" text-anchor="start" font-size="11.5" fill="#15803d" xml:space="preserve">radial 240</text>
+<text x="12.00" y="39.80" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">bearing to the</text>
+<text x="12.00" y="54.80" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">beacon: BRG 060</text>
+<text x="230.00" y="153.79" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">beacon</text>
+</svg>

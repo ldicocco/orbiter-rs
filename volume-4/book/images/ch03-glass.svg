@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="441" height="206" viewBox="0 0 441 206" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="26.95,105.35 38.15,96.67 50.75,104.65" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="26.95,105.35 38.15,114.03 50.75,106.05" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="43.05" cy="105.35" r="3.92" fill="#334155"/>
+<polyline points="187.67,142.10 187.67,68.60" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="204.82,136.10 204.82,74.60" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="204.82,68.60 201.02,78.60 208.62,78.60" fill="#1d4ed8"/>
+<polygon points="204.82,142.10 208.62,132.10 201.02,132.10" fill="#1d4ed8"/>
+<text x="212.82" y="109.97" text-anchor="start" font-size="14" fill="#1d4ed8" xml:space="preserve">15 cm</text>
+<polyline points="42.75,169.05 181.67,169.05" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="187.67,169.05 177.67,165.25 177.67,172.85" fill="#334155"/>
+<polygon points="36.75,169.05 46.75,172.85 46.75,165.25" fill="#334155"/>
+<text x="112.21" y="162.67" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">31 cm</text>
+<polyline points="36.75,105.35 323.50,35.53" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="36.75,105.35 323.50,175.18" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="85.75" y="109.14" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">27°</text>
+<polyline points="36.75,105.35 382.15,74.18" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="388.12,73.64 377.82,70.76 378.50,78.32" fill="#c2410c"/>
+<circle cx="187.67" cy="91.73" r="3.20" fill="#c2410c"/>
+<polyline points="36.75,83.30 382.15,52.13" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="388.12,51.59 377.82,48.71 378.50,56.27" fill="#15803d"/>
+<circle cx="187.67" cy="69.68" r="3.20" fill="#15803d"/>
+<text x="330.75" y="33.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">both rays go to the same star</text>
+<text x="187.67" y="56.23" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">glass</text>
+</svg>

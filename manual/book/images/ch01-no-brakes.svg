@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="210" viewBox="0 0 440 210" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8.00" y="16.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">In many films and games</text>
+<text x="8.00" y="106.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">In space, and in this simulator</text>
+<polyline points="22.00,60.00 412.00,60.00" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="22.00" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="29.22" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="50.89" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="87.00" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="113.16" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="121.77" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="124.61" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="125.54" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="125.85" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="125.95" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="125.98" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="125.99" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="126.00" cy="60.00" r="3.20" fill="#1d4ed8"/>
+<polyline points="22.00,154.00 412.00,154.00" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="22.00" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="29.22" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="50.89" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="87.00" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="130.33" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="173.67" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="217.00" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="260.33" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="303.67" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="347.00" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="383.11" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="404.78" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="412.00" cy="154.00" r="3.20" fill="#1d4ed8"/>
+<polygon points="27.25,45.50 27.25,38.50 11.25,42.00" fill="#c2410c" fill-opacity="0.55" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="54.75,42.00 47.25,39.60 39.75,38.40 29.25,29.40 25.65,29.40 26.25,42.00 25.65,54.60 29.25,54.60 39.75,45.60 47.25,44.40" fill="#334155" fill-opacity="1"/>
+<polygon points="142.50,42.00 135.00,39.60 127.50,38.40 117.00,29.40 113.40,29.40 114.00,42.00 113.40,54.60 117.00,54.60 127.50,45.60 135.00,44.40" fill="#334155" fill-opacity="1"/>
+<polygon points="27.25,139.50 27.25,132.50 11.25,136.00" fill="#c2410c" fill-opacity="0.55" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="54.75,136.00 47.25,133.60 39.75,132.40 29.25,123.40 25.65,123.40 26.25,136.00 25.65,148.60 29.25,148.60 39.75,139.60 47.25,138.40" fill="#334155" fill-opacity="1"/>
+<polygon points="233.50,136.00 226.00,133.60 218.50,132.40 208.00,123.40 204.40,123.40 205.00,136.00 204.40,148.60 208.00,148.60 218.50,139.60 226.00,138.40" fill="#334155" fill-opacity="1"/>
+<polygon points="406.75,132.50 406.75,139.50 422.75,136.00" fill="#c2410c" fill-opacity="0.55" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="379.25,136.00 386.75,138.40 394.25,139.60 404.75,148.60 408.35,148.60 407.75,136.00 408.35,123.40 404.75,123.40 394.25,132.40 386.75,133.60" fill="#334155" fill-opacity="1"/>
+<text x="147.66" y="45.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">engine off: the ship stops</text>
+<text x="22.00" y="177.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">30 s of thrust</text>
+<text x="217.00" y="177.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">engine off, still 300 m/s</text>
+<text x="412.00" y="177.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">turned around, 30 s</text>
+<text x="220.00" y="199.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">The dots are ten seconds apart.</text>
+</svg>

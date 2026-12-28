@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="268" viewBox="0 0 440 268" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="150.00" y="16.00" width="140.00" height="236.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="168.00" y="34.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">a scenario file</text>
+<polygon points="156.00,67.00 284.00,67.00 284.00,45.00 156.00,45.00" fill="#1d4ed8" fill-opacity="0.14" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="220.00" y="59.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the date</text>
+<polygon points="156.00,97.00 284.00,97.00 284.00,75.00 156.00,75.00" fill="#c2410c" fill-opacity="0.14" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="220.00" y="89.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">which ship you fly</text>
+<polygon points="156.00,127.00 284.00,127.00 284.00,105.00 156.00,105.00" fill="#15803d" fill-opacity="0.14" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="220.00" y="119.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the camera</text>
+<polygon points="156.00,157.00 284.00,157.00 284.00,135.00 156.00,135.00" fill="#7e22ce" fill-opacity="0.14" stroke="#7e22ce" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="220.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the instruments</text>
+<polygon points="156.00,187.00 284.00,187.00 284.00,165.00 156.00,165.00" fill="#334155" fill-opacity="0.14" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="220.00" y="179.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">every ship:</text>
+<polygon points="156.00,217.00 284.00,217.00 284.00,195.00 156.00,195.00" fill="#334155" fill-opacity="0.14" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="220.00" y="209.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">on a pad, or</text>
+<polygon points="156.00,247.00 284.00,247.00 284.00,225.00 156.00,225.00" fill="#334155" fill-opacity="0.14" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="220.00" y="239.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">in an orbit</text>
+<circle cx="66.00" cy="50.00" r="24.00" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<polyline points="66.00,50.00 74.10,37.38" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="66.00,50.00 83.55,59.59" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="156.00,56.00 92.00,50.00" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="156.00" cy="56.00" r="3.20" fill="#1d4ed8"/>
+<polygon points="411.36,50.43 397.24,51.71 383.96,54.98 360.25,47.42 354.28,49.94 364.11,70.41 371.94,91.72 377.91,89.20 389.01,66.92 400.60,59.67" fill="#c2410c" fill-opacity="1"/>
+<polyline points="284.00,86.00 350.00,72.00" fill="none" stroke="#c2410c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="284.00" cy="86.00" r="3.20" fill="#c2410c"/>
+<polygon points="52.00,111.00 66.00,111.00 66.00,121.00 52.00,121.00" fill="#15803d" fill-opacity="1"/>
+<polygon points="66.00,114.00 72.00,111.00 72.00,121.00 66.00,118.00" fill="#15803d" fill-opacity="1"/>
+<polygon points="72.00,116.00 112.00,98.00 112.00,134.00" fill="#15803d" fill-opacity="0.14" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="156.00,116.00 114.00,116.00" fill="none" stroke="#15803d" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="156.00" cy="116.00" r="3.20" fill="#15803d"/>
+<rect x="360.00" y="116.00" width="48.00" height="48.00" rx="4" fill="#0b1220" stroke="#7e22ce" stroke-width="1.2"/>
+<polyline points="402.00,140.00 401.96,139.22 401.85,138.43 401.65,137.66 401.39,136.89 401.04,136.14 400.63,135.41 400.14,134.69 399.59,134.00 398.97,133.33 398.28,132.69 397.53,132.09 396.73,131.51 395.87,130.98 394.96,130.48 394.00,130.02 393.00,129.61 391.96,129.24 390.89,128.91 389.79,128.64 388.66,128.41 387.51,128.23 386.35,128.10 385.18,128.03 384.00,128.00 382.82,128.03 381.65,128.10 380.49,128.23 379.34,128.41 378.21,128.64 377.11,128.91 376.04,129.24 375.00,129.61 374.00,130.02 373.04,130.48 372.13,130.98 371.27,131.51 370.47,132.09 369.72,132.69 369.03,133.33 368.41,134.00 367.86,134.69 367.37,135.41 366.96,136.14 366.61,136.89 366.35,137.66 366.15,138.43 366.04,139.22 366.00,140.00 366.04,140.78 366.15,141.57 366.35,142.34 366.61,143.11 366.96,143.86 367.37,144.59 367.86,145.31 368.41,146.00 369.03,146.67 369.72,147.31 370.47,147.91 371.27,148.49 372.13,149.02 373.04,149.52 374.00,149.98 375.00,150.39 376.04,150.76 377.11,151.09 378.21,151.36 379.34,151.59 380.49,151.77 381.65,151.90 382.82,151.97 384.00,152.00 385.18,151.97 386.35,151.90 387.51,151.77 388.66,151.59 389.79,151.36 390.89,151.09 391.96,150.76 393.00,150.39 394.00,149.98 394.96,149.52 395.87,149.02 396.73,148.49 397.53,147.91 398.28,147.31 398.97,146.67 399.59,146.00 400.14,145.31 400.63,144.59 401.04,143.86 401.39,143.11 401.65,142.34 401.85,141.57 401.96,140.78 402.00,140.00" fill="none" stroke="#4ade80" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="284.00,146.00 358.00,142.00" fill="none" stroke="#7e22ce" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="284.00" cy="146.00" r="3.20" fill="#7e22ce"/>
+<polygon points="20.00,220.00 112.00,220.00 112.00,210.00 20.00,210.00" fill="#a8a29e" fill-opacity="1"/>
+<polygon points="93.50,203.50 82.00,198.50 71.00,196.50 55.00,197.00 46.00,187.00 42.00,187.00 45.00,198.00 44.00,205.50 81.00,206.00" fill="#334155" fill-opacity="1"/>
+<polyline points="156.00,206.00 116.00,206.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="156.00" cy="206.00" r="3.20" fill="#334155"/>
+<circle cx="384.00" cy="226.00" r="20.00" fill="#60a5fa"/>
+<polygon points="372.71,209.49 371.65,210.27 370.65,211.11 369.70,212.01 368.82,212.98 368.00,214.00 367.25,215.07 366.57,216.19 365.97,217.35 365.44,218.55 364.99,219.78 364.63,221.04 364.34,222.31 364.14,223.61 364.03,224.91 364.00,226.22 364.06,227.53 364.20,228.83 364.43,230.12 364.74,231.39 365.13,232.64 365.61,233.86 366.16,235.04 366.79,236.19 367.49,237.29 368.27,238.35 369.11,239.35 370.01,240.30 370.98,241.18 372.00,242.00 373.07,242.75 374.19,243.43 375.35,244.03 376.55,244.56 377.78,245.01 379.04,245.37 380.31,245.66 381.61,245.86 382.91,245.97 384.22,246.00 385.53,245.94 386.83,245.80 388.12,245.57 389.39,245.26 390.64,244.87 391.86,244.39 393.04,243.84 394.19,243.21 395.29,242.51" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<circle cx="384.00" cy="226.00" r="30.00" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polygon points="354.70,215.10 358.12,212.66 361.03,209.84 368.22,208.22 369.37,206.68 363.80,202.92 358.60,198.64 357.45,200.18 357.95,207.54 356.07,211.13" fill="#334155" fill-opacity="1"/>
+<polyline points="284.00,236.00 352.00,230.00" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="284.00" cy="236.00" r="3.20" fill="#334155"/>
+</svg>

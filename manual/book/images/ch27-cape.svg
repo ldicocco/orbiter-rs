@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="558" height="367" viewBox="0 0 558 367" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="13.60,367.20 13.60,0.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="81.60,367.20 81.60,0.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="149.60,367.20 149.60,0.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="217.60,367.20 217.60,0.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="285.60,367.20 285.60,0.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="353.60,367.20 353.60,0.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="421.60,367.20 421.60,0.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="489.60,367.20 489.60,0.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0.00,312.80 557.60,312.80" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0.00,244.80 557.60,244.80" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0.00,176.80 557.60,176.80" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0.00,108.80 557.60,108.80" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="0.00,40.80 557.60,40.80" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="178.43,93.16 143.68,32.64" fill="none" stroke="#334155" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="178.43,93.16 143.68,32.64" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="4 4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="183.51" y="106.63" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">33</text>
+<text x="138.61" y="28.41" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">15</text>
+<polyline points="347.14,298.25 314.40,272.65" fill="none" stroke="#334155" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="347.14,298.25 314.40,272.65" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="4 4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="355.18" y="309.15" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">31</text>
+<text x="306.37" y="270.99" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">13</text>
+<text x="150.96" y="79.95" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">5,131 m</text>
+<text x="150.96" y="93.56" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">ILS 134.20 at both ends</text>
+<text x="348.16" y="278.52" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">3,055 m, ILS 132.60</text>
+<polygon points="181.56,208.76 191.08,208.76 191.08,199.24 181.56,199.24" fill="#15803d" fill-opacity="1"/>
+<text x="197.20" y="201.67" text-anchor="start" font-size="11.5" fill="#15803d" xml:space="preserve">ten landing pads,</text>
+<text x="197.20" y="213.91" text-anchor="start" font-size="11.5" fill="#15803d" xml:space="preserve">VTOL 128.10 to 132.75</text>
+<circle cx="367.88" cy="336.87" r="3.20" fill="#7e22ce"/>
+<circle cx="367.88" cy="336.87" r="6.12" fill="none" stroke="#7e22ce" stroke-width="1.4"/>
+<text x="378.76" y="340.67" text-anchor="start" font-size="11.5" fill="#7e22ce" xml:space="preserve">VOR KSCX, 112.70</text>
+<circle cx="217.60" cy="108.80" r="3.20" fill="#1d4ed8"/>
+<text x="225.76" y="112.59" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">the position of the base</text>
+<polyline points="80.80,345.44 136.80,345.44" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="142.80,345.44 132.80,341.64 132.80,349.24" fill="#334155"/>
+<polygon points="74.80,345.44 84.80,349.24 84.80,341.64" fill="#334155"/>
+<text x="108.80" y="339.06" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">5 km</text>
+<polyline points="523.60,68.00 523.60,33.20" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="523.60,27.20 519.80,37.20 527.40,37.20" fill="#334155"/>
+<text x="523.60" y="20.12" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">north</text>
+</svg>

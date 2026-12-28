@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="64.00,254.00 64.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="64.00" y="269.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10</text>
+<polyline points="183.50,254.00 183.50,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="183.50" y="269.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">2</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="303.00,254.00 303.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303.00" y="269.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">3</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="422.50,254.00 422.50,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="422.50" y="269.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">4</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="542.00,254.00 542.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="542.00" y="269.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">5</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,254.00 542.00,254.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="257.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−14</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,222.53 542.00,222.53" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="226.32" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−12</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,191.07 542.00,191.07" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="194.86" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−10</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,159.60 542.00,159.60" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="163.39" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−8</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,128.13 542.00,128.13" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="131.92" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−6</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,96.67 542.00,96.67" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="100.47" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−4</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,65.20 542.00,65.20" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="69.00" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">−2</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,33.73 542.00,33.73" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="37.52" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">1</text>
+<polyline points="64.00,254.00 542.00,254.00 542.00,18.00 64.00,18.00 64.00,254.00" fill="none" stroke="#334155" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303.00" y="290.12" text-anchor="middle" font-size="12.5" fill="#334155" xml:space="preserve">steps for one revolution</text>
+<text x="14.00" y="140.12" text-anchor="middle" font-size="12.5" fill="#334155" transform="rotate(-90.00 14.00 136.00)" xml:space="preserve">error of the position (𝑎 = 1)</text>
+<polyline points="88.39,19.89 111.55,21.40 135.95,22.88 159.52,24.32 183.50,25.85 207.24,27.51 231.26,29.42 255.19,31.60 279.10,34.10 303.00,36.86 326.90,39.80 350.80,42.85 374.70,45.94 398.60,49.06 422.50,52.19 446.40,55.33 470.30,58.47 494.20,61.62 518.10,64.76 542.00,67.91" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="311.00" y="32.66" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">Euler, order 1</text>
+<polyline points="88.39,38.06 111.55,65.37 135.95,54.01 159.52,56.73 183.50,61.45 207.24,66.87 231.26,72.71 255.19,78.72 279.10,84.85 303.00,91.03 326.90,97.26 350.80,103.51 374.70,109.78 398.60,116.06 422.50,122.34 446.40,128.63 470.30,134.92 494.20,141.21 518.10,147.50 542.00,153.79" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="311.00" y="86.83" text-anchor="start" font-size="11.5" fill="#15803d" xml:space="preserve">midpoint, order 2</text>
+<polyline points="88.39,47.64 111.55,62.29 135.95,77.50 159.52,91.81 183.50,105.94 207.24,119.54 231.26,132.99 255.19,146.14 279.10,159.10 303.00,171.92 326.90,184.66 350.80,197.35 374.70,210.01 398.60,222.64 422.50,233.49 446.40,236.87 470.30,233.09 494.20,244.06 518.10,231.13 542.00,232.07" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="311.00" y="167.71" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">Runge–Kutta, order 4</text>
+</svg>

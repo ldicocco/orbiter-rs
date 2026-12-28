@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="300" viewBox="0 0 440 300" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="294.00,234.00 293.82,232.43 293.28,230.87 292.39,229.32 291.14,227.79 289.54,226.29 287.61,224.82 285.34,223.39 282.75,222.00 279.84,220.67 276.64,219.39 273.15,218.18 269.40,217.03 265.39,215.96 261.14,214.96 256.67,214.04 252.00,213.22 247.15,212.48 242.15,211.83 237.00,211.27 231.74,210.82 226.39,210.46 220.96,210.21 215.49,210.05 210.00,210.00 204.51,210.05 199.04,210.21 193.61,210.46 188.26,210.82 183.00,211.27 177.85,211.83 172.85,212.48 168.00,213.22 163.33,214.04 158.86,214.96 154.61,215.96 150.60,217.03 146.85,218.18 143.36,219.39 140.16,220.67 137.25,222.00 134.66,223.39 132.39,224.82 130.46,226.29 128.86,227.79 127.61,229.32 126.72,230.87 126.18,232.43 126.00,234.00 126.18,235.57 126.72,237.13 127.61,238.68 128.86,240.21 130.46,241.71 132.39,243.18 134.66,244.61 137.25,246.00 140.16,247.33 143.36,248.61 146.85,249.82 150.60,250.97 154.61,252.04 158.86,253.04 163.33,253.96 168.00,254.78 172.85,255.52 177.85,256.17 183.00,256.73 188.26,257.18 193.61,257.54 199.04,257.79 204.51,257.95 210.00,258.00 215.49,257.95 220.96,257.79 226.39,257.54 231.74,257.18 237.00,256.73 242.15,256.17 247.15,255.52 252.00,254.78 256.67,253.96 261.14,253.04 265.39,252.04 269.40,250.97 273.15,249.82 276.64,248.61 279.84,247.33 282.75,246.00 285.34,244.61 287.61,243.18 289.54,241.71 291.14,240.21 292.39,238.68 293.28,237.13 293.82,235.57 294.00,234.00" fill="#a8a29e" fill-opacity="0.8" stroke="#a8a29e" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="201.00,234.00 219.00,234.00 223.00,116.00 214.00,100.00 198.00,106.00" fill="#334155" fill-opacity="1"/>
+<polyline points="240.00,118.00 288.00,118.00" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="294.00,118.00 284.00,114.20 284.00,121.80" fill="#1d4ed8"/>
+<polyline points="180.00,118.00 132.00,118.00" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="126.00,118.00 136.00,121.80 136.00,114.20" fill="#1d4ed8"/>
+<polyline points="230.00,92.00 261.76,60.24" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="266.00,56.00 256.24,60.38 261.62,65.76" fill="#15803d"/>
+<polyline points="190.00,144.00 158.24,175.76" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="154.00,180.00 163.76,175.62 158.38,170.24" fill="#15803d"/>
+<polyline points="177.66,202.78 178.69,203.51 179.95,204.21 181.44,204.88 183.13,205.52 185.03,206.11 187.12,206.66 189.37,207.15 191.78,207.60 194.33,207.99 196.99,208.31 199.75,208.58 202.58,208.78 205.47,208.92 208.40,208.99 211.33,208.99 214.26,208.93 217.16,208.80 220.00,208.60 222.76,208.34 225.44,208.02 227.99,207.64 230.41,207.20 232.68,206.70 234.78,206.16 236.70,205.57 238.42,204.94 239.92,204.27 241.20,203.57 242.25,202.85 243.06,202.10 243.62,201.34 243.93,200.57 243.99,199.79 243.79,199.01 243.35,198.24 242.65,197.49 241.71,196.75 240.53,196.04 239.13,195.36 237.51,194.71" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="236.51,203.71 236.51,197.71" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="236.51,191.71 232.71,201.71 240.31,201.71" fill="#c2410c"/>
+<circle cx="210.00" cy="102.00" r="5.00" fill="#7e22ce"/>
+<polyline points="210.00,94.00 196.00,38.00" fill="none" stroke="#7e22ce" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="71.00,252.00 81.00,252.00 81.00,192.00 71.00,192.00" fill="#a8a29e" fill-opacity="0.8" stroke="#a8a29e" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="64.00,224.00 88.00,224.00 88.00,216.00 64.00,216.00" fill="#c2410c" fill-opacity="1"/>
+<polyline points="96.00,246.00 96.00,200.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="96.00,194.00 92.20,204.00 99.80,204.00" fill="#c2410c"/>
+<text x="300.00" y="117.80" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">left and right: roll</text>
+<text x="300.00" y="131.79" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">(with button 2: yaw)</text>
+<text x="276.00" y="41.80" text-anchor="start" font-size="11.5" fill="#15803d" xml:space="preserve">forward: nose down</text>
+<text x="276.00" y="55.80" text-anchor="start" font-size="11.5" fill="#15803d" xml:space="preserve">back: nose up</text>
+<text x="254.00" y="191.79" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">twist, or pedals: yaw</text>
+<text x="186.00" y="27.80" text-anchor="end" font-size="11.5" fill="#7e22ce" xml:space="preserve">hat: look around</text>
+<text x="186.00" y="41.80" text-anchor="end" font-size="11.5" fill="#7e22ce" xml:space="preserve">with button 2: move the panel</text>
+<text x="8.00" y="171.79" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">throttle:</text>
+<text x="8.00" y="185.79" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">main engines</text>
+<text x="220.00" y="289.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">In translation mode the stick moves the ship up, down, left and right instead.</text>
+</svg>

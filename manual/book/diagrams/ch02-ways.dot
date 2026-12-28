@@ -1,0 +1,15 @@
+digraph ways {
+  rankdir=LR; nodesep=0.3; ranksep=0.45;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  git [label="the source code\nfrom GitHub"];
+  rust [label="Rust and a\nC compiler"];
+  build [label="your computer\nbuilds the program"];
+  window [label="the window with\nthe Earth", fillcolor="#fff7ed", color="#c2410c"];
+  package [label="a package to\ndownload", fillcolor="#f8fafc", color="#94a3b8", style="rounded,filled,dashed"];
+  data [label="Orbiter's files:\nplanets, scenarios", fillcolor="#f0fdf4", color="#15803d"];
+  git -> build; rust -> build;
+  build -> window [label="today"];
+  package -> window [label="version 1.0", style=dashed];
+  data -> window [label="later", style=dashed];
+}

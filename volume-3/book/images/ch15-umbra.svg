@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="469" height="133" viewBox="0 0 469 133" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="251.30,47.18 462.40,-31.24 462.40,163.84 251.30,85.42" fill="#334155" fill-opacity="0.14" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="261.13,46.08 410.72,66.30 261.13,86.52" fill="#334155" fill-opacity="0.75" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="74.15,20.81 410.72,66.30" fill="none" stroke="#f59e0b" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="83.98,109.33 462.40,-31.24" fill="none" stroke="#f59e0b" stroke-width="0.9" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="74.15,111.79 410.72,66.30" fill="none" stroke="#f59e0b" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="83.98,23.27 462.40,163.84" fill="none" stroke="#f59e0b" stroke-width="0.9" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="68.00" cy="66.30" r="45.90" fill="#f59e0b"/>
+<circle cx="258.40" cy="66.30" r="20.40" fill="#60a5fa"/>
+<polygon points="258.40,86.70 259.73,86.66 261.06,86.53 262.38,86.31 263.68,86.00 264.96,85.62 266.21,85.15 267.42,84.60 268.60,83.97 269.73,83.26 270.82,82.48 271.85,81.64 272.82,80.72 273.74,79.75 274.58,78.72 275.36,77.63 276.07,76.50 276.70,75.32 277.25,74.11 277.72,72.86 278.10,71.58 278.41,70.28 278.63,68.96 278.76,67.63 278.80,66.30 278.76,64.97 278.63,63.64 278.41,62.32 278.10,61.02 277.72,59.74 277.25,58.49 276.70,57.28 276.07,56.10 275.36,54.97 274.58,53.88 273.74,52.85 272.82,51.88 271.85,50.96 270.82,50.12 269.73,49.34 268.60,48.63 267.42,48.00 266.21,47.45 264.96,46.98 263.68,46.60 262.38,46.29 261.06,46.07 259.73,45.94 258.40,45.90" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="68.00" y="70.92" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">Sun</text>
+<text x="316.20" y="70.92" text-anchor="middle" font-size="14" fill="#ffffff" xml:space="preserve">umbra</text>
+<text x="380.80" y="36.92" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">penumbra</text>
+<text x="415.82" y="70.09" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">annular</text>
+</svg>

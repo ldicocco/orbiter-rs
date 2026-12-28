@@ -1,0 +1,26 @@
+[package]
+name = "orbiter-app"
+description = "The simulator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "orbiter"
+path = "src/main.rs"
+
+[features]
+# Screenshots for the books (tools/screenshot.py).
+screenshots = ["bevy/bevy_ci_testing"]
+
+[dependencies]
+bevy = { workspace = true, features = ["3d", "ui", "png"] }
+orbiter-core.workspace = true
+orbiter-sim.workspace = true
+orbiter-view.workspace = true
+
+[lints]
+workspace = true

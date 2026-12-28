@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="210" viewBox="0 0 440 210" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="22.09,99.35 27.67,100.71 28.10,89.24 40.38,89.24 45.34,95.32 47.94,94.39 71.81,91.48 109.94,91.29 115.59,93.27 119.43,97.18 133.07,103.26 136.36,105.43 138.22,107.72 136.48,109.46 133.69,110.63 123.15,111.13 113.23,111.63 101.95,110.32 93.70,113.92 56.19,112.68 48.87,112.56 44.72,111.63 40.26,111.63 28.29,108.34 27.67,107.29 22.09,108.46" fill="#cbd5e1" fill-opacity="1"/>
+<polygon points="124.60,104.00 118.60,104.00 121.60,119.00" fill="#c2410c" fill-opacity="0.55" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="121.60,104.00 121.60,82.00" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="121.60,76.00 117.80,86.00 125.40,86.00" fill="#15803d"/>
+<polygon points="25.40,104.00 19.40,104.00 22.40,119.00" fill="#c2410c" fill-opacity="0.55" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="22.40,104.00 22.40,82.00" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="22.40,76.00 18.60,86.00 26.20,86.00" fill="#15803d"/>
+<polygon points="226.00,37.66 228.17,39.52 229.53,42.93 231.46,43.55 231.46,46.46 239.14,61.10 247.08,71.45 278.39,122.10 281.37,136.24 280.68,147.71 235.18,147.90 236.73,153.79 227.86,153.79 226.00,148.02 226.00,148.02 224.14,153.79 215.27,153.79 216.82,147.90 171.32,147.71 170.63,136.24 173.61,122.10 204.92,71.45 212.86,61.10 220.54,46.46 220.54,43.55 222.47,42.93 223.83,39.52 226.00,37.66" fill="#cbd5e1" fill-opacity="1"/>
+<polygon points="226.00,63.80 226.00,69.80 241.00,66.80" fill="#c2410c" fill-opacity="0.55" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="226.00,66.80 204.00,66.80" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="198.00,66.80 208.00,70.60 208.00,63.00" fill="#15803d"/>
+<polygon points="226.00,138.20 226.00,144.20 241.00,141.20" fill="#c2410c" fill-opacity="0.55" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="226.00,141.20 204.00,141.20" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="198.00,141.20 208.00,145.00 208.00,137.40" fill="#15803d"/>
+<polygon points="368.00,37.66 370.17,39.52 371.53,42.93 373.46,43.55 373.46,46.46 381.14,61.10 389.08,71.45 420.39,122.10 423.37,136.24 422.68,147.71 377.18,147.90 378.73,153.79 369.86,153.79 368.00,148.02 368.00,148.02 366.14,153.79 357.27,153.79 358.82,147.90 313.32,147.71 312.63,136.24 315.61,122.10 346.92,71.45 354.86,61.10 362.54,46.46 362.54,43.55 364.47,42.93 365.83,39.52 368.00,37.66" fill="#cbd5e1" fill-opacity="1"/>
+<polygon points="372.00,147.40 364.00,147.40 368.00,167.40" fill="#c2410c" fill-opacity="0.55" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="368.00,147.40 368.00,79.00" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="368.00,73.00 364.20,83.00 371.80,83.00" fill="#15803d"/>
+<text x="72.00" y="14.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">up</text>
+<rect x="23.00" y="180.00" width="38.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="42.00" y="193.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Num 2</text>
+<text x="66.00" y="193.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">down: Num 8</text>
+<text x="226.00" y="14.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">left</text>
+<rect x="177.00" y="180.00" width="38.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="196.00" y="193.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Num 1</text>
+<text x="220.00" y="193.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">right: Num 3</text>
+<text x="368.00" y="14.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">forward</text>
+<rect x="319.00" y="180.00" width="38.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="338.00" y="193.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Num 6</text>
+<text x="362.00" y="193.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">back: Num 9</text>
+</svg>

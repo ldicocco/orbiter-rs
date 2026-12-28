@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="226" viewBox="0 0 450 226" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="0.00,226.00 450.00,226.00 450.00,174.00 0.00,174.00" fill="#a8a29e" fill-opacity="0.7" stroke="#a8a29e" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="377.50,97.50 320.00,72.50 265.00,62.50 185.00,65.00 140.00,15.00 120.00,15.00 135.00,70.00 130.00,107.50 315.00,110.00" fill="#cbd5e1" fill-opacity="1"/>
+<polyline points="318.00,106.00 318.00,117.25 313.00,121.63 323.00,126.00 313.00,130.38 323.00,134.75 313.00,139.13 323.00,143.50 313.00,147.88 323.00,152.25 313.00,156.63 323.00,161.00 313.00,165.38 318.00,154.75 318.00,181.00" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="318.00" cy="181.00" r="4.50" fill="#334155"/>
+<polyline points="332.00,181.00 332.00,147.00" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="332.00,141.00 328.20,151.00 335.80,151.00" fill="#1d4ed8"/>
+<polyline points="318.00,181.00 300.00,181.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="294.00,181.00 304.00,184.80 304.00,177.20" fill="#c2410c"/>
+<text x="318.00" y="207.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">front wheel</text>
+<polyline points="196.00,106.00 196.00,117.25 191.00,121.63 201.00,126.00 191.00,130.38 201.00,134.75 191.00,139.13 201.00,143.50 191.00,147.88 201.00,152.25 191.00,156.63 201.00,161.00 191.00,165.38 196.00,154.75 196.00,181.00" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="196.00" cy="181.00" r="4.50" fill="#334155"/>
+<polyline points="210.00,181.00 210.00,125.00" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="210.00,119.00 206.20,129.00 213.80,129.00" fill="#1d4ed8"/>
+<polyline points="196.00,181.00 164.80,181.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="158.80,181.00 168.80,184.80 168.80,177.20" fill="#c2410c"/>
+<text x="196.00" y="207.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">main wheels</text>
+<polyline points="240.00,90.00 240.00,158.00" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="240.00,164.00 243.80,154.00 236.20,154.00" fill="#15803d"/>
+<circle cx="240.00" cy="90.00" r="3.20" fill="#334155"/>
+<text x="248.00" y="152.62" text-anchor="start" font-size="14" fill="#15803d" xml:space="preserve">𝑚𝑔</text>
+<polyline points="376.00,60.00 426.00,60.00" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="432.00,60.00 422.00,56.20 422.00,63.80" fill="#1d4ed8"/>
+<text x="404.00" y="49.80" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">rolls forward</text>
+<text x="340.00" y="142.62" text-anchor="start" font-size="14" fill="#1d4ed8" xml:space="preserve">normal force</text>
+<text x="140.00" y="166.62" text-anchor="end" font-size="14" fill="#c2410c" xml:space="preserve">friction</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="608" height="265" viewBox="0 0 608 265" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="140.40,128.70 235.80,128.70" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="241.80,128.70 231.80,124.90 231.80,132.50" fill="#c2410c"/>
+<polyline points="140.40,128.70 140.40,41.10" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="140.40,35.10 136.60,45.10 144.20,45.10" fill="#c2410c"/>
+<text x="251.94" y="133.32" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">𝑥</text>
+<text x="140.40" y="28.02" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">𝑧</text>
+<polygon points="210.69,75.26 200.80,78.77 191.87,83.54 173.46,82.46 169.64,85.37 180.44,98.26 189.97,112.12 193.79,109.21 197.68,91.19 204.67,83.86" fill="#334155" fill-opacity="1"/>
+<text x="163.80" y="257.62" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">simulation: z upward</text>
+<polyline points="460.20,128.70 555.60,128.70" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="561.60,128.70 551.60,124.90 551.60,132.50" fill="#15803d"/>
+<polyline points="460.20,128.70 460.20,216.30" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="460.20,222.30 464.00,212.30 456.40,212.30" fill="#15803d"/>
+<text x="571.74" y="133.32" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">𝑥</text>
+<text x="460.20" y="238.62" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">𝑧</text>
+<polygon points="530.49,75.26 520.60,78.77 511.67,83.54 493.26,82.46 489.44,85.37 500.24,98.26 509.77,112.12 513.59,109.21 517.48,91.19 524.47,83.86" fill="#334155" fill-opacity="1"/>
+<text x="483.60" y="257.62" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">Bevy: z downward</text>
+<polyline points="323.70,222.30 323.70,11.70" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

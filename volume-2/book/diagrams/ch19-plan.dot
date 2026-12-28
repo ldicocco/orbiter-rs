@@ -1,0 +1,14 @@
+digraph plan {
+    rankdir=LR; nodesep=0.3; ranksep=0.4;
+    node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#334155", fontname="Helvetica", fontsize=11];
+    edge [color="#334155", fontname="Helvetica", fontsize=10];
+    plane [label="same plane\nAlign Planes MFD"];
+    phase [label="same time\nSync Orbit MFD"];
+    match [label="same velocity\nHUD, retrograde"];
+    axis [label="on the axis\nDocking MFD"];
+    dock [label="docked", fillcolor="#dcfce7"];
+    plane -> phase [label="below 0.5°"];
+    phase -> match [label="below\n10 km"];
+    match -> axis [label="below 1 km,\nbelow 1 m/s"];
+    axis -> dock [label="0.5 m"];
+}

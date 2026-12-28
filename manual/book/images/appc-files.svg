@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="232" viewBox="0 0 440 232" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="6.00" y="18.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">Yours: change them</text>
+<polygon points="6.00,69.00 214.00,69.00 214.00,31.00 6.00,31.00" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="16.00" y="46.47" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#1d4ed8" xml:space="preserve">Orbiter.cfg</text>
+<text x="16.00" y="61.13" text-anchor="start" font-size="9.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">all settings of the launchpad</text>
+<polygon points="6.00,117.00 214.00,117.00 214.00,79.00 6.00,79.00" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="16.00" y="94.47" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#1d4ed8" xml:space="preserve">keymap.cfg</text>
+<text x="16.00" y="109.14" text-anchor="start" font-size="9.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">which key does what</text>
+<polygon points="6.00,165.00 214.00,165.00 214.00,127.00 6.00,127.00" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="16.00" y="142.47" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#1d4ed8" xml:space="preserve">Scenarios/</text>
+<text x="16.00" y="157.13" text-anchor="start" font-size="9.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">where flights begin</text>
+<polygon points="6.00,213.00 214.00,213.00 214.00,175.00 6.00,175.00" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="16.00" y="190.47" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#1d4ed8" xml:space="preserve">Flights/</text>
+<text x="16.00" y="205.13" text-anchor="start" font-size="9.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">recorded flights</text>
+<text x="226.00" y="18.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">The program's: copy first</text>
+<polygon points="226.00,69.00 434.00,69.00 434.00,31.00 226.00,31.00" fill="#334155" fill-opacity="0.12" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="236.00" y="46.47" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#334155" xml:space="preserve">Config/</text>
+<text x="236.00" y="61.13" text-anchor="start" font-size="9.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">planets, moons, bases</text>
+<polygon points="226.00,117.00 434.00,117.00 434.00,79.00 226.00,79.00" fill="#334155" fill-opacity="0.12" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="236.00" y="94.47" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#334155" xml:space="preserve">Config/Vessels/</text>
+<text x="236.00" y="109.14" text-anchor="start" font-size="9.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">simple ships and stations</text>
+<polygon points="226.00,165.00 434.00,165.00 434.00,127.00 226.00,127.00" fill="#334155" fill-opacity="0.12" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="236.00" y="142.47" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#334155" xml:space="preserve">Meshes/</text>
+<text x="236.00" y="157.13" text-anchor="start" font-size="9.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">shapes</text>
+<polygon points="226.00,213.00 434.00,213.00 434.00,175.00 226.00,175.00" fill="#334155" fill-opacity="0.12" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="236.00" y="190.47" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#334155" xml:space="preserve">Textures/</text>
+<text x="236.00" y="205.13" text-anchor="start" font-size="9.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">pictures of the surfaces</text>
+</svg>

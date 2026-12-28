@@ -1,0 +1,17 @@
+digraph first {
+  rankdir=TB; nodesep=0.35; ranksep=0.32;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  run [label="cargo run --release"];
+  minutes [label="several minutes of messages\n\"Compiling ...\""];
+  window [label="the Earth appears: done", fillcolor="#f0fdf4", color="#15803d"];
+  linker [label="\"linker not found\"", fillcolor="#fff7ed", color="#c2410c"];
+  alsa [label="\"alsa\" or \"libudev\"\n(Linux)", fillcolor="#fff7ed", color="#c2410c"];
+  black [label="a black window", fillcolor="#fff7ed", color="#c2410c"];
+  tools [label="install the C tools\n(step 1)"];
+  libs [label="install the packages\n(step 1, Linux)"];
+  driver [label="update the\ngraphics driver"];
+  run -> minutes; minutes -> window;
+  minutes -> linker; minutes -> alsa; minutes -> black;
+  linker -> tools; alsa -> libs; black -> driver;
+}

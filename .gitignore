@@ -1,0 +1,24 @@
+# Cargo build output (at any level)
+target/
+
+# The pinned copy of Orbiter's sources and the data folder made from it
+# (tools/upstream.py)
+/upstream/
+/data/
+
+# The oracle's binaries and its copies of the C++ sources (oracle/Makefile)
+/oracle/build/
+
+# Book build intermediates (tools/pdf_build.py)
+/volume-*/book/.build/
+/manual/book/.build/
+
+# The author's plan, kept outside the repository
+/planning/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS
+.DS_Store

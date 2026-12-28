@@ -1,0 +1,19 @@
+Exercise 2: from 0° to 90° E at 60° N
+  along the parallel: 5004 km
+  the shortest way:   4605 km, beginning toward 49°
+  in the original:    10008 km toward 90°
+
+Exercise 3: heading 90°, pitch 30°, as east, up, north
+  heading * pitch: nose [0.87, 0.50, 0.00], right wing [0.00, 0.00, -1.00]
+  pitch * heading: nose [1.00, 0.00, 0.00], right wing [0.00, -0.50, -0.87]
+
+Exercise 4: the distance from the north pole, computed from the latitude
+     truth           asin          atan2
+     100 m    100.00002 m    100.00000 m
+      10 m     10.00027 m     10.00000 m
+       1 m      1.00021 m      1.00000 m
+     0.1 m      0.00000 m      0.10000 m
+    0.01 m      0.00000 m      0.01000 m
+
+Exercise 6: a ship flying east over the equator sees the north pole
+  right, up, forward: [-6371, -6771, 0] km

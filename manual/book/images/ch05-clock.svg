@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="172" viewBox="0 0 440 172" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="92.00" y="42.00" width="246.00" height="82.00" rx="4" fill="#0b1220" stroke="#334155" stroke-width="1.2"/>
+<text x="104.00" y="62.62" text-anchor="start" font-size="14" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">Sat Apr 07 17:57:51 2001</text>
+<text x="104.00" y="86.62" text-anchor="start" font-size="14" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">MJD 52006.7485</text>
+<text x="104.00" y="110.62" text-anchor="start" font-size="14" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">Sim      125s</text>
+<rect x="220.00" y="98.00" width="28.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<polygon points="228.00,101.00 228.00,111.00 234.00,106.00" fill="#ffffff" fill-opacity="1"/>
+<polygon points="237.00,101.00 237.00,111.00 243.00,106.00" fill="#ffffff" fill-opacity="1"/>
+<text x="254.00" y="110.62" text-anchor="start" font-size="14" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">10x</text>
+<polyline points="216.00,21.00 216.00,46.00" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="216.00" y="15.79" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">date and universal time</text>
+<polyline points="88.00,82.00 102.00,82.00" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="86.00" y="85.80" text-anchor="end" font-size="11.5" fill="#c2410c" xml:space="preserve">days since 1858</text>
+<polyline points="150.00,141.00 150.00,116.00" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="150.00" y="153.79" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">seconds since the start</text>
+<polyline points="298.00,142.00 268.00,116.00" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="300.00" y="153.79" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">time runs ten</text>
+<text x="300.00" y="167.79" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">times faster</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="176" viewBox="0 0 440 176" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="14.00" y="16.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">bank</text>
+<text x="136.00" y="15.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">from behind</text>
+<text x="162.00" y="16.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">pitch</text>
+<text x="284.00" y="15.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">from the side</text>
+<text x="308.00" y="16.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">heading</text>
+<text x="430.00" y="15.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">from above</text>
+<polyline points="14.00,64.00 134.00,64.00" fill="none" stroke="#15803d" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="14.00,128.00 134.00,128.00" fill="none" stroke="#15803d" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="162.00,64.00 282.00,64.00" fill="none" stroke="#15803d" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="162.00,128.00 282.00,128.00" fill="none" stroke="#15803d" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="70.19,55.00 74.42,53.52 77.72,53.85 80.92,55.62 83.08,59.29 109.69,49.68 107.85,38.10 108.36,37.48 111.44,49.96 93.15,61.01 86.21,65.12 82.63,65.46 82.02,67.65 79.53,69.83 76.93,70.93 76.93,70.93 74.33,72.02 71.03,72.30 69.03,71.20 66.29,73.53 58.51,75.65 37.84,81.07 31.04,70.17 31.84,70.24 38.86,79.62 64.29,67.24 63.17,63.12 64.13,59.60 66.19,56.99 70.19,55.00" fill="#cbd5e1" fill-opacity="1"/>
+<polygon points="74.00,118.22 78.47,118.51 81.38,120.10 83.64,122.97 84.20,127.20 112.45,128.71 115.27,117.33 115.97,116.96 113.95,129.65 92.80,132.70 84.81,133.78 81.38,132.70 79.97,134.49 76.82,135.52 74.00,135.52 74.00,135.52 71.18,135.52 68.03,134.49 66.62,132.70 63.19,133.78 55.20,132.70 34.05,129.65 32.03,116.96 32.73,117.33 35.55,128.71 63.80,127.20 64.37,122.97 66.62,120.10 69.54,118.51 74.00,118.22" fill="#1d4ed8" fill-opacity="1"/>
+<polygon points="179.25,73.66 183.58,73.18 180.91,64.90 189.65,61.71 194.76,64.75 196.37,63.41 212.61,55.13 239.72,45.09 244.25,45.03 248.00,46.81 259.29,47.60 262.20,48.29 264.12,49.44 263.33,51.12 261.65,52.69 254.28,55.78 247.34,58.71 238.97,60.72 234.03,65.42 207.00,74.29 201.76,76.10 198.56,76.52 195.38,77.68 186.00,78.45 185.29,77.86 181.62,80.15" fill="#cbd5e1" fill-opacity="1"/>
+<polygon points="178.17,124.48 182.40,125.51 182.72,116.81 192.03,116.81 195.79,121.42 197.76,120.72 215.86,118.51 244.76,118.37 249.04,119.87 251.96,122.83 262.30,127.44 264.79,129.08 266.20,130.82 264.88,132.14 262.77,133.03 254.78,133.41 247.26,133.78 238.70,132.79 232.45,135.52 204.02,134.58 198.47,134.49 195.32,133.78 191.94,133.78 182.87,131.29 182.40,130.49 178.17,131.38" fill="#1d4ed8" fill-opacity="1"/>
+<polyline points="130.00,78.00 130.00,110.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="130.00,116.00 133.80,106.00 126.20,106.00" fill="#c2410c"/>
+<polyline points="278.00,78.00 278.00,110.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="278.00,116.00 281.80,106.00 274.20,106.00" fill="#c2410c"/>
+<circle cx="368.00" cy="90.00" r="46.00" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
+<text x="368.00" y="39.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">N</text>
+<text x="422.00" y="93.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">E</text>
+<text x="368.00" y="147.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">S</text>
+<text x="314.00" y="93.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">W</text>
+<polygon points="398.17,66.06 398.11,67.71 397.05,69.57 397.46,70.66 396.14,71.71 392.26,80.49 390.41,87.84 378.68,120.36 373.32,126.82 367.86,130.65 351.35,110.02 349.23,112.85 346.03,108.82 347.98,105.89 347.98,105.89 344.68,107.12 341.48,103.09 344.72,101.67 328.38,80.90 333.35,76.45 340.86,72.71 375.20,68.66 382.77,68.54 392.20,66.75 393.53,65.70 394.50,66.35 396.54,65.74 398.17,66.06" fill="#1d4ed8" fill-opacity="1"/>
+<text x="148.00" y="167.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">above: before, below: after</text>
+<text x="368.00" y="167.79" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">stays as it is</text>
+</svg>

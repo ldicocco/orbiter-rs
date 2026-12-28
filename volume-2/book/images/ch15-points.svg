@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="451" height="180" viewBox="0 0 451 180" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="194.70,81.40 150.70,67.32 106.70,60.28 45.10,7.48 23.98,7.48 27.50,81.40 23.98,155.32 45.10,155.32 106.70,102.52 150.70,95.48" fill="#cbd5e1" fill-opacity="1"/>
+<polyline points="104.50,81.40 30.83,81.40" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="30.83" cy="81.40" r="6.00" fill="#1d4ed8"/>
+<polyline points="104.50,81.40 178.17,81.40" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="178.17" cy="81.40" r="6.00" fill="#1d4ed8"/>
+<polyline points="104.50,81.40 104.50,30.45" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="104.50" cy="30.45" r="6.00" fill="#1d4ed8"/>
+<polyline points="104.50,81.40 104.50,132.35" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="104.50" cy="132.35" r="6.00" fill="#1d4ed8"/>
+<circle cx="104.50" cy="81.40" r="6.00" fill="#1d4ed8"/>
+<circle cx="104.50" cy="81.40" r="3.20" fill="#c2410c"/>
+<text x="180.37" y="73.09" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">𝑧 = ±6.7 m</text>
+<text x="114.40" y="24.35" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">𝑥 = ±4.6 m</text>
+<text x="104.50" y="177.93" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">from above</text>
+<polygon points="426.80,86.68 386.32,69.08 347.60,62.04 291.28,63.80 259.60,28.60 245.52,28.60 256.08,67.32 252.56,93.72 382.80,95.48" fill="#cbd5e1" fill-opacity="1"/>
+<polyline points="330.00,81.40 256.33,81.40" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="256.33" cy="81.40" r="6.00" fill="#1d4ed8"/>
+<polyline points="330.00,81.40 403.67,81.40" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="403.67" cy="81.40" r="6.00" fill="#1d4ed8"/>
+<polyline points="330.00,81.40 330.00,95.53" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="330.00" cy="95.53" r="6.00" fill="#1d4ed8"/>
+<polyline points="330.00,81.40 330.00,67.27" fill="none" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="3 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="330.00" cy="67.27" r="6.00" fill="#1d4ed8"/>
+<circle cx="330.00" cy="81.40" r="6.00" fill="#1d4ed8"/>
+<circle cx="330.00" cy="81.40" r="3.20" fill="#c2410c"/>
+<text x="405.87" y="73.09" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">𝑧 = ±6.7 m</text>
+<text x="339.90" y="61.16" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">𝑦 = ±1.3 m</text>
+<text x="330.00" y="177.93" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">from the right</text>
+</svg>

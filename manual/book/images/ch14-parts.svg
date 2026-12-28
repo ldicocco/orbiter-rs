@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="300" viewBox="0 0 440 300" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="58.00" y="4.00" width="324.00" height="292.00" rx="4" fill="#334155" stroke="#334155" stroke-width="1.2"/>
+<rect x="92.00" y="14.00" width="256.00" height="256.00" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="1.2"/>
+<rect x="62.00" y="32.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="75.00" y="42.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">REF</text>
+<rect x="62.00" y="70.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="75.00" y="80.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">SRC</text>
+<rect x="62.00" y="108.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="75.00" y="118.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">TGT</text>
+<rect x="62.00" y="146.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="75.00" y="156.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">NT</text>
+<rect x="62.00" y="184.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="75.00" y="194.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">HTO</text>
+<rect x="62.00" y="222.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="75.00" y="232.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">NUM</text>
+<rect x="352.00" y="32.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="365.00" y="42.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">UPD</text>
+<rect x="352.00" y="70.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="365.00" y="80.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">STP</text>
+<rect x="352.00" y="108.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="365.00" y="118.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">EJ-</text>
+<rect x="352.00" y="146.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="365.00" y="156.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">EJ+</text>
+<rect x="352.00" y="184.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="365.00" y="194.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">DV-</text>
+<rect x="352.00" y="222.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="365.00" y="232.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">DV+</text>
+<rect x="119.00" y="275.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="132.00" y="285.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">PWR</text>
+<rect x="207.00" y="275.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="220.00" y="285.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">SEL</text>
+<rect x="295.00" y="275.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="308.00" y="285.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">MNU</text>
+<text x="95.15" y="24.46" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#cbd5e1" xml:space="preserve">Transfer</text>
+<text x="150.70" y="125.87" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">the screen of the mode</text>
+<text x="147.55" y="143.78" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#a8a29e" xml:space="preserve">(here the Transfer MFD,</text>
+<text x="163.30" y="159.15" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#a8a29e" xml:space="preserve">whose buttons have</text>
+<text x="175.90" y="174.50" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#a8a29e" xml:space="preserve">a second page)</text>
+<circle cx="156.00" cy="21.50" r="6.20" fill="#67e8f9"/>
+<text x="156.00" y="24.30" text-anchor="middle" font-size="8.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#0b1220" xml:space="preserve">1</text>
+<circle cx="48.00" cy="40.00" r="6.20" fill="#67e8f9"/>
+<text x="48.00" y="42.80" text-anchor="middle" font-size="8.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#0b1220" xml:space="preserve">2</text>
+<circle cx="392.00" cy="40.00" r="6.20" fill="#67e8f9"/>
+<text x="392.00" y="42.80" text-anchor="middle" font-size="8.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#0b1220" xml:space="preserve">3</text>
+<circle cx="110.00" cy="283.00" r="6.20" fill="#67e8f9"/>
+<text x="110.00" y="285.81" text-anchor="middle" font-size="8.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#0b1220" xml:space="preserve">4</text>
+<circle cx="198.00" cy="283.00" r="6.20" fill="#67e8f9"/>
+<text x="198.00" y="285.81" text-anchor="middle" font-size="8.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#0b1220" xml:space="preserve">5</text>
+<circle cx="286.00" cy="283.00" r="6.20" fill="#67e8f9"/>
+<text x="286.00" y="285.81" text-anchor="middle" font-size="8.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#0b1220" xml:space="preserve">6</text>
+</svg>

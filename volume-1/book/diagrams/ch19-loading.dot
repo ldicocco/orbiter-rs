@@ -1,0 +1,12 @@
+digraph loading {
+  rankdir=LR; nodesep=0.3; ranksep=0.5;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  text [label="text\n*.scn"];
+  scenario [label="Scenario\nplain data, checked"];
+  world [label="entities\nand resources"];
+  text -> scenario [label="parse"];
+  scenario -> world [label="spawn"];
+  world -> scenario [label="collect"];
+  scenario -> text [label="write"];
+}

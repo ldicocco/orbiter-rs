@@ -1,0 +1,18 @@
+[package]
+name = "orbiter-core"
+description = "The mathematics and physics of the simulator, without an engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+glam.workspace = true
+
+[dev-dependencies]
+orbiter-golden.workspace = true
+
+[lints]
+workspace = true

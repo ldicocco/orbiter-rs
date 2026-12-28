@@ -1,0 +1,14 @@
+digraph ch09_sources {
+  rankdir=TB; nodesep=0.3; ranksep=0.4; 
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  engines [label="engine levels"]; parts [label="gear, doors, clicks"]; air [label="dynamic pressure"]; radio [label="radio, callouts"];
+  where [label="Where is the listener?\ndistance, inside or outside", fillcolor="#fff7ed", color="#c2410c"];
+  medium [label="Is there air?\nstatic pressure", fillcolor="#fff7ed", color="#c2410c"];
+  mixer [label="mixer\nfour buses", fillcolor="#f0fdf4", color="#15803d"];
+  out [label="loudspeaker", fillcolor="#f8fafc", color="#475569"];
+  engines -> where; parts -> where; air -> where;
+  where -> medium -> mixer [label="loudness"];
+  where -> mixer [label="through the hull"];
+  radio -> mixer; mixer -> out;
+}

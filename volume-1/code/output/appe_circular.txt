@@ -1,0 +1,24 @@
+Earth    altitude     speed    escape    period  degrees per minute
+           200 km  7788 m/s 11015 m/s    88.4 min     4.075
+           300 km  7730 m/s 10932 m/s    90.4 min     3.983
+           400 km  7673 m/s 10851 m/s    92.4 min     3.895
+           600 km  7562 m/s 10694 m/s    96.5 min     3.729
+          1000 km  7354 m/s 10400 m/s   105.0 min     3.430
+          2000 km  6900 m/s  9759 m/s   127.0 min     2.834
+         20200 km  3873 m/s  5477 m/s   718.4 min     0.501
+         35786 km  3075 m/s  4349 m/s  1435.7 min     0.251
+
+Moon     altitude     speed    escape    period  degrees per minute
+            15 km  1672 m/s  2365 m/s   109.8 min     3.280
+            50 km  1656 m/s  2342 m/s   113.1 min     3.184
+           100 km  1633 m/s  2310 m/s   117.8 min     3.055
+           500 km  1480 m/s  2093 m/s   158.3 min     2.274
+          2000 km  1145 m/s  1620 m/s   341.8 min     1.053
+
+Mars     altitude     speed    escape    period  degrees per minute
+           200 km  3454 m/s  4885 m/s   108.8 min     3.307
+           300 km  3407 m/s  4818 m/s   113.4 min     3.174
+           500 km  3318 m/s  4693 m/s   122.8 min     2.932
+          6000 km  2136 m/s  3020 m/s   460.4 min     0.782
+         17032 km  1448 m/s  2048 m/s  1476.8 min     0.244
+

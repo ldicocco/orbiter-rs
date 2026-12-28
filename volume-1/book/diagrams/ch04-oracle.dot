@@ -1,0 +1,13 @@
+digraph oracle {
+  rankdir=LR; nodesep=0.3; ranksep=0.5;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  cpp [label="Orbiter's C++ files\n(pinned commit)"];
+  harness [label="oracle/*.cpp\ncalls their functions"];
+  json [label="golden/*.json\ninputs and results,\n17 digits", fillcolor="#f0fdf4", color="#15803d"];
+  test [label="cargo test"];
+  rust [label="orbiter-core"];
+  cpp -> harness -> json [label=""];
+  json -> test [label="expected"];
+  rust -> test [label="computed"];
+}

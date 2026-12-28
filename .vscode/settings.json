@@ -1,0 +1,15 @@
+{
+    "rust-analyzer.linkedProjects": ["Cargo.toml"],
+    "rust-analyzer.check.workspace": false,
+    "files.watcherExclude": {
+        "**/target/**": true,
+        "upstream/**": true,
+        "data/**": true
+    },
+    "search.exclude": {
+        "upstream/**": true,
+        "data/**": true,
+        "volume-*/book/chapters/**": true,
+        "manual/book/chapters/**": true
+    }
+}

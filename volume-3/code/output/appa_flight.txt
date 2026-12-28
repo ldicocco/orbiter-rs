@@ -1,0 +1,29 @@
+Delta-glider of 15 tonnes at the mean radius: lift equals weight at
+             density    15 degrees    20 degrees
+Earth      1.225 kg/m³     61.8 m/s      51.7 m/s
+Mars       0.020 kg/m³    297.9 m/s     249.2 m/s
+Venus     65.000 kg/m³      8.1 m/s       6.7 m/s
+Titan      6.131 kg/m³     10.3 m/s       8.6 m/s
+
+Delta-glider: the angle of attack for the longest glide
+  Mach     angle    lift / drag    glide angle
+  0.30      2.9°          7.11           8.0°
+  0.80      4.1°          5.69          10.0°
+  1.05      7.4°          3.62          15.5°
+  1.50      5.1°          4.83          11.7°
+  3.00      3.9°          5.89           9.6°
+  6.00      3.4°          6.45           8.8°
+ 20.00      3.1°          6.90           8.3°
+
+Entry without lift: largest deceleration, in units of 9.81 m/s²
+                              2°      5°     10°     30°     90°
+Earth, from low orbit        5.6    14.0    27.9    80.4   160.7
+Earth, from the Moon        11.2    27.9    55.5   159.8   319.7
+Mars, from low orbit         1.0     2.4     4.7    13.7    27.4
+Mars, from the Earth         2.8     7.0    14.0    40.2    80.4
+
+Launch to 200 km, northward branch: heading over the ground, gain in speed
+                    latitude    orbit at 28.6°          51.6°          90.0°
+Kourou                 5.24°     60.2°  405     35.8°  280     -3.4°  -14
+Cape Canaveral        28.58°     88.8°  408     42.8°  283     -3.0°  -11
+Baikonur              45.96°              –     62.2°  287     -2.4°   -7

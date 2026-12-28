@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="286" viewBox="0 0 440 286" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="118.00,8.72 121.64,11.84 123.93,17.56 127.15,18.60 127.15,23.49 140.05,48.03 153.36,65.40 205.88,150.37 210.87,174.08 209.73,193.32 133.39,193.63 135.99,203.51 121.12,203.51 118.00,193.84 118.00,193.84 114.88,203.51 100.01,203.51 102.61,193.63 26.27,193.32 25.13,174.08 30.12,150.37 82.64,65.40 95.95,48.03 108.85,23.49 108.85,18.60 112.07,17.56 114.36,11.84 118.00,8.72" fill="#cbd5e1" fill-opacity="1"/>
+<polygon points="73.90,193.32 31.68,193.32 31.68,181.88 73.90,181.88" fill="#1d4ed8" fill-opacity="0.85" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="30.12,193.53 25.86,193.53 25.86,182.50 30.12,182.50" fill="#c2410c" fill-opacity="1"/>
+<polygon points="162.10,193.32 204.32,193.32 204.32,181.88 162.10,181.88" fill="#1d4ed8" fill-opacity="0.85" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="205.88,193.53 210.14,193.53 210.14,182.50 205.88,182.50" fill="#c2410c" fill-opacity="1"/>
+<polyline points="118.00,1.44 118.00,34.96" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="118.00,40.96 121.80,30.96 114.20,30.96" fill="#334155"/>
+<text x="130.48" y="10.44" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">the air</text>
+<polyline points="52.48,188.64 52.00,228.00" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="52.00" y="239.79" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">flaps</text>
+<polyline points="207.96,188.64 210.00,228.00" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="210.00" y="239.79" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">rudders</text>
+<text x="8.00" y="261.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">The flaps do three jobs at once: elevator, ailerons, airbrake.</text>
+<polygon points="298.00,44.43 302.37,44.71 305.22,46.27 307.43,49.08 307.98,53.22 335.63,54.69 338.39,43.56 339.08,43.19 337.10,55.61 316.40,58.60 308.58,59.66 305.22,58.60 303.84,60.35 300.76,61.36 298.00,61.36 298.00,61.36 295.24,61.36 292.16,60.35 290.78,58.60 287.42,59.66 279.60,58.60 258.90,55.61 256.92,43.19 257.61,43.56 260.37,54.69 288.02,53.22 288.57,49.08 290.78,46.27 293.63,44.71 298.00,44.43" fill="#cbd5e1" fill-opacity="1"/>
+<polygon points="278.50,55.84 259.82,55.84 259.82,48.84 278.50,48.84" fill="#1d4ed8" fill-opacity="0.85" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="317.50,55.84 336.18,55.84 336.18,48.84 317.50,48.84" fill="#1d4ed8" fill-opacity="0.85" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="256.00" y="29.80" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">elevator: both the same way</text>
+<text x="346.00" y="57.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">nose up or down</text>
+<polygon points="298.00,104.43 302.37,104.71 305.22,106.27 307.43,109.08 307.98,113.22 335.63,114.69 338.39,103.56 339.08,103.19 337.10,115.61 316.40,118.60 308.58,119.66 305.22,118.60 303.84,120.35 300.76,121.36 298.00,121.36 298.00,121.36 295.24,121.36 292.16,120.35 290.78,118.60 287.42,119.66 279.60,118.60 258.90,115.61 256.92,103.19 257.61,103.56 260.37,114.69 288.02,113.22 288.57,109.08 290.78,106.27 293.63,104.71 298.00,104.43" fill="#cbd5e1" fill-opacity="1"/>
+<polygon points="278.50,115.84 259.82,115.84 259.82,122.84 278.50,122.84" fill="#1d4ed8" fill-opacity="0.85" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="317.50,115.84 336.18,115.84 336.18,108.84 317.50,108.84" fill="#1d4ed8" fill-opacity="0.85" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="256.00" y="89.80" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">ailerons: one up, one down</text>
+<text x="346.00" y="117.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">roll</text>
+<polygon points="298.00,164.43 302.37,164.71 305.22,166.27 307.43,169.08 307.98,173.22 335.63,174.69 338.39,163.56 339.08,163.19 337.10,175.61 316.40,178.60 308.58,179.66 305.22,178.60 303.84,180.35 300.76,181.36 298.00,181.36 298.00,181.36 295.24,181.36 292.16,180.35 290.78,178.60 287.42,179.66 279.60,178.60 258.90,175.61 256.92,163.19 257.61,163.56 260.37,174.69 288.02,173.22 288.57,169.08 290.78,166.27 293.63,164.71 298.00,164.43" fill="#cbd5e1" fill-opacity="1"/>
+<polygon points="278.50,175.84 259.82,175.84 259.82,168.84 278.50,168.84" fill="#1d4ed8" fill-opacity="0.85" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="278.50,175.84 259.82,175.84 259.82,182.84 278.50,182.84" fill="#1d4ed8" fill-opacity="0.85" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="317.50,175.84 336.18,175.84 336.18,168.84 317.50,168.84" fill="#1d4ed8" fill-opacity="0.85" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="317.50,175.84 336.18,175.84 336.18,182.84 317.50,182.84" fill="#1d4ed8" fill-opacity="0.85" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="256.00" y="149.79" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">airbrake: they split open</text>
+<text x="346.00" y="177.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">slower</text>
+<text x="256.00" y="221.79" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">rudders: nose to the left or right</text>
+</svg>

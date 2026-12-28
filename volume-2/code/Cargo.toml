@@ -1,0 +1,19 @@
+[package]
+name = "volume-2"
+description = "The examples of Volume 2: programs that print, without a window"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+path = "lib.rs"
+
+# The examples need them, the empty library does not.
+[dev-dependencies]
+orbiter-core.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="37.00,258.00 40.00,162.00 61.00,78.00 91.00,18.00 145.00,18.00 175.00,78.00 196.00,162.00 199.00,258.00" fill="#a8a29e" fill-opacity="0.35" stroke="#a8a29e" stroke-width="0.8" stroke-linejoin="round"/>
+<rect x="103.00" y="54.08" width="30.00" height="26.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<circle cx="118.00" cy="67.08" r="7.00" fill="#1d4ed8"/>
+<rect x="61.00" y="128.00" width="30.00" height="26.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<circle cx="76.00" cy="141.00" r="7.00" fill="#334155"/>
+<rect x="145.00" y="128.00" width="30.00" height="26.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<circle cx="160.00" cy="141.00" r="7.00" fill="#334155"/>
+<rect x="55.00" y="197.00" width="30.00" height="26.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<circle cx="70.00" cy="210.00" r="7.00" fill="#334155"/>
+<rect x="151.00" y="197.00" width="30.00" height="26.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<circle cx="166.00" cy="210.00" r="7.00" fill="#334155"/>
+<polygon points="118.00,67.08 139.33,21.86 96.67,21.86" fill="#1d4ed8" fill-opacity="0.14" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="12.00" y="268.97" text-anchor="start" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#334155" xml:space="preserve">pilot and four passengers</text>
+<text x="226.00" y="20.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">In the pilot's seat</text>
+<rect x="226.00" y="33.00" width="34.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="243.00" y="45.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Alt</text>
+<rect x="263.00" y="33.00" width="58.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="292.00" y="45.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">← → ↑ ↓</text>
+<text x="328.00" y="45.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">look around</text>
+<rect x="226.00" y="73.00" width="34.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="243.00" y="85.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Home</text>
+<text x="267.00" y="85.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">look ahead again</text>
+<rect x="226.00" y="113.00" width="34.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="243.00" y="125.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Ctrl</text>
+<rect x="263.00" y="113.00" width="34.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="280.00" y="125.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Alt</text>
+<rect x="300.00" y="113.00" width="34.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="317.00" y="125.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">↑</text>
+<text x="341.00" y="125.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">lean forward</text>
+<rect x="226.00" y="153.00" width="34.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="243.00" y="165.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Ctrl</text>
+<rect x="263.00" y="153.00" width="34.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="280.00" y="165.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Alt</text>
+<rect x="300.00" y="153.00" width="34.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="317.00" y="165.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">← →</text>
+<text x="341.00" y="165.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">lean to the side</text>
+<rect x="226.00" y="193.00" width="34.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="243.00" y="205.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Ctrl</text>
+<rect x="263.00" y="193.00" width="34.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="280.00" y="205.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Alt</text>
+<rect x="300.00" y="193.00" width="34.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="317.00" y="205.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">↓</text>
+<text x="341.00" y="205.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">sit upright again</text>
+<rect x="226.00" y="233.00" width="34.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="243.00" y="245.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">Ctrl</text>
+<rect x="263.00" y="233.00" width="58.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="292.00" y="245.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">← → ↑ ↓</text>
+<text x="328.00" y="245.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">change the seat</text>
+</svg>

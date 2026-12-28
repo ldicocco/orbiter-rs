@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""The port's link to the original Orbiter: a pinned copy, and what was ported from it.
+
+    tools/upstream.py fetch      check out the pinned commit into upstream/ (sources and data)
+    tools/upstream.py data       merge its data files into data/, laid out like an installation
+    tools/upstream.py check      every Rust module names its origin; the files named exist
+    tools/upstream.py table      rewrite the table of ported files in PORTING.md
+    tools/upstream.py status     what changed upstream since the pin in files we ported
+
+`upstream.toml` names the repository, the pinned commit and the folders. `check` and
+`table` read the headers of the modules in crates/*/src:
+
+    //! Port of: Src/Orbiter/Astro.h, Src/Orbiter/Astro.cpp
+    //! Not ported: the string formatting (`FloatStr`, `SciStr`, `DistStr`)
+
+or, for code without a C++ original,
+
+    //! New: why the original has nothing like it
+
+upstream/ and data/ are ignored by git. Nothing in Volume 1, Parts I and II needs them.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+UPSTREAM = ROOT / "upstream"
+DATA = ROOT / "data"
+PORTING = ROOT / "PORTING.md"
+TABLE_START, TABLE_END = "<!-- ported:start -->", "<!-- ported:end -->"
+FIELD_RE = re.compile(r"^//! (Port of|Not ported|New): ?(.*)$")
+
+
+def pin() -> dict:
+    return tomllib.loads((ROOT / "upstream.toml").read_text())
+
+
+def git(*args: str, cwd: Path = UPSTREAM, check: bool = True) -> str:
+    done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    if check and done.returncode:
+        raise SystemExit(f"git {' '.join(args[:2])} failed:\n{done.stderr.strip()}")
+    return done.stdout
+
+
+def fetched() -> bool:
+    return (UPSTREAM / ".git").exists()
+
+
+# --------------------------------------------------------------------------------------
+# The headers of the Rust modules
+# --------------------------------------------------------------------------------------
+
+@dataclass
+class Module:
+    path: Path
+    port_of: list[str] = field(default_factory=list)
+    not_ported: str = ""
+    new: str = ""
+
+
+def read_module(path: Path) -> Module:
+    """The origin fields of a module; a field continues over indented `//!` lines."""
+    fields: dict[str, str] = {}
+    current = None
+    for line in path.read_text().splitlines():
+        if not line.startswith("//!"):
+            break
+        match = FIELD_RE.match(line)
+        if match:
+            current = match.group(1)
+            fields[current] = match.group(2)
+        elif current and line.startswith("//!   "):
+            fields[current] += " " + line[3:].strip()
+        else:
+            current = None
+    files = [f.strip() for f in fields.get("Port of", "").split(",") if f.strip()]
+    return Module(path, files, fields.get("Not ported", ""), fields.get("New", ""))
+
+
+def modules() -> list[Module]:
+    return [read_module(p) for p in sorted(ROOT.glob("crates/*/src/**/*.rs"))]
+
+
+# --------------------------------------------------------------------------------------
+# Commands
+# --------------------------------------------------------------------------------------
+
+def cmd_fetch() -> int:
+    config = pin()
+    if not fetched():
+        UPSTREAM.mkdir(exist_ok=True)
+        git("init", "--quiet")
+        git("remote", "add", "origin", config["url"])
+        git("config", "remote.origin.promisor", "true")
+        git("config", "remote.origin.partialclonefilter", "blob:none")
+    folders = [f"/{name}/" for name in config["data"]]
+    git("sparse-checkout", "set", "--no-cone", *config["sources"], *folders)
+    print(f"fetching {config['commit'][:10]} of {config['url']} (the first time, about 400 MB)")
+    git("fetch", "--quiet", "--depth", "1", "--filter=blob:none", "origin", config["commit"])
+    git("checkout", "--quiet", "--detach", config["commit"])
+    print(f"upstream/ is at {git('log', '-1', '--format=%h, %cs').strip()}")
+    return 0
+
+
+def cmd_data() -> int:
+    """Orbiter's build scatters its data over the source tree; an installation merges it."""
+    if not fetched():
+        raise SystemExit("run `tools/upstream.py fetch` first")
+    names = pin()["data"]
+    copied = 0
+    for name in names:
+        # The bodies of the SPICE module have the same file names as the classic ones, and
+        # need its kernels. They stay out until the port reads those (Volume 4).
+        found = [UPSTREAM / name, *(p for p in sorted((UPSTREAM / "Src").rglob(name))
+                                    if "SPICE" not in p.parts)]
+        for folder in filter(Path.is_dir, found):
+            for source in sorted(p for p in folder.rglob("*") if p.is_file()):
+                if source.name == "CMakeLists.txt":
+                    continue
+                target = DATA / name / source.relative_to(folder)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
+                copied += 1
+    print(f"data/: {copied} files in {', '.join(names)}")
+    return 0
+
+
+def cmd_check() -> int:
+    problems = []
+    found = modules()
+    for module in found:
+        name = module.path.relative_to(ROOT)
+        if bool(module.port_of) == bool(module.new):
+            problems.append(f"{name}: needs either a `//! Port of:` or a `//! New:` line")
+        if fetched():
+            problems += [f"{name}: {f} does not exist upstream"
+                         for f in module.port_of if not (UPSTREAM / f).exists()]
+    if PORTING.read_text() != with_table(PORTING.read_text(), found):
+        problems.append("PORTING.md: the table is out of date (run `tools/upstream.py table`)")
+    if fetched() and git("rev-parse", "HEAD").strip() != pin()["commit"]:
+        problems.append("upstream/ is not at the pinned commit (run `tools/upstream.py fetch`)")
+    for problem in problems:
+        print("error:", problem)
+    note = "" if fetched() else " (upstream/ is not fetched: file names not checked)"
+    print(f"checked {len(found)} module(s): {len(problems)} error(s){note}")
+    return 1 if problems else 0
+
+
+def with_table(text: str, found: list[Module]) -> str:
+    rows = ["| Rust module | Ported from | Not ported |", "|---|---|---|"]
+    for module in found:
+        if module.port_of:
+            files = ", ".join(f"`{f}`" for f in module.port_of)
+            rows.append(f"| `{module.path.relative_to(ROOT)}` | {files} | {module.not_ported or '—'} |")
+    start, end = text.index(TABLE_START) + len(TABLE_START), text.index(TABLE_END)
+    return text[:start] + "\n" + "\n".join(rows) + "\n" + text[end:]
+
+
+def cmd_table() -> int:
+    PORTING.write_text(with_table(PORTING.read_text(), modules()))
+    print("updated PORTING.md")
+    return 0
+
+
+def cmd_status() -> int:
+    if not fetched():
+        raise SystemExit("run `tools/upstream.py fetch` first")
+    config = pin()
+    # Commits and trees since the pin; file contents are not needed to see what changed.
+    # Without a time, git would take the current one and leave out the pin itself.
+    git("fetch", "--quiet", "--filter=blob:none", f"--shallow-since={config['date']}T00:00:00Z",
+        "origin", config["branch"])
+    since = f"{config['commit']}..FETCH_HEAD"
+    commits = git("log", "--format=%h %cs %s", since).splitlines()
+    print(f"{len(commits)} commit(s) on {config['branch']} since {config['commit'][:10]}")
+    changed = set(git("diff", "--name-only", config["commit"], "FETCH_HEAD").splitlines())
+    ours = [(f, m) for m in modules() for f in m.port_of if f in changed]
+    for file, module in ours:
+        print(f"  {file}  ->  {module.path.relative_to(ROOT)}")
+    if commits and not ours:
+        print("  none of them touches a file that has been ported")
+    if ours:
+        print(f"read them with: git -C upstream diff {config['commit'][:10]} FETCH_HEAD -- <file>")
+    return 0
+
+
+def main() -> int:
+    commands = {"fetch": cmd_fetch, "data": cmd_data, "check": cmd_check,
+                "table": cmd_table, "status": cmd_status}
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=commands)
+    return commands[parser.parse_args().command]()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

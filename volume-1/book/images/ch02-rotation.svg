@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="577" height="198" viewBox="0 0 577 198" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<circle cx="89.90" cy="93.00" r="58.90" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
+<polyline points="89.90,93.00 159.34,93.00" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="169.06" y="97.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">𝑥</text>
+<polyline points="89.90,93.00 89.90,23.56" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="89.90" y="18.46" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">𝑦</text>
+<polyline points="89.90,93.00 142.80,93.00" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="148.80,93.00 138.80,89.20 138.80,96.80" fill="#334155"/>
+<polyline points="89.90,93.00 108.08,43.32" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="110.14,37.69 103.14,45.77 110.27,48.38" fill="#15803d"/>
+<polyline points="124.00,93.00 123.99,92.13 123.96,91.27 123.90,90.40 123.82,89.54 123.73,88.68 123.60,87.82 123.46,86.96 123.30,86.11 123.11,85.27 122.90,84.43 122.68,83.59 122.43,82.76 122.16,81.94 121.86,81.12 121.55,80.31 121.22,79.51 120.87,78.72 120.49,77.94 120.10,77.17 119.69,76.40 119.26,75.65 118.81,74.91 118.34,74.18 117.85,73.47 117.34,72.76 116.82,72.07 116.28,71.39 115.72,70.73 115.15,70.08 114.56,69.45 113.95,68.83 113.33,68.22 112.69,67.64 112.04,67.07 111.37,66.51 110.69,65.97 110.00,65.45 109.29,64.95 108.57,64.47 107.84,64.00 107.10,63.56 106.35,63.13 105.58,62.72 104.81,62.33 104.02,61.96 103.23,61.61 102.43,61.28 101.62,60.98" fill="none" stroke="#15803d" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="101.62,60.98 108.83,68.88 112.26,62.10" fill="#15803d"/>
+<circle cx="89.90" cy="93.00" r="6.20" fill="#334155"/>
+<circle cx="89.90" cy="93.00" r="4.34" fill="#ffffff"/>
+<circle cx="89.90" cy="93.00" r="3.20" fill="#334155"/>
+<circle cx="288.30" cy="93.00" r="58.90" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
+<polyline points="288.30,93.00 357.74,93.00" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="367.46" y="97.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">𝑦</text>
+<polyline points="288.30,93.00 288.30,23.56" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="288.30" y="18.46" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">𝑥</text>
+<polyline points="288.30,93.00 288.30,40.10" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="288.30,34.10 284.50,44.10 292.10,44.10" fill="#334155"/>
+<polyline points="288.30,93.00 337.98,74.82" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="343.61,72.76 332.92,72.63 335.53,79.76" fill="#c2410c"/>
+<polyline points="288.30,58.90 289.17,58.91 290.03,58.94 290.90,59.00 291.76,59.08 292.62,59.17 293.48,59.30 294.34,59.44 295.19,59.60 296.03,59.79 296.87,60.00 297.71,60.22 298.54,60.47 299.36,60.74 300.18,61.04 300.99,61.35 301.79,61.68 302.58,62.03 303.36,62.41 304.13,62.80 304.90,63.21 305.65,63.64 306.39,64.09 307.12,64.56 307.83,65.05 308.54,65.56 309.23,66.08 309.91,66.62 310.57,67.18 311.22,67.75 311.85,68.34 312.47,68.95 313.08,69.57 313.66,70.21 314.23,70.86 314.79,71.53 315.33,72.21 315.85,72.90 316.35,73.61 316.83,74.33 317.30,75.06 317.74,75.80 318.17,76.55 318.58,77.32 318.97,78.09 319.34,78.88 319.69,79.67 320.02,80.47 320.32,81.28" fill="none" stroke="#c2410c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="320.32,81.28 319.20,70.64 312.42,74.07" fill="#c2410c"/>
+<circle cx="288.30" cy="93.00" r="6.20" fill="#334155"/>
+<circle cx="288.30" cy="93.00" r="4.34" fill="#ffffff"/>
+<circle cx="288.30" cy="93.00" r="3.20" fill="#334155"/>
+<circle cx="486.70" cy="93.00" r="58.90" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
+<polyline points="486.70,93.00 556.14,93.00" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="565.86" y="97.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">𝑦</text>
+<polyline points="486.70,93.00 486.70,23.56" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="486.70" y="18.46" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">𝑥</text>
+<polyline points="486.70,93.00 536.39,74.86" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="542.03,72.80 531.33,72.66 533.94,79.80" fill="#334155"/>
+<polyline points="486.70,93.00 486.74,40.10" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="486.75,34.10 482.94,44.10 490.54,44.10" fill="#1d4ed8"/>
+<polyline points="518.73,81.31 518.43,80.50 518.10,79.69 517.75,78.90 517.38,78.12 516.99,77.34 516.58,76.58 516.16,75.82 515.71,75.08 515.25,74.35 514.76,73.63 514.26,72.92 513.74,72.23 513.21,71.55 512.65,70.88 512.08,70.23 511.50,69.59 510.89,68.97 510.27,68.36 509.64,67.77 508.99,67.19 508.33,66.64 507.65,66.10 506.96,65.57 506.26,65.07 505.54,64.58 504.81,64.11 504.07,63.66 503.32,63.22 502.56,62.81 501.79,62.42 501.00,62.05 500.21,61.69 499.41,61.36 498.60,61.05 497.79,60.75 496.97,60.48 496.14,60.23 495.30,60.00 494.46,59.79 493.61,59.61 492.76,59.44 491.91,59.30 491.05,59.18 490.19,59.08 489.32,59.00 488.46,58.95 487.59,58.91 486.73,58.90" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="486.73,58.90 496.21,63.85 497.11,56.30" fill="#1d4ed8"/>
+<circle cx="486.70" cy="93.00" r="6.20" fill="#334155"/>
+<circle cx="486.70" cy="93.00" r="4.34" fill="#ffffff"/>
+<circle cx="486.70" cy="93.00" r="3.20" fill="#334155"/>
+<text x="89.90" y="173.67" text-anchor="middle" font-size="11.5" fill="#15803d" xml:space="preserve">right-handed axes,</text>
+<text x="89.90" y="188.55" text-anchor="middle" font-size="11.5" fill="#15803d" xml:space="preserve">textbook formula</text>
+<text x="288.30" y="173.67" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">left-handed axes,</text>
+<text x="288.30" y="188.55" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">textbook formula</text>
+<text x="486.70" y="173.67" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">left-handed axes,</text>
+<text x="486.70" y="188.55" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">Orbiter's formula</text>
+</svg>

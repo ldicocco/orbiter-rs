@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="441" height="184" viewBox="0 0 441 184" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="258.48,125.52 203.28,101.52 150.48,91.92 73.68,94.32 30.48,46.32 11.28,46.32 25.68,99.12 20.88,135.12 198.48,137.52" fill="#60a5fa" fill-opacity="1"/>
+<polyline points="122.40,108.12 155.16,108.12" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="161.16,108.12 151.16,104.32 151.16,111.92" fill="#334155"/>
+<polyline points="122.40,108.12 122.40,75.36" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="122.40,69.36 118.60,79.36 126.20,79.36" fill="#334155"/>
+<circle cx="122.40" cy="108.12" r="3.20" fill="#334155"/>
+<text x="118.32" y="122.11" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">ship</text>
+<polygon points="165.10,52.94 214.92,71.13 227.52,36.64 177.69,18.45" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="179.52,90.78 190.01,62.04" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="179.52,90.78 186.91,70.55" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="188.96,64.91 181.96,73.00 189.10,75.61" fill="#c2410c"/>
+<polyline points="179.52,90.78 204.54,99.91" fill="none" stroke="#7e22ce" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="210.18,101.97 202.09,94.97 199.48,102.11" fill="#7e22ce"/>
+<polyline points="196.31,44.79 227.08,56.02" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="232.72,58.08 224.63,51.08 222.02,58.22" fill="#334155"/>
+<polyline points="196.31,44.79 206.14,17.85" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="208.20,12.21 201.20,20.30 208.34,22.91" fill="#334155"/>
+<polyline points="122.40,108.12 173.78,92.52" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="179.52,90.78 168.85,90.05 171.06,97.32" fill="#15803d"/>
+<circle cx="179.52" cy="90.78" r="3.20" fill="#c2410c"/>
+<circle cx="196.31" cy="44.79" r="3.20" fill="#334155"/>
+<text x="246.84" y="99.67" text-anchor="start" font-size="11.5" fill="#7e22ce" xml:space="preserve">𝐮: which side is up</text>
+<text x="267.24" y="44.59" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">satellite</text>
+<text x="267.24" y="60.91" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">its place follows from</text>
+<text x="267.24" y="74.17" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">the two points and directions</text>
+<text x="166.26" y="70.09" text-anchor="end" font-size="11.5" fill="#c2410c" xml:space="preserve">𝐝</text>
+<text x="148.92" y="117.02" text-anchor="middle" font-size="11.5" fill="#15803d" xml:space="preserve">𝐚</text>
+</svg>

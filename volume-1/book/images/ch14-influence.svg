@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="340" viewBox="0 0 580 340" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="64.00,294.00 64.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="64.00" y="309.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">3</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="147.00,294.00 147.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="147.00" y="309.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">4</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="230.00,294.00 230.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="230.00" y="309.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">5</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="313.00,294.00 313.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="313.00" y="309.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">6</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="396.00,294.00 396.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="396.00" y="309.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">7</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="479.00,294.00 479.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="479.00" y="309.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">8</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="562.00,294.00 562.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="562.00" y="309.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10<tspan dy="-4.14" font-size="8.28">9</tspan><tspan dy="4.14">&#8203;</tspan></text>
+<polyline points="64.00,294.00 562.00,294.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="297.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">0</text>
+<polyline points="64.00,294.00 562.00,294.00 562.00,18.00 64.00,18.00 64.00,294.00" fill="none" stroke="#334155" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="313.00" y="330.12" text-anchor="middle" font-size="12.5" fill="#334155" xml:space="preserve">km</text>
+<polygon points="64.00,290.69 74.88,290.69 74.88,278.91 64.00,278.91" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="74.88,290.69 153.49,290.69 153.49,278.91 74.88,278.91" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="288.60" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Triton</text>
+<text x="159.49" y="288.60" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">9 radii</text>
+<polygon points="64.00,272.29 98.09,272.29 98.09,260.51 64.00,260.51" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="98.09,272.29 199.89,272.29 199.89,260.51 98.09,260.51" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="270.19" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Titan</text>
+<text x="205.89" y="270.19" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">17 radii</text>
+<polygon points="64.00,253.89 95.60,253.89 95.60,242.11 64.00,242.11" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="95.60,253.89 194.82,253.89 194.82,242.11 95.60,242.11" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="251.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Callisto</text>
+<text x="200.82" y="251.79" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">16 radii</text>
+<polygon points="64.00,235.49 98.91,235.49 98.91,223.71 64.00,223.71" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="98.91,235.49 179.08,235.49 179.08,223.71 98.91,223.71" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="233.39" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Ganymede</text>
+<text x="185.08" y="233.39" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">9 radii</text>
+<polygon points="64.00,217.09 80.14,217.09 80.14,205.31 64.00,205.31" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="80.14,217.09 145.99,217.09 145.99,205.31 80.14,205.31" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="214.99" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Europa</text>
+<text x="151.99" y="214.99" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">6 radii</text>
+<polygon points="64.00,198.69 85.61,198.69 85.61,186.91 64.00,186.91" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="85.61,198.69 138.21,198.69 138.21,186.91 85.61,186.91" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="196.59" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Io</text>
+<text x="144.21" y="196.59" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">4 radii</text>
+<polygon points="64.00,180.29 83.92,180.29 83.92,168.51 64.00,168.51" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="83.92,180.29 215.12,180.29 215.12,168.51 83.92,168.51" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="178.19" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Moon</text>
+<text x="221.12" y="178.19" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">38 radii</text>
+<polygon points="64.00,161.89 179.48,161.89 179.48,150.11 64.00,150.11" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="179.48,161.89 473.84,161.89 473.84,150.11 179.48,150.11" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="159.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Neptune</text>
+<text x="479.84" y="159.79" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">3519 radii</text>
+<polygon points="64.00,143.49 180.55,143.49 180.55,131.71 64.00,131.71" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="180.55,143.49 455.26,143.49 455.26,131.71 180.55,131.71" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="141.39" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Uranus</text>
+<text x="461.26" y="141.39" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">2041 radii</text>
+<polygon points="64.00,125.09 210.51,125.09 210.51,113.31 64.00,113.31" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="210.51,125.09 457.15,125.09 457.15,113.31 210.51,113.31" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="123.00" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Saturn</text>
+<text x="463.15" y="123.00" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">937 radii</text>
+<polygon points="64.00,106.69 217.10,106.69 217.10,94.91 64.00,94.91" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="217.10,106.69 452.70,106.69 452.70,94.91 217.10,94.91" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="104.59" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Jupiter</text>
+<text x="458.70" y="104.59" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">690 radii</text>
+<polygon points="64.00,88.29 108.01,88.29 108.01,76.51 64.00,76.51" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="108.01,88.29 293.19,88.29 293.19,76.51 108.01,76.51" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="86.20" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Mars</text>
+<text x="299.19" y="86.20" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">170 radii</text>
+<polygon points="64.00,69.89 130.75,69.89 130.75,58.11 64.00,58.11" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="130.75,69.89 310.18,69.89 310.18,58.11 130.75,58.11" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="67.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Earth</text>
+<text x="316.18" y="67.80" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">145 radii</text>
+<polygon points="64.00,51.49 128.90,51.49 128.90,39.71 64.00,39.71" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="128.90,51.49 295.55,51.49 295.55,39.71 128.90,39.71" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="49.40" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Venus</text>
+<text x="301.55" y="49.40" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">102 radii</text>
+<polygon points="64.00,33.09 96.14,33.09 96.14,21.31 64.00,21.31" fill="#334155" fill-opacity="0.45" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="96.14,33.09 234.22,33.09 234.22,21.31 96.14,21.31" fill="#1d4ed8" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="59.00" y="31.00" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Mercury</text>
+<text x="240.22" y="31.00" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">46 radii</text>
+</svg>

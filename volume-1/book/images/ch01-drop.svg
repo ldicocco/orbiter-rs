@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="577" height="281" viewBox="0 0 577 281" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="-25.54,47.95 -8.61,46.12 8.35,44.69 25.34,43.68 42.36,43.09 59.38,42.90 76.40,43.13 93.41,43.77 110.40,44.82 127.36,46.29 144.28,48.16 161.15,50.45 177.96,53.14 194.70,56.24 211.35,59.74 227.92,63.65 244.39,67.96 260.75,72.67 276.99,77.77 293.10,83.26 309.08,89.15 324.91,95.41 340.58,102.06 356.08,109.09 371.41,116.50 386.55,124.27 401.51,132.40 416.26,140.90 430.80,149.75 445.12,158.96 459.21,168.50 473.07,178.39 486.69,188.61 500.05,199.15 513.15,210.02 525.99,221.20 538.55,232.69 550.83,244.48 562.82,256.57 574.51,268.94 585.90,281.59 58.50,354.90 0.00,280.80" fill="#60a5fa" fill-opacity="0.35" stroke="#60a5fa" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="58.50,42.90 518.70,42.90" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="58.50,42.90 58.50,323.70" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="399.42,131.24 292.50,323.70" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="50.70" y="251.10" text-anchor="end" font-size="14" fill="#334155" xml:space="preserve">𝑅</text>
+<text x="351.00" y="244.08" text-anchor="start" font-size="14" fill="#334155" xml:space="preserve">𝑅</text>
+<polyline points="445.59,48.14 402.34,126.00" fill="none" stroke="#c2410c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="399.42,131.24 407.60,124.35 400.96,120.65" fill="#c2410c"/>
+<polygon points="448.50,42.90 440.32,49.80 446.97,53.49" fill="#c2410c"/>
+<text x="431.96" y="91.69" text-anchor="start" font-size="14" fill="#c2410c" xml:space="preserve">4.9 m</text>
+<polyline points="64.50,21.06 442.50,21.06" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="448.50,21.06 438.50,17.26 438.50,24.86" fill="#1d4ed8"/>
+<polygon points="58.50,21.06 68.50,24.86 68.50,17.26" fill="#1d4ed8"/>
+<text x="253.50" y="14.68" text-anchor="middle" font-size="14" fill="#1d4ed8" xml:space="preserve">7.9 km</text>
+<polyline points="58.50,42.90 67.40,42.96 76.30,43.13 85.19,43.41 94.08,43.80 102.97,44.31 111.85,44.93 120.72,45.66 129.57,46.51 138.42,47.46 147.26,48.53 156.08,49.71 164.88,51.01 173.67,52.41 182.44,53.93 191.19,55.55 199.92,57.29 208.62,59.14 217.31,61.10 225.96,63.17 234.59,65.34 243.19,67.63 251.76,70.03 260.30,72.53 268.81,75.14 277.28,77.86 285.72,80.69 294.12,83.62 302.49,86.66 310.81,89.81 319.10,93.06 327.34,96.42 335.54,99.88 343.69,103.44 351.80,107.11 359.86,110.88 367.88,114.75 375.84,118.72 383.75,122.80 391.61,126.97 399.42,131.24" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="58.50,42.90 169.50,42.90" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="175.50,42.90 165.50,39.10 165.50,46.70" fill="#1d4ed8"/>
+<circle cx="58.50" cy="42.90" r="3.20" fill="#334155"/>
+<circle cx="399.42" cy="131.24" r="3.20" fill="#1d4ed8"/>
+<text x="74.10" y="81.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">one second later the ground is</text>
+<text x="74.10" y="98.17" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">as far below the straight line</text>
+<text x="74.10" y="114.56" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">as the ball</text>
+</svg>

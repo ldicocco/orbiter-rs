@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="555" height="495" viewBox="0 0 555 495" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="70.57,481.86 304.03,318.39" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="304.03,318.39 305.16,317.57 306.25,316.71 307.31,315.81 308.34,314.87 309.33,313.90 310.28,312.89 311.20,311.84 312.07,310.76 312.91,309.65 313.70,308.51 314.46,307.34 315.16,306.14 315.82,304.92 316.44,303.67 317.01,302.40 317.53,301.11 318.01,299.80 318.43,298.48 318.81,297.14 319.14,295.79 319.41,294.43 319.64,293.05 319.81,291.67 319.93,290.29 320.00,288.90 320.02,287.51 319.99,286.12 319.91,284.73 319.77,283.35 319.59,281.97 319.35,280.60 319.06,279.24 318.73,277.89 318.34,276.55 317.90,275.23 317.41,273.93 316.88,272.64 316.30,271.38 315.67,270.14 315.00,268.92" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="315.00,268.92 255.00,165.00" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="255.00,165.00 235.76,131.68" fill="none" stroke="#a8a29e" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="255.00,165.00 235.76,131.68" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="243.26" y="124.30" text-anchor="start" font-size="14" fill="#334155" xml:space="preserve">runway 33</text>
+<polyline points="255.00,165.00 367.50,359.86" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="156.01,422.04 149.49,424.06 143.57,426.94 131.65,425.77 129.09,427.56 135.78,436.20 141.62,445.45 144.17,443.66 147.15,432.05 151.88,427.47" fill="#c2410c" fill-opacity="1"/>
+<polygon points="281.60,211.07 283.05,217.74 285.40,223.89 283.19,235.67 284.75,238.37 293.95,232.46 303.67,227.45 302.11,224.75 290.80,220.77 286.65,215.66" fill="#c2410c" fill-opacity="1"/>
+<circle cx="144.30" cy="430.24" r="3.20" fill="#1d4ed8"/>
+<text x="151.80" y="456.54" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">10 km high, 240 m/s,</text>
+<text x="151.80" y="471.16" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">airbrakes as needed</text>
+<circle cx="304.03" cy="318.39" r="3.20" fill="#1d4ed8"/>
+<text x="316.03" y="329.69" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">1,500 m high, 150 m/s:</text>
+<text x="316.03" y="344.31" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">turn, 25° of bank</text>
+<circle cx="315.00" cy="268.92" r="3.20" fill="#1d4ed8"/>
+<text x="337.50" y="265.22" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">16 km out, 1,119 m high:</text>
+<text x="337.50" y="279.85" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">on the slope, gear down</text>
+<circle cx="255.00" cy="165.00" r="3.20" fill="#1d4ed8"/>
+<text x="273.00" y="173.29" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">threshold: 110 m/s,</text>
+<text x="273.00" y="187.92" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">raise the nose</text>
+<polyline points="21.00,446.25 84.00,446.25" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="90.00,446.25 80.00,442.45 80.00,450.05" fill="#334155"/>
+<polygon points="15.00,446.25 25.00,450.05 25.00,442.45" fill="#334155"/>
+<text x="52.50" y="439.87" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">10 km</text>
+<polyline points="30.00,90.00 30.00,36.00" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="30.00,30.00 26.20,40.00 33.80,40.00" fill="#334155"/>
+<text x="30.00" y="20.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">north</text>
+</svg>

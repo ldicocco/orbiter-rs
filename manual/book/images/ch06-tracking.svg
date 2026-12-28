@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="326" viewBox="0 0 440 326" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="66.00" y="16.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">target-relative</text>
+<polyline points="112.00,92.00 112.00,56.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="112.00,92.00 130.64,63.25 93.36,63.25" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="112.00,37.30 109.28,45.80 107.92,54.30 97.72,66.20 97.72,70.28 112.00,69.60 126.28,70.28 126.28,66.20 116.08,54.30 114.72,45.80" fill="#334155" fill-opacity="1"/>
+<polygon points="107.00,106.00 107.00,92.00 117.00,92.00 117.00,106.00" fill="#1d4ed8" fill-opacity="1"/>
+<polygon points="110.00,92.00 107.00,86.00 117.00,86.00 114.00,92.00" fill="#1d4ed8" fill-opacity="1"/>
+<polyline points="86.18,163.08 112.00,138.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="86.18,163.08 119.79,156.42 93.81,129.68" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="125.41,124.97 117.42,128.94 110.38,133.89 94.73,134.86 91.81,137.71 102.24,147.48 111.71,158.19 114.63,155.35 116.06,139.74 121.21,132.84" fill="#334155" fill-opacity="1"/>
+<polygon points="72.65,169.25 82.69,159.49 89.66,166.67 79.62,176.42" fill="#1d4ed8" fill-opacity="1"/>
+<polygon points="84.78,161.65 87.00,155.31 93.96,162.49 87.57,164.52" fill="#1d4ed8" fill-opacity="1"/>
+<polyline points="76.02,218.95 112.00,220.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="76.02,218.95 104.21,238.42 105.30,201.16" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="130.69,220.55 122.28,217.58 113.82,215.97 102.22,205.43 98.14,205.31 98.41,219.60 97.31,233.86 101.39,233.98 113.58,224.13 122.12,223.02" fill="#334155" fill-opacity="1"/>
+<polygon points="62.17,213.54 76.16,213.95 75.87,223.95 61.88,223.54" fill="#1d4ed8" fill-opacity="1"/>
+<polygon points="76.07,216.95 82.16,214.13 81.87,224.12 75.96,220.95" fill="#1d4ed8" fill-opacity="1"/>
+<text x="112.00" y="287.80" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">turns with the ship</text>
+<text x="194.00" y="16.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">absolute direction</text>
+<polyline points="240.00,92.00 240.00,56.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="240.00,92.00 258.64,63.25 221.36,63.25" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="240.00,37.30 237.28,45.80 235.92,54.30 225.72,66.20 225.72,70.28 240.00,69.60 254.28,70.28 254.28,66.20 244.08,54.30 242.72,45.80" fill="#334155" fill-opacity="1"/>
+<polygon points="235.00,106.00 235.00,92.00 245.00,92.00 245.00,106.00" fill="#1d4ed8" fill-opacity="1"/>
+<polygon points="238.00,92.00 235.00,86.00 245.00,86.00 242.00,92.00" fill="#1d4ed8" fill-opacity="1"/>
+<polyline points="240.00,174.00 240.00,138.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="240.00,174.00 258.64,145.25 221.36,145.25" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="253.41,124.97 245.42,128.94 238.38,133.89 222.73,134.86 219.81,137.71 230.24,147.48 239.71,158.19 242.63,155.35 244.06,139.74 249.21,132.84" fill="#334155" fill-opacity="1"/>
+<polygon points="235.00,188.00 235.00,174.00 245.00,174.00 245.00,188.00" fill="#1d4ed8" fill-opacity="1"/>
+<polygon points="238.00,174.00 235.00,168.00 245.00,168.00 242.00,174.00" fill="#1d4ed8" fill-opacity="1"/>
+<polyline points="240.00,256.00 240.00,220.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="240.00,256.00 258.64,227.25 221.36,227.25" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="258.69,220.55 250.28,217.58 241.82,215.97 230.22,205.43 226.14,205.31 226.41,219.60 225.31,233.86 229.39,233.98 241.58,224.13 250.12,223.02" fill="#334155" fill-opacity="1"/>
+<polygon points="235.00,270.00 235.00,256.00 245.00,256.00 245.00,270.00" fill="#1d4ed8" fill-opacity="1"/>
+<polygon points="238.00,256.00 235.00,250.00 245.00,250.00 242.00,256.00" fill="#1d4ed8" fill-opacity="1"/>
+<text x="240.00" y="287.80" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">keeps its direction,</text>
+<text x="240.00" y="301.80" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">rolls with the ship</text>
+<text x="322.00" y="16.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">global frame</text>
+<polyline points="368.00,92.00 368.00,56.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="368.00,92.00 386.64,63.25 349.36,63.25" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="368.00,37.30 365.28,45.80 363.92,54.30 353.72,66.20 353.72,70.28 368.00,69.60 382.28,70.28 382.28,66.20 372.08,54.30 370.72,45.80" fill="#334155" fill-opacity="1"/>
+<polygon points="363.00,106.00 363.00,92.00 373.00,92.00 373.00,106.00" fill="#1d4ed8" fill-opacity="1"/>
+<polygon points="366.00,92.00 363.00,86.00 373.00,86.00 370.00,92.00" fill="#1d4ed8" fill-opacity="1"/>
+<polyline points="368.00,174.00 368.00,138.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="368.00,174.00 386.64,145.25 349.36,145.25" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="381.41,124.97 373.42,128.94 366.38,133.89 350.73,134.86 347.81,137.71 358.24,147.48 367.71,158.19 370.63,155.35 372.06,139.74 377.21,132.84" fill="#334155" fill-opacity="1"/>
+<polygon points="363.00,188.00 363.00,174.00 373.00,174.00 373.00,188.00" fill="#1d4ed8" fill-opacity="1"/>
+<polygon points="366.00,174.00 363.00,168.00 373.00,168.00 370.00,174.00" fill="#1d4ed8" fill-opacity="1"/>
+<polyline points="368.00,256.00 368.00,220.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="368.00,256.00 386.64,227.25 349.36,227.25" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="386.69,220.55 378.28,217.58 369.82,215.97 358.22,205.43 354.14,205.31 354.41,219.60 353.31,233.86 357.39,233.98 369.58,224.13 378.12,223.02" fill="#334155" fill-opacity="1"/>
+<polygon points="363.00,270.00 363.00,256.00 373.00,256.00 373.00,270.00" fill="#1d4ed8" fill-opacity="1"/>
+<polygon points="366.00,256.00 363.00,250.00 373.00,250.00 370.00,256.00" fill="#1d4ed8" fill-opacity="1"/>
+<text x="368.00" y="287.80" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">keeps its direction,</text>
+<text x="368.00" y="301.80" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">steady like the stars</text>
+<text x="8.00" y="59.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">first</text>
+<text x="8.00" y="141.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">then</text>
+<text x="8.00" y="223.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">later</text>
+<text x="220.00" y="322.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">The ship turns to the right; you look at it from above.</text>
+</svg>

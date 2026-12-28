@@ -1,0 +1,21 @@
+digraph spinning {
+  rankdir=TB; nodesep=0.3; ranksep=0.34;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=15, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=13];
+  start [label="My ship will not stop turning", fillcolor="#fff7ed", color="#c2410c"];
+  five [label="Press Num 5"];
+  slows [label="Does it slow down?", shape=diamond, style=filled, margin="0.02,0.02"];
+  done [label="Wait until it ends by itself", fillcolor="#f0fdf4", color="#15803d"];
+  warp [label="Is time warp above 1x?", shape=diamond, style=filled, margin="0.02,0.02"];
+  one [label="Press R until it shows 1x"];
+  fuel [label="Is there fuel for the thrusters?", shape=diamond, style=filled, margin="0.02,0.02"];
+  empty [label="Unlimited fuel, or a new start"];
+  air [label="Is there air around you?", shape=diamond, style=filled, margin="0.02,0.02"];
+  trim [label="Center the trim, slow down,\nnose into the airflow"];
+  docked [label="Look for a docked ship: it hangs on yours,\nand both together turn slowly"];
+  start -> five -> slows;
+  slows -> done [label="yes"]; slows -> warp [label="no"];
+  warp -> one [label="yes"]; warp -> fuel [label="no"];
+  fuel -> empty [label="no"]; fuel -> air [label="yes"];
+  air -> trim [label="yes"]; air -> docked [label="no"];
+}

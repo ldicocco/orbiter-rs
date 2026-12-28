@@ -1,0 +1,14 @@
+digraph ch15_loop {
+  rankdir=TB; nodesep=0.3; ranksep=0.4; 
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  up [label="Orbiter\na new commit", fillcolor="#fff7ed", color="#c2410c"];
+  tool [label="tools/upstream.py\nWhich ported files changed?"];
+  list [label="ROADMAP\none line for each change", fillcolor="#f8fafc", color="#475569"];
+  ora [label="oracle\nbuilt from the new commit"];
+  gold [label="new golden files"];
+  port [label="the port\ncode, tests, chapter", fillcolor="#f0fdf4", color="#15803d"];
+  pin [label="new pin in\nupstream.toml", fillcolor="#f0fdf4", color="#15803d"];
+  up -> tool -> list -> port; up -> ora -> gold -> port; port -> pin;
+  pin -> tool [style=dashed, label="next time"];
+}

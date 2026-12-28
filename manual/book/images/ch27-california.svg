@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="350" viewBox="0 0 560 350" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="64.00,304.00 64.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="64.00" y="319.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">−121.0</text>
+<polyline points="123.75,304.00 123.75,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="123.75" y="319.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">−120.5</text>
+<polyline points="183.50,304.00 183.50,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="183.50" y="319.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">−120.0</text>
+<polyline points="243.25,304.00 243.25,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="243.25" y="319.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">−119.5</text>
+<polyline points="303.00,304.00 303.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303.00" y="319.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">−119.0</text>
+<polyline points="362.75,304.00 362.75,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="362.75" y="319.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">−118.5</text>
+<polyline points="422.50,304.00 422.50,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="422.50" y="319.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">−118.0</text>
+<polyline points="482.25,304.00 482.25,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="482.25" y="319.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">−117.5</text>
+<polyline points="542.00,304.00 542.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="542.00" y="319.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">−117.0</text>
+<polyline points="64.00,304.00 542.00,304.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="307.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">34.0</text>
+<polyline points="64.00,232.50 542.00,232.50" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="236.29" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">34.5</text>
+<polyline points="64.00,161.00 542.00,161.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="164.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">35.0</text>
+<polyline points="64.00,89.50 542.00,89.50" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="93.30" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">35.5</text>
+<polyline points="64.00,18.00 542.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="21.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">36.0</text>
+<polyline points="64.00,304.00 542.00,304.00 542.00,18.00 64.00,18.00 64.00,304.00" fill="none" stroke="#334155" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303.00" y="340.12" text-anchor="middle" font-size="12.5" fill="#334155" xml:space="preserve">longitude (degrees)</text>
+<text x="14.00" y="165.12" text-anchor="middle" font-size="12.5" fill="#334155" transform="rotate(-90.00 14.00 161.00)" xml:space="preserve">latitude (degrees)</text>
+<circle cx="435.65" cy="172.44" r="3.20" fill="#c2410c"/>
+<text x="443.65" y="176.23" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">Edwards</text>
+<circle cx="404.58" cy="152.42" r="3.20" fill="#1d4ed8"/>
+<text x="396.58" y="152.21" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Mojave</text>
+<circle cx="412.94" cy="213.91" r="3.20" fill="#1d4ed8"/>
+<text x="404.94" y="217.70" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Palmdale</text>
+<circle cx="459.55" cy="62.33" r="3.20" fill="#1d4ed8"/>
+<text x="467.55" y="60.12" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">China Lake</text>
+<circle cx="442.82" cy="66.62" r="3.20" fill="#1d4ed8"/>
+<text x="434.82" y="70.42" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Inyokern</text>
+<circle cx="109.41" cy="221.06" r="3.20" fill="#1d4ed8"/>
+<text x="117.41" y="224.85" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">Vandenberg</text>
+<polyline points="93.90,53.75 213.10,53.75" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="219.10,53.75 209.10,49.95 209.10,57.55" fill="#334155"/>
+<polygon points="87.90,53.75 97.90,57.55 97.90,49.95" fill="#334155"/>
+<text x="153.50" y="47.37" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">100 km</text>
+</svg>

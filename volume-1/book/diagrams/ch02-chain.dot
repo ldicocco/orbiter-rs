@@ -1,0 +1,17 @@
+digraph chain {
+  rankdir=LR; nodesep=0.25; ranksep=0.5;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  global [label="global\n(solar system)"];
+  earth [label="Earth"];
+  moon [label="Moon"];
+  site [label="launch site", fillcolor="#f0fdf4", color="#15803d"];
+  horizon [label="horizon\nbelow the ship"];
+  ship [label="ship"];
+  eye [label="eye", fillcolor="#f0fdf4", color="#15803d"];
+  dock [label="docking port"];
+  global -> moon;
+  global -> earth -> horizon -> ship -> eye;
+  earth -> site;
+  ship -> dock;
+}

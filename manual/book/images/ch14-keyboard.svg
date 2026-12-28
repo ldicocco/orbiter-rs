@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="186" viewBox="0 0 440 186" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="42.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.2"/>
+<text x="53.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">`</text>
+<rect x="67.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="78.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">1</text>
+<rect x="92.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="103.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">2</text>
+<rect x="117.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="128.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">3</text>
+<rect x="142.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="153.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">4</text>
+<rect x="167.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="178.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">5</text>
+<rect x="192.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="203.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">6</text>
+<rect x="217.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="228.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">7</text>
+<rect x="242.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="253.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">8</text>
+<rect x="267.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="278.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">9</text>
+<rect x="292.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="303.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">0</text>
+<rect x="317.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="328.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">-</text>
+<rect x="342.00" y="66.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="353.00" y="79.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">=</text>
+<rect x="79.00" y="90.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="90.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">Q</text>
+<rect x="104.00" y="90.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="115.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">W</text>
+<rect x="129.00" y="90.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="140.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">E</text>
+<rect x="154.00" y="90.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="165.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">R</text>
+<rect x="179.00" y="90.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="190.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">T</text>
+<rect x="204.00" y="90.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="215.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">Y</text>
+<rect x="229.00" y="90.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="240.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">U</text>
+<rect x="254.00" y="90.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="265.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">I</text>
+<rect x="279.00" y="90.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="290.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">O</text>
+<rect x="304.00" y="90.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="315.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">P</text>
+<rect x="329.00" y="90.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="340.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">[</text>
+<rect x="354.00" y="90.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="365.00" y="103.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">]</text>
+<rect x="86.00" y="114.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="97.00" y="127.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">A</text>
+<rect x="111.00" y="114.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="122.00" y="127.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">S</text>
+<rect x="136.00" y="114.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="147.00" y="127.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">D</text>
+<rect x="161.00" y="114.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="172.00" y="127.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">F</text>
+<rect x="186.00" y="114.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="197.00" y="127.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">G</text>
+<rect x="211.00" y="114.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="222.00" y="127.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">H</text>
+<rect x="236.00" y="114.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="247.00" y="127.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">J</text>
+<rect x="261.00" y="114.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="272.00" y="127.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">K</text>
+<rect x="286.00" y="114.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="297.00" y="127.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">L</text>
+<rect x="311.00" y="114.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="322.00" y="127.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">;</text>
+<rect x="336.00" y="114.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="347.00" y="127.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">'</text>
+<rect x="99.00" y="138.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="110.00" y="151.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">Z</text>
+<rect x="124.00" y="138.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="135.00" y="151.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">X</text>
+<rect x="149.00" y="138.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="160.00" y="151.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">C</text>
+<rect x="174.00" y="138.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="185.00" y="151.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">V</text>
+<rect x="199.00" y="138.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="210.00" y="151.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">B</text>
+<rect x="224.00" y="138.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="235.00" y="151.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">N</text>
+<rect x="249.00" y="138.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.2"/>
+<text x="260.00" y="151.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">M</text>
+<rect x="274.00" y="138.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="285.00" y="151.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">,</text>
+<rect x="299.00" y="138.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="310.00" y="151.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">.</text>
+<rect x="324.00" y="138.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<text x="335.00" y="151.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">/</text>
+<rect x="42.00" y="42.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.2"/>
+<text x="53.00" y="54.64" text-anchor="middle" font-size="8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">Esc</text>
+<rect x="92.00" y="42.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.2"/>
+<text x="103.00" y="54.64" text-anchor="middle" font-size="8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">F1</text>
+<rect x="117.00" y="42.00" width="22.00" height="20.00" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.2"/>
+<text x="128.00" y="54.64" text-anchor="middle" font-size="8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">F2</text>
+<rect x="42.00" y="138.00" width="54.00" height="20.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="69.00" y="150.64" text-anchor="middle" font-size="8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">left Shift</text>
+<rect x="349.00" y="138.00" width="68.00" height="20.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+<text x="383.00" y="150.64" text-anchor="middle" font-size="8" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">right Shift</text>
+<text x="42.00" y="177.79" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">the left MFD</text>
+<text x="417.00" y="177.79" text-anchor="end" font-size="11.5" fill="#1d4ed8" xml:space="preserve">the right MFD</text>
+<text x="53.00" y="33.80" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">PWR</text>
+<text x="98.00" y="33.80" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">SEL</text>
+<text x="128.00" y="19.80" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">next page</text>
+<text x="22.00" y="79.80" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">MNU</text>
+<polyline points="128.00,23.00 128.00,39.00" fill="none" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="417.00" y="33.80" text-anchor="end" font-size="11.5" fill="#15803d" xml:space="preserve">green: the ten modes, after SEL</text>
+</svg>

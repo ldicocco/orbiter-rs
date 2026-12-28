@@ -1,0 +1,11 @@
+Fired horizontally from 400 km:
+  2.00 km/s: hits the ground after 5 min and 610 km
+  4.00 km/s: hits the ground after 6 min and 1380 km
+  6.00 km/s: hits the ground after 8 min and 2852 km
+  7.50 km/s: hits the ground after 28 min and 12198 km
+  7.67 km/s: comes back after 92 min, at most 401 km up
+  9.00 km/s: comes back after 187 min, at most 8558 km up
+ 10.50 km/s: comes back after 2037 min, at most 93331 km up
+ 11.00 km/s: never comes back (1861119 km away after 10 days)
+
+Circular orbit: 7673 m/s. Escape from there: 10851 m/s.

@@ -1,0 +1,29 @@
+day 0         Wed Nov 17 00:00:00 1858  MJD      0.00000
+Sputnik       Fri Oct 04 19:28:34 1957  MJD  36115.81150
+Moon landing  Sun Jul 20 20:17:40 1969  MJD  40422.84560
+J2000         Sat Jan 01 12:00:00 2000  MJD  51544.50000
+this chapter  Mon Dec 28 18:00:00 2026  MJD  61402.75000
+
+The planets' clock is ahead of the one on the wall by
+  43.184 s in July 1972
+  51.184 s in July 1980
+  57.184 s in July 1990
+  64.184 s in July 2000
+  66.184 s in July 2010
+  69.184 s in July 2017
+  69.184 s in July 2026
+
+frame      warp    step (s)    time (s)
+   15      3.16      0.0527       0.488
+   30     10.00      0.1667       2.030
+   45     31.62      0.5270       6.908
+   60    100.00      1.6667      22.333
+   75    316.23      5.2705      71.111
+   90   1000.00     16.6667     225.362
+  105   1000.00     16.6667     475.362
+
+A day in steps of 1/60 s, after a year. Lost or gained:
+  seconds in an f32           -86400.000000 s
+  days in an f64                  -0.468636 s
+  seconds in an f64               -0.005150 s
+  the clock, in two parts         +0.000001 s

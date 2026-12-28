@@ -1,0 +1,9 @@
+Exercise 2: altitudes during one revolution
+  step   10 s: 362.071 to 438.798 km
+  step    1 s: 396.168 to 403.841 km
+  step  0.1 s: 399.616 to 400.384 km
+Exercise 3: position first, step 1 s
+  highest after  1 revolutions: 496 km
+  highest after  2 revolutions: 591 km
+  highest after 10 revolutions: 1333 km
+Exercise 1: 1680 m/s, 108.4 min

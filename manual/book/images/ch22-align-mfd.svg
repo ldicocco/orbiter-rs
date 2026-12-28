@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="302" viewBox="0 0 560 302" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="4.00" y="5.00" width="324.00" height="292.00" rx="4" fill="#334155" stroke="#334155" stroke-width="1.2"/>
+<rect x="38.00" y="15.00" width="256.00" height="256.00" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="1.2"/>
+<rect x="8.00" y="33.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="21.00" y="43.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">REF</text>
+<rect x="8.00" y="71.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="21.00" y="81.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">AR</text>
+<rect x="8.00" y="109.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="21.00" y="119.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">TGT</text>
+<rect x="8.00" y="147.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="21.00" y="157.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">ELS</text>
+<rect x="8.00" y="185.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="21.00" y="195.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">MOD</text>
+<rect x="8.00" y="223.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="298.00" y="33.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="298.00" y="71.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="298.00" y="109.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="298.00" y="147.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="298.00" y="185.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="298.00" y="223.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="65.00" y="276.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="78.00" y="286.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">PWR</text>
+<rect x="153.00" y="276.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="166.00" y="286.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">SEL</text>
+<rect x="241.00" y="276.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="254.00" y="286.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">MNU</text>
+<text x="42.00" y="27.46" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">Align Planes: ISS</text>
+<text x="42.00" y="43.98" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">Current     Target      Relative</text>
+<text x="42.00" y="59.22" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">Inc  52.31°</text>
+<text x="42.00" y="71.92" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">LAN 180.05°</text>
+<text x="117.96" y="59.22" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">Inc  74.51°</text>
+<text x="117.96" y="71.92" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">LAN 169.03°</text>
+<text x="193.92" y="59.22" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">RInc 24.24°</text>
+<text x="193.92" y="71.92" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">R +0.000°/s</text>
+<text x="42.00" y="97.31" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">Node encounter</text>
+<text x="42.00" y="110.02" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">   dA[°] TtN[s]</text>
+<text x="42.00" y="122.72" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">AN  11.4 200</text>
+<text x="42.00" y="135.41" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">DN 191.4 3.35k</text>
+<polyline points="280.00,135.00 279.91,132.25 279.64,129.52 279.19,126.81 278.57,124.13 277.77,121.50 276.80,118.93 275.67,116.42 274.37,114.00 272.92,111.67 271.32,109.43 269.58,107.31 267.70,105.30 265.69,103.42 263.57,101.68 261.33,100.08 259.00,98.63 256.58,97.33 254.07,96.20 251.50,95.23 248.87,94.43 246.19,93.81 243.48,93.36 240.75,93.09 238.00,93.00 235.25,93.09 232.52,93.36 229.81,93.81 227.13,94.43 224.50,95.23 221.93,96.20 219.42,97.33 217.00,98.63 214.67,100.08 212.43,101.68 210.31,103.42 208.30,105.30 206.42,107.31 204.68,109.43 203.08,111.67 201.63,114.00 200.33,116.42 199.20,118.93 198.23,121.50 197.43,124.13 196.81,126.81 196.36,129.52 196.09,132.25 196.00,135.00 196.09,137.75 196.36,140.48 196.81,143.19 197.43,145.87 198.23,148.50 199.20,151.07 200.33,153.58 201.63,156.00 203.08,158.33 204.68,160.57 206.42,162.69 208.30,164.70 210.31,166.58 212.43,168.32 214.67,169.92 217.00,171.37 219.42,172.67 221.93,173.80 224.50,174.77 227.13,175.57 229.81,176.19 232.52,176.64 235.25,176.91 238.00,177.00 240.75,176.91 243.48,176.64 246.19,176.19 248.87,175.57 251.50,174.77 254.07,173.80 256.58,172.67 259.00,171.37 261.33,169.92 263.57,168.32 265.69,166.58 267.70,164.70 269.58,162.69 271.32,160.57 272.92,158.33 274.37,156.00 275.67,153.58 276.80,151.07 277.77,148.50 278.57,145.87 279.19,143.19 279.64,140.48 279.91,137.75 280.00,135.00" fill="none" stroke="#4ade80" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="196.83,143.32 279.17,126.68" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="238.00,135.00 280.00,135.00" fill="none" stroke="#4ade80" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="280.00" cy="135.00" r="3.00" fill="#4ade80"/>
+<text x="276.21" y="116.37" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#fbbf24" xml:space="preserve">AN</text>
+<text x="42.00" y="192.56" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">Thrust [320.0kN]</text>
+<text x="42.00" y="205.27" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">    Dir   dV[m/s]  BT[s]   TtB[s]</text>
+<text x="42.00" y="217.97" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">AN  NML-  3.111k    184     108</text>
+<text x="42.00" y="230.66" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">DN  NML+  3.111k    184     3.26k</text>
+<polyline points="267.35,55.75 332.00,40.00 338.00,40.00" fill="none" stroke="#f59e0b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="267.35" cy="55.75" r="2.00" fill="#f59e0b"/>
+<text x="343.00" y="43.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">the angle between the</text>
+<text x="343.00" y="57.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">planes: bring it to 0</text>
+<polyline points="138.85,119.25 332.00,102.00 338.00,102.00" fill="none" stroke="#f59e0b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="138.85" cy="119.25" r="2.00" fill="#f59e0b"/>
+<text x="343.00" y="105.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">the node ahead: 200 s</text>
+<text x="343.00" y="119.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">to go</text>
+<polyline points="154.67,214.50 332.00,164.00 338.00,164.00" fill="none" stroke="#f59e0b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="154.67" cy="214.50" r="2.00" fill="#f59e0b"/>
+<text x="343.00" y="167.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">the direction, the change</text>
+<text x="343.00" y="181.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">of speed, the length</text>
+<polyline points="252.16,214.50 332.00,226.00 338.00,226.00" fill="none" stroke="#f59e0b" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="252.16" cy="214.50" r="2.00" fill="#f59e0b"/>
+<text x="343.00" y="229.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">start in 108 s: half the burn</text>
+<text x="343.00" y="243.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">before the node</text>
+</svg>

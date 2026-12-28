@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="528" height="328" viewBox="0 0 528 328" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="48.00,276.00 474.00,276.00" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="480.00,276.00 470.00,272.20 470.00,279.80" fill="#334155"/>
+<text x="492.00" y="280.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">𝑥</text>
+<polyline points="48.00,276.00 48.00,42.00" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="48.00,36.00 44.20,46.00 51.80,46.00" fill="#334155"/>
+<text x="48.00" y="28.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">𝑦</text>
+<polyline points="48.00,276.00 202.34,221.98" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="208.00,220.00 197.31,219.72 199.82,226.89" fill="#334155"/>
+<text x="124.00" y="231.02" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">𝐨</text>
+<polyline points="208.00,220.00 418.62,104.94" fill="none" stroke="#15803d" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="208.00,220.00 131.29,79.59" fill="none" stroke="#15803d" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="208.00,220.00 272.94,184.52" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="278.21,181.65 267.61,183.11 271.25,189.78" fill="#15803d"/>
+<polyline points="208.00,220.00 172.52,155.06" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="169.65,149.79 171.11,160.39 177.78,156.75" fill="#15803d"/>
+<text x="269.09" y="211.30" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">𝐜<tspan dy="3.08" font-size="10.08">1</tspan><tspan dy="-3.08">&#8203;</tspan></text>
+<text x="152.03" y="162.21" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">𝐜<tspan dy="3.08" font-size="10.08">2</tspan><tspan dy="-3.08">&#8203;</tspan></text>
+<polyline points="208.00,220.00 355.43,139.46" fill="none" stroke="#c2410c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="355.43,139.46 309.41,55.21" fill="none" stroke="#c2410c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="208.00,220.00 272.94,184.52" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="278.21,181.65 267.61,183.11 271.25,189.78" fill="#15803d"/>
+<text x="325.26" y="180.62" text-anchor="start" font-size="14" fill="#c2410c" xml:space="preserve">𝑥′ = 2.1</text>
+<text x="340.85" y="97.35" text-anchor="start" font-size="14" fill="#c2410c" xml:space="preserve">𝑦′ = 1.2</text>
+<polyline points="48.00,276.00 304.83,59.08" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="309.41,55.21 299.32,58.76 304.22,64.56" fill="#1d4ed8"/>
+<circle cx="309.41" cy="55.21" r="3.20" fill="#1d4ed8"/>
+<text x="299.81" y="43.83" text-anchor="middle" font-size="14" fill="#1d4ed8" xml:space="preserve">𝐩 = 𝐨 + 𝑥′ 𝐜<tspan dy="3.08" font-size="10.08">1</tspan><tspan dy="-3.08">&#8203;</tspan> + 𝑦′ 𝐜<tspan dy="3.08" font-size="10.08">2</tspan><tspan dy="-3.08">&#8203;</tspan></text>
+<polyline points="309.41,55.21 309.41,276.00" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="309.41,55.21 48.00,55.21" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="309.41" y="295.80" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">3.27</text>
+<text x="22.40" y="59.01" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">2.76</text>
+</svg>

@@ -1,0 +1,13 @@
+digraph order {
+  rankdir=TB; nodesep=0.3; ranksep=0.32;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.08"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  begin [label="clock: begin_step\nnow, next, step", fillcolor="#f8fafc", color="#475569"];
+  c [label="Celestials\nplanets and moons at the next instant"];
+  f [label="Forces\nengines, air, ground on every ship"];
+  s [label="Composites\ndocked ships move as one"];
+  v [label="Vessels\nsingle ships move"];
+  p [label="Publish\nNextState becomes State"];
+  end [label="clock: end_step", fillcolor="#f8fafc", color="#475569"];
+  begin -> c -> f -> s -> v -> p -> end;
+}

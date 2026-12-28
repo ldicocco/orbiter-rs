@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="230" viewBox="0 0 440 230" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="42.00,164.00 88.00,169.00 112.00,169.00 158.00,164.00 112.00,159.00 108.00,150.00 92.00,150.00 88.00,159.00" fill="#334155" fill-opacity="0.5" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="100.00,160.00 100.00,46.00" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="100.00,40.00 96.20,50.00 103.80,50.00" fill="#1d4ed8"/>
+<text x="108.00" y="48.62" text-anchor="start" font-size="14" fill="#1d4ed8" xml:space="preserve">𝐿</text>
+<polygon points="253.46,114.78 275.74,155.33 289.51,174.99 319.99,209.81 297.70,169.26 302.78,160.82 293.60,147.71 283.94,149.60" fill="#334155" fill-opacity="0.5" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="290.00,160.00 383.38,94.61" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="388.30,91.17 377.93,93.79 382.29,100.02" fill="#1d4ed8"/>
+<text x="396.30" y="89.79" text-anchor="start" font-size="14" fill="#1d4ed8" xml:space="preserve">𝐿</text>
+<polyline points="388.30,91.17 290.00,91.17" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="388.30,91.17 388.30,160.00" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="290.00,160.00 290.00,97.17" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="290.00,91.17 286.20,101.17 293.80,101.17" fill="#15803d"/>
+<text x="284.00" y="89.79" text-anchor="end" font-size="14" fill="#15803d" xml:space="preserve">𝐿 cos φ</text>
+<polyline points="290.00,160.00 382.30,160.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="388.30,160.00 378.30,156.20 378.30,163.80" fill="#c2410c"/>
+<text x="392.30" y="178.62" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">𝐿 sin φ</text>
+<polyline points="324.40,135.91 323.92,135.23 323.41,134.55 322.90,133.89 322.37,133.24 321.83,132.60 321.27,131.96 320.71,131.34 320.13,130.74 319.54,130.14 318.93,129.56 318.32,128.98 317.69,128.42 317.06,127.88 316.41,127.34 315.75,126.82 315.08,126.31 314.40,125.82 313.71,125.33 313.02,124.87 312.31,124.41 311.59,123.98 310.87,123.55 310.13,123.14 309.39,122.75 308.64,122.37 307.89,122.00 307.12,121.65 306.35,121.31 305.58,121.00 304.79,120.69 304.01,120.40 303.21,120.13 302.41,119.88 301.61,119.64 300.80,119.41 299.98,119.20 299.16,119.01 298.34,118.84 297.52,118.68 296.69,118.54 295.86,118.41 295.03,118.30 294.19,118.21 293.36,118.13 292.52,118.08 291.68,118.03 290.84,118.01 290.00,118.00" fill="none" stroke="#334155" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="314.93" y="116.72" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">φ</text>
+<text x="100.00" y="218.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">wings level</text>
+<text x="300.00" y="218.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">banked</text>
+</svg>

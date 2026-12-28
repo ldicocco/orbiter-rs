@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="208" viewBox="0 0 440 208" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="0.00,168.00 440.00,168.00 440.00,160.00 0.00,160.00" fill="#a8a29e" fill-opacity="0.35" stroke="#a8a29e" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="272.56,164.78 418.18,164.78 418.18,160.00 272.56,160.00" fill="#334155" fill-opacity="1"/>
+<polyline points="8.19,86.96 202.26,157.60" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="202.26,157.60 208.85,160.00" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="202.26,157.60 293.90,160.00" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="208.85" cy="160.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="293.90" cy="160.00" r="3.20" fill="#c2410c"/>
+<polygon points="97.35,118.94 89.36,111.33 80.87,106.36 67.49,101.95 63.07,90.96 59.76,89.76 58.92,99.75 55.83,105.65 86.27,117.23" fill="#334155" fill-opacity="1"/>
+<polygon points="268.98,152.01 260.88,149.33 253.31,148.64 242.50,149.96 235.80,143.74 233.09,143.98 235.79,151.25 235.57,156.39 260.66,154.47" fill="#334155" fill-opacity="1"/>
+<text x="94.19" y="100.09" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">20°: steep, engines off, airbrakes</text>
+<text x="224.78" y="143.41" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">flare, then 1.5° to the ground</text>
+<text x="208.85" y="186.09" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">PAPI lights</text>
+<text x="293.90" y="186.09" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">VASI</text>
+<text x="368.11" y="186.09" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">runway, 4.6 km</text>
+<polyline points="75.07,154.00 75.07,117.31" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="75.07,111.31 71.27,121.31 78.87,121.31" fill="#334155"/>
+<polygon points="75.07,160.00 78.87,150.00 71.27,150.00" fill="#334155"/>
+<text x="83.07" y="140.27" text-anchor="start" font-size="14" fill="#334155" xml:space="preserve">1.5 km</text>
+<text x="236.00" y="18.12" text-anchor="start" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">The way of the Space Shuttle</text>
+<polyline points="214.85,197.59 266.56,197.59" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="272.56,197.59 262.56,193.79 262.56,201.39" fill="#334155"/>
+<polygon points="208.85,197.59 218.85,201.39 218.85,193.79" fill="#334155"/>
+<text x="278.93" y="201.38" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">2 km</text>
+</svg>

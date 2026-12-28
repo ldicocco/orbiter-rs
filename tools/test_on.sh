@@ -1,0 +1,42 @@
+#!/bin/sh
+# Copies the working tree to another machine over SSH and tests it there, for example in a
+# virtual machine with Linux:
+#
+#     tools/test_on.sh user@host            the crates without a window, and the examples
+#     tools/test_on.sh user@host --window   also the renderer, and a picture of the simulator
+#
+# The other machine needs rustup, Python 3 and rsync, and for --window the packages of
+# Volume 1, Appendix A. Everything stays in the folder ~/orbiter-rs-test.
+set -eu
+
+host=${1:?usage: tools/test_on.sh user@host [--window]}
+window=${2:-}
+cd "$(dirname "$0")/.."
+
+rsync -a --delete \
+    --exclude target --exclude upstream --exclude data --exclude .git \
+    --exclude planning --exclude '*.pdf' \
+    ./ "$host:orbiter-rs-test/"
+
+# Without debug information the build takes much less space, which virtual machines lack.
+ssh "$host" 'cat > /tmp/orbiter-rs-test.sh && sh /tmp/orbiter-rs-test.sh' <<REMOTE
+set -eu
+cd ~/orbiter-rs-test
+export PATH="\$HOME/.cargo/bin:\$PATH" CARGO_PROFILE_DEV_DEBUG=0
+uname -sm
+cargo test -q -p orbiter-core -p orbiter-golden -p orbiter-sim -p 'volume-*'
+python3 tools/run_examples.py
+if [ "$window" = --window ]; then
+    cargo test -q -p orbiter-view
+    # The session of the person who is logged in, so that a window can open.
+    export XDG_RUNTIME_DIR=/run/user/\$(id -u) WAYLAND_DISPLAY=wayland-0
+    # Virtual machines often render in software: allow it time.
+    python3 tools/screenshot.py --name linux --out linux.png --timeout 600
+fi
+REMOTE
+
+if [ "$window" = --window ]; then
+    mkdir -p target
+    rsync "$host:orbiter-rs-test/linux.png" target/linux.png
+    echo "the picture is target/linux.png"
+fi

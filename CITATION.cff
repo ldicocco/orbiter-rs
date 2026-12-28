@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "Slow Down to Catch Up: Space Flight, Simulated Step by Step in Rust and Bevy"
+message: "If you use this work, please cite it as below."
+type: software
+authors:
+  - family-names: Di Cocco
+    given-names: Luciano
+license:
+  - MIT
+  - Apache-2.0
+  - CC-BY-NC-SA-4.0
+repository-code: "https://github.com/ldicocco/orbiter-rs"
+references:
+  - type: software
+    title: Orbiter Space Flight Simulator
+    authors:
+      - family-names: Schweiger
+        given-names: Martin
+    license: MIT
+    repository-code: "https://github.com/orbitersim/orbiter"

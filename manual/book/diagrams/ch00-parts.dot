@@ -1,0 +1,19 @@
+digraph parts {
+  rankdir=TB; nodesep=0.3; ranksep=0.38;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  one [label="Part I: Getting Started\ninstall it, look around"];
+  two [label="Part II: The Program\nscenarios, time, cameras, cockpit"];
+  three [label="Part III: Flying\nengines, keys, autopilots, air"];
+  four [label="Part IV: Instruments\nhead-up display and MFDs"];
+  five [label="Part V: Missions\norbit, docking, Moon, landing"];
+  six [label="Part VI: Ships and Places", fillcolor="#f0fdf4", color="#15803d"];
+  app [label="Appendices\nkeys, files, troubleshooting, glossary", fillcolor="#f0fdf4", color="#15803d"];
+  { rank=same; one; two; }
+  { rank=same; four; three; }
+  { rank=same; five; six; app; }
+  one -> two; two -> three; three -> four [constraint=false]; four -> five;
+  one -> four [style=invis];
+  six -> five [style=dashed, label="look up", constraint=false];
+  three -> six [style=invis]; three -> app [style=invis];
+}

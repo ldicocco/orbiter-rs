@@ -1,0 +1,18 @@
+digraph files {
+  rankdir=TB; nodesep=0.3; ranksep=0.45;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  scn [label="Scenarios/…/*.scn\ndate, ships, cameras, instruments"];
+  sys [label="Config/Sol.cfg\nwhich star, planets, moons"];
+  body [label="Config/Earth.cfg\nmass, size, rotation, bases"];
+  vessel [label="Config/Vessels/DeltaGlider.cfg\nor a module"];
+  base [label="Config/Earth/Base/*.cfg\npads, runways, buildings"];
+  mesh [label="Meshes/*.msh"];
+  tex [label="Textures/*.dds, *.tree"];
+  scn -> sys [label="System"];
+  scn -> vessel [label="class of a ship"];
+  sys -> body [label="Planet, Moon"];
+  body -> base;
+  body -> tex;
+  vessel -> mesh -> tex;
+}

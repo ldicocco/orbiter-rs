@@ -1,0 +1,113 @@
+# Chapter 7 · The Cockpit
+
+> [!NOTE]
+> **Status.** Planned. The simple glass cockpit comes with the first ship in milestone M3, the panels
+> and the virtual cockpit with M5. Today there is no cockpit. The drawings show the original's
+> layout, which the port follows.
+
+The cockpit is where you spend the flight. Its instruments tell you what your eyes cannot: how high, how
+fast, in which direction, and what will become of it. This chapter is about finding your way in it.
+Chapters 13 to 20 explain the instruments one by one.
+
+## Three cockpits, one key
+
+![The three cockpits and the key that changes between them.](../images/ch07-three-cockpits.svg)
+
+`F8` goes from one to the next:
+
+- **The glass cockpit** has no walls. Head-up display, two screens and a few bars float in front of the
+  view. It looks the same in every ship, and every ship has it. Learn this one first.
+- **The 2D panel** is a flat picture with all the switches and gauges of the ship. It is quick to read
+  and hides a part of the view.
+- **The virtual cockpit** is a room. You can turn your head, lean to the window and operate levers. It is the
+  most beautiful one, and you need a little practice to hit a button while the ship turns.
+
+Not every ship has all three. The Delta-glider does. All three show the same ship, so you can change at any
+time, also in the middle of a landing.
+
+You operate everything with the **left** mouse button. Buttons and switches want a click, and levers are
+dragged.
+
+## The glass cockpit
+
+![A drawing of the glass cockpit, with the proportions of the original on a screen of 1280 by 800 pixels.](../images/ch07-glass.svg)
+
+**In the middle: the head-up display**, HUD. Its lines and numbers lie over the outside
+world, because they belong to directions: the horizon, the way in which you fly, the way to the
+target. Chapter 13 explains it.
+
+**On the left and right: two multifunction displays**, MFDs, square screens with buttons. Each can show any
+of a dozen pages, an orbit, a map, a docking port. `Shift` with a letter operates them, the left `Shift` for the
+left screen and the right one for the right. Chapter 14 explains the buttons.
+
+**Above on the left: the state of the ship.** From top to bottom:
+
+1. **Fuel** of the main tank, as a bar and in kilograms.
+2. **Main and retro engines.** The bar shows how far they are open, green for forward and in another color for
+   retro thrust, with the thrust next to it.
+3. **Hover engines**, the same way.
+4. **Three buttons** for the small thrusters: rotation, translation, or off. The active one is lit.
+5. **Trim**, the balance of the ship in air (Chapter 12).
+
+**Below in the middle: seven buttons for autopilots.** A lit button is a working autopilot, and a click
+switches it. From left to right they stop the rotation, level the ship with the horizon, point it
+forward along the orbit, backward, to the two sides of the orbit's plane, and hold the altitude.
+Chapter 11 is about them.
+
+How large the screens are, and whether you can see through them, is set in the options.
+
+## Panels
+
+A panel is often larger than your screen, and a ship can have several.
+
+![Two panels of a ship: the arrow keys move the visible part, and Ctrl with an arrow key goes to the next panel.](../images/ch07-panels.svg)
+
+- **The arrow keys** move the panel. Move it down to see more of the world outside, and up to see all of its
+  gauges.
+- **`Ctrl` with an arrow key** goes to the neighboring panel in that direction, if there is one. The Delta-glider
+  has its main panel and one above your head: `Ctrl`+`↑` goes up, and `Ctrl`+`↓` comes back.
+- **`Ctrl` and the wheel** make the panel larger or smaller.
+
+What the switches do depends on the ship. Many of them have a key as well. Those of the Delta-glider are in
+Appendix A, and Chapter 26 describes the ships.
+
+## The virtual cockpit
+
+You sit in the ship's seat with your eyes where the pilot's are.
+
+![The seats of the Delta-glider seen from above, and the keys for looking, leaning and changing the seat.](../images/ch07-lean.svg)
+
+**Looking:** the right mouse button, or `Alt` with the arrow keys. `Home` looks ahead.
+
+**Leaning:** `Ctrl`+`Alt` with `↑`, `←` or `→` moves your head forward or to a side, and it stays there. In the Delta-glider,
+leaning to the side brings you to the window. `Ctrl`+`Alt`+`↓` sits you upright.
+
+**Changing the seat:** `Ctrl` with an arrow key. The Delta-glider has four passengers behind the pilot, and
+their windows are good. The ship flies on while you are away from the controls, and keys still work.
+
+The HUD hangs in front of the pilot's seat, projected on glass. When you look to the side, it is not
+there. If you miss it, press `Home`.
+
+## Which cockpit for what
+
+| Situation | A good choice |
+|---|---|
+| Learning the instruments | glass |
+| Long burns, planning, rendezvous | glass or panel |
+| Take-off and landing | panel with the arrow keys pressed until the runway is visible, or virtual |
+| Docking | glass with a transparent screen, or the outside camera on *target from* |
+| Showing it to friends | virtual |
+
+> [!TIP]
+> The keys work in every cockpit and also in outside views. Many pilots land from outside, a
+> little behind and above the ship, with `F2` on *target-relative*. The HUD is missing there, and
+> so are the screens: Chapter 14 shows how to open one in a window of its own.
+
+## When something is missing
+
+- **The head-up display is gone.** `Ctrl`+`H` switches it on and off. `Alt`+`H` changes its color, which helps
+  in front of a bright planet.
+- **A screen is black.** `Shift`+`Esc` switches an MFD on and off, or press its button `PWR`.
+- **The instruments are half outside the picture.** In a panel, use the arrow keys. In the virtual
+  cockpit, press `Home`.
+- **No instruments at all.** You are outside. Press `F1`.

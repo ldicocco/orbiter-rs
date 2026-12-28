@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="150" viewBox="0 0 568 150" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="24.64,103.40 63.36,103.40 63.36,41.80 24.64,41.80" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="44.00" y="76.39" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">31</text>
+<text x="44.00" y="118.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Mar</text>
+<polygon points="68.64,103.40 107.36,103.40 107.36,54.12 68.64,54.12" fill="#15803d" fill-opacity="0.16" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="88.00" y="82.56" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">30</text>
+<text x="88.00" y="118.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Apr</text>
+<polygon points="112.64,103.40 151.36,103.40 151.36,41.80 112.64,41.80" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="132.00" y="76.39" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">31</text>
+<text x="132.00" y="118.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">May</text>
+<polygon points="156.64,103.40 195.36,103.40 195.36,54.12 156.64,54.12" fill="#15803d" fill-opacity="0.16" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="176.00" y="82.56" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">30</text>
+<text x="176.00" y="118.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Jun</text>
+<polygon points="200.64,103.40 239.36,103.40 239.36,41.80 200.64,41.80" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="220.00" y="76.39" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">31</text>
+<text x="220.00" y="118.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Jul</text>
+<polygon points="244.64,103.40 283.36,103.40 283.36,41.80 244.64,41.80" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="264.00" y="76.39" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">31</text>
+<text x="264.00" y="118.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Aug</text>
+<polygon points="288.64,103.40 327.36,103.40 327.36,54.12 288.64,54.12" fill="#15803d" fill-opacity="0.16" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="308.00" y="82.56" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">30</text>
+<text x="308.00" y="118.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Sep</text>
+<polygon points="332.64,103.40 371.36,103.40 371.36,41.80 332.64,41.80" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="352.00" y="76.39" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">31</text>
+<text x="352.00" y="118.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Oct</text>
+<polygon points="376.64,103.40 415.36,103.40 415.36,54.12 376.64,54.12" fill="#15803d" fill-opacity="0.16" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="396.00" y="82.56" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">30</text>
+<text x="396.00" y="118.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Nov</text>
+<polygon points="420.64,103.40 459.36,103.40 459.36,41.80 420.64,41.80" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="440.00" y="76.39" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">31</text>
+<text x="440.00" y="118.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Dec</text>
+<polygon points="464.64,103.40 503.36,103.40 503.36,41.80 464.64,41.80" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="484.00" y="76.39" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">31</text>
+<text x="484.00" y="118.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Jan</text>
+<polygon points="508.64,103.40 547.36,103.40 547.36,78.76 508.64,78.76" fill="#c2410c" fill-opacity="0.16" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="528.00" y="94.88" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">28</text>
+<text x="528.00" y="118.20" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">Feb</text>
+<polyline points="30.64,26.40 233.36,26.40" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="239.36,26.40 229.36,22.60 229.36,30.20" fill="#334155"/>
+<polygon points="24.64,26.40 34.64,30.20 34.64,22.60" fill="#334155"/>
+<text x="132.00" y="20.02" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">153 days</text>
+<polyline points="250.64,26.40 453.36,26.40" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="459.36,26.40 449.36,22.60 449.36,30.20" fill="#334155"/>
+<polygon points="244.64,26.40 254.64,30.20 254.64,22.60" fill="#334155"/>
+<text x="352.00" y="20.02" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">153 days</text>
+<text x="528.00" y="69.80" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">or 29</text>
+<text x="286.00" y="140.19" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the pattern 31, 30, 31, 30, 31 repeats, and the irregular month comes last</text>
+</svg>

@@ -1,0 +1,71 @@
+//! The figures of Volume 2.
+
+mod engines;
+mod far;
+mod maneuvers;
+mod meeting;
+mod model;
+mod screens;
+mod turning;
+
+use crate::Figure;
+
+pub const FIGURES: &[Figure] = &[
+    ("ch01-axes", turning::axes),
+    ("ch01-order", turning::order),
+    ("ch01-loop", turning::looping),
+    ("ch01-steps", turning::attitude_steps),
+    ("ch02-lever", turning::lever),
+    ("ch02-tumble", turning::tumble),
+    ("ch02-sphere", turning::momentum_sphere),
+    ("ch02-gradient", turning::gravity_gradient),
+    ("ch04-throwing", engines::throwing),
+    ("ch04-ratio", engines::mass_ratio),
+    ("ch04-tank", engines::full_tank),
+    ("ch05-thrusters", engines::small_thrusters),
+    ("ch05-levers", engines::levers),
+    ("ch06-mesh", engines::mesh),
+    ("ch06-winding", engines::winding),
+    ("ch06-flaps", engines::flaps),
+    ("ch07-views", engines::three_views),
+    ("ch07-burns", engines::four_burns),
+    ("ch08-directions", turning::directions),
+    ("ch08-killrot", turning::killrot),
+    ("ch08-turn", turning::prograde_turn),
+    ("ch09-glass", screens::pinhole),
+    ("ch09-orbit", screens::orbit_hud),
+    ("ch09-docking", screens::docking_hud),
+    ("ch10-pixels", screens::pixels),
+    ("ch10-refresh", screens::refresh),
+    ("ch11-screen", screens::orbit_mfd),
+    ("ch11-planes", screens::planes_on_a_screen),
+    ("ch11-shares", screens::gravity_shares),
+    ("ch12-transfer", maneuvers::transfer),
+    ("ch12-plane", maneuvers::plane_change),
+    ("ch12-losses", maneuvers::burn_losses),
+    ("ch13-phasing", maneuvers::phasing),
+    ("ch13-pushes", maneuvers::relative_motion),
+    ("ch13-approaches", maneuvers::approaches),
+    ("ch14-screen", screens::docking_mfd),
+    ("ch14-ports", meeting::ports),
+    ("ch14-corridor", meeting::corridor),
+    ("ch14-braking", meeting::braking),
+    ("ch15-points", meeting::six_points),
+    ("ch15-axes", meeting::composite_axes),
+    ("ch16-frames", meeting::attachment_frames),
+    ("ch16-release", meeting::release),
+    ("ch17-return", far::free_return),
+    ("ch17-order", far::order_of_the_method),
+    ("ch17-days", far::days_to_the_moon),
+    ("ch18-window", far::to_mars),
+    ("ch18-escape", far::escape),
+    ("ch18-lambert", far::lambert_arcs),
+    ("ch18-porkchop", far::porkchop),
+    ("ch19-chase", maneuvers::chase),
+    ("appa-burn", maneuvers::combined_burn),
+    ("appa-frame", maneuvers::local_frame),
+    ("appb-costs", maneuvers::transfer_costs),
+    ("appb-map", maneuvers::cost_map),
+    ("appd-pad", engines::number_pad),
+    ("appd-compact", engines::compact_layout),
+];

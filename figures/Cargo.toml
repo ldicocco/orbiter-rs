@@ -1,0 +1,15 @@
+[package]
+name = "figures"
+description = "Draws the figures of the books and the manual, most of them with the simulator's physics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+orbiter-core.workspace = true
+
+[lints.rust]
+unsafe_code = "warn"

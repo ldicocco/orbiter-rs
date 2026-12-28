@@ -1,0 +1,14 @@
+digraph ch08_two_ways {
+  rankdir=TB; nodesep=0.3; ranksep=0.4; 
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  sim [label="simulation", fillcolor="#f0fdf4", color="#15803d"];
+  states [label="the states\npositions, attitudes,\nengine levels"];
+  inputs [label="the inputs\nkeys and commands\nwith their step"];
+  states2 [label="interpolate\nno physics needed"];
+  inputs2 [label="simulate again\nwith the same steps"];
+  film [label="the same film,\nalso in a later version", fillcolor="#fff7ed", color="#c2410c"];
+  flight [label="the same flight,\nas long as no formula changes", fillcolor="#fff7ed", color="#c2410c"];
+  sim -> states [label="record"]; sim -> inputs [label="record"];
+  states -> states2 -> film; inputs -> inputs2 -> flight;
+}

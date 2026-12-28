@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="206" viewBox="0 0 440 206" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="116.00" y="16.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">Mach 0.6</text>
+<circle cx="129.80" cy="102.00" r="17.00" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<circle cx="129.80" cy="102.00" r="1.60" fill="#334155"/>
+<circle cx="119.60" cy="102.00" r="34.00" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<circle cx="119.60" cy="102.00" r="1.60" fill="#334155"/>
+<circle cx="109.40" cy="102.00" r="51.00" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<circle cx="109.40" cy="102.00" r="1.60" fill="#334155"/>
+<circle cx="99.20" cy="102.00" r="68.00" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<circle cx="99.20" cy="102.00" r="1.60" fill="#334155"/>
+<polygon points="148.10,102.00 142.60,100.24 137.10,99.36 129.40,92.76 126.76,92.76 127.20,102.00 126.76,111.24 129.40,111.24 137.10,104.64 142.60,103.76" fill="#334155" fill-opacity="1"/>
+<text x="308.00" y="16.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">Mach 2</text>
+<circle cx="376.00" cy="102.00" r="17.00" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<circle cx="376.00" cy="102.00" r="1.60" fill="#334155"/>
+<circle cx="342.00" cy="102.00" r="34.00" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<circle cx="342.00" cy="102.00" r="1.60" fill="#334155"/>
+<circle cx="308.00" cy="102.00" r="51.00" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<circle cx="308.00" cy="102.00" r="1.60" fill="#334155"/>
+<circle cx="274.00" cy="102.00" r="68.00" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+<circle cx="274.00" cy="102.00" r="1.60" fill="#334155"/>
+<polyline points="410.00,102.00 271.44,182.00" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="410.00,102.00 271.44,22.00" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="370.16,79.00 369.91,79.44 369.67,79.87 369.43,80.32 369.20,80.76 368.97,81.21 368.74,81.65 368.52,82.11 368.31,82.56 368.10,83.02 367.90,83.47 367.70,83.93 367.50,84.40 367.31,84.86 367.13,85.33 366.95,85.80 366.77,86.27 366.61,86.74 366.44,87.21 366.28,87.69 366.13,88.17 365.98,88.65 365.84,89.13 365.70,89.61 365.57,90.09 365.44,90.58 365.32,91.07 365.20,91.55 365.09,92.04 364.98,92.53 364.88,93.03 364.79,93.52 364.70,94.01 364.61,94.51 364.54,95.00 364.46,95.50 364.39,96.00 364.33,96.49 364.27,96.99 364.22,97.49 364.18,97.99 364.13,98.49 364.10,98.99 364.07,99.49 364.04,99.99 364.02,100.49 364.01,101.00 364.00,101.50 364.00,102.00" fill="none" stroke="#c2410c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="379.00" y="99.62" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">30°</text>
+<polygon points="418.10,102.00 412.60,100.24 407.10,99.36 399.40,92.76 396.76,92.76 397.20,102.00 396.76,111.24 399.40,111.24 407.10,104.64 412.60,103.76" fill="#334155" fill-opacity="1"/>
+<text x="420.00" y="195.79" text-anchor="end" font-size="11.5" fill="#c2410c" xml:space="preserve">outside the cone it is silent</text>
+<text x="116.00" y="195.79" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">the sound arrives first</text>
+</svg>

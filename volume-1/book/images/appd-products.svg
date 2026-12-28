@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="608" height="224" viewBox="0 0 608 224" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="30.40,159.60 191.60,159.60" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="197.60,159.60 187.60,155.80 187.60,163.40" fill="#1d4ed8"/>
+<polyline points="30.40,159.60 125.27,50.13" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="129.20,45.60 119.78,50.67 125.52,55.65" fill="#c2410c"/>
+<polyline points="129.20,45.60 129.20,159.60" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="30.40,159.60 129.20,159.60" fill="none" stroke="#15803d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="68.40,159.60 68.39,158.92 68.38,158.24 68.35,157.57 68.30,156.89 68.25,156.21 68.18,155.54 68.10,154.86 68.01,154.19 67.91,153.52 67.80,152.85 67.67,152.19 67.53,151.52 67.38,150.86 67.22,150.20 67.05,149.55 66.86,148.90 66.66,148.25 66.46,147.60 66.24,146.96 66.00,146.32 65.76,145.69 65.51,145.06 65.24,144.44 64.97,143.82 64.68,143.20 64.38,142.59 64.07,141.99 63.75,141.39 63.42,140.80 63.08,140.21 62.73,139.63 62.37,139.06 62.00,138.49 61.62,137.93 61.22,137.38 60.82,136.83 60.41,136.29 59.99,135.76 59.56,135.23 59.12,134.72 58.67,134.21 58.21,133.71 57.75,133.22 57.27,132.73 56.79,132.26 56.30,131.79 55.80,131.33 55.29,130.88" fill="none" stroke="#334155" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="55.29,130.88 59.34,140.79 64.89,135.60" fill="#334155"/>
+<text x="80.36" y="141.91" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">φ</text>
+<text x="208.24" y="164.22" text-anchor="start" font-size="14" fill="#1d4ed8" xml:space="preserve">𝐚</text>
+<text x="136.80" y="41.10" text-anchor="start" font-size="14" fill="#c2410c" xml:space="preserve">𝐛</text>
+<text x="79.80" y="178.59" text-anchor="middle" font-size="11.5" fill="#15803d" xml:space="preserve">|𝐛| cos φ</text>
+<text x="102.60" y="211.34" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">𝐚 · 𝐛 = |𝐚| |𝐛| cos φ</text>
+<polygon points="311.60,159.60 478.80,159.60 577.60,45.60 410.40,45.60" fill="#15803d" fill-opacity="0.16" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="311.60,159.60 472.80,159.60" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="478.80,159.60 468.80,155.80 468.80,163.40" fill="#1d4ed8"/>
+<polyline points="311.60,159.60 406.47,50.13" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="410.40,45.60 400.98,50.67 406.72,55.65" fill="#c2410c"/>
+<text x="444.60" y="107.22" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">|𝐚 × 𝐛|</text>
+<text x="433.20" y="211.34" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">the area |𝐚| |𝐛| sin φ</text>
+</svg>

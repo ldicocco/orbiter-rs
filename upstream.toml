@@ -1,0 +1,34 @@
+# The version of Orbiter that this port follows, read by tools/upstream.py.
+# PORTING.md explains how to move the pin.
+
+url = "https://github.com/orbitersim/orbiter.git"
+branch = "main"
+commit = "d25b9d8ee93114e2ea1649aac8675239ba9721d8"
+date = "2026-12-28"
+
+# What `fetch` checks out, as gitignore-style patterns (git's non-cone sparse checkout).
+# The sound files, the source textures and the C++ graphics client are left out.
+sources = [
+    "/LICENSE",
+    "/Src/Orbiter/",
+    "/Src/Celbody/",
+    "!/Src/Celbody/SPICE/cspice/",
+    "/Src/Vessel/",
+    "/Src/Module/",
+    "/Src/Plugin/",
+    "/Orbitersdk/include/",
+    "/Tests/",
+    "/Doc/Orbiter Technical Reference/*.tex",
+]
+# What an installation of Orbiter has at its top level. `data` merges these folders, and
+# the folders of the same names inside Src/, into data/.
+data = [
+    "Config",
+    "Scenarios",
+    "Meshes",
+    "Textures",
+    "Textures2",
+    "GravityModels",
+    "Script",
+    "Flights",
+]

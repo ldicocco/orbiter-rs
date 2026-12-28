@@ -1,0 +1,42 @@
+[workspace]
+resolver = "3"
+# The simulator lives in crates/. Every volume of the book has a package with its
+# examples in volume-N/code/, and figures/ draws the book's figures.
+members = ["crates/*", "figures", "volume-1/code", "volume-2/code", "volume-3/code"]
+# `cargo run --release` in the root starts the simulator. For everything else, name the
+# package (`cargo test -p orbiter-core`) or change to its folder. Avoid `--workspace`:
+# it builds Bevy's renderer also for the crates that do without it.
+default-members = ["crates/orbiter-app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/ldicocco/orbiter-rs"
+publish = false
+
+[workspace.dependencies]
+orbiter-core = { path = "crates/orbiter-core" }
+orbiter-golden = { path = "crates/orbiter-golden" }
+orbiter-sim = { path = "crates/orbiter-sim" }
+orbiter-view = { path = "crates/orbiter-view" }
+
+# Without default features here, because each crate asks for what it needs:
+# orbiter-sim for the ECS alone, orbiter-view for the renderer.
+bevy = { version = "0.20.1", default-features = false }
+# The version that Bevy uses, so that a DVec3 is the same type everywhere.
+glam = "0.33"
+# float_roundtrip: the golden vectors must arrive with all 17 digits.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_code = "warn"
+
+# Integrators and Bevy are slow without optimization; our own code stays quick to build.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
