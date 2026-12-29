@@ -1,4 +1,4 @@
-// harness: run last-digits=28
+// harness: run last-digits=24-26,28
 //! Where a ship is at a given time: Kepler's equation, solved and used.
 //!
 //! Run with: `cargo run -p volume-1 --example ch06_kepler`

@@ -32,7 +32,7 @@ porting.
 | System | Physics and world | Window | Date |
 |---|---|---|---|
 | macOS (Apple silicon) | all tests pass | runs | 2026-12-29 |
-| Ubuntu 26.04 (ARM, virtual machine, 2 cores) | all tests pass, also those with the original's files; all 57 examples print the same as on macOS, except for last digits that depend on the system's sines (11 examples say so in their first lines) | runs, slowly (Wayland, software rendering) | 2026-12-29 |
+| Ubuntu 26.04 (ARM, virtual machine, 2 cores) | all tests pass, also those with the original's files; all 57 examples print the same as on macOS, except for last digits that depend on the system's sines (12 examples say so in their first lines) | runs, slowly (Wayland, software rendering) | 2026-12-29 |
 | Linux (x86-64, GitHub's machines) | all tests pass, also those with the original's files; figures and generated chapters are the same as on macOS | builds | 2026-12-28 |
 | Windows (x86-64, GitHub's machines) | all tests pass that need no files of the original | tests pass, and it builds; nobody has looked at it yet | 2026-12-29 |
 

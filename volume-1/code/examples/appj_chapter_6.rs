@@ -1,4 +1,4 @@
-// harness: run
+// harness: run last-digits=16
 //! The numbers and the programs for Volume 1, Appendix J, Chapter 6.
 //!
 //! Run with: `cargo run -p volume-1 --example appj_chapter_6`
