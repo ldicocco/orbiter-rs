@@ -21,6 +21,7 @@ Every tool takes `--volume N` (or `--volume manual`); without it, it works on al
 from __future__ import annotations
 
 import argparse
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -35,6 +36,10 @@ SERIES_TITLE = "Falling Around the World"
 SERIES_SUBTITLE = "Space Flight, Simulated Step by Step in Rust and Bevy"
 MANUAL_TITLE = "Orbiter-rs User Manual"
 AUTHOR = "Luciano Di Cocco"
+
+# Windows would print in the character set of the country, which has no Greek letters.
+for stream in (sys.stdout, sys.stderr):
+    stream.reconfigure(encoding="utf-8")
 
 
 @dataclass(frozen=True)

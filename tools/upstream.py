@@ -41,11 +41,11 @@ FIELD_RE = re.compile(r"^//! (Port of|Not ported|New): ?(.*)$")
 
 
 def pin() -> dict:
-    return tomllib.loads((ROOT / "upstream.toml").read_text())
+    return tomllib.loads((ROOT / "upstream.toml").read_text(encoding="utf-8"))
 
 
 def git(*args: str, cwd: Path = UPSTREAM, check: bool = True) -> str:
-    done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, encoding="utf-8")
     if check and done.returncode:
         raise SystemExit(f"git {' '.join(args[:2])} failed:\n{done.stderr.strip()}")
     return done.stdout
@@ -71,7 +71,7 @@ def read_module(path: Path) -> Module:
     """The origin fields of a module; a field continues over indented `//!` lines."""
     fields: dict[str, str] = {}
     current = None
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         if not line.startswith("//!"):
             break
         match = FIELD_RE.match(line)
@@ -151,7 +151,7 @@ def cmd_check() -> int:
         # Git's list, and not the disk: a Mac finds a file also by a name in the wrong case.
         problems += [f"{name}: {f} does not exist upstream"
                      for f in module.port_of if fetched() and f not in files]
-    if PORTING.read_text() != with_table(PORTING.read_text(), found):
+    if PORTING.read_text(encoding="utf-8") != with_table(PORTING.read_text(encoding="utf-8"), found):
         problems.append("PORTING.md: the table is out of date (run `tools/upstream.py table`)")
     if fetched() and git("rev-parse", "HEAD").strip() != pin()["commit"]:
         problems.append("upstream/ is not at the pinned commit (run `tools/upstream.py fetch`)")
@@ -173,7 +173,7 @@ def with_table(text: str, found: list[Module]) -> str:
 
 
 def cmd_table() -> int:
-    PORTING.write_text(with_table(PORTING.read_text(), modules()))
+    PORTING.write_text(with_table(PORTING.read_text(encoding="utf-8"), modules()), encoding="utf-8", newline="\n")
     print("updated PORTING.md")
     return 0
 

@@ -83,7 +83,7 @@ def read_summary(vol: Volume) -> list[Entry]:
     chapter_no = 0
     appendix_no = 0
     in_appendix = False
-    for raw in summary.read_text().splitlines():
+    for raw in summary.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
         if not line or line == "# Summary":
             continue
@@ -120,7 +120,7 @@ def written(vol: Volume, entry: Entry) -> bool:
 
 
 def is_sketch(vol: Volume, entry: Entry) -> bool:
-    return written(vol, entry) and SKETCH_MARK in (vol.src / entry.file).read_text()[:600]
+    return written(vol, entry) and SKETCH_MARK in (vol.src / entry.file).read_text(encoding="utf-8")[:600]
 
 
 # --------------------------------------------------------------------------------------
@@ -134,7 +134,7 @@ class IncludeError(Exception):
 def extract(path: Path, selector: str | None) -> str:
     if not path.exists():
         raise IncludeError(f"included file not found: {path}")
-    lines = path.read_text().splitlines()
+    lines = path.read_text(encoding="utf-8").splitlines()
     if selector is None:
         body = lines
     elif re.fullmatch(r"\d+|\d*:\d*", selector):
@@ -216,7 +216,7 @@ def normalize_fences(text: str) -> str:
 def check_file(vol: Volume, md: Path) -> list[str]:
     errors: list[str] = []
     name = md.relative_to(ROOT)
-    text = md.read_text()
+    text = md.read_text(encoding="utf-8")
     for m in INCLUDE_RE.finditer(text):
         spec = m.group(1)
         parts = spec.split(":", 1)
@@ -263,7 +263,8 @@ def check_file(vol: Volume, md: Path) -> list[str]:
 
 def unused_images(vol: Volume) -> list[str]:
     """Pictures that no chapter shows, for example after a figure was renamed."""
-    used = {Path(m.group(1)).name for md in vol.src.glob("*.md") for m in IMAGE_RE.finditer(md.read_text())}
+    used = {Path(m.group(1)).name for md in vol.src.glob("*.md")
+            for m in IMAGE_RE.finditer(md.read_text(encoding="utf-8"))}
     drawn = {p.name for p in vol.images.rglob("*") if p.is_file() and not p.name.startswith(".")}
     drawn |= {f"{p.stem}.svg" for p in vol.diagrams.glob("*.dot")}
     return [f"{vol.images.relative_to(ROOT)}/{name}: no chapter shows this picture"
@@ -370,7 +371,7 @@ def numbered_title(entry: Entry, text: str) -> str:
 
 def render_md(vol: Volume, entry: Entry) -> str:
     src = vol.src / entry.file
-    text = src.read_text()
+    text = src.read_text(encoding="utf-8")
     text = expand_includes(src, text)
     text = normalize_fences(text)
     return numbered_title(entry, text)
@@ -416,7 +417,8 @@ def cmd_md(vol: Volume) -> int:
         if e.kind == "part" or not written(vol, e):
             continue
         vol.chapters.mkdir(parents=True, exist_ok=True)
-        (vol.chapters / Path(e.file).name).write_text(github_math(render_md(vol, e)))
+        (vol.chapters / Path(e.file).name).write_text(
+            github_math(render_md(vol, e)), encoding="utf-8", newline="\n")
         n += 1
     print(f"wrote {n} chapter file(s) to {vol.chapters.relative_to(ROOT)}")
     return 0
@@ -443,12 +445,12 @@ def cmd_diagrams(vol: Volume) -> int:
         svg = vol.images / (dot.stem + ".svg")
         if svg.exists() and svg.stat().st_mtime >= dot.stat().st_mtime:
             continue
-        source = re.sub(r'fontname\s*=\s*"[^"]*"', f'fontname="{DIAGRAM_FONT}"', dot.read_text())
-        res = subprocess.run(["dot", "-Tsvg"], input=source, capture_output=True, text=True)
+        source = re.sub(r'fontname\s*=\s*"[^"]*"', f'fontname="{DIAGRAM_FONT}"', dot.read_text(encoding="utf-8"))
+        res = subprocess.run(["dot", "-Tsvg"], input=source, capture_output=True, encoding="utf-8")
         if res.returncode != 0:
             raise SystemExit(f"dot failed on {dot.name}:\n{res.stderr}")
         svg.write_text(res.stdout.replace(
-            f'font-family="{DIAGRAM_FONT}"', f'font-family="{DIAGRAM_FONT},serif"'))
+            f'font-family="{DIAGRAM_FONT}"', f'font-family="{DIAGRAM_FONT},serif"'), encoding="utf-8", newline="\n")
         n += 1
     print(f"{vol.name}: rendered {n} diagram(s)")
     return 0
@@ -464,9 +466,9 @@ VOLUMES_START, VOLUMES_END = "<!-- volumes:start -->", "<!-- volumes:end -->"
 
 def replace_block(path: Path, start: str, end: str, lines: list[str]) -> None:
     block = start + "\n" + "\n".join(lines).strip("\n") + "\n" + end
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     a, b = text.index(start), text.index(end) + len(end)
-    path.write_text(text[:a] + block + text[b:])
+    path.write_text(text[:a] + block + text[b:], encoding="utf-8", newline="\n")
 
 
 def volume_toc(vol: Volume) -> list[str]:

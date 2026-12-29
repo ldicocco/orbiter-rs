@@ -27,7 +27,7 @@ times longer, and one part covers 65 degrees of the orbit.
 
 This is what happens to a low orbit during a day, with steps from almost nothing to two revolutions:
 
-![A day in a low orbit, with a Moon and a bulge of the Earth. The error of three methods depends on the length of the steps. The scale on the left is logarithmic.](../images/ch18-long-steps.svg)
+![A day in a low orbit, with a Moon and a bulge of the Earth. The error of three methods depends on the length of the steps. The scale on the left is logarithmic, and errors below two millimeters are drawn as two.](../images/ch18-long-steps.svg)
 
 Look at the red curve first. Up to a third of a revolution per step, the integrator is off by a
 meter or two, and the teeth of the saw show how the number of parts goes up by one each time. After
@@ -40,7 +40,8 @@ would tell us its place exactly, after a second or after a century. Let us simpl
 result is as good or as bad for every length of step. It cannot explode. It is also off by a
 thousand kilometers after a day, because the real Earth is not round.
 
-And the blue line? It stays below a millimeter.
+And the blue line? It never gets above two millimeters. This is all rounding, and so the figure does
+not show how much below it is.
 
 ## The difference is small
 

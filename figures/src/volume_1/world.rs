@@ -97,6 +97,9 @@ pub fn encke() -> Canvas {
 /// How wrong three ways to compute long steps are after a day, for steps of every length.
 pub fn long_steps() -> Canvas {
     const DAY: f64 = 86_400.0;
+    /// Smaller errors, in meters, are those of rounding. They are different on every system,
+    /// and a figure must not be.
+    const ROUNDING: f64 = 2e-3;
     let [earth, moon] = ["Earth", "Moon"].map(|name| find(name).expect("a body"));
     let bulge = Harmonics::zonal(earth.radius, earth.mu(), &[1.0826e-3]);
     let lumps = Lumps {
@@ -160,7 +163,8 @@ pub fn long_steps() -> Canvas {
             let modes = [LongSteps::Integrate, LongSteps::Ellipse, LongSteps::Encke];
             let errors = modes.map(|mode| {
                 let end = fly(step, count, mode);
-                (end.state.position - truth.state.position).length()
+                let error = (end.state.position - truth.state.position).length();
+                error.max(ROUNDING)
             });
             (part, errors)
         })

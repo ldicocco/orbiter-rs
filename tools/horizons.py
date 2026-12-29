@@ -83,7 +83,7 @@ def table(names: list[str], dates: list[float]) -> str:
 def main() -> int:
     centuries = table(list(BODIES), CENTURIES)
     from_2010 = table(ON_MEAN_ORBITS, FROM_2010)
-    OUT.write_text(f'{{"centuries": {centuries},\n"from_2010": {from_2010}}}\n')
+    OUT.write_text(f'{{"centuries": {centuries},\n"from_2010": {from_2010}}}\n', encoding="utf-8", newline="\n")
     return 0
 
 

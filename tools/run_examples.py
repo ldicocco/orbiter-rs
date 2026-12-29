@@ -64,11 +64,11 @@ class Result:
 
 
 def run(cmd: list[str], cwd: Path, **options) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=ENV, **options)
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, encoding="utf-8", env=ENV, **options)
 
 
 def directive(path: Path) -> tuple[str, list[str]]:
-    match = HARNESS_RE.match(path.read_text().split("\n", 1)[0])
+    match = HARNESS_RE.match(path.read_text(encoding="utf-8").split("\n", 1)[0])
     return (match.group(1), match.group(2).split()) if match else ("", [])
 
 
@@ -88,11 +88,11 @@ def compare(snapshot: Path, actual: str, bless: bool, last_digits: set[int] = fr
     """The problem with an output, or an empty string."""
     if bless:
         snapshot.parent.mkdir(parents=True, exist_ok=True)
-        snapshot.write_text(actual)
+        snapshot.write_text(actual, encoding="utf-8", newline="\n")
         return ""
     if not snapshot.exists():
         return f"no snapshot {snapshot.relative_to(ROOT)} (run with --bless)"
-    expected = snapshot.read_text()
+    expected = snapshot.read_text(encoding="utf-8")
     loose = set() if sys.platform == "darwin" else last_digits
     if without_numbers(expected, loose) == without_numbers(actual, loose):
         return ""
@@ -135,14 +135,15 @@ def run_compile_fail(vol: Volume, path: Path, bless: bool) -> Result:
                     "--extern", f"orbiter_core={library}",
                     "-L", f"dependency={TARGET / 'deps'}",
                     # Paths in diagnostics must not depend on the machine.
-                    "--remap-path-prefix", f"{ROOT}/=", str(path.relative_to(vol.code))], vol.code)
+                    "--remap-path-prefix", f"{ROOT}{os.sep}=", path.relative_to(vol.code).as_posix()], vol.code)
     missing = [code for code in codes if f"error[{code}]" not in done.stderr]
     if done.returncode == 0:
         problem = "compiled, but must be rejected"
     elif missing:
         problem = f"expected {', '.join(missing)}; got:\n{done.stderr[-2000:]}"
     else:
-        text = done.stderr.replace(f"{ROOT}/", "")
+        # Windows separates the folders in a path with backslashes.
+        text = done.stderr.replace(f"{ROOT}{os.sep}", "").replace("\\", "/")
         lines = [ln.rstrip() for ln in text.splitlines() if not TRAILER_RE.match(ln)]
         problem = compare(path.with_suffix(".stderr"), "\n".join(lines).rstrip() + "\n", bless)
     return Result("compile-fail", path.stem, problem, time.time() - start)

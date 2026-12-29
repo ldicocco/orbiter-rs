@@ -30,7 +30,7 @@ FILTER = TOOLS / "pandoc" / "filters.lua"
 
 
 def run(cmd: list[str], cwd: Path | None = None) -> None:
-    res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    res = subprocess.run(cmd, cwd=cwd, capture_output=True, encoding="utf-8")
     if res.returncode != 0:
         sys.stderr.write(res.stdout + res.stderr)
         raise SystemExit(f"command failed: {' '.join(cmd)}")
@@ -44,12 +44,12 @@ def to_typst(build: Path, src_md: Path, stem: str, idprefix: str | None = None, 
 
     `includes` expands `{{#include}}` directives (chapter sketches have none).
     """
-    text = src_md.read_text()
+    text = src_md.read_text(encoding="utf-8")
     if includes:
         text = bb.expand_includes(src_md, text)
     text = bb.normalize_fences(text)
     md = build / f"{stem}.md"
-    md.write_text(text)
+    md.write_text(text, encoding="utf-8", newline="\n")
     typ = build / f"{stem}.typ"
     run(
         [
@@ -66,8 +66,8 @@ def to_typst(build: Path, src_md: Path, stem: str, idprefix: str | None = None, 
     )
     # Fragments are `#include`d, and included files do not see the importer's
     # definitions: give each fragment access to the template's blocks.
-    body = fix_table_alignment(typ.read_text())
-    typ.write_text(FRAGMENT_IMPORT + body)
+    body = fix_table_alignment(typ.read_text(encoding="utf-8"))
+    typ.write_text(FRAGMENT_IMPORT + body, encoding="utf-8", newline="\n")
     return typ
 
 
@@ -123,8 +123,8 @@ def chapter_main(vol: Volume, entry: bb.Entry, typ: Path) -> Path:
     main.write_text(
         f"{TEMPLATE_IMPORT}\n"
         f'#show: chapter-doc.with({book_info(vol)}, kind: "{kind}", number: {number})\n'
-        f'#include "{typ.name}"\n'
-    )
+        f'#include "{typ.name}"\n',
+        encoding="utf-8", newline="\n")
     return main
 
 
@@ -230,7 +230,7 @@ def book_main(vol: Volume, entries: list[bb.Entry], typs: dict[str, Path]) -> Pa
             lines.append(f"#start-chapter({ord(e.label) - ord('A') + 1})")
         lines.append(f'#include "{typs[stem].name}"')
     main = vol.build / "book.main.typ"
-    main.write_text("\n".join(lines) + "\n")
+    main.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return main
 
 
