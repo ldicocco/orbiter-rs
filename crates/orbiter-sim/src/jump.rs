@@ -8,7 +8,9 @@ use orbiter_core::constants::GRAVITATIONAL_CONSTANT;
 use orbiter_core::elements::Orbit;
 use orbiter_core::gravity::StateVector;
 
+use crate::air::look_around;
 use crate::celestials::{Mass, Orbits, Radius, Rotation, Sky};
+use crate::collisions::Collisions;
 use crate::ground::Landed;
 use crate::ships::{Course, Ship};
 use crate::{Clock, State};
@@ -16,9 +18,9 @@ use crate::{Clock, State};
 // ANCHOR: jump
 /// Moves the world to a date, forward or back.
 ///
-/// The bodies are where their theories say. A ship moves along its ellipse, if this ellipse
-/// does not touch the ground. If it does, or if the ship has landed, it stays at the same
-/// place above the ground.
+/// The bodies are where their theories say. A ship moves along its ellipse, if this
+/// ellipse does not touch the ground. If it does, or if the ship has landed, it stays
+/// at the same place above the ground.
 /// C++: `PlanetarySystem::Timejump`, with the choice that the original's scenario editor
 /// suggests.
 ///
@@ -64,6 +66,8 @@ pub fn jump_to(world: &mut World, date: f64) {
         let state = State::from(StateVector::from(*state) + course.0);
         world.entity_mut(ship).insert((course, state));
     }
+    world.resource_mut::<Collisions>().forget();
+    look_around(world);
 }
 // ANCHOR_END: jump
 

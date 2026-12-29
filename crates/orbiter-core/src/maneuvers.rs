@@ -2,8 +2,8 @@
 //!
 //! Port of: Src/Orbiter/MfdAlign.cpp, Src/Orbiter/Element.cpp
 //!
-//! The original computes the nodes inside of the instrument. For changes of size and shape
-//! it has nothing.
+//! The original computes the nodes inside of the instrument. For changes of size and
+//! shape it has nothing.
 
 use std::f64::consts::{PI, TAU};
 
@@ -40,8 +40,8 @@ impl Hohmann {
 // ANCHOR_END: hohmann
 
 // ANCHOR: leap
-/// A flight that leaves a circle forward and is at a larger distance after some time, on a
-/// part of an ellipse or of a hyperbola.
+/// A flight that leaves a circle forward and is at a larger distance after some time,
+/// on a part of an ellipse or of a hyperbola.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Leap {
     /// The speed after the burn, in m/s.
@@ -53,8 +53,8 @@ pub struct Leap {
 }
 
 impl Leap {
-    /// From the circle with the radius `from` to the distance `to`, in meters. If the time is
-    /// longer than half an ellipse takes, the answer is half an ellipse.
+    /// From the circle with the radius `from` to the distance `to`, in meters. If the
+    /// time is longer than half an ellipse takes, the answer is half an ellipse.
     pub fn new(mu: f64, from: f64, to: f64, time: f64) -> Self {
         let escape = (2.0 * mu / from).sqrt();
         let slowest = escape * (to / (from + to)).sqrt();
@@ -91,13 +91,14 @@ impl Leap {
 // ANCHOR_END: leap
 
 // ANCHOR: escape
-/// A burn forward that leaves a body for good, or the same burn backward that catches a ship.
+/// A burn forward that leaves a body for good, or the same burn backward that catches a
+/// ship.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Escape {
     /// The change of speed, in m/s.
     pub burn: f64,
-    /// The angle from the place of the burn to the direction in which the ship finally flies,
-    /// seen from the center.
+    /// The angle from the place of the burn to the direction in which the ship finally
+    /// flies, seen from the center.
     pub angle: f64,
 }
 
@@ -145,15 +146,18 @@ pub struct Node {
 pub struct Crossing {
     /// The angle between the planes, from 0 to π.
     pub tilt: f64,
-    /// Where the ship comes up through the other plane. There a push toward the antinormal
-    /// side makes the angle smaller. An open orbit may never get there.
+    /// Where the ship comes up through the other plane. There a push toward the
+    /// antinormal side makes the angle smaller. An open orbit may never get there.
     pub ascending: Option<Node>,
     /// Where it goes down. There the push goes to the normal side.
     pub descending: Option<Node>,
+    /// Where a ship on the ground is nearest to the plane, if it never comes into it.
+    pub closest: Option<Node>,
 }
 
 impl Crossing {
-    /// The nodes of an orbit on which a ship is `now`, against the plane with this normal.
+    /// The nodes of an orbit on which a ship is `now`, against the plane with this
+    /// normal.
     /// C++: `Instrument_OPlaneAlign::UpdateDraw`.
     pub fn new(orbit: &Orbit, now: StateVector, other: DVec3) -> Self {
         let own = now.angular_momentum();
@@ -174,10 +178,50 @@ impl Crossing {
             tilt: own.angle_between(other),
             ascending: node(ahead),
             descending: node(ahead + PI),
+            closest: None,
         }
     }
 }
 // ANCHOR_END: node
+
+// ANCHOR: ground
+impl Crossing {
+    /// The same for a ship that stands on the ground and is carried around the pole of
+    /// the body. Its state is seen from the center, in axes that do not turn.
+    /// C++: `Instrument_OPlaneAlign::GetTimingsFromSurface`.
+    // DIVERGES: the original tells the two nodes apart by the time between them, which
+    // gives them the wrong names in the southern hemisphere.
+    pub fn from_ground(now: StateVector, pole: DVec3, other: DVec3) -> Self {
+        let normal = other.normalize_or_zero();
+        // On its circle around the pole, the ship is at `out` now, and moves to `east`.
+        let height = now.position.dot(pole);
+        let (out, radius) = (now.position - height * pole).normalize_and_length();
+        let (east, speed) = now.velocity.normalize_and_length();
+        // Its distance from the plane, after a turn by an angle:
+        // `middle + reach * cos(angle - highest)`.
+        let middle = height * normal.dot(pole);
+        let reach = radius * normal.dot(out).hypot(normal.dot(east));
+        let highest = normal.dot(east).atan2(normal.dot(out));
+        let node = |angle: f64| {
+            let ahead = angle.rem_euclid(TAU);
+            Node {
+                ahead,
+                time: ahead * radius / speed,
+                speed,
+            }
+        };
+        let part = -middle / reach;
+        let is_through = part.abs() <= 1.0;
+        let half = part.clamp(-1.0, 1.0).acos();
+        Self {
+            tilt: now.angular_momentum().angle_between(other),
+            ascending: is_through.then(|| node(highest - half)),
+            descending: is_through.then(|| node(highest + half)),
+            closest: (!is_through).then(|| node(highest + half)),
+        }
+    }
+}
+// ANCHOR_END: ground
 
 #[cfg(test)]
 mod tests {
@@ -198,10 +242,52 @@ mod tests {
         Orbit::new(elements, MU)
     }
 
+    // ANCHOR: test_ground
+    #[test]
+    fn the_ground_carries_a_ship_through_the_plane_twice_a_day() {
+        let pole = DVec3::new(0.0, 0.8, 0.6);
+        let day = 86_164.1;
+        // The place after so many seconds, on a ball that turns to the east.
+        let place = |latitude: f64, time: f64| {
+            let (sin, cos) = latitude.to_radians().sin_cos();
+            let (north, east) = (TAU * time / day).sin_cos();
+            // Seen from the pole, x goes to z in half a turn against the hands of a
+            // clock.
+            let side = DVec3::X * east + DVec3::X.cross(pole) * north;
+            6.371e6 * (sin * pole + cos * side)
+        };
+        let state = |latitude: f64, time: f64| StateVector {
+            position: place(latitude, time),
+            velocity: place(latitude, time + 0.5) - place(latitude, time - 0.5),
+        };
+        // The normal of an orbit that is inclined by 51.6 degrees.
+        let angle = 51.6_f64.to_radians();
+        let plane = pole * angle.cos() + DVec3::X * angle.sin();
+        let above = |place: DVec3| place.dot(plane);
+        for latitude in [28.5, -10.0, 50.0] {
+            let crossing = Crossing::from_ground(state(latitude, 0.0), pole, plane);
+            let nodes = [(crossing.ascending, 1.0), (crossing.descending, -1.0)];
+            for (node, up) in nodes {
+                let time = node.expect("it goes through").time;
+                assert!((0.0..day).contains(&time));
+                assert!(above(place(latitude, time)).abs() < 50.0);
+                assert!(up * above(place(latitude, time + 60.0)) > 0.0);
+            }
+            assert_eq!(crossing.closest, None);
+        }
+        // Too far in the north, there is only a moment that is better than all others.
+        let crossing = Crossing::from_ground(state(60.0, 0.0), pole, plane);
+        assert_eq!((crossing.ascending, crossing.descending), (None, None));
+        let best = crossing.closest.expect("the nearest place").time;
+        let away = |time: f64| above(place(60.0, time)).abs();
+        assert!(away(best) < away(best - 60.0) && away(best) < away(best + 60.0));
+    }
+    // ANCHOR_END: test_ground
+
     #[test]
     fn the_ship_is_in_the_other_plane_at_its_nodes() {
-        // The open orbit has only one node, which is before its periapsis, and it is behind
-        // the ship in the last case.
+        // The open orbit has only one node, which is before its periapsis, and it is
+        // behind the ship in the last case.
         for (eccentricity, now, count) in [
             (0.0, 700.0, 2),
             (0.3, 700.0, 2),

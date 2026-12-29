@@ -13,11 +13,11 @@ use orbiter_core::encke::LongSteps;
 use orbiter_core::flight::{Attractor, Field, Flight, Lumps};
 use orbiter_core::gravity::StateVector;
 use orbiter_core::harmonics::Harmonics;
+use orbiter_core::surroundings::Neighborhood;
 use orbiter_core::system::Spin;
 
-use crate::celestials::{
-    Celestial, Mass, Orbits, Radius, Rotation, Sky, move_celestials,
-};
+use crate::air::Worlds;
+use crate::celestials::{Celestial, Mass, Orbits, Rotation, Sky, move_celestials};
 use crate::ground::Landed;
 use crate::turning::Attitude;
 use crate::{Clock, NextState, SimStep, State, StepPhase};
@@ -38,8 +38,8 @@ pub struct Course(pub(crate) StateVector);
 // ANCHOR_END: ship
 
 // ANCHOR: launch
-/// Puts a ship into the world, with a state as seen from a body. Returns `None` if there is
-/// no such body.
+/// Puts a ship into the world, with a state as seen from a body. Returns `None` if
+/// there is no such body.
 pub fn launch(
     world: &mut World,
     name: impl Into<Name>,
@@ -152,7 +152,7 @@ fn collect_gravity(
 #[derive(QueryData)]
 #[query_data(mutable)]
 pub(crate) struct Traveler {
-    ship: Entity,
+    pub(crate) ship: Entity,
     state: &'static State,
     course: &'static mut Course,
     next: &'static mut NextState,
@@ -163,7 +163,7 @@ pub(crate) struct Traveler {
 #[derive(SystemParam)]
 pub(crate) struct Voyage<'w, 's> {
     gravity: Res<'w, Gravity>,
-    bodies: Query<'w, 's, (&'static Radius, &'static Rotation)>,
+    worlds: Worlds<'w, 's>,
     commands: Commands<'w, 's>,
 }
 
@@ -173,7 +173,8 @@ impl Voyage<'_, '_> {
         &self.gravity.field
     }
 
-    /// The flight of a ship at the beginning of the step. `None` if there is no body at all.
+    /// The flight of a ship at the beginning of the step. `None` if there is no body at
+    /// all.
     pub(crate) fn flight_of(&self, ship: &TravelerItem) -> Option<Flight> {
         let Gravity { entities, field } = &*self.gravity;
         let known = ship.orbits.and_then(|orbits| {
@@ -183,6 +184,12 @@ impl Voyage<'_, '_> {
         });
         // A ship that has just come, or whose planet is gone, looks around.
         known.or_else(|| Flight::new((*ship.state).into(), field))
+    }
+
+    /// The body around which a ship flies.
+    pub(crate) fn neighborhood(&self, flight: &Flight) -> Option<Neighborhood<'_>> {
+        self.worlds
+            .neighborhood(self.gravity.entities[flight.center])
     }
 
     /// Notes where a ship is at the end of the step.
@@ -206,13 +213,61 @@ pub(crate) struct Contact {
     /// The state then, as seen from the body.
     pub(crate) state: StateVector,
     pub(crate) date: f64,
+    /// The distance of the ground from the center of the body.
     pub(crate) radius: f64,
     pub(crate) spin: Spin,
 }
 
+/// Where a ship is during a step, for everything outside that may push it.
+#[derive(Clone, Copy)]
+pub(crate) struct Passage<'a> {
+    pub(crate) course: StateVector,
+    pub(crate) body: Neighborhood<'a>,
+    /// The date at the beginning of the step, and its length in seconds.
+    pub(crate) times: [f64; 2],
+    /// Whether the ship can reach the ground.
+    pub(crate) is_low: bool,
+}
+
 impl Voyage<'_, '_> {
-    /// The flight of a ship at the beginning of the step. If the ship reaches the ground in
-    /// this step, it stands there, and the answer is `None`.
+    /// The way of a ship that is pushed with an acceleration at most, in m/s².
+    pub(crate) fn passage(
+        &self,
+        flight: &Flight,
+        acceleration: f64,
+    ) -> Option<Passage<'_>> {
+        /// No ship is larger than this, in meters.
+        const LARGEST: f64 = 1e3;
+        let field = self.field();
+        let body = self.neighborhood(flight)?;
+        let aside = acceleration * field.step.powi(2) / 2.0;
+        let highest = body.radius + body.highest() + aside + LARGEST;
+        Some(Passage {
+            course: flight.state,
+            body,
+            times: [field.date, field.step],
+            is_low: flight.touchdown(field, highest).is_some(),
+        })
+    }
+
+    /// Where a ship is at the end of the step, if its center is in the ground then.
+    pub(crate) fn buried(&self, flight: &Flight) -> Option<Contact> {
+        let field = self.field();
+        let body = self.neighborhood(flight)?;
+        let date = field.date + field.step / DAY;
+        let place = body.spin.attitude_at(date).inverse() * flight.state.position;
+        let radius = body.radius + body.ground(place.into()).elevation;
+        (place.length() < radius).then_some(Contact {
+            center: flight.center,
+            state: flight.state,
+            date,
+            radius,
+            spin: *body.spin,
+        })
+    }
+
+    /// The flight of a ship at the beginning of the step. If the ship reaches the
+    /// ground in this step, it stands there, and the answer is `None`.
     pub(crate) fn begin(&mut self, ship: &mut TravelerItem) -> Option<Flight> {
         let flight = self.flight_of(ship)?;
         let Some(contact) = self.contact(&flight) else {
@@ -226,15 +281,23 @@ impl Voyage<'_, '_> {
 
     /// Where a flight reaches the ground in this step.
     pub(crate) fn contact(&self, flight: &Flight) -> Option<Contact> {
-        let Gravity { entities, field } = &*self.gravity;
-        let (radius, Rotation(spin)) = self.bodies.get(entities[flight.center]).ok()?;
-        let (time, state) = flight.touchdown(field, radius.0)?;
+        let field = self.field();
+        let body = self.neighborhood(flight)?;
+        let ground = |time: f64, state: StateVector| {
+            let to_body = body.spin.attitude_at(field.date + time / DAY).inverse();
+            let place = (to_body * state.position).into();
+            body.radius + body.ground(place).elevation
+        };
+        // The ground is as high as below the ship, or rather as where it would come down.
+        let (time, state) = flight.touchdown(field, ground(0.0, flight.state))?;
+        let radius = ground(time, state);
+        let (time, state) = flight.touchdown(field, radius)?;
         Some(Contact {
             center: flight.center,
             state,
             date: field.date + time / DAY,
-            radius: radius.0,
-            spin: *spin,
+            radius,
+            spin: *body.spin,
         })
     }
 
@@ -291,6 +354,7 @@ pub(crate) fn plugin(app: &mut App) {
 pub(crate) mod tests {
     use bevy::ecs::schedule::{LogLevel, ScheduleBuildSettings};
     use orbiter_core::almanac::Almanac;
+    use orbiter_core::atmosphere::AirSource;
     use orbiter_core::constants::MJD_J2000;
     use orbiter_core::elements::{Elements, Orbit};
     use orbiter_core::files::Installation;
@@ -327,6 +391,8 @@ pub(crate) mod tests {
                 },
                 spin: Spin::default(),
                 shape: Shape::default(),
+                air: AirSource::default(),
+                relief: None,
             };
         let system = System {
             name: "Test".to_owned(),

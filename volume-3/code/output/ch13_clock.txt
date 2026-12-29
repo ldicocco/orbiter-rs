@@ -1,0 +1,7 @@
+latitude   to the northeast   to the southeast    closest
+    0.0°      11:58 h,  38°       0:00 h, 142°
+   28.6°      13:40 h,  45°      22:14 h, 135°
+   45.0°      15:27 h,  61°      20:27 h, 119°
+   51.0°      17:10 h,  81°      18:44 h,  99°
+   51.6°      17:57 h,  90°      17:57 h,  90°
+   60.0°              never              never    17:57 h

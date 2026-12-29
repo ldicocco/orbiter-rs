@@ -1,0 +1,64 @@
+the plan, backward
+  the Sun is 10° high    Tue Jan 19 03:00:37 2027
+  a way to the Moon      Fri Jan 15 03:17:44 2027   the Sun 1° high
+  a way to the Moon      Sat Jan 16 00:19:14 2027   the Sun 9° high
+
+the log book
+  0 00:00:00 brakes off          Earth       0.0 km    408 m/s  24500 kg
+  0 00:00:26 in the air          Earth       0.0 km    353 m/s  24294 kg
+  0 00:00:56 course east         Earth       1.4 km    590 m/s  24172 kg
+  0 00:11:35 parking orbit       Earth     200.0 km   7789 m/s  19055 kg
+  0 00:47:36 leaving the Earth   Earth     203.5 km   7784 m/s  19055 kg
+  0 00:50:37 engine off          Earth     250.7 km  10892 m/s  17612 kg
+  0 03:16:30 corrected           Earth   38664.7 km   3991 m/s  17597 kg
+  2 00:47:39 corrected again     Moon    90253.4 km   1139 m/s  17596 kg
+  2 21:44:30 braking at the Moon Moon      100.7 km   2548 m/s  17596 kg
+  2 21:45:20 orbit of the Moon   Moon       99.9 km   1634 m/s  17198 kg
+  2 23:38:35 on the way down     Moon       99.8 km   1614 m/s  17189 kg
+  3 00:35:28 braking             Moon       15.1 km   1692 m/s  17189 kg
+  3 00:39:21 at the gate         Moon       -2.1 km     55 m/s  16367 kg
+  3 00:40:51 on the pad          Moon       -2.6 km      3 m/s  16291 kg
+  12 cm from the middle of the pad
+
+what it costs
+  to the parking orbit   10053 m/s  5445 kg
+  away from the Earth     3151 m/s  1443 kg
+  two corrections           37 m/s    16 kg
+  into the lunar orbit     914 m/s   398 kg
+  down to 15 km             20 m/s     9 kg
+  braking                 1960 m/s   822 kg
+  to the pad               186 m/s    76 kg
+  all                    16321 m/s  8209 kg
+  1.504 times lighter, 5291 kg of fuel left
+
+compared with Apollo 11
+  leaves the Earth with       10834   10823 m/s
+  first correction                6      35 m/s
+  into the lunar orbit          938     914 m/s
+  down to the lowest point       23      20 m/s
+  before the braking           1696    1692 m/s
+  at an altitude of              12      15 km
+  time until the landing        756     323 s
+
+braking from 15 km with a part of the thrust, to a point 500 m high
+  share     time     height   sinks with     fuel for   as a point
+    90 %     98 s    12500 m      131 m/s     1664 m/s   12354 m  131 m/s
+    70 %    127 s     8992 m      171 m/s     1676 m/s    8985 m  168 m/s
+    50 %    178 s      718 m      239 m/s     1694 m/s     788 m  237 m/s
+    40 %    222 s      502 m        4 m/s     1951 m/s     502 m    4 m/s
+    38 %    233 s      501 m        3 m/s     1960 m/s     502 m    3 m/s
+    30 %    295 s      501 m        1 m/s     2009 m/s     501 m    1 m/s
+    20 %    443 s      500 m        1 m/s     2142 m/s     500 m    1 m/s
+
+the same flight in other worlds
+                            by the clock        with open eyes
+                            nose    misses      first       fuel   from the
+                            behind  its goal    correction  left   middle
+  the same again              0.3°       0 km     35.0 m/s   5291 kg    12 cm
+  steps of 10 s               0.3°       1 km     35.0 m/s   5291 kg    12 cm
+  steps of 120 s              0.3°      13 km     35.1 m/s   5291 kg    12 cm
+  no calm before a burn       7.9°    1148 km     33.2 m/s   5293 kg    12 cm
+  another model of the air    0.3°      93 km     34.0 m/s   5289 kg    12 cm
+  lumps in Earth and Moon     0.3°    3391 km     43.0 m/s   5290 kg    11 cm
+  a second late               0.3°     255 km     35.0 m/s   5291 kg    12 cm
+  a minute late               0.3°   15712 km     33.3 m/s   5292 kg    12 cm

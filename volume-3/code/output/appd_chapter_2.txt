@@ -1,0 +1,20 @@
+Exercise 1
+  54020 Pa
+Exercise 2
+  0.5     6.7 km
+  0.1    18.0 km
+  0.01   32.6 km
+Exercise 3
+  flux 70: 12.4 km, 7.0 m/s, 1.0 t in a year
+  flux 140: 29.0 km, 16.4 m/s, 2.3 t in a year
+  flux 250: 94.2 km, 53.4 m/s, 7.5 t in a year
+Exercise 4
+    200 km  +10 %
+    400 km  +23 %
+    600 km  +33 %
+   1000 km  +22 %
+Exercise 5
+    80 km  33.7466 Pa   1.6873 m/s²
+   100 km   3.4894 Pa   0.1745 m/s²
+   120 km   0.3703 Pa   0.0185 m/s²
+   140 km   0.0403 Pa   0.0020 m/s²

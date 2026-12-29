@@ -7,16 +7,20 @@
 use bevy::prelude::*;
 use orbiter_core::config::Mistake;
 use orbiter_core::files::{FileError, Installation, TextFile};
+use orbiter_core::hull::Hull;
 use orbiter_core::rigid::Turning;
 use orbiter_core::scenario::{self, Notes};
 use orbiter_core::vessel::Design;
 
+use crate::air::Rudders;
 use crate::animations::{AnimationStates, Shape};
 use crate::attachments::AttachedTo;
 use crate::autopilots::Autopilot;
+use crate::collisions::Shell;
 use crate::composites::{lead_of, settle};
 use crate::docking::Connection;
 use crate::engines::Supplies;
+use crate::feet::stand_up;
 use crate::ground::Landed;
 use crate::pilot::SmallThrusters;
 use crate::radio::Radios;
@@ -26,9 +30,11 @@ use crate::vessels::equip;
 /// Everything about a ship besides its place.
 pub(crate) struct Outfit {
     design: Design,
+    shell: Shell,
     pointing: Pointing,
     supplies: Supplies,
     mode: SmallThrusters,
+    rudders: Rudders,
     autopilot: Autopilot,
     states: AnimationStates,
     radios: Radios,
@@ -53,20 +59,22 @@ impl Outfit {
                 pointing: Pointing::read(notes)?,
                 supplies: Supplies::read(notes)?,
                 mode: SmallThrusters::read(notes)?,
+                rudders: Rudders::read(notes)?,
                 autopilot: Autopilot::read(notes)?,
                 states: AnimationStates::read(&design.animations, notes)?,
                 radios: Radios::read(notes)?,
                 connections: Connection::read(notes),
                 carrier: AttachedTo::read(notes),
                 has_place: ship.place.is_complete(),
+                shell: Shell::new(Hull::read(orbiter, &design)),
                 design,
             })
         };
         read(&ship.notes).map_err(|mistake| file.wrong(mistake))
     }
 
-    /// Gives a ship what it needs. Its bonds to other ships have to wait until all of them
-    /// are there.
+    /// Gives a ship what it needs. Its bonds to other ships have to wait until all of
+    /// them are there.
     pub(crate) fn deliver(
         self,
         world: &mut World,
@@ -76,9 +84,16 @@ impl Outfit {
         equip(world, ship, &self.design);
         point(world, ship, self.pointing);
         self.supplies.deliver(world, ship);
-        world.entity_mut(ship).insert(self.states);
+        world.entity_mut(ship).insert((self.states, self.shell));
+        if self.pointing.attitude.is_none() {
+            // Nobody has seen yet how it stands, if it does.
+            stand_up(world, ship);
+        }
         if let Some(mut mode) = world.get_mut::<SmallThrusters>(ship) {
             *mode = self.mode;
+        }
+        if let Some(mut rudders) = world.get_mut::<Rudders>(ship) {
+            *rudders = self.rudders;
         }
         if let Some(mut autopilot) = world.get_mut::<Autopilot>(ship) {
             *autopilot = self.autopilot;
@@ -99,10 +114,11 @@ impl Outfit {
 type Writer = fn(&World, Entity, &mut Notes);
 
 /// One writer for every part of the outfit.
-const WRITERS: [Writer; 8] = [
+const WRITERS: [Writer; 9] = [
     write_pointing,
     Supplies::write,
     write_mode,
+    write_rudders,
     write_programs,
     Radios::write,
     Connection::write,
@@ -125,9 +141,9 @@ impl ShipNotes {
         Self { lines, start }
     }
 
-    /// The lines as they have to be now. If a writer makes the same of the old lines as at
-    /// the beginning, its part has not changed, and its lines stay as people have written
-    /// them.
+    /// The lines as they have to be now. If a writer makes the same of the old lines as
+    /// at the beginning, its part has not changed, and its lines stay as people have
+    /// written them.
     pub(crate) fn now(&self, world: &World, ship: Entity) -> Notes {
         let has_changed = |(write, start): &(&Writer, &Notes)| {
             written(**write, world, ship, &self.lines) != **start
@@ -174,6 +190,12 @@ fn write_pointing(world: &World, ship: Entity, notes: &mut Notes) {
 fn write_mode(world: &World, ship: Entity, notes: &mut Notes) {
     if let Some(mode) = world.get::<SmallThrusters>(ship) {
         mode.write(notes);
+    }
+}
+
+fn write_rudders(world: &World, ship: Entity, notes: &mut Notes) {
+    if let Some(rudders) = world.get::<Rudders>(ship) {
+        rudders.write(notes);
     }
 }
 

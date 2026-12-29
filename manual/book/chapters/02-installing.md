@@ -2,10 +2,10 @@
 
 > [!NOTE]
 > **Status.** There is no package to download yet. Today you build the program from its source code,
-> which sounds worse than it is: two installations, one command, and some minutes of patience.
-> The Mac with Apple's own processor is the computer on which it is developed. On Linux the
-> tests pass and the window has been tried on Ubuntu 26.04. Windows has not been tried yet; it may
-> work, and we are glad to hear how it went. Ready-made packages are planned for version 1.0 (milestone M5).
+> which sounds worse than it is: two installations, one command, and some minutes of patience. The
+> Mac with Apple's own processor is the computer on which it is developed. On Linux the tests pass
+> and the window has been tried on Ubuntu 26.04. Windows has not been tried yet; it may work, and we
+> are glad to hear how it went. Ready-made packages are planned for version 1.0 (milestone M5).
 
 To *build* a program means that your computer translates the text that programmers write into
 something it can execute. Commercial programs come translated. This one does not, for the time
@@ -29,8 +29,8 @@ will be worth having, and a joystick is pleasant in the air (Chapter 10).
 ## Step 1: the tools
 
 You do this once. Everything happens in a **terminal**, a window in which you type commands. On a
-Mac it is the program *Terminal* in *Applications*, *Utilities*. On Windows it is *Terminal* or
-*PowerShell* in the start menu.
+Mac it is the program *Terminal* in *Applications*, *Utilities*. On Windows it is *Terminal* or *PowerShell*
+in the start menu.
 
 **On a Mac:**
 
@@ -74,9 +74,9 @@ program and starts it. You need no account and no password for it.
 The words `--release` matter. They ask for a fast program. Without them the build is a little
 shorter, and the simulator is much slower.
 
-The first build takes several minutes, because the graphics engine is built too. The terminal
-counts what it does: `Compiling`, a name, and so on for a few hundred names. The fan may start.
-Then a window opens with the Earth in it. One step is left, and it brings the rest of the solar system.
+The first build takes several minutes, because the graphics engine is built too. The terminal counts
+what it does: `Compiling`, a name, and so on for a few hundred names. The fan may start. Then a
+window opens with the Earth in it. One step is left, and it brings the rest of the solar system.
 
 ![What can happen at the first start, and what to do about it.](../images/ch02-first-build.svg)
 
@@ -85,8 +85,9 @@ reasons, and Appendix D the others.
 
 ## Step 3: the original's files
 
-Orbiter comes with a treasure of files: descriptions of planets and bases, shapes of ships,
-pictures of surfaces, and more than a hundred scenarios. Orbiter-rs uses them, and it does not contain them. A small script fetches them, about 400 MB:
+Orbiter comes with a treasure of files: descriptions of planets and bases, shapes of ships, pictures
+of surfaces, and more than a hundred scenarios. Orbiter-rs uses them, and it does not contain them.
+A small script fetches them, about 400 MB:
 
 ```sh
 python3 tools/upstream.py fetch
@@ -97,8 +98,19 @@ The next time you start the program, it finds them and shows the planets, their 
 Without them you see only the Earth with its air, the Moon and the Sun.
 
 The script needs Python 3.11 or later. The files stay in the folder `data` inside the program's
-folder. If you have Orbiter on a Windows computer with its high-resolution pictures of the Earth or
-the Moon, the plan is that you can copy those folders over and use them.
+folder. With them the Earth, the Moon and Mars are simple globes, painted with coarse maps.
+
+The real maps, with mountains, coasts, clouds and the lights of cities, are too large for the
+original's repository. They come with an installation of Orbiter 2016 or later. If you have one, on
+this computer or on a disk from another, tell the script where it is:
+
+```sh
+python3 tools/upstream.py tiles /path/to/Orbiter
+```
+
+The script copies nothing, it only makes links to the folders. So the installation must stay where
+it is. Everything in this manual works without these maps, too, but runways then lie on a smooth
+ball, and most of the pictures in this book were taken with them.
 
 ## Starting it again
 

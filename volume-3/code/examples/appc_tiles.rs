@@ -6,7 +6,7 @@
 use std::f64::consts::PI;
 
 use orbiter_core::bodies::find;
-use volume_3::tiles::Tile;
+use orbiter_core::tiles::Tile;
 
 fn main() {
     let [longitude, latitude] = [-80.651_65, 28.584_38];

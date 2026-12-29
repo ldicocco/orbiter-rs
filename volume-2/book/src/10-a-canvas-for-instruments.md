@@ -40,8 +40,8 @@ is under this strip? A strip is what lies between two parallel lines, and so we 
 square on one side of a straight line.
 
 Take a square with a side of 1, and a line whose direction has the components $a$ and $b$, both
-positive, with $a \ge b$ and $a^2 + b^2 = 1$. Let $d$ be the distance of the line from the center
-of the square. If the line goes through the center, it cuts the square into two halves of the same
+positive, with $a \ge b$ and $a^2 + b^2 = 1$. Let $d$ be the distance of the line from the center of
+the square. If the line goes through the center, it cuts the square into two halves of the same
 size. Move it outward, and two things can happen:
 
 - While $d \le (a - b)/2$, it cuts two opposite sides of the square. The part outside is a
@@ -101,16 +101,16 @@ the right one for the right display. This is simple to remember, and it leaves a
 `Shift` for flying.
 
 Each mode has a letter in the list, and each function has a letter in the menu. After a week a pilot
-does not look for buttons any more. Left `Shift` and `F1`, then left `Shift` and `O`, and the
-orbit is there.
+does not look for buttons any more. Left `Shift` and `F1`, then left `Shift` and `O`, and the orbit
+is there.
 
 ## In Orbiter
 
 `Instrument` in `Mfd.cpp` is the base class of all modes. It owns the picture, the pens in five
 colors with a bright and a dim version each, the fonts and the menus. A mode is a derived class. It
 says how it draws itself, what is on the buttons, and what a key does. The coordinates are counted
-in letters: `cw` and `ch` are the width and the height of one, and an instrument places its lines
-at multiples of them. So the same code fills a large and a small display.
+in letters: `cw` and `ch` are the width and the height of one, and an instrument places its lines at
+multiples of them. So the same code fills a large and a small display.
 
 `Pane.cpp` owns up to twelve displays, gives them the keys and the mouse clicks, and creates a new
 object when the pilot changes the mode. Before the old object goes away, it saves its settings in a
@@ -164,7 +164,7 @@ list into pieces of a fixed length, here two, and the compiler knows this length
 {{#include ../../../crates/orbiter-sim/src/displays.rs:instrument}}
 ```
 
-Four functions are enough for a mode. The other four have an answer already, and a mode writes them
+Four functions are enough for a mode. The other five have an answer already, and a mode writes them
 only if it needs another one.
 
 Two details of the signatures say who may do what. `draw` gets a `Cockpit`, which is a shared
@@ -288,8 +288,9 @@ At last the program presses some buttons:
 ```
 
 The button `UNT` changes the unit. `MNU` shows the two lines of help for it, with the key in
-brackets, and `SEL` lists all modes: ours, and the six that you will know at the end of this volume.
-Nobody wrote these pages. They come from the tables of the modes. After `PWR` the screen is dark.
+brackets, and `SEL` lists all modes: ours, the six that you will know at the end of this volume, and
+one for flights through the air, from Volume 3. Nobody wrote these pages. They come from the tables
+of the modes. After `PWR` the screen is dark.
 
 ## How we know
 

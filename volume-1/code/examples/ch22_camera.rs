@@ -104,7 +104,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     for hour in [0, 3, 6, 9, 12] {
         let moment = moment(date + f64::from(hour) / 24.0);
         let [earth, moon] = ["Earth", "Moon"].map(|name| moment.target(name));
-        let view = brandenburg_gate.view(&earth, moon.position);
+        let view = brandenburg_gate.view(&earth, 0.0, moon.position);
         let place = Place {
             longitude: brandenburg_gate.longitude,
             latitude: brandenburg_gate.latitude,

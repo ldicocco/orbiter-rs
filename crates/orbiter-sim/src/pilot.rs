@@ -1,16 +1,19 @@
 //! What the pilot of a ship wants, and how the ship obeys.
 //!
 //! Port of: Src/Orbiter/Orbiter.cpp, Src/Orbiter/Vessel.cpp
-//! Not ported: rudders, brakes and trim (Volume 3); joysticks
+//! Not ported: joysticks
 
 use std::fmt;
 
+use bevy::ecs::query::QueryData;
 use bevy::prelude::*;
 use orbiter_core::config::Mistake;
 use orbiter_core::scenario::Notes;
 use orbiter_core::vessel::Group;
 
+use crate::air::Rudders;
 use crate::engines::{Helm, Thrust};
+use crate::feet::Brakes;
 use crate::{Clock, SimStep};
 
 // ANCHOR: control
@@ -25,6 +28,16 @@ pub enum Control {
     Lower(Lever),
     /// Puts the levers of the main and the retro engines to zero.
     Cut,
+    /// Pulls the brake of a wheel.
+    Brake(Wheel),
+}
+
+/// The wheels that have a brake.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[expect(missing_docs, reason = "the names say it")]
+pub enum Wheel {
+    Left,
+    Right,
 }
 
 /// The levers in the cockpit.
@@ -35,6 +48,8 @@ pub enum Lever {
     Main,
     /// The engines that carry the ship.
     Hover,
+    /// The wheel that trims the elevator.
+    Trim,
 }
 
 /// The pilot of a ship. A ship without this component listens to nobody.
@@ -134,19 +149,38 @@ impl fmt::Display for SmallThrusters {
 pub struct Focus(pub Option<Entity>);
 
 // ANCHOR: obey
+/// A ship with a pilot, and what the hands can reach.
+#[derive(QueryData)]
+#[query_data(mutable)]
+pub(crate) struct Flown {
+    ship: Entity,
+    pilot: &'static mut Pilot,
+    small: &'static SmallThrusters,
+    rudders: Option<&'static mut Rudders>,
+    brakes: Option<&'static mut Brakes>,
+}
+
 /// Lets every ship do what its pilot wants. C++: `Orbiter::KbdInputImmediate_OnRunning`.
-pub(crate) fn obey(
-    clock: Res<Clock>,
-    mut helm: Helm,
-    mut ships: Query<(Entity, &mut Pilot, &SmallThrusters)>,
-) {
+pub(crate) fn obey(clock: Res<Clock>, mut helm: Helm, mut ships: Query<Flown>) {
     /// How far a lever moves in a second, as a part of its way.
     const SPEED: f64 = 0.2;
-    for (ship, mut pilot, small) in &mut ships {
-        for (control, strength) in pilot.hands.drain(..) {
+    /// The same for the wheel of the trim, whose way is from −1 to 1.
+    const TRIM_SPEED: f64 = 0.25;
+    for mut flown in &mut ships {
+        let ship = flown.ship;
+        for (control, strength) in flown.pilot.hands.drain(..) {
             let way = SPEED * strength * clock.step();
+            if let Some(rudders) = &mut flown.rudders {
+                let way = TRIM_SPEED * strength * clock.step();
+                match control {
+                    Control::Fire(group) => rudders.hold(group, strength),
+                    Control::Raise(Lever::Trim) => rudders.trim(way),
+                    Control::Lower(Lever::Trim) => rudders.trim(-way),
+                    _ => {}
+                }
+            }
             match control {
-                Control::Fire(group) if small.allow(group) => {
+                Control::Fire(group) if flown.small.allow(group) => {
                     helm.hold(ship, group, strength);
                     // Main and retro engines never work against each other.
                     match group {
@@ -160,9 +194,15 @@ pub(crate) fn obey(
                 Control::Lower(Lever::Main) => helm.shift_main(ship, -way),
                 Control::Raise(Lever::Hover) => helm.shift(ship, Group::Hover, way),
                 Control::Lower(Lever::Hover) => helm.shift(ship, Group::Hover, -way),
+                Control::Raise(Lever::Trim) | Control::Lower(Lever::Trim) => {}
                 Control::Cut => {
                     helm.set(ship, Group::Main, 0.0);
                     helm.set(ship, Group::Retro, 0.0);
+                }
+                Control::Brake(wheel) => {
+                    if let Some(brakes) = &mut flown.brakes {
+                        brakes.hold(wheel, strength);
+                    }
                 }
             }
         }

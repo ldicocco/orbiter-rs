@@ -68,7 +68,7 @@ def main() -> int:
         offscreen = a.package == "orbiter-app" and not a.example and not a.window
         event = "Custom" if offscreen else "NamedScreenshot"
         config.write_text(f'({setup}events: [({a.frame}, {event}("capture")), '
-                          f"({a.frame + 30}, AppExit)])\n", encoding="utf-8", newline="\n")
+                          f"({a.frame + 120}, AppExit)])\n", encoding="utf-8", newline="\n")
         env = {**os.environ, "CI_TESTING_CONFIG": str(config)}
         if offscreen:
             env["ORBITER_OFFSCREEN"] = "1"

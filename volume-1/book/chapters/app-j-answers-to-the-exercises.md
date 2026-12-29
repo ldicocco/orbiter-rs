@@ -1531,8 +1531,8 @@ from the way in which moons grow in the disk around a young planet.
 **3.** The Moon leaves the table of the bodies without satellites:
 
 ```text
-Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Sun, Mercury, Venus, Moon, Phobos, Deimos
-Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Moon, Sun, Mercury, Venus, Nereid, Phobos
+Sun, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Mercury, Venus, Moon, Phobos, Deimos
+Sun, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Moon, Mercury, Venus, Nereid, Phobos
 ```
 
 The Moon now stands in the table of the planets with moons, behind Neptune. Nereid was the last row
@@ -2317,7 +2317,7 @@ let height = |hours: f64| {
         radius,
         ground: true,
     };
-    let view = observer.view(&ground, states[moon].position);
+    let view = observer.view(&ground, 0.0, states[moon].position);
     let up = (view.position - ground.position).normalize();
     up.dot(view.attitude * DVec3::Z).asin().to_degrees()
 };

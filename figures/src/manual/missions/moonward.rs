@@ -5,7 +5,7 @@ use orbiter_core::glam::DVec2;
 
 use super::super::instruments::transfer as instrument;
 use super::drawing::{Kind, Screen, timeline};
-use super::flight::{Shape, earth, glider, moon, moon_distance};
+use super::flight::{earth, glider, moon, moon_distance};
 use super::lunar::{
     PARKING, Point, aim, closest, free_return, injection, landing, round_trip,
 };
@@ -18,9 +18,8 @@ use crate::shapes;
 /// The burn that leaves the Earth, in m/s, and the altitude above the Moon.
 pub const BURN: f64 = 3_130.0;
 pub const PERILUNE: f64 = 120e3;
-/// The masses of the ship before that burn and before the landing, in kilograms.
+/// The mass of the ship before that burn, in kilograms.
 pub const MASS: f64 = 19_220.0;
-pub const LANDING_MASS: f64 = 17_370.0;
 
 /// The way out, up to the point closest to the Moon, and back.
 fn way() -> Vec<Point> {
@@ -221,19 +220,14 @@ pub fn transfer_mfd() -> Canvas {
 /// The last eighty kilometers, down to the pad.
 pub fn touchdown() -> Canvas {
     let mut p = Plot::sized(
-        Axis::linear("distance to the base (km)", [0.0, 80.0], 10.0),
+        Axis::linear("distance to the base (km)", [0.0, 90.0], 10.0),
         Axis::linear("height above the base (km)", [0.0, 20.0], 5.0),
         v(560.0, 300.0),
     );
-    let low = Shape::between(moon().radius + 15e3, moon().radius + PERILUNE);
-    let speed = low.speed(moon().mu(), moon().radius + 15e3);
-    let path = landing(15e3, speed, LANDING_MASS);
-    p.curve(
-        path.iter().map(|d| (d.distance / 1e3, d.altitude / 1e3)),
-        Color::Orbit,
-    );
+    let path = landing();
+    p.curve(path.iter().map(|d| (d.distance, d.height)), Color::Orbit);
     p.dashed(
-        path.iter().map(|d| (d.distance / 1e3, d.speed / 1e2)),
+        path.iter().map(|d| (d.distance, d.speed / 1e2)),
         Color::Motion,
     );
     let marks = [
@@ -247,16 +241,16 @@ pub fn touchdown() -> Canvas {
             Anchor::Left,
         ),
         (
-            160.0,
-            "160 s: straight down with 85 m/s",
+            170.0,
+            "170 s: straight down with 85 m/s",
             v(108.0, 0.0),
             Anchor::Left,
         ),
-        (240.0, "touchdown after 276 s", v(46.0, 6.0), Anchor::Left),
+        (293.0, "touchdown after 293 s", v(60.0, 14.0), Anchor::Left),
     ];
     for (time, text, offset, anchor) in marks {
-        let d = path[(time / 0.1) as usize];
-        let at = [d.distance / 1e3, d.altitude / 1e3];
+        let d = path[path.partition_point(|d| d.time < time).min(path.len() - 1)];
+        let at = [d.distance, d.height];
         p.dot(at[0], at[1], Color::Orbit);
         if offset.x > 40.0 {
             // A thin line leads to a label that is far away.
@@ -283,9 +277,9 @@ pub fn budget() -> Vec<(&'static str, f64, f64)> {
         ("to the Moon", BURN),
         ("corrections", 50.0),
         ("into orbit there", 863.0),
-        ("landing", 24.0 + 2_092.0),
-        ("start from the Moon", 1_850.0),
-        ("homeward", 870.0),
+        ("landing", 2_194.0),
+        ("start from the Moon", 1_830.0),
+        ("homeward", 900.0),
         ("into orbit here", BURN),
         ("out of orbit", 94.0),
     ]
@@ -390,10 +384,10 @@ pub fn events() -> Canvas {
             &["plane over the base,", "then 24 m/s down"],
             Kind::Burn,
         ),
-        ("+ 57 min", &["brake 79 km before", "the base"], Kind::Burn),
+        ("+ 57 min", &["brake 84 km before", "the base"], Kind::Burn),
         ("+ 5 min", &["touchdown on", "the pad"], Kind::Contact),
-        ("departure", &["1,850 m/s back", "to 120 km"], Kind::Burn),
-        ("+ 1 orbit", &["homeward:", "870 m/s, 42 s"], Kind::Burn),
+        ("departure", &["1,830 m/s back", "to 120 km"], Kind::Burn),
+        ("+ 1 orbit", &["homeward:", "900 m/s, 44 s"], Kind::Burn),
         (
             "3 days later",
             &["back at the Earth", "with 11 km/s"],
@@ -412,7 +406,7 @@ mod tests {
     fn the_fuel_of_the_round_trip() {
         let burns = budget();
         let used: f64 = burns.iter().map(|(.., fuel)| fuel).sum();
-        quoted("left over", glider::MAIN_TANK - used, 2_262.0, 2.0);
+        quoted("left over", glider::MAIN_TANK - used, 2_231.0, 2.0);
         let of = |name: &str| {
             burns
                 .iter()
@@ -421,19 +415,10 @@ mod tests {
                 .2
         };
         quoted("to the Moon", of("to the Moon"), 1_447.0, 1.0);
-        quoted("landing", of("landing"), 895.0, 1.0);
+        quoted("landing", of("landing"), 927.0, 1.0);
         assert!(
             of("climb to orbit") > used / 2.0,
             "the climb needs the greater part"
-        );
-        // The landing in the budget is the computed one and the burn out of the orbit.
-        let path = landing(15e3, 1_697.0, LANDING_MASS);
-        let burned = LANDING_MASS - path.last().expect("the landing has moments").mass;
-        quoted(
-            "landing, flown",
-            glider::delta_v(LANDING_MASS, burned),
-            2_092.0,
-            3.0,
         );
     }
 

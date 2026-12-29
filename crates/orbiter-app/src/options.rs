@@ -45,6 +45,10 @@ pub(crate) struct Options {
     pub(crate) aperture: Option<Aperture>,
     /// Whether lines and names are shown.
     pub(crate) planetarium: bool,
+    /// By how many steps the camera is open more than it would be by itself.
+    pub(crate) exposure: f64,
+    /// Nothing but the world: no panels, names or orbits.
+    pub(crate) bare: bool,
     /// Whether to print the keymap instead of flying.
     pub(crate) keys: bool,
 }
@@ -66,7 +70,9 @@ orbiter-rs, a space flight simulator
   --hud MODE            ... with the head-up display for orbit, surface or docking
   --strict-docking      ports catch only what comes slowly and straight
   --fov DEGREES         the field of view, from 10 to 90
+  --exposure STEPS      open the camera more; every step doubles the brightness
   --planetarium         show lines and names in the sky
+  --bare                show no panels, names and orbits
   --keys                print the keys, as they can stand in the file keymap.cfg
   --help                show this text
 ";
@@ -94,8 +100,9 @@ impl Error for BadOption {}
 
 // ANCHOR: parse
 impl Options {
-    /// Reads the words behind the name of the program. The answer is `None` if somebody asks
-    /// for help. A value follows its option, or stands behind `=` as in the original.
+    /// Reads the words behind the name of the program. The answer is `None` if somebody
+    /// asks for help. A value follows its option, or stands behind `=` as in the
+    /// original.
     pub(crate) fn parse(
         words: impl IntoIterator<Item = OsString>,
     ) -> Result<Option<Self>, BadOption> {
@@ -122,6 +129,7 @@ impl Options {
                 }
                 "--strict-docking" => options.strict_docking = true,
                 "--planetarium" => options.planetarium = true,
+                "--bare" => options.bare = true,
                 "--keys" => options.keys = true,
                 "--data" => options.data = Some(value()?.into()),
                 "--scenario" | "-S" => options.scenario = Some(text()?),
@@ -152,6 +160,7 @@ impl Options {
                     let degrees: f64 = parse(option, &text()?)?;
                     options.aperture = Some(Aperture::new(degrees.to_radians() / 2.0));
                 }
+                "--exposure" => options.exposure = parse(option, &text()?)?,
                 _ => return Err(BadOption::Unknown(option.to_owned())),
             }
         }

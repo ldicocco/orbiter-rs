@@ -1,0 +1,94 @@
+a Delta-glider of 17370 kg
+   time      height    to the pad       over the ground
+   0:00   122.57 km     5451.8 km   1628 m/s    +0 m/s  burn
+         26 m/s and 11 kg of fuel until here
+  56:32    17.67 km       82.0 km   1700 m/s    -5 m/s  full thrust
+  57:57    13.73 km        5.7 km     99 m/s   -85 m/s  engines off, turn
+  59:18     6.83 km        0.0 km      9 m/s   -85 m/s  above the pad
+  60:15     1.99 km        0.0 km      0 m/s   -85 m/s  gear down
+  61:25     0.00 km        0.0 km      0 m/s    -0 m/s  touchdown
+         0.1 m from the middle of the pad
+         2194 m/s and 927 kg of fuel until here
+   0:00     0.00 km        0.0 km      0 m/s    -0 m/s  hover engines
+   0:09     0.05 km        0.0 km      0 m/s   +11 m/s  to 90°, gear up
+   0:32     0.30 km        0.0 km      0 m/s   +12 m/s  full thrust, 20°
+   1:04     3.04 km        9.6 km    597 m/s  +169 m/s  nose to 5°
+   1:53    12.52 km       62.4 km   1570 m/s  +220 m/s  engines off
+  18:13   123.82 km     1470.1 km   1619 m/s    +0 m/s  in orbit
+         1830 m/s and 735 kg of fuel until here
+ 105:23   121.84 km     1512.2 km   1621 m/s    +1 m/s  homeward
+ 106:07   122.67 km     1427.7 km   2520 m/s   +53 m/s  engines off
+         900 m/s and 349 kg of fuel until here
+16 h later          333197 km from the Earth     816 m/s, PeA   -732 km, 2.39 days to go
+         +57.2 km with 1 m/s across the flight, so 16.7 m/s
+corrected           333161 km from the Earth     820 m/s, PeA    269 km, 2.39 days to go
+a day before        207472 km from the Earth    1445 m/s, PeA    914 km, 1.03 days to go
+         16.4 m/s
+4 h before           63708 km from the Earth    3277 m/s, PeA    279 km, 0.17 days to go
+         1.2 m/s
+before the burn       6662 km from the Earth   10857 m/s, PeA    265 km, 0.00 days to go
+around the Earth      6629 km from the Earth    7752 m/s, PeA    239 km, 0.02 days to go
+         3137 m/s and 1157 kg of fuel until here in 145 s, 14182 kg are left
+         73° to the equator
+
+the landing
+    time    distance      height     speed      sinks       mass
+  3392 s   82.021 km   17.672 km  1700 m/s    5.1 m/s   17359 kg
+  3397 s   73.834 km   17.642 km  1608 m/s    6.9 m/s   17318 kg
+  3402 s   66.105 km   17.602 km  1515 m/s    9.5 m/s   17277 kg
+  3407 s   58.833 km   17.546 km  1423 m/s   12.9 m/s   17237 kg
+  3412 s   52.021 km   17.472 km  1330 m/s   17.1 m/s   17196 kg
+  3417 s   45.668 km   17.374 km  1237 m/s   21.9 m/s   17155 kg
+  3422 s   39.776 km   17.251 km  1143 m/s   27.4 m/s   17115 kg
+  3427 s   34.346 km   17.099 km  1050 m/s   33.6 m/s   17074 kg
+  3432 s   29.380 km   16.915 km   956 m/s   40.2 m/s   17033 kg
+  3437 s   24.877 km   16.696 km   862 m/s   47.4 m/s   16993 kg
+  3442 s   20.839 km   16.440 km   768 m/s   55.1 m/s   16952 kg
+  3447 s   17.268 km   16.145 km   674 m/s   63.1 m/s   16911 kg
+  3452 s   14.164 km   15.808 km   579 m/s   71.5 m/s   16871 kg
+  3457 s   11.529 km   15.429 km   484 m/s   80.2 m/s   16830 kg
+  3462 s    9.364 km   15.016 km   389 m/s   83.9 m/s   16789 kg
+  3467 s    7.670 km   14.594 km   294 m/s   84.8 m/s   16746 kg
+  3472 s    6.450 km   14.170 km   198 m/s   85.0 m/s   16703 kg
+  3477 s    5.704 km   13.745 km   102 m/s   85.0 m/s   16659 kg
+  3482 s    5.215 km   13.320 km    99 m/s   85.0 m/s   16654 kg
+  3487 s    4.725 km   12.895 km    99 m/s   85.0 m/s   16651 kg
+  3492 s    4.236 km   12.470 km    99 m/s   85.0 m/s   16647 kg
+  3497 s    3.746 km   12.045 km    99 m/s   85.0 m/s   16644 kg
+  3502 s    3.253 km   11.620 km   100 m/s   85.0 m/s   16640 kg
+  3507 s    2.770 km   11.195 km    94 m/s   84.9 m/s   16634 kg
+  3512 s    2.321 km   10.771 km    87 m/s   84.8 m/s   16628 kg
+  3517 s    1.910 km   10.347 km    79 m/s   84.8 m/s   16622 kg
+  3522 s    1.538 km    9.923 km    71 m/s   84.8 m/s   16615 kg
+  3527 s    1.204 km    9.499 km    63 m/s   84.8 m/s   16609 kg
+  3532 s    0.909 km    9.075 km    55 m/s   84.8 m/s   16602 kg
+  3537 s    0.653 km    8.651 km    47 m/s   84.8 m/s   16596 kg
+  3542 s    0.437 km    8.227 km    39 m/s   84.8 m/s   16589 kg
+  3547 s    0.261 km    7.804 km    31 m/s   84.8 m/s   16583 kg
+  3552 s    0.126 km    7.380 km    23 m/s   84.8 m/s   16576 kg
+  3557 s    0.035 km    6.956 km    12 m/s   84.7 m/s   16568 kg
+  3562 s    0.002 km    6.533 km     3 m/s   84.7 m/s   16561 kg
+  3567 s    0.002 km    6.108 km     0 m/s   84.9 m/s   16557 kg
+  3572 s    0.001 km    5.684 km     0 m/s   85.0 m/s   16553 kg
+  3577 s    0.000 km    5.259 km     0 m/s   85.0 m/s   16550 kg
+  3582 s    0.000 km    4.834 km     0 m/s   85.0 m/s   16547 kg
+  3587 s    0.000 km    4.409 km     0 m/s   85.0 m/s   16543 kg
+  3592 s    0.000 km    3.984 km     0 m/s   85.0 m/s   16540 kg
+  3597 s    0.000 km    3.559 km     0 m/s   85.0 m/s   16537 kg
+  3602 s    0.000 km    3.134 km     0 m/s   85.0 m/s   16533 kg
+  3607 s    0.000 km    2.709 km     0 m/s   85.0 m/s   16530 kg
+  3612 s    0.000 km    2.284 km     0 m/s   85.0 m/s   16526 kg
+  3617 s    0.000 km    1.859 km     0 m/s   85.0 m/s   16523 kg
+  3622 s    0.000 km    1.434 km     0 m/s   85.0 m/s   16520 kg
+  3627 s    0.000 km    1.016 km     0 m/s   78.8 m/s   16514 kg
+  3632 s    0.000 km    0.671 km     0 m/s   58.6 m/s   16502 kg
+  3637 s    0.000 km    0.427 km     0 m/s   39.4 m/s   16491 kg
+  3642 s    0.000 km    0.268 km     0 m/s   25.4 m/s   16482 kg
+  3647 s    0.000 km    0.166 km     0 m/s   15.9 m/s   16475 kg
+  3652 s    0.000 km    0.103 km     0 m/s    9.9 m/s   16469 kg
+  3657 s    0.000 km    0.064 km     0 m/s    6.1 m/s   16464 kg
+  3662 s    0.000 km    0.040 km     0 m/s    3.7 m/s   16459 kg
+  3667 s    0.000 km    0.025 km     0 m/s    2.3 m/s   16455 kg
+  3672 s    0.000 km    0.016 km     0 m/s    1.4 m/s   16452 kg
+  3677 s    0.000 km    0.010 km     0 m/s    1.1 m/s   16448 kg
+  3682 s    0.000 km    0.005 km     0 m/s    1.0 m/s   16445 kg

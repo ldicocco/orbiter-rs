@@ -4,11 +4,12 @@
 //!
 //! Run with: `cargo run -p volume-3 --example appb_atmospheres`
 
-use orbiter_core::bodies::find;
-use volume_3::atmosphere::{
-    Exponential, HIGH_ATMOSPHERE, HighAir, Layered, MARS_2006, US_STANDARD_1976,
-    VENUS_2006,
+use orbiter_core::atmosphere::{
+    Exponential, Layered, MARS_2006, US_STANDARD_1976, VENUS_2006,
 };
+use orbiter_core::bodies::find;
+use volume_3::high_air::HighAir;
+use volume_3::simple::WORLDS;
 
 fn main() {
     let earth = [
@@ -56,14 +57,13 @@ fn high() {
     let earth = find("Earth").expect("a body of the catalogue");
     println!("Earth, above 100 km, in kg/m³ (J71G); the ISS would sink, in m per day");
     println!("altitude     night       day     quiet    active      night      day");
-    for row in &HIGH_ATMOSPHERE {
+    for altitude_km in (100..=1000).step_by(50).map(f64::from) {
         let HighAir {
-            altitude_km,
             night,
             day,
             quiet,
             active,
-        } = *row;
+        } = HighAir::at(altitude_km * 1e3);
         let momentum = (earth.mu() * (earth.radius + altitude_km * 1e3)).sqrt();
         let sinks = |density: f64| match density * momentum * AREA_PER_MASS * 86_400.0 {
             meters if meters > 1e4 => format!("{:>9}", "falls"),
@@ -78,39 +78,23 @@ fn high() {
     println!();
 }
 
-/// `AtmPressure0`, `AtmDensity0`, `AtmGasConstant`, `AtmGamma`, `AtmAltLimit` of the
-/// classic configuration files.
-const SIMPLE: [(&str, [f64; 5]); 10] = [
-    ("Venus", [9.2e6, 65.0, 188.92, 1.2857, 600e3]),
-    ("Mars", [610.0, 0.02, 188.92, 1.2941, 280e3]),
-    ("Jupiter", [2.014e6, 1.3293, 194.92, 1.3333, 3_200e3]),
-    ("Saturn", [7.54e5, 0.7293, 174.92, 1.3333, 2_900e3]),
-    ("Uranus", [4.54e5, 0.5293, 194.92, 1.3333, 2_600e3]),
-    ("Neptune", [4.14e5, 0.5093, 144.92, 1.3333, 1_800e3]),
-    ("Io", [1e-4, 1e-4, 1.92, 0.3333, 20e3]),
-    ("Titan", [1.46e5, 6.131, 285.92, 1.3941, 600e3]),
-    ("Triton", [1.45, 1e-4, 297.0, 1.4, 20e3]),
-    ("Earth", [101_325.0, 1.293, 286.91, 1.4, 200e3]),
-];
-
 fn simple() {
     println!("Simple atmospheres of the planet files, at the mean radius");
     println!("          pressure   density  gravity  scale height    limit   sound");
     println!("                Pa     kg/m³     m/s²            km       km     m/s");
-    for (name, [pressure, density, gas_constant, gamma, limit]) in SIMPLE {
-        let gravity = find(name)
-            .expect("a body of the catalogue")
-            .surface_gravity();
-        let air = Exponential {
+    for world in &WORLDS {
+        let air = world.air();
+        let Exponential {
             pressure,
             density,
             gravity,
-        };
+        } = air;
+        let name = world.name;
         println!(
             "{name:<8} {pressure:>9.3e} {density:>9.3e} {gravity:>8.2} {:>13.3} {:>8.0} {:>7.0}",
             air.scale_height() / 1e3,
-            limit / 1e3,
-            (gamma * gas_constant * Exponential::TEMPERATURE).sqrt(),
+            world.limit / 1e3,
+            world.speed_of_sound(),
         );
     }
 }

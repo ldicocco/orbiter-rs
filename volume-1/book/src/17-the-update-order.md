@@ -222,9 +222,10 @@ component away. For both, `Flight::new` looks for the strongest body, and the fl
 reference has changed, `end` does not write into the world but into a list of `Commands`. Bevy
 executes them before the next phase begins. `begin` calls `flight_of`. If the ship hits the ground
 in this step, it also turns it into one that stands there. That is why it can answer `None`, and the
-ground comes in Chapter 19. `Without<Attitude>` leaves out all ships that can turn. There are none
-in this volume. The system calls `after_any` and not `after`, which makes a difference only for very
-long steps. They have a chapter of their own, the next one.
+ground comes in Chapter 19. (`neighborhood` is a question of ships that feel air or stand on the
+ground. It belongs to Volume 3.) `Without<Attitude>` leaves out all ships that can turn. There are
+none in this volume. The system calls `after_any` and not `after`, which makes a difference only for
+very long steps. They have a chapter of their own, the next one.
 
 And to put a ship into the world:
 
@@ -253,9 +254,9 @@ of different speed, compared with the one at 60 frames per second:
 ```
 
 The same steps give the same flight, to the last bit. Other steps give another one. Mostly the
-difference is a few hundredths of a millimeter after 42,000 kilometers. The exception is funny: the
-*fastest* computer has the largest error. Its steps are shorter than half a second, and for those
-the original's table chooses RK2 with substeps of a tenth of a second (Chapter 9). For the way of 22
+difference is a few hundredths of a millimeter after 42,000 kilometers. The exception is funny: the *fastest*
+computer has the largest error. Its steps are shorter than half a second, and for those the
+original's table chooses RK2 with substeps of a tenth of a second (Chapter 9). For the way of 22
 centimeters per revolution nobody will complain. But whoever compares two flights should know about
 it, and tests and recordings should set a fixed step.
 

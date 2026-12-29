@@ -1,9 +1,8 @@
 # The Formulas of Atmospheric Flight
 
 The formulas of this volume, with the chapters that derive them. Units are meters, kilograms,
-seconds, kelvins and pascals. $r$ is the distance from the center of the planet, $z$ the
-altitude, $R_p$ the radius of the planet, and $g = \mu/r^2$ the gravity at the place in
-question.
+seconds, kelvins and pascals. $r$ is the distance from the center of the planet, $z$ the altitude,
+$R_p$ the radius of the planet, and $g = \mu/r^2$ the gravity at the place in question.
 
 ## Air at rest
 
@@ -27,15 +26,15 @@ $$
 q_\infty = \frac{1}{2}\varrho v^2, \qquad M = \frac{v}{c}, \qquad \mathrm{Re} = \frac{\varrho v c_w}{\mu_a}
 $$
 
-$c_w$ is the chord of the wing, and $\mu_a$ the viscosity of the air. The original uses the
-constant $1.7894 \cdot 10^{-5}$ kg/(m s).
+$c_w$ is the chord of the wing, and $\mu_a$ the viscosity of the air. The original uses the constant
+$1.7894 \cdot 10^{-5}$ kg/(m s).
 
 $$
 L = c_L\, q_\infty S, \qquad D = c_D\, q_\infty S, \qquad M_y = c_M\, q_\infty S\, c_w
 $$
 
-With the velocity $(v_x, v_y, v_z)$ of the ship relative to the air, in the ship's own frame
-($x$ right, $y$ up, $z$ forward):
+With the velocity $(v_x, v_y, v_z)$ of the ship relative to the air, in the ship's own frame ($x$
+right, $y$ up, $z$ forward):
 
 $$
 \alpha = \operatorname{atan2}(-v_y, v_z), \qquad \beta = \operatorname{atan2}(-v_x, v_z)
@@ -54,10 +53,10 @@ $(v_z, 0, -v_x)$, each divided by its length.
 | drag from lift | $c_{D,i} = c_L^2/(\pi A \epsilon)$ |
 | waves, above the speed of sound | $c_{D,w} = c_\text{max}\sqrt{(M_3^2 - 1)/(M^2 - 1)}$ for $M > M_3$ |
 
-$A$ is the span squared over the area, and $\epsilon$ the efficiency (0.7 for the
-Delta-glider). The function for waves in the original is zero below the Mach number $M_1$,
-rises evenly to $c_\text{max}$ at $M_2$, is constant to $M_3$, and falls from there. The
-Delta-glider has $M_1 = 0.75$, $M_2 = 1$, $M_3 = 1.1$ and $c_\text{max} = 0.04$.
+$A$ is the span squared over the area, and $\epsilon$ the efficiency (0.7 for the Delta-glider). The
+function for waves in the original is zero below the Mach number $M_1$, rises evenly to
+$c_\text{max}$ at $M_2$, is constant to $M_3$, and falls from there. The Delta-glider has
+$M_1 = 0.75$, $M_2 = 1$, $M_3 = 1.1$ and $c_\text{max} = 0.04$.
 
 ## Steady flight
 
@@ -79,17 +78,17 @@ The output of `appa_flight` for the Delta-glider:
 
 The last two tables belong to the next sections. A few remarks:
 
-- The Delta-glider with 15 tonnes needs 62 meters per second to stay in the air on Earth. On
-  Mars it needs almost 300, more than the speed of sound there, and on Venus and Titan it could
-  take off at the speed of a cyclist.
-- The best glide is at three to seven degrees. The original has a wing that is nearly as good
-  at Mach 20 as at Mach 0.3, which no real wing is.
+- The Delta-glider with 15 tonnes needs 62 meters per second to stay in the air on Earth. On Mars it
+  needs almost 300, more than the speed of sound there, and on Venus and Titan it could take off at
+  the speed of a cyclist.
+- The best glide is at three to seven degrees. The original has a wing that is nearly as good at
+  Mach 20 as at Mach 0.3, which no real wing is.
 - Entry without lift is only for steel balls if the angle is not small.
 
 ## Moving through the air
 
-A ship as a point with the thrust $F$ at the angle $\alpha$ to its path, over a planet that
-does not turn:
+A ship as a point with the thrust $F$ at the angle $\alpha$ to its path, over a planet that does not
+turn:
 
 $$
 \frac{dv}{dt} = \frac{F\cos\alpha - D}{m} - g\sin\gamma
@@ -114,22 +113,22 @@ $$
 | steering loss | $\int (F/m)(1 - \cos\alpha)\, dt$ | 5 |
 | guidance to the height $h_t$ in the time $t$ | $a = 6(h_t - h)/t^2 - 4\dot h/t$ | 5 |
 
-The azimuth $A$ of an orbit with the inclination $i$ over the latitude $\phi$, counted from
-north to east, and the heading $A'$ over the turning ground with the speed
+The azimuth $A$ of an orbit with the inclination $i$ over the latitude $\phi$, counted from north to
+east, and the heading $A'$ over the turning ground with the speed
 $v_g = (2\pi R_p/T_\text{sid})\cos\phi$:
 
 $$
 \sin A = \frac{\cos i}{\cos\phi}, \qquad \tan A' = \frac{v\sin A - v_g}{v\cos A}
 $$
 
-The second solution, $180° - A$, starts toward the south. In the table above the first number
-is $A'$, and the second is what the turning Earth saves, in meters per second. To the pole it
-costs a little.
+The second solution, $180° - A$, starts toward the south. In the table above the first number is
+$A'$, and the second is what the turning Earth saves, in meters per second. To the pole it costs a
+little.
 
 ## Down
 
-For a body without lift, in air with the scale height $H$, on a straight path with the entry
-angle $\gamma_E$ (positive here) and $B = m/(c_D S)$:
+For a body without lift, in air with the scale height $H$, on a straight path with the entry angle
+$\gamma_E$ (positive here) and $B = m/(c_D S)$:
 
 | Quantity | Formula |
 |---|---|
@@ -141,11 +140,10 @@ angle $\gamma_E$ (positive here) and $B = m/(c_D S)$:
 | glide with lift in balance | $\frac{1}{2}\varrho v^2 c_L S\cos\varphi = m\,(g - v^2/r)$ |
 | range of this glide | $s = \frac{1}{2}R_p\,(L/D)\,\ln\left[1/(1 - v_E^2/(g R_p))\right]$ |
 
-$k = 1.74 \cdot 10^{-4}$ for the Earth and $1.90 \cdot 10^{-4}$ for Mars (Sutton and Graves),
-in SI units. The table of the program uses $H = 7.1$ kilometers for the Earth, which fits the
-altitudes where ships brake, and 8.4 for Mars. The formula is useful above about four degrees.
-Below that, gravity bends the path, and the real load is higher: 9 instead of 6 $g$ at two
-degrees.
+$k = 1.74 \cdot 10^{-4}$ for the Earth and $1.90 \cdot 10^{-4}$ for Mars (Sutton and Graves), in SI
+units. The table of the program uses $H = 7.1$ kilometers for the Earth, which fits the altitudes
+where ships brake, and 8.4 for Mars. The formula is useful above about four degrees. Below that,
+gravity bends the path, and the real load is higher: 9 instead of 6 $g$ at two degrees.
 
 ## On the ground
 

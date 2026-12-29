@@ -124,12 +124,16 @@ impl<'a> Line<'a> {
 
     /// The line as a word and what follows it, as in a scenario: `STATUS Orbiting Earth`.
     pub fn entry(self) -> Item<'a> {
+        self.content().entry()
+    }
+
+    /// The line as a value without a key, as in a list of numbers.
+    pub fn content(self) -> Item<'a> {
         Item {
             line: self,
             key: "",
             value: self.text,
         }
-        .entry()
     }
 
     /// Whether the line is this word, in upper or lower case.
@@ -140,9 +144,9 @@ impl<'a> Line<'a> {
 ```
 
 A `Line` has no text of its own. It has a `&'a str`, a view of a part of the file's text that
-somebody else keeps. The name `'a` stands for the time during which that text exists, and
-`Line<'a>` says to the compiler: this value must not live longer than the text it looks at. If you
-try to give a `Line` away and drop the text, the program does not compile.
+somebody else keeps. The name `'a` stands for the time during which that text exists, and `Line<'a>`
+says to the compiler: this value must not live longer than the text it looks at. If you try to give
+a `Line` away and drop the text, the program does not compile.
 
 ![A line of a file, and the three slices of it that the reader remembers.](../images/ch10-line.svg)
 
@@ -162,8 +166,8 @@ pub struct Config<'a> {
 }
 
 impl<'a> Config<'a> {
-    /// Cuts a text into lines. Any text is a valid file: what is wrong with it can only be
-    /// said when somebody asks for a value.
+    /// Cuts a text into lines. Any text is a valid file: what is wrong with it can only
+    /// be said when somebody asks for a value.
     pub fn parse(text: &'a str) -> Self {
         let lines: Vec<_> = text
             .lines()
@@ -361,8 +365,8 @@ impl Iterator for Numbers<'_> {
 ```
 
 It follows a number from left to right: a sign, digits, perhaps a point and more digits, perhaps an
-exponent. The exponent is the tricky part. In `2 eggs` and in `2e` the letter does not belong to
-the number, because no digit follows. The `if length > 0` decides that.
+exponent. The exponent is the tricky part. In `2 eggs` and in `2e` the letter does not belong to the
+number, because no digit follows. The `if length > 0` decides that.
 
 Since `Numbers` is an iterator, one number, three numbers and all numbers are the same thing with
 different ends:
@@ -479,8 +483,8 @@ impl Installation {
             })
     }
 
-    /// The names of the files in a folder that end with `.extension`, sorted. A folder that
-    /// does not exist has none.
+    /// The names of the files in a folder that end with `.extension`, sorted. A folder
+    /// that does not exist has none.
     pub fn names(&self, folder: &str, extension: &str) -> Vec<String> {
         let entries = self.find(folder).and_then(|path| {
             fs::read_dir(&path).map_err(|error| FileError {
@@ -496,6 +500,21 @@ impl Installation {
                 name.rsplit_once('.')
                     .is_some_and(|(_, end)| end.eq_ignore_ascii_case(extension))
             })
+            .collect();
+        names.sort();
+        names
+    }
+
+    /// The names of the folders in a folder, sorted.
+    pub fn folders(&self, folder: &str) -> Vec<String> {
+        let entries = self
+            .find(folder)
+            .ok()
+            .and_then(|path| fs::read_dir(path).ok());
+        let folders = entries.into_iter().flatten().flatten();
+        let mut names: Vec<_> = folders
+            .filter(|entry| entry.path().is_dir())
+            .filter_map(|entry| entry.file_name().into_string().ok())
             .collect();
         names.sort();
         names
@@ -547,7 +566,8 @@ fn entry(folder: &Path, name: &str) -> Option<PathBuf> {
 `find` walks down the path name by name. `try_fold` is a fold that can stop: it carries the folder
 reached so far, and if a name is not there, it ends with `None`. Every name is first tried as it is
 written, which nearly always works and costs little. Only then do we read the folder and compare
-without regard to case. `names` lists the files of a folder, for example all bases on a planet.
+without regard to case. `names` lists the files of a folder, for example all bases on a planet, and
+`folders` its folders.
 
 Two details have a reason:
 
@@ -636,6 +656,10 @@ pub struct CelestialBody {
     pub spin: Spin,
     /// How far it is from being a ball.
     pub shape: Shape,
+    /// What is known about its air.
+    pub air: AirSource,
+    /// The heights of its ground, if there are any.
+    pub relief: Option<Arc<Relief>>,
 }
 ```
 
@@ -644,10 +668,22 @@ In Rust two values cannot own each other, and an index into a list is the usual 
 also what we need later: in Chapter 16 the list becomes a set of entities.
 
 There is a promise in the comment: *a parent comes before its children*. The function that reads the
-system keeps it, because it adds a body before it looks for its moons:
+system keeps it, because it adds a body before it looks for its moons. (`without_air` takes two
+things away again that the first two volumes do not use: the air of the planets and the heights of
+their mountains.)
 
 ```rust
 impl System {
+    /// The same system, but all its planets have lost their air and their mountains.
+    /// The first two volumes of the book compute with it.
+    pub fn without_air(mut self) -> Self {
+        for body in &mut self.bodies {
+            body.air = AirSource::default();
+            body.relief = None;
+        }
+        self
+    }
+
     /// Reads a system, such as `Sol`, and all its bodies. C++: `PlanetarySystem::Read`.
     pub fn read(installation: &Installation, name: &str) -> Result<Self, FileError> {
         let file = installation.read(&format!("Config/{name}.cfg"))?;
@@ -671,8 +707,8 @@ impl System {
         Ok(system)
     }
 
-    /// Adds the bodies `Planet1`, `Planet2` ... with their moons, `Earth:Moon1` ..., and the
-    /// moons of those, `Earth:Moon1:Moon1` ..., until a number is missing.
+    /// Adds the bodies `Planet1`, `Planet2` ... with their moons, `Earth:Moon1` ...,
+    /// and the moons of those, `Earth:Moon1:Moon1` ..., until a number is missing.
     fn add_all(
         &mut self,
         installation: &Installation,
@@ -1005,8 +1041,8 @@ Missing
 
 ## How we know
 
-- **The numbers.** The oracle has given 23 texts to the real `sscanf`, among them `2e+`, `.5`,
-  `--1` and `5067034.512,[s]`. Our iterator finds the same numbers in all of them.
+- **The numbers.** The oracle has given 23 texts to the real `sscanf`, among them `2e+`, `.5`, `--1`
+  and `5067034.512,[s]`. Our iterator finds the same numbers in all of them.
 - **All files.** Two tests read the complete installation. One reads the solar system and checks
   that every body has a mass, a radius, a parent that comes before it, and something that says where
   it is. The other reads all 152 scenarios and looks up the body of every ship. It found the docked
@@ -1047,8 +1083,8 @@ cargo test -p orbiter-core -- --ignored
 ## Exercises
 
 1. What does the reader make of these values, a number or a mistake: `6371 km`, `6.371.000`,
-   `1.4D3`, `-.5e-1x`, `,5` and `+-2`? Decide first, then let it answer. *Hint:* what is the
-   longest beginning that is a number?
+   `1.4D3`, `-.5e-1x`, `,5` and `+-2`? Decide first, then let it answer. *Hint:* what is the longest
+   beginning that is a number?
 2. Write a function that takes a `Config` and a list of known keys, and returns the items with other
    keys. Try it on a file with `Obliqity = 0.5`. *Hint:* `items()` gives all items, and `Item::is`
    compares without regard to case.

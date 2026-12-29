@@ -1,17 +1,17 @@
 //! Chapters 1 and 2: air at rest.
 
+use orbiter_core::atmosphere::{
+    EARTH_2006, Exponential, Layered, MARS_2006, US_STANDARD_1976,
+};
 use orbiter_core::bodies::find;
 use orbiter_core::glam::DVec2;
 
-use super::atmosphere::{
-    EARTH_2006, Exponential, HIGH_ATMOSPHERE, HighAir, MARS_2006, US_STANDARD_1976,
-    high_density,
-};
-use super::motion::{Flight, runge_kutta};
+use super::high_air::HighAir;
+use super::path::{Flight, runge_kutta};
 use crate::canvas::{Anchor, Canvas, Color, rectangle, steps, v};
 use crate::plot::{Axis, Plot};
 
-/// A column of the table of the high atmosphere.
+/// One of the situations of the high atmosphere.
 type Column = fn(&HighAir) -> f64;
 
 const LEFT: fn(Color) -> (Anchor, Color) = |color| (Anchor::Left, color);
@@ -159,7 +159,7 @@ pub fn temperature() -> Canvas {
         Axis::linear("temperature, in K", [150.0, 300.0], 25.0),
         Axis::linear("altitude, in km", [0.0, 120.0], 20.0),
     );
-    let profile = |air: super::atmosphere::Layered, top: f64| {
+    let profile = |air: Layered, top: f64| {
         steps(0.0, top, 600).map(move |km| (air.at(km * 1e3).temperature, km))
     };
     plot.curve(profile(US_STANDARD_1976, 86.0), Color::Orbit);
@@ -200,9 +200,7 @@ pub fn density() -> Canvas {
     );
     let low = steps(0.0, 200.0, 200).map(|km| (EARTH_2006.at(km * 1e3).density, km));
     let column = |of: Column| {
-        HIGH_ATMOSPHERE
-            .iter()
-            .map(move |air| (of(air), air.altitude_km))
+        steps(100.0, 1000.0, 18).map(move |km| (of(&HighAir::at(km * 1e3)), km))
     };
     for (low, high, color) in [
         (
@@ -212,8 +210,9 @@ pub fn density() -> Canvas {
         ),
         (column(|air| air.night), column(|air| air.day), Color::Orbit),
     ] {
+        let high: Vec<_> = high.collect();
         let corners: Vec<_> = low
-            .chain(high.rev())
+            .chain(high.into_iter().rev())
             .map(|(density, km)| plot.at(density.max(1e-15), km))
             .collect();
         plot.canvas().fill(corners, color, 0.3);
@@ -259,7 +258,7 @@ pub fn decay() -> Canvas {
     const DAY: f64 = 86_400.0;
     let sink = |column: Column| {
         let rate = move |[a]: [f64; 1]| {
-            let density = high_density(a - earth.radius, column).unwrap_or(0.0);
+            let density = column(&HighAir::at(a - earth.radius));
             [-density * (earth.mu() * a).sqrt() * drag_area_per_mass * DAY]
         };
         std::iter::successors(Some([earth.radius + 420e3]), move |a| {

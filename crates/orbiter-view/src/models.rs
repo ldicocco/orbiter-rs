@@ -1,12 +1,16 @@
-//! Ships in the scene: their meshes, their materials, the parts that move, and the sunlight.
+//! Ships in the scene: their meshes, their materials, the parts that move, and the
+//! sunlight.
 //!
 //! New: in the original this is the work of the graphics client.
 //!
-//! A ship is an entity of `orbiter-sim`. Here it gets a child for every group of its meshes.
+//! A ship is an entity of `orbiter-sim`. Here it gets a child for every group of its
+//! meshes.
 
 use std::collections::BTreeMap;
+use std::f64::consts::PI;
 
 use bevy::asset::RenderAssetUsages;
+use bevy::ecs::system::SystemParam;
 use bevy::image::{ImageAddressMode, ImageSampler};
 use bevy::light::CascadeShadowConfigBuilder;
 use bevy::mesh::{Indices, PrimitiveTopology};
@@ -22,6 +26,7 @@ use orbiter_sim::animations::{AnimationStates, Shape};
 use orbiter_sim::celestials::{Celestial, Orbits, Radius};
 use orbiter_sim::turning::Attitude;
 
+use crate::air::{Airs, Coat, Daylights};
 use crate::globes::{self, Pictures};
 use crate::{Eye, Place, frame};
 
@@ -31,7 +36,7 @@ use crate::{Eye, Place, frame};
 /// Both worlds show the same triangle at the same place. But Direct3D sees the front of a
 /// triangle whose corners are clockwise, and Bevy the front of one whose corners are
 /// counterclockwise: so two of the corners change their places.
-fn mesh(group: &MeshGroup) -> Mesh {
+pub(crate) fn mesh(group: &MeshGroup) -> Mesh {
     let corners = || group.corners.iter();
     let triangles = group.triangles.iter().flat_map(|&[a, b, c]| [a, c, b]);
     Mesh::new(
@@ -62,7 +67,10 @@ fn mesh(group: &MeshGroup) -> Mesh {
 
 // ANCHOR: paint
 /// An old material as one of Bevy's.
-fn material(paint: Option<&Paint>, picture: Option<&Texture>) -> StandardMaterial {
+pub(crate) fn material(
+    paint: Option<&Paint>,
+    picture: Option<&Texture>,
+) -> StandardMaterial {
     let color = |[red, green, blue, opacity]: [f64; 4]| {
         let parts = [red, green, blue, opacity].map(|part| part.clamp(0.0, 1.0) as f32);
         Color::srgba(parts[0], parts[1], parts[2], parts[3])
@@ -96,9 +104,23 @@ fn material(paint: Option<&Paint>, picture: Option<&Texture>) -> StandardMateria
 // ANCHOR_END: paint
 
 /// A picture on the graphics card.
-struct Texture {
-    image: Handle<Image>,
+pub(crate) struct Texture {
+    pub(crate) image: Handle<Image>,
     opacity: AlphaMode,
+}
+
+impl Texture {
+    /// Sends a picture there. It is repeated in both directions.
+    pub(crate) fn new(picture: &Picture, images: &mut Assets<Image>) -> Self {
+        let mut image = globes::image(picture);
+        if let ImageSampler::Descriptor(sampler) = &mut image.sampler {
+            sampler.address_mode_v = ImageAddressMode::Repeat;
+        }
+        Self {
+            image: images.add(image),
+            opacity: opacity(picture),
+        }
+    }
 }
 
 /// How to draw a picture whose pixels are not all opaque.
@@ -145,7 +167,7 @@ impl Drawing {
 }
 
 /// A group that is ready to be drawn.
-type Part = (Handle<Mesh>, Handle<StandardMaterial>);
+type Part = (Handle<Mesh>, Handle<Coat>);
 
 /// A mesh on its way from the disk to the graphics card.
 enum Work {
@@ -193,13 +215,23 @@ fn order(
     }
 }
 
+/// What is needed to give a thing to the graphics card.
+#[derive(SystemParam)]
+pub(crate) struct Supplies<'w> {
+    pub(crate) meshes: ResMut<'w, Assets<Mesh>>,
+    pub(crate) images: ResMut<'w, Assets<Image>>,
+    pub(crate) materials: ResMut<'w, Assets<Coat>>,
+    pub(crate) airs: Res<'w, Airs>,
+}
+
 /// Gives what has been read to the graphics card.
-fn finish(
-    mut workshop: ResMut<Workshop>,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut images: ResMut<Assets<Image>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-) {
+fn finish(mut workshop: ResMut<Workshop>, supplies: Supplies) {
+    let Supplies {
+        mut meshes,
+        mut images,
+        mut materials,
+        airs,
+    } = supplies;
     for work in workshop.0.values_mut() {
         let Work::Reading(reading) = work else {
             continue;
@@ -209,17 +241,7 @@ fn finish(
         };
         let textures: Vec<_> = pictures
             .iter()
-            .map(|picture| {
-                let picture = picture.as_ref()?;
-                let mut image = globes::image(picture);
-                if let ImageSampler::Descriptor(sampler) = &mut image.sampler {
-                    sampler.address_mode_v = ImageAddressMode::Repeat;
-                }
-                Some(Texture {
-                    image: images.add(image),
-                    opacity: opacity(picture),
-                })
-            })
+            .map(|picture| Some(Texture::new(picture.as_ref()?, &mut images)))
             .collect();
         let parts = model.groups.iter().map(|group| {
             let paint = group.material.and_then(|index| model.materials.get(index));
@@ -228,7 +250,7 @@ fn finish(
                 .and_then(|index| textures.get(index)?.as_ref());
             (
                 meshes.add(mesh(group)),
-                materials.add(material(paint, texture)),
+                materials.add(airs.before(material(paint, texture))),
             )
         });
         *work = Work::Done(parts.collect());
@@ -306,9 +328,6 @@ fn pose(
 struct Sunlight;
 
 fn hang_lamp(mut commands: Commands) {
-    // Nothing else gives light in space. (The original has a setting for a little more,
-    // `AmbientLevel`, with 2 of 255 as its default.)
-    commands.insert_resource(GlobalAmbientLight::NONE);
     let shadows = CascadeShadowConfigBuilder {
         minimum_distance: 1.0,
         first_cascade_far_bound: 30.0,
@@ -325,12 +344,14 @@ fn hang_lamp(mut commands: Commands) {
     ));
 }
 
-/// Lets the Sun shine as it does at the place of the camera, from where the ships that we can
-/// see are not far away.
+/// Lets the Sun shine as it does at the place of the camera, from where the ships that
+/// we can see are not far away.
 fn shine(
     eye: Res<Eye>,
     bodies: Query<(&State, &Radius, Has<Orbits>), With<Celestial>>,
+    daylights: Daylights,
     lamp: Single<(&mut DirectionalLight, &mut Transform), With<Sunlight>>,
+    mut sky: ResMut<GlobalAmbientLight>,
 ) {
     let ball = |state: &State, radius: &Radius| Ball {
         position: state.position,
@@ -344,10 +365,26 @@ fn shine(
     let left: f64 = others
         .map(|(state, radius, _)| 1.0 - sun.covered_by(ball(state, radius), eye.0))
         .product();
+    let to_sun = (sun.position - eye.0).normalize_or(DVec3::X);
+    let daylight = daylights.at(eye.0, to_sun);
+    let strength = illuminance(sun.position.distance(eye.0));
+
     let (mut light, mut transform) = lamp.into_inner();
-    light.illuminance = (illuminance(sun.position.distance(eye.0)) * left) as f32;
-    let away = frame::direction((eye.0 - sun.position).normalize_or(DVec3::X));
+    light.illuminance = (strength * left) as f32;
+    light.color = color(daylight.ray);
+    let away = frame::direction(-to_sun);
     transform.look_to(away, away.any_orthonormal_vector());
+    // Without air there is no other light. (The original has a setting for a little
+    // more, `AmbientLevel`, with 2 of 255 as its default.) In air, the sky shines from
+    // above, and the ground sends back a part of what falls on it.
+    let ground = 0.12 * (daylight.sky + daylight.ray * left * 0.5);
+    sky.brightness = (strength / PI) as f32;
+    sky.color = color((daylight.sky + ground) / 2.0);
+}
+
+fn color(light: DVec3) -> Color {
+    let [red, green, blue] = light.as_vec3().to_array();
+    Color::linear_rgb(red, green, blue)
 }
 // ANCHOR_END: sunlight
 

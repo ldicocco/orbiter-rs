@@ -9,7 +9,7 @@ autopilots, read every instrument, and fly from a runway to a station, to the Mo
 **The reader needs** no mathematics, no programming and no experience as a pilot. Physics is explained where a maneuver depends on it, in a
 sentence or two, with a reference to the volume that derives it.
 
-**The program can do** the part in space today, up to milestone M3: two ships with their engines, autopilots and instruments, docking, and the way to the Moon. Every chapter opens with a **Status** note, which names the milestone (`ROADMAP.md`) and says what works. When
+**The program can do** what a pilot needs today, up to milestone M4: two ships with their engines, autopilots and all instruments, runways and bases, docking, and the way to the Moon and back. Every chapter opens with a **Status** note, which names the milestone (`ROADMAP.md`) and says what works. When
 a milestone is reached, its chapters are read again next to the running program, drawings of windows are replaced by screenshots, and the
 note is changed.
 
@@ -39,37 +39,37 @@ note is changed.
 | 9 Engines and Thrusters | three groups of engines, the throttle, turning and moving, delta-v | today | `Vessel` |
 | 10 The Keyboard and the Joystick | how the keys are arranged, keyboards without a keypad, own keys, setting up a stick | today; the joystick in M5 | `Keymap`, `DInput` |
 | 11 Autopilots | four directions of an orbit, kill rotation, level, hold altitude | today | `Vessel` |
-| 12 Flying in Air | lift, stall, speed and height, control surfaces, take-off, approach lights | M4 | `Vessel`, Delta-glider |
+| 12 Flying in Air | lift, stall, speed and height, control surfaces, take-off, approach lights | today; damage in M5 | `Vessel`, Delta-glider |
 
 ## Part IV · Instruments
 
 | Chapter | The reader learns | Program | Original |
 |---|---|---|---|
-| 13 The Head-Up Display | the three modes and their symbols | today; air and bases in M4 | `Hud` |
+| 13 The Head-Up Display | the three modes and their symbols | today | `Hud` |
 | 14 Multifunction Displays | operating the screens, list of modes, choosing a target | today | `Mfd` |
 | 15 The Orbit MFD | the shape of an orbit, and every number of it | today | `MfdOrbit` |
-| 16 The Surface, HSI and Map MFDs | flying near the ground, finding a base and its runway | M4 | `MfdSurface`, `MfdHsi`, `MfdMap` |
-| 17 The Docking and VOR/VTOL MFDs | the last hundred meters to a port or a pad | Docking today; VOR/VTOL in M4 | `MfdDocking`, `MfdLanding` |
+| 16 The Surface, HSI and Map MFDs | flying near the ground, finding a base and its runway | today | `MfdSurface`, `MfdHsi`, `MfdMap` |
+| 17 The Docking and VOR/VTOL MFDs | the last hundred meters to a port or a pad | today | `MfdDocking`, `MfdLanding` |
 | 18 The Align Planes and Sync Orbit MFDs | meeting another ship: the same plane, the same time | today | `MfdAlign`, `MfdSync` |
 | 19 The Transfer MFD | leaving for the Moon | today | `MfdTransfer` |
-| 20 The COM/NAV MFD and Radio Navigation | beacons, receivers, frequencies | today; the beacons of bases in M4 | `MfdComms`, `Nav` |
+| 20 The COM/NAV MFD and Radio Navigation | beacons, receivers, frequencies | today | `MfdComms`, `Nav` |
 
 ## Part V · Missions
 
 | Chapter | The reader flies | Program | Original |
 |---|---|---|---|
-| 21 From the Runway to Orbit | take-off in Florida, climb, a stable orbit | M4 | checklist mission 1 |
+| 21 From the Runway to Orbit | take-off in Florida, climb, a stable orbit | today | checklist mission 1 |
 | 22 Changing Your Orbit | higher, lower, rounder, tilted | today | – |
 | 23 Rendezvous and Docking | to the space station | today | checklist missions 1 and 2 |
-| 24 To the Moon and Back | transfer, capture, landing at Brighton Beach, return | today; the landing in M4 | – |
-| 25 Coming Home | deorbit, reentry, approach, landing | M4 | checklist mission 3 |
+| 24 To the Moon and Back | transfer, capture, landing at Brighton Beach, return | today | – |
+| 25 Coming Home | deorbit, reentry, approach, landing | today | checklist mission 3 |
 
 ## Part VI · Ships and Places
 
 | Chapter | The reader finds | Program | Original |
 |---|---|---|---|
 | 26 The Fleet | each ship with its data, cockpit and peculiarities | two ships today; the others in M5 | `Src/Vessel` |
-| 27 Bases and Stations | places with their pads, runways and frequencies | stations today; bases in M4 | `Config` |
+| 27 Bases and Stations | places with their pads, runways and frequencies | today; the information window in M5 | `Config` |
 
 ## Appendices
 

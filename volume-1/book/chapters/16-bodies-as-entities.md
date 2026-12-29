@@ -222,6 +222,12 @@ pub fn spawn_system(world: &mut World, system: &System, almanac: Almanac) {
         if let Some(parent) = body.parent {
             entity.insert(Orbits(entities[parent]));
         }
+        if let Some(air) = body.atmosphere() {
+            entity.insert(Envelope(air));
+        }
+        if let Some(relief) = &body.relief {
+            entity.insert(Terrain(Arc::clone(relief)));
+        }
         entities.push(entity.id());
     }
     world.insert_resource(Sky { entities, almanac });
@@ -229,7 +235,8 @@ pub fn spawn_system(world: &mut World, system: &System, almanac: Almanac) {
 ```
 
 The promise of Chapter 10 pays off for the second time. A parent comes before its children in the
-catalogue, so when the Moon arrives, `entities[parent]` is already there.
+catalogue, so when the Moon arrives, `entities[parent]` is already there. (`Envelope` is the air of a
+body and `Terrain` are its mountains. Both belong to Volume 3.)
 
 After that, a single system moves everything in the sky:
 
@@ -306,8 +313,8 @@ goes through a list of entities and looks up each one. Then the program gives th
 
 ```text
 The pull on a ship, in m/s^2
-  query:     Earth, Mars, Jupiter ... Nereid
-             -0.005976010371801062
+  query:     Sun, Earth, Mars ... Nereid
+             -0.005976010371801061
   catalogue: -0.005976010371801061
 After the Sun got one more component
   query:     Earth, Mars, Jupiter ... Sun
@@ -315,11 +322,11 @@ After the Sun got one more component
   catalogue: -0.005976010371801061
 ```
 
-The query begins with the table of the planets that have moons, and the Sun comes later. Its sum
-already differs from that of the catalogue in the last digit. After the click the Sun is the last to
-be added, and the last digit has changed again, although the ship is pulled by exactly the same
-bodies at exactly the same places. Chapter 3 explained why: every sum is rounded, so $(a + b) + c$
-is not always $a + (b + c)$. Only the order of the catalogue gives the same number twice.
+The query begins with the Sun. Then comes the table of the planets that have moons, and Mercury has
+to wait. The first sum happens to be that of the catalogue. After the click the Sun is the last to be
+added, and the last digit has changed, although the ship is pulled by exactly the same bodies at
+exactly the same places. Chapter 3 explained why: every sum is rounded, so $(a + b) + c$ is not
+always $a + (b + c)$. Only the order of the catalogue is certain to give the same number twice.
 
 One unit in the last digit is nothing for a pilot. It is a disaster for a simulator that wants to
 repeat a flight. In Chapter 14 we saw paths on which an error grows by a factor of ten every few
@@ -341,7 +348,7 @@ window in it, no renderer and no sound, and it runs where no screen is.
 ```rust
 /// A world with the solar system at a date, and without a window.
 fn solar_system(orbiter: &Installation, date: f64) -> Result<App> {
-    let system = System::read(orbiter, "Sol")?;
+    let system = System::read(orbiter, "Sol")?.without_air();
     let almanac = Almanac::read(orbiter, &system)?;
     let mut app = App::new();
     app.add_plugins(SimulationPlugin { start: date });
@@ -350,6 +357,7 @@ fn solar_system(orbiter: &Installation, date: f64) -> Result<App> {
 }
 ```
 
+`without_air` takes the atmospheres and the mountains away, because this volume does not need them yet.
 There is no call of `app.run()`. In a game, `run` starts a loop that ends with the program. We do
 not want a loop. We want a world that takes a step when we say so:
 

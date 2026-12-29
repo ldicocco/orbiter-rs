@@ -10,6 +10,7 @@ use orbiter_core::gravity::StateVector;
 use orbiter_core::rigid::Turning;
 use orbiter_core::vessel::Group;
 use orbiter_sim::autopilots::{Autopilot, Program};
+use orbiter_sim::collisions::Collisions;
 use orbiter_sim::displays::Cockpit;
 use orbiter_sim::loading::Loaded;
 use orbiter_sim::pilot::{Control, Focus, Pilot, SmallThrusters};
@@ -40,10 +41,13 @@ impl Flight {
             path: "scenario".into(),
             text: scenario.to_owned(),
         };
-        let loaded = Loaded::from_file(orbiter, file)?;
+        let mut loaded = Loaded::from_file(orbiter, file)?;
+        // Air and collisions are the business of Volume 3.
+        loaded.system = loaded.system.without_air();
         let start = loaded.scenario.date.ok_or("a date")?;
         let mut app = App::new();
-        app.add_plugins(SimulationPlugin { start });
+        app.add_plugins(SimulationPlugin { start })
+            .insert_resource(Collisions::none());
         loaded.spawn(app.world_mut(), start);
         let ship = app.world().resource::<Focus>().0.ok_or("a ship")?;
         let world = app.world();

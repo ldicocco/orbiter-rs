@@ -1,0 +1,50 @@
+the Earth, 288 K everywhere, scale height 7980 m
+  altitude   weight above     pressure
+      0 km    101325.0 N  101325.0 Pa
+      5 km     54150.0 N   54150.0 Pa
+     10 km     28938.8 N   28938.8 Pa
+     50 km       192.5 N     192.5 Pa
+
+the air at the mean radius, from the files of the original
+            pressure    density  temp.   sound     scale     end
+                  Pa      kg/m³      K     m/s  height, m      km
+  Venus      9.200e6    6.500e1    750     427   15957.1     600
+  Earth      1.013e5    1.225e0    288     340    8425.0    2500
+  Mars       6.100e2   2.000e-2    195     218    8184.1     280
+  Jupiter    2.014e6    1.329e0    288     274   58451.7    3200
+  Io        1.000e-4   1.000e-4    288      14       0.6      20
+  Saturn     7.540e5   7.293e-1    288     259   92425.6    2900
+  Titan      1.460e5    6.131e0    288     339   17528.6     600
+  Uranus     4.540e5   5.293e-1    288     274   95224.0    2600
+  Neptune    4.140e5   5.093e-1    288     236   72095.5    1800
+  Triton     1.450e0   1.000e-4    288     346   18575.2      20
+
+a fall from 1.6 m, and the terminal speed near the ground
+  Earth person    0.57 s  5.60 m/s   55.1 m/s
+  Earth hammer    0.57 s  5.61 m/s   70.3 m/s
+  Earth feather   0.67 s  3.64 m/s    3.9 m/s
+  Mars  person    0.93 s  3.45 m/s  273.0 m/s
+  Mars  hammer    0.93 s  3.45 m/s  348.0 m/s
+  Mars  feather   0.93 s  3.43 m/s   19.3 m/s
+  Moon  person    1.40 s  2.28 m/s      –
+  Moon  hammer    1.40 s  2.28 m/s      –
+  Moon  feather   1.40 s  2.28 m/s      –
+
+a jump from 38969 m
+  time   altitude    speed   terminal   Mach
+  20 s    37047 m  190 m/s    737 m/s   0.61
+  40 s    31607 m  340 m/s    484 m/s   1.12
+  60 s    24451 m  341 m/s    278 m/s   1.14
+  80 s    18839 m  220 m/s    178 m/s   0.75
+ 100 s    15239 m  149 m/s    134 m/s   0.51
+ 120 s    12620 m  116 m/s    109 m/s   0.39
+ 140 s    10508 m   97 m/s     93 m/s   0.33
+ 160 s     8691 m   86 m/s     84 m/s   0.28
+ 180 s     7063 m   78 m/s     76 m/s   0.25
+ 200 s     5578 m   71 m/s     70 m/s   0.22
+ 220 s     4210 m   66 m/s     65 m/s   0.20
+ 240 s     2936 m   62 m/s     61 m/s   0.19
+ 260 s     1742 m   58 m/s     57 m/s   0.17
+  faster than sound from 34 s (33506 m) to 68 s (22038 m)
+  standard air  fastest after 50.1 s: 367 m/s at 27994 m
+  simple air    fastest after 47.8 s: 323 m/s at 29433 m

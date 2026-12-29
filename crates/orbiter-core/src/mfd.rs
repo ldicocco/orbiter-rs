@@ -5,15 +5,20 @@
 //! Not ported: colors from `Config/MFD/Default.cfg`; displays with another number of buttons
 //!   (Volume 4)
 //!
-//! Everything is drawn on a square with a side of [`SIDE`], whatever the number of pixels.
+//! Everything is drawn on a square with a side of [`SIDE`], whatever the number of
+//! pixels.
 
 pub mod align;
 pub mod chart;
 pub mod docking;
+pub mod hsi;
+pub mod map;
 pub mod orbit;
 pub mod radios;
+pub mod surface;
 pub mod sync;
 pub mod transfer;
+pub mod vtol;
 
 use glam::DVec2;
 
@@ -48,6 +53,12 @@ pub fn page(title: &str) -> Sketch {
     sketch
 }
 // ANCHOR_END: page
+
+/// A direction on the screen: 0 is up, and it turns with the hands of a clock.
+fn toward(angle: f64) -> DVec2 {
+    let (sin, cos) = angle.sin_cos();
+    DVec2::new(sin, -cos)
+}
 
 // ANCHOR: button
 /// A function of a mode, with everything that has to be known about it. C++: `BtnLabel`,
@@ -108,7 +119,8 @@ pub const SCREEN: DVec2 = DVec2::new(34.0, 10.0);
 /// Something on the frame that can be pressed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Knob {
-    /// One of the buttons that belong to the mode: first those on the left side, from above.
+    /// One of the buttons that belong to the mode: first those on the left side, from
+    /// above.
     Function(usize),
     /// `PWR`: on or off.
     Power,

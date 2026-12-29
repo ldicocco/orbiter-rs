@@ -1,0 +1,33 @@
+1. where the trail ends
+   with 7.2 km for a factor of 2.718: 68 km, and in the table 69 km
+
+2. how far a puff flies
+   50 m/s / 2 per second = 25 m, half of it after 0.35 s
+
+3. four thin puffs
+    1 of them, 0.700 each: together 0.70
+    4 of them, 0.260 each: together 0.70
+   40 of them, 0.030 each: together 0.70
+   the trail at 200 m/s: 4 puffs over every place
+
+4. how fast a ship must be to glow
+    60 km:   1862 m/s
+    70 km:   2890 m/s
+    80 km:   4767 m/s
+    90 km:   8305 m/s, faster than a satellite
+   100 km:  14755 m/s, faster than a satellite
+
+5. at Mars with 5.5 km/s
+    90 km:   9.4e-7 kg/m³    0.08 MW/m², glow 0.00
+    80 km:   2.9e-6 kg/m³    0.24 MW/m², glow 0.00
+    70 km:   9.2e-6 kg/m³    0.77 MW/m², glow 0.00
+    60 km:   2.9e-5 kg/m³    2.42 MW/m², glow 0.22
+    50 km:   9.3e-5 kg/m³    7.70 MW/m², glow 0.50
+    40 km:   3.0e-4 kg/m³   24.68 MW/m², glow 0.78
+    30 km:   9.5e-4 kg/m³   79.41 MW/m², glow 1.00
+
+6. the ShuttlePB at 200 m/s
+      1 s:   160 puffs, one every 1.2 m
+      3 s:   480 puffs, one every 1.2 m
+     10 s:   900 puffs, one every 2.2 m
+     30 s:   900 puffs, one every 6.7 m

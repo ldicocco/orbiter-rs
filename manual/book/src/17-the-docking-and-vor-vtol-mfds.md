@@ -1,9 +1,8 @@
 # The Docking and VOR/VTOL MFDs
 
 > [!NOTE]
-> **Status.** The Docking MFD works, and the simulator's own code has drawn its screen here, with
-> other colors and numbered marks. The VOR/VTOL MFD comes with milestone M4, when there are bases to
-> land on; its screen is a drawing of how it will look.
+> **Status.** Both instruments work. The simulator's own code has drawn their screens here, with
+> other colors and numbered marks.
 
 Docking and landing on a pad are the same task in two directions. You have to arrive at a
 point, at the right place, slowly, and with the right side first. Both instruments show it in
@@ -137,7 +136,7 @@ This is the instrument for landing vertically: on the Moon, on Mars or on a pad 
 hover engines. It looks straight down. **You are always in the middle of the dial**, and the pad
 moves. It also shows the way to a radio beacon (VOR), as a second HSI that is easy to read.
 
-![A drawing of the VOR/VTOL MFD as it will look, not a screenshot: a ship 312 meters above the Moon, 184 meters from a pad of Brighton Beach.](../images/ch17-vtol.svg)
+![The VOR/VTOL MFD: a ship 312 meters above the Moon, 184 meters from a pad of Brighton Beach.](../images/ch17-vtol.svg)
 
 | | On the screen | Meaning |
 |---|---|---|

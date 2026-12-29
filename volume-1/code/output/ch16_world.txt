@@ -36,8 +36,8 @@ Ganymede is larger than Mercury
 Titan is larger than Mercury
 
 The pull on a ship, in m/s^2
-  query:     Earth, Mars, Jupiter ... Nereid
-             -0.005976010371801062
+  query:     Sun, Earth, Mars ... Nereid
+             -0.005976010371801061
   catalogue: -0.005976010371801061
 After the Sun got one more component
   query:     Earth, Mars, Jupiter ... Sun

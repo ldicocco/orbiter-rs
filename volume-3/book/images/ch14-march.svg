@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="179" viewBox="0 0 468 179" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="-103.48,140.58 -93.53,134.94 -83.43,129.56 -73.19,124.46 -62.82,119.63 -52.33,115.08 -41.71,110.81 -30.99,106.82 -20.17,103.12 -9.25,99.72 1.76,96.60 12.85,93.78 24.00,91.25 35.23,89.03 46.50,87.10 57.83,85.48 69.19,84.15 80.58,83.13 92.00,82.42 103.43,82.01 114.87,81.90 126.31,82.10 137.74,82.61 149.15,83.42 160.53,84.53 171.89,85.95 183.20,87.67 194.46,89.68 205.66,92.00 216.79,94.62 227.86,97.53 238.84,100.74 249.73,104.24 260.52,108.03 271.21,112.10 281.79,116.46 292.25,121.10 302.58,126.01 312.77,131.20 322.83,136.66 332.73,142.38 342.48,148.37 352.06,154.62 361.48,161.11 370.72,167.86 379.77,174.85 388.64,182.08 397.31,189.55 405.77,197.24 414.03,205.15 422.08,213.29 429.90,221.63 437.50,230.18 444.87,238.93 452.01,247.87 458.90,257.00 465.55,266.31 471.94,275.80 478.08,285.45 483.97,295.26 489.58,305.23 534.30,276.90 -105.30,276.90" fill="#60a5fa" fill-opacity="0.2" stroke="#60a5fa" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="-68.04,201.18 -59.72,196.46 -51.27,191.96 -42.71,187.70 -34.04,183.66 -25.26,179.85 -16.38,176.28 -7.41,172.94 1.64,169.85 10.77,167.00 19.98,164.39 29.25,162.03 38.58,159.92 47.97,158.06 57.40,156.45 66.87,155.09 76.37,153.98 85.90,153.13 95.45,152.53 105.01,152.19 114.58,152.10 124.15,152.27 133.71,152.69 143.25,153.37 152.77,154.30 162.27,155.48 171.73,156.92 181.14,158.61 190.51,160.55 199.83,162.74 209.08,165.18 218.26,167.86 227.37,170.78 236.40,173.95 245.34,177.36 254.19,181.00 262.93,184.88 271.57,188.99 280.10,193.33 288.51,197.90 296.79,202.69 304.94,207.69 312.96,212.92 320.83,218.35 328.56,224.00 336.13,229.84 343.55,235.89 350.80,242.13 357.88,248.56 364.79,255.18 371.52,261.99 378.06,268.97 384.42,276.12 390.58,283.43 396.55,290.91 402.31,298.55 407.87,306.34 413.22,314.27 418.36,322.34 423.28,330.55 427.98,338.88 534.30,276.90 -105.30,276.90" fill="#a8a29e" fill-opacity="1"/>
+<polyline points="288.60,119.44 76.35,153.69" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="70.43,154.65 80.91,156.80 79.70,149.30" fill="#c2410c"/>
+<polyline points="108.47,81.93 71.54,154.47" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="71.54" cy="154.47" r="3.20" fill="#c2410c"/>
+<polyline points="116.64,81.91 80.45,153.03" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="80.45" cy="153.03" r="3.20" fill="#c2410c"/>
+<polyline points="132.77,82.35 98.26,150.16" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="98.26" cy="150.16" r="3.20" fill="#c2410c"/>
+<polyline points="156.40,84.09 124.97,145.84" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="124.97" cy="145.84" r="3.20" fill="#c2410c"/>
+<polyline points="186.95,88.30 160.59,140.10" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="160.59" cy="140.10" r="3.20" fill="#c2410c"/>
+<polyline points="223.70,96.40 205.11,132.91" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="205.11" cy="132.91" r="3.20" fill="#c2410c"/>
+<polyline points="265.81,110.00 258.54,124.29" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="258.54" cy="124.29" r="3.20" fill="#c2410c"/>
+<circle cx="70.43" cy="154.65" r="3.20" fill="#334155"/>
+<text x="61.07" y="159.27" text-anchor="end" font-size="14" fill="#334155" xml:space="preserve">eye</text>
+<text x="202.80" y="71.66" text-anchor="middle" font-size="11.5" fill="#f59e0b" xml:space="preserve">from the Sun</text>
+<text x="296.40" y="123.23" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">space</text>
+</svg>

@@ -1,0 +1,44 @@
+a glider of 12890 kg, to the runway with the course 150°, with a curve to the Right
+  time       ahead     aside    height     speed  brakes    side   slope  lamps
+  Curve
+   0 s   -40.26 km   85296 m   25987 m   750 m/s     0 %
+  30 s   -27.82 km   69437 m   25711 m   619 m/s   100 %
+  60 s   -17.49 km   55916 m   22141 m   550 m/s    50 %
+  90 s    -8.47 km   44094 m   19415 m   455 m/s    50 %
+ 120 s    -1.01 km   34307 m   17656 m   376 m/s    32 %
+ 150 s     5.12 km   26252 m   15518 m   314 m/s     0 %
+ 180 s    10.12 km   19674 m   13342 m   262 m/s     0 %
+ 210 s    14.51 km   13902 m   11810 m   236 m/s     0 %
+ 240 s    18.45 km    8734 m    9935 m   217 m/s    50 %
+ 270 s    19.19 km    3429 m    7536 m   194 m/s    50 %
+ 300 s    15.62 km     177 m    5256 m   173 m/s    50 %
+  Glide
+ 302 s    15.38 km     109 m    5143 m   173 m/s    50 %   -0.4°  +14.5°  RRWW
+ 320 s    12.51 km      -3 m    3822 m   166 m/s    50 %   +0.0°  +13.0°  RRWW
+ 340 s     9.48 km      -0 m    2722 m   156 m/s    50 %   +0.0°  +12.0°  RRWW
+ 360 s     6.64 km      -0 m    1690 m   147 m/s    50 %   +0.0°  +10.3°  RRWW
+ 380 s     3.97 km       0 m     715 m   139 m/s    50 %   -0.0°   +6.2°  RRWW
+ 400 s     1.47 km       0 m      51 m   112 m/s     0 %   -0.0°   -2.0°
+  Flare
+ 415 s    -0.00 km       0 m      15 m    81 m/s     0 %
+ 416 s    -0.05 km       0 m      14 m    79 m/s     0 %
+ 417 s    -0.13 km       0 m      11 m    77 m/s     0 %
+ 418 s    -0.21 km       0 m       9 m    75 m/s     0 %
+ 419 s    -0.28 km       0 m       6 m    73 m/s     0 %
+ 420 s    -0.35 km       0 m       4 m    70 m/s     0 %
+ 421 s    -0.42 km       0 m       3 m    67 m/s     0 %
+ 422 s    -0.49 km       0 m       3 m    65 m/s     0 %
+  Roll
+ 423 s    -0.52 km       0 m       3 m    63 m/s     0 %
+ 430 s    -0.79 km       0 m       3 m     9 m/s     0 %
+
+other ways home
+  comes from          mass   course   curve     touches at   sinks   stands at
+-81.60  28.60    12890 kg    330°   Left     529 m, 61 m/s  0.1 m/s    784 m, 0.0 m aside
+-81.60  28.60    24500 kg    330°   Left     699 m, 135 m/s  1.3 m/s   3125 m, 0.2 m aside
+-80.70  29.40    12890 kg    330°   Right    529 m, 61 m/s  0.1 m/s    782 m, 0.0 m aside
+-80.70  29.40    24500 kg    330°   Right    671 m, 136 m/s  1.4 m/s   3141 m, 0.2 m aside
+-79.80  28.60    12890 kg    150°   Left     525 m, 63 m/s  0.1 m/s    796 m, 0.4 m aside
+-79.80  28.60    24500 kg    150°   Left     697 m, 136 m/s  1.3 m/s   3206 m, 1.6 m aside
+-81.25  29.20    12890 kg    330°   Left     529 m, 61 m/s  0.1 m/s    783 m, 0.1 m aside
+-81.25  29.20    24500 kg    330°   Left     669 m, 136 m/s  1.2 m/s   3137 m, 0.2 m aside

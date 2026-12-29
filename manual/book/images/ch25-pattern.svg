@@ -1,31 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="555" height="495" viewBox="0 0 555 495" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<svg xmlns="http://www.w3.org/2000/svg" width="561" height="250" viewBox="0 0 561 250" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<polyline points="70.57,481.86 304.03,318.39" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="304.03,318.39 305.16,317.57 306.25,316.71 307.31,315.81 308.34,314.87 309.33,313.90 310.28,312.89 311.20,311.84 312.07,310.76 312.91,309.65 313.70,308.51 314.46,307.34 315.16,306.14 315.82,304.92 316.44,303.67 317.01,302.40 317.53,301.11 318.01,299.80 318.43,298.48 318.81,297.14 319.14,295.79 319.41,294.43 319.64,293.05 319.81,291.67 319.93,290.29 320.00,288.90 320.02,287.51 319.99,286.12 319.91,284.73 319.77,283.35 319.59,281.97 319.35,280.60 319.06,279.24 318.73,277.89 318.34,276.55 317.90,275.23 317.41,273.93 316.88,272.64 316.30,271.38 315.67,270.14 315.00,268.92" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="315.00,268.92 255.00,165.00" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="255.00,165.00 235.76,131.68" fill="none" stroke="#a8a29e" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="255.00,165.00 235.76,131.68" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="243.26" y="124.30" text-anchor="start" font-size="14" fill="#334155" xml:space="preserve">runway 33</text>
-<polyline points="255.00,165.00 367.50,359.86" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="156.01,422.04 149.49,424.06 143.57,426.94 131.65,425.77 129.09,427.56 135.78,436.20 141.62,445.45 144.17,443.66 147.15,432.05 151.88,427.47" fill="#c2410c" fill-opacity="1"/>
-<polygon points="281.60,211.07 283.05,217.74 285.40,223.89 283.19,235.67 284.75,238.37 293.95,232.46 303.67,227.45 302.11,224.75 290.80,220.77 286.65,215.66" fill="#c2410c" fill-opacity="1"/>
-<circle cx="144.30" cy="430.24" r="3.20" fill="#1d4ed8"/>
-<text x="151.80" y="456.54" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">10 km high, 240 m/s,</text>
-<text x="151.80" y="471.16" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">airbrakes as needed</text>
-<circle cx="304.03" cy="318.39" r="3.20" fill="#1d4ed8"/>
-<text x="316.03" y="329.69" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">1,500 m high, 150 m/s:</text>
-<text x="316.03" y="344.31" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">turn, 25° of bank</text>
-<circle cx="315.00" cy="268.92" r="3.20" fill="#1d4ed8"/>
-<text x="337.50" y="265.22" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">16 km out, 1,119 m high:</text>
-<text x="337.50" y="279.85" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">on the slope, gear down</text>
-<circle cx="255.00" cy="165.00" r="3.20" fill="#1d4ed8"/>
-<text x="273.00" y="173.29" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">threshold: 110 m/s,</text>
-<text x="273.00" y="187.92" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">raise the nose</text>
-<polyline points="21.00,446.25 84.00,446.25" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="90.00,446.25 80.00,442.45 80.00,450.05" fill="#334155"/>
-<polygon points="15.00,446.25 25.00,450.05 25.00,442.45" fill="#334155"/>
-<text x="52.50" y="439.87" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">10 km</text>
-<polyline points="30.00,90.00 30.00,36.00" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="30.00,30.00 26.20,40.00 33.80,40.00" fill="#334155"/>
-<text x="30.00" y="20.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">north</text>
+<polyline points="17.59,159.15 28.43,160.50 38.55,161.79 48.20,163.01 57.43,164.17 66.43,165.32 75.18,166.40 83.70,167.49 92.03,168.51 100.19,169.59 108.23,170.61 116.04,171.56 123.72,172.58 131.28,173.53 138.67,174.48 145.87,175.36 152.96,176.24 159.93,177.12 166.78,178.00 173.51,178.88 180.18,179.70 186.73,180.58 193.16,181.39 199.53,182.21 205.78,183.02 211.98,183.77 218.11,184.58 224.13,185.33 230.02,186.07 235.92,186.82 241.70,187.57 247.41,188.31 253.01,189.06 258.61,189.74 264.15,190.48 269.57,191.16 274.99,191.84 280.29,192.52 285.53,193.20 290.77,193.88 295.89,194.55 301.01,195.16 306.07,195.84 311.08,196.45 316.02,197.06 320.90,197.74 325.73,198.35 330.55,198.96 335.32,199.57 340.02,200.18 344.67,200.73 349.31,201.34 353.90,201.95 358.42,202.49 362.95,203.03 367.41,203.44 371.88,203.17 376.23,202.35 380.40,201.00 384.33,199.17 387.96,196.86 391.18,194.08 394.10,190.96 396.54,187.50 398.50,183.84 399.99,179.97 401.00,175.97 401.48,171.90 401.48,167.83 401.00,163.83 400.05,159.96 398.68,156.23 396.95,152.84 395.23,149.79 393.44,146.73 391.65,143.61 389.87,140.49 388.02,137.31 386.17,134.19 384.39,131.00 382.54,127.81 380.76,124.69 378.91,121.50 377.12,118.38 375.28,115.19 373.49,112.01 371.64,108.82 369.86,105.70 368.01,102.51 366.22,99.32 364.38,96.20 362.59,93.01 360.74,89.83 358.96,86.71 357.11,83.52 355.33,80.33 353.48,77.21 351.69,74.02 349.85,70.83 348.18,67.98 347.11,66.09" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="347.70,67.10 332.05,40.00" fill="none" stroke="#a8a29e" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="347.70,67.10 332.05,40.00" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="325.95" y="36.08" text-anchor="end" font-size="14" fill="#334155" xml:space="preserve">runway 33</text>
+<polyline points="347.70,67.10 439.20,225.58" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="28.51,160.51 23.74,158.30 18.88,156.89 12.68,150.07 10.30,149.77 9.65,158.15 8.21,166.44 10.59,166.74 18.29,161.65 23.35,161.48" fill="#c2410c" fill-opacity="1"/>
+<text x="11.49" y="136.10" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">17 km high, 420 m/s,</text>
+<text x="11.49" y="148.91" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">airbrakes out</text>
+<polygon points="191.08,181.17 186.34,178.91 181.49,177.45 175.35,170.57 172.97,170.25 172.25,178.63 170.73,186.90 173.11,187.22 180.85,182.21 185.91,182.08" fill="#c2410c" fill-opacity="1"/>
+<text x="131.38" y="161.53" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">10 km high, 224 m/s</text>
+<polygon points="326.91,198.58 322.18,196.30 317.34,194.82 311.23,187.92 308.85,187.59 308.10,195.96 306.54,204.23 308.92,204.56 316.68,199.58 321.74,199.47" fill="#c2410c" fill-opacity="1"/>
+<text x="255.02" y="214.27" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">6 km high, 167 m/s</text>
+<polygon points="382.69,201.14 377.48,200.49 372.42,200.62 364.44,196.02 362.08,196.46 364.02,204.64 365.17,212.97 367.53,212.53 373.31,205.34 378.07,203.64" fill="#c2410c" fill-opacity="1"/>
+<text x="386.52" y="216.72" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">3.5 km high, 149 m/s:</text>
+<text x="386.52" y="229.53" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">turn, 20° of bank</text>
+<polygon points="393.69,146.43 394.53,151.61 396.09,156.43 393.92,165.39 395.01,167.53 402.31,163.36 409.98,159.90 408.89,157.76 400.37,154.25 397.38,150.16" fill="#c2410c" fill-opacity="1"/>
+<text x="410.88" y="151.48" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">16 km out, 1.3 km high:</text>
+<text x="410.88" y="164.29" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">on the axis, gear down</text>
+<polygon points="342.77,58.41 343.84,63.55 345.60,68.29 343.81,77.34 344.99,79.43 352.11,74.95 359.62,71.17 358.44,69.08 349.78,65.93 346.62,61.97" fill="#c2410c" fill-opacity="1"/>
+<text x="362.82" y="68.11" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">threshold: 100 m/s,</text>
+<text x="362.82" y="80.92" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">nose up</text>
+<polyline points="24.30,231.80 73.30,231.80" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="79.30,231.80 69.30,228.00 69.30,235.60" fill="#334155"/>
+<polygon points="18.30,231.80 28.30,235.60 28.30,228.00" fill="#334155"/>
+<text x="48.80" y="225.42" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">10 km</text>
+<polyline points="18.30,128.10 18.30,85.30" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="18.30,79.30 14.50,89.30 22.10,89.30" fill="#334155"/>
+<text x="18.30" y="72.11" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">north</text>
 </svg>

@@ -133,9 +133,9 @@ fn draw_orbits(
 ```
 
 This is Chapter 7 in one screen. Every frame, the program takes the position and velocity of a body,
-computes the six numbers of its orbit, and draws the ellipse. It is the orbit on which the body
-*would* go on if all other bodies disappeared at this moment. For a planet, the line hardly changes
-in a lifetime. For our Moon you can watch it breathe, because the Sun pulls, too (Chapter 14).
+computes the six numbers of its orbit, and draws the ellipse. It is the orbit on which the body *would*
+go on if all other bodies disappeared at this moment. For a planet, the line hardly changes in a
+lifetime. For our Moon you can watch it breathe, because the Sun pulls, too (Chapter 14).
 
 The corners of the line are not evenly spaced. Near the body, where the camera may be, they are
 close together, and on the far side they are not. The moons of a distant planet are left out,
@@ -209,8 +209,8 @@ star.
 
 The original has no orrery. It always begins with a ship, and the camera goes where the ship is.
 What it does have is a map of the planets inside an instrument, a mode for names and lines in the
-sky on the key `F9`, and a window that jumps to another date. And it has eclipses: there is a
-folder with scenarios for them. The one for April 8, 2005, lets you stand in the shadow.
+sky on the key `F9`, and a window that jumps to another date. And it has eclipses: there is a folder
+with scenarios for them. The one for April 8, 2005, lets you stand in the shadow.
 
 We take the two boxes of text in the upper corners from the file `MenuInfoBar.cpp`: on the left what
 the camera looks at, from how far and with which field of view, and on the right the date and the
@@ -260,11 +260,11 @@ fn main() -> AppExit {
     match orrery::load(&orbiter, &options) {
         Ok(loaded) => {
             app.insert_resource(keymap);
-            app.insert_resource(Pictures(orbiter)).add_plugins((
-                ViewPlugin,
-                camera::plugin,
-                panel::plugin,
-            ));
+            app.insert_resource(Pictures(orbiter))
+                .add_plugins((ViewPlugin, camera::plugin));
+            if !options.bare {
+                app.add_plugins(panel::plugin);
+            }
             orrery::open(app.world_mut(), loaded, &options);
             app.run()
         }
@@ -277,9 +277,9 @@ fn main() -> AppExit {
 ```
 
 It reads the command line, puts plugins together, loads a world and runs. Each plugin is one of the
-parts of this volume. (The lines about `screenshots` are for the pictures in this book.) If the
-files of the original are missing, the program does not end but shows the small scene of Chapter 1,
-because the first thing that a new reader does should work.
+parts of this volume. (The lines about `screenshots` are for the pictures in this book, and `--bare`
+leaves out all text for them.) If the files of the original are missing, the program does not end
+but shows the small scene of Chapter 1, because the first thing that a new reader does should work.
 
 `orrery::load` reads a scenario, or takes an empty one if nobody has named one. This is a nice
 property of Chapter 19: a solar system without ships is only a scenario with nothing in it.
@@ -367,8 +367,8 @@ pub(crate) fn grant(world: &mut World, wish: Wish) {
     }
 }
 
-/// A date after a step in the calendar. Months and hours are those of a clock on the wall, in
-/// UTC, but the dates here are in terrestrial time.
+/// A date after a step in the calendar. Months and hours are those of a clock on the
+/// wall, in UTC, but the dates here are in terrestrial time.
 fn later(date: f64, span: Span) -> f64 {
     let utc = tt_to_utc(date);
     utc_to_tt(match span {

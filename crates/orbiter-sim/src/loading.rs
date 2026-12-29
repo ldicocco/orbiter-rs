@@ -5,20 +5,24 @@
 //!   are kept as text
 
 use std::fmt;
+use std::sync::Arc;
 
 use bevy::prelude::*;
 use orbiter_core::almanac::Almanac;
+use orbiter_core::atlas::Atlas;
+use orbiter_core::base::{Base, bases};
 use orbiter_core::camera::Setting;
 use orbiter_core::config::{Config, Mistake};
-use orbiter_core::constants::GRAVITATIONAL_CONSTANT;
+use orbiter_core::constants::{GRAVITATIONAL_CONSTANT, MJD_J2000};
 use orbiter_core::files::{FileError, Installation, TextFile};
-use orbiter_core::ground::base_location;
 use orbiter_core::hud;
 use orbiter_core::scenario::{self, Notes, Relative, Scenario, Spot, Whereabouts};
 use orbiter_core::system::System;
 use orbiter_core::time::SimClock;
 
 use crate::Clock;
+use crate::air::look_around;
+use crate::bases::{SurfaceBase, chart, settle};
 use crate::celestials::{Celestial, Orbits, Sky, spawn_system};
 use crate::displays::{Displays, Side};
 use crate::ground::{Landed, land};
@@ -26,8 +30,8 @@ use crate::outfit::{Bonds, Outfit, ShipNotes, restore_bonds};
 use crate::pilot::Focus;
 use crate::ships::{Course, Ship, launch};
 
-/// The class of a ship, such as `DeltaGlider`. Its [`Design`](orbiter_core::vessel::Design)
-/// says what that means.
+/// The class of a ship, such as `DeltaGlider`. Its
+/// [`Design`](orbiter_core::vessel::Design) says what that means.
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
 pub struct VesselClass(pub String);
 
@@ -44,11 +48,22 @@ pub struct Loaded {
     pub display: Option<hud::Mode>,
     /// What it says about the multifunction displays.
     instruments: Vec<(Side, Notes)>,
+    /// The bases on the ground of the bodies.
+    pub bases: Vec<Settlement>,
+    /// The maps of the bodies, in their order.
+    atlases: Vec<Arc<Atlas>>,
+    /// Files of bases and maps that could not be read. The rest of the world does without
+    /// them.
+    pub mistakes: Vec<FileError>,
     almanac: Almanac,
     /// What the ships begin with, in the order of the scenario.
     starts: Vec<(Start, Outfit)>,
+    orbiter: Installation,
     text: String,
 }
+
+/// A base and its body, as an index into [`System::bodies`].
+pub type Settlement = (usize, Arc<Base>);
 
 /// Where a ship begins. The body is an index into [`System::bodies`].
 enum Start {
@@ -64,8 +79,8 @@ enum Start {
 }
 
 impl Loaded {
-    /// Reads a scenario, such as `Scenarios/Delta-glider/Brighton Beach.scn`, and all other
-    /// files that belong to it.
+    /// Reads a scenario, such as `Scenarios/Delta-glider/Brighton Beach.scn`, and all
+    /// other files that belong to it.
     pub fn read(orbiter: &Installation, path: &str) -> Result<Self, LoadError> {
         Self::from_file(orbiter, orbiter.read(path)?)
     }
@@ -82,11 +97,20 @@ impl Loaded {
         let name = scenario.system.as_deref().unwrap_or("Sol");
         let system = System::read(orbiter, name)?;
         let almanac = Almanac::read(orbiter, &system)?;
+        let (bases, mut mistakes) = settlements(orbiter, &system, scenario.date);
+        let atlases = system.bodies.iter().map(|body| {
+            let atlas = Atlas::read(orbiter, &body.name);
+            Arc::new(atlas.unwrap_or_else(|mistake| {
+                mistakes.push(mistake);
+                Atlas::default()
+            }))
+        });
+        let atlases = atlases.collect();
         let starts = scenario
             .ships
             .iter()
             .map(|ship| {
-                let start = start(orbiter, &system, &scenario.ships, ship)?;
+                let start = start(&system, &bases, &scenario.ships, ship)?;
                 let outfit = Outfit::read(orbiter, &file, ship)?;
                 Ok((start, outfit))
             })
@@ -97,13 +121,40 @@ impl Loaded {
             camera,
             display: hud::Mode::read(&config),
             instruments: instruments(&config),
+            bases,
+            atlases,
+            mistakes,
             almanac,
             starts,
+            orbiter: orbiter.clone(),
             text: file.text,
         })
     }
 }
 // ANCHOR_END: loaded
+
+// ANCHOR: settlements
+/// Reads the bases of all bodies, as they are at the date of the scenario.
+fn settlements(
+    orbiter: &Installation,
+    system: &System,
+    date: Option<f64>,
+) -> (Vec<Settlement>, Vec<FileError>) {
+    let date = date.unwrap_or(MJD_J2000);
+    let mut mistakes = Vec::new();
+    let mut settlements = Vec::new();
+    for (index, body) in system.bodies.iter().enumerate() {
+        // A body without a file of its own has no bases either.
+        for base in bases(orbiter, &body.name, date).into_iter().flatten() {
+            match base {
+                Ok(base) => settlements.push((index, Arc::new(base))),
+                Err(mistake) => mistakes.push(mistake),
+            }
+        }
+    }
+    (settlements, mistakes)
+}
+// ANCHOR_END: settlements
 
 /// The blocks `BEGIN_MFD Left` and `BEGIN_MFD Right`.
 fn instruments(config: &Config) -> Vec<(Side, Notes)> {
@@ -122,8 +173,8 @@ fn instruments(config: &Config) -> Vec<(Side, Notes)> {
 // ANCHOR: start
 /// Finds out where a ship begins.
 fn start(
-    orbiter: &Installation,
     system: &System,
+    bases: &[Settlement],
     ships: &[scenario::Ship],
     ship: &scenario::Ship,
 ) -> Result<Start, LoadError> {
@@ -145,21 +196,24 @@ fn start(
             relative: *relative,
         }),
         Whereabouts::Landed { body, spot } => {
-            let position = match (spot.position, &spot.base) {
-                (Some(position), _) => Some(position),
-                (None, Some(base)) => {
-                    // `Brighton Beach:1` is a pad. The port does not know the pads yet.
-                    let name = base.split_once(':').map_or(&**base, |(name, _)| name);
-                    base_location(orbiter, body, name)?
-                }
-                (None, None) => None,
+            let body = index(body)?;
+            let berth = || {
+                // `Brighton Beach:1` is the first pad.
+                let base = spot.base.as_deref()?;
+                let (name, pad) = base.split_once(':').unwrap_or((base, ""));
+                let base = bases.iter().find(|(place, base)| {
+                    *place == body && base.name.eq_ignore_ascii_case(name.trim())
+                });
+                let pad = pad.trim().parse().unwrap_or_default();
+                Some(base?.1.berth(pad, system.bodies[body].radius))
             };
+            let position = spot.position.or_else(berth);
             let own = match &ship.place {
                 Whereabouts::Landed { spot, .. } => spot.clone(),
                 _ => Spot::default(),
             };
             Ok(Start::Standing {
-                body: index(body)?,
+                body,
                 spot: own,
                 position: position.ok_or_else(nowhere)?,
             })
@@ -198,15 +252,15 @@ fn host<'a>(
 struct Source(String);
 
 impl Loaded {
-    /// Fills the world. What was in it before disappears. If the scenario has no date, the
-    /// flight begins `now`. C++: `PlanetarySystem::InitState`.
+    /// Fills the world. What was in it before disappears. If the scenario has no date,
+    /// the flight begins `now`. C++: `PlanetarySystem::InitState`.
     ///
     /// # Panics
     ///
     /// If the world was not set up by [`SimulationPlugin`](crate::SimulationPlugin).
     pub fn spawn(self, world: &mut World, now: f64) {
         let mut old =
-            world.query_filtered::<Entity, Or<(With<Ship>, With<Celestial>)>>();
+            world.query_filtered::<Entity, Or<(With<Ship>, With<Celestial>, With<SurfaceBase>)>>();
         let old: Vec<_> = old.iter(world).collect();
         for entity in old {
             world.despawn(entity);
@@ -216,6 +270,12 @@ impl Loaded {
         world.insert_resource(Clock(SimClock::new(date)));
         spawn_system(world, &self.system, self.almanac);
         let bodies = world.resource::<Sky>().entities().to_vec();
+        for (body, atlas) in bodies.iter().zip(self.atlases) {
+            chart(world, *body, atlas);
+        }
+        for (body, base) in self.bases {
+            settle(world, &self.orbiter, bodies[body], base);
+        }
         let mut focus = None;
         let mut bonds = Vec::new();
         for (ship, (start, outfit)) in self.scenario.ships.into_iter().zip(self.starts)
@@ -234,7 +294,7 @@ impl Loaded {
                     spot,
                     position,
                 } => {
-                    let radius = self.system.bodies[body].radius;
+                    let radius = self.system.bodies[body].ground_at(position);
                     let landed = Landed::new(spot, position, radius);
                     land(world, ship.name, bodies[body], landed)
                 }
@@ -247,6 +307,7 @@ impl Loaded {
         world.insert_resource(Focus(focus));
         world.insert_resource(Source(self.text));
         connect(world, bonds, self.instruments);
+        look_around(world);
     }
 }
 // ANCHOR_END: spawn
@@ -255,7 +316,10 @@ impl Loaded {
 fn connect(world: &mut World, bonds: Vec<Bonds>, instruments: Vec<(Side, Notes)>) {
     let mut things =
         world.query_filtered::<(Entity, &Name), Or<(With<Celestial>, With<Ship>)>>();
-    let things: Vec<_> = things.iter(world).map(|(e, n)| (e, n.clone())).collect();
+    let mut things: Vec<_> = things.iter(world).map(|(e, n)| (e, n.clone())).collect();
+    // A ship may have the name of a base, and then it is the ship that is meant.
+    let mut bases = world.query_filtered::<(Entity, &Name), With<SurfaceBase>>();
+    things.extend(bases.iter(world).map(|(e, n)| (e, n.clone())));
     let find = |name: &str| {
         let is_it = |(_, other): &&(Entity, Name)| other.eq_ignore_ascii_case(name);
         things.iter().find(is_it).map(|(thing, _)| *thing)
@@ -269,8 +333,8 @@ fn connect(world: &mut World, bonds: Vec<Bonds>, instruments: Vec<(Side, Notes)>
 }
 
 // ANCHOR: save
-/// The world as the text of a scenario: the text from which it was made, with the date and
-/// the places of the ships as they are now. C++: `Orbiter::SaveScenario`.
+/// The world as the text of a scenario: the text from which it was made, with the date
+/// and the places of the ships as they are now. C++: `Orbiter::SaveScenario`.
 ///
 /// # Panics
 ///
@@ -317,7 +381,8 @@ fn current(world: &mut World) -> Scenario {
             })
         })
         .collect();
-    // A query promises no order, and new ships come into the file in the order of this list.
+    // A query promises no order, and new ships come into the file in the order of this
+    // list.
     ships.sort_by(|a, b| a.name.cmp(&b.name));
     let focus = world.resource::<Focus>().0;
     let focus = focus.and_then(|ship| world.get::<Name>(ship));

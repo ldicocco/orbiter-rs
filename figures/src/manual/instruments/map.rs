@@ -1,14 +1,16 @@
 //! Chapter 16: the Map MFD.
 
-use std::f64::consts::TAU;
-
+use orbiter_core::atlas::{Atlas, Outlines};
 use orbiter_core::constants::MJD_J2000;
+use orbiter_core::frames::Place;
 use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::ground_track::Track;
+use orbiter_core::mfd::map::{self, Facts, Mark, Show, Target, Traveler, View};
 
 use super::coast::COAST;
 use super::flight::{self, DATE, Elements, below, earth};
-use super::glass::{self, CH, CW, GREEN, GREY, Glass, WHITE, YELLOW, four};
-use crate::canvas::{Anchor, Canvas, Color, rectangle, steps, unit, v};
+use super::glass::{self};
+use crate::canvas::{Canvas, Color, rectangle, steps, unit, v};
 use crate::instruments::SCREEN;
 
 /// Longitude and latitude of the bases that the original puts on the Earth, in degrees.
@@ -38,40 +40,10 @@ fn place(degrees: DVec2) -> DVec2 {
     )
 }
 
-/// A line on the map, cut where it leaves on one side and comes back on the other.
-fn line(
-    g: &mut Glass,
-    points: impl IntoIterator<Item = DVec2>,
-    color: Color,
-    width: f64,
-) {
-    let points: Vec<_> = points.into_iter().collect();
-    for piece in points.chunk_by(|a, b| (a.x - b.x).abs() < 180.0) {
-        g.stroke(piece.iter().copied().map(place), color, width, "");
-    }
-}
-
 /// The ground track over a time span in seconds from now, in degrees.
 fn track(orbit: Elements, [from, to]: [f64; 2]) -> impl Iterator<Item = DVec2> {
     steps(from, to, 180).map(move |seconds| {
         below(orbit.later(seconds).position(), seconds) * 1f64.to_degrees()
-    })
-}
-
-/// Points at an angular distance around a place, as seen from the center of the Earth.
-fn circle_around(center: DVec2, radius: f64) -> impl Iterator<Item = DVec2> {
-    let (east, north) = (center.x.to_radians(), center.y.to_radians());
-    let up = DVec3::new(
-        north.cos() * east.cos(),
-        north.cos() * east.sin(),
-        north.sin(),
-    );
-    let right = DVec3::Z.cross(up).normalize();
-    let ahead = up.cross(right);
-    steps(0.0, TAU, 180).map(move |angle| {
-        let side = unit(angle) * radius.sin();
-        let point = up * radius.cos() + right * side.x + ahead * side.y;
-        v(point.y.atan2(point.x), point.z.asin()) * 1f64.to_degrees()
     })
 }
 
@@ -88,20 +60,6 @@ fn now(orbit: &Elements) -> DVec2 {
     below(orbit.position(), 0.0) * 1f64.to_degrees()
 }
 
-/// The line about a ship at the bottom of the map.
-fn readout(name: &str, orbit: &Elements) -> String {
-    let at = now(orbit);
-    let side = |value: f64, names: [char; 2]| names[usize::from(value < 0.0)];
-    format!(
-        "{name} [{:6.2}°{} {:6.2}°{}, Alt {}",
-        at.x.abs(),
-        side(at.x, ['E', 'W']),
-        at.y.abs(),
-        side(at.y, ['N', 'S']),
-        four(orbit.radius() - earth().radius),
-    )
-}
-
 /// The direction of flight over the ground, in degrees from north.
 fn course(orbit: Elements) -> f64 {
     let [a, b] = [0.0, 1.0].map(|seconds| {
@@ -110,106 +68,84 @@ fn course(orbit: Elements) -> f64 {
     super::air::way(a, b)[1]
 }
 
-const BUTTONS: [&str; 12] = [
-    "REF", "TGT", "ZM-", "ZM+", "TRK", "DSP", "UP", "DN", "<", ">", "", "",
+const BUTTONS: [&str; 10] = [
+    "REF", "TGT", "ZM-", "ZM+", "TRK", "DSP", "UP", "DN", "<", ">",
 ];
+
+/// The ship of the pilot and the space station, in the scenario of the flight.
+fn traveler<'a>(name: &'a str, orbit: Elements) -> Traveler<'a> {
+    let period = orbit.period();
+    let places = |span| track(orbit, span).map(on_globe).collect();
+    let mut at = on_globe(now(&orbit));
+    at.radius = orbit.radius();
+    Traveler {
+        at: Mark { name, place: at },
+        course: Some(course(orbit).to_radians()),
+        past: places([-0.9 * period, 0.0]),
+        track: Track {
+            places: places([0.0, 0.9 * period]),
+            ends_in_ground: false,
+        },
+        pole: None,
+    }
+}
+
+/// A place on the ground, from degrees.
+fn on_globe(degrees: DVec2) -> Place {
+    Place {
+        longitude: degrees.x.to_radians(),
+        latitude: degrees.y.to_radians(),
+        radius: earth().radius,
+    }
+}
 
 pub fn screen() -> Canvas {
     let [ship, station] = [flight::ship(), flight::station()].map(Elements::from);
-    glass::screen(BUTTONS, |g| {
-        let edge = SCREEN / 4.0;
-        // Day and night first, then the lines.
-        let sun = sun();
-        let night = |x: f64| {
-            let angle = (x - sun.x).to_radians().cos();
-            (-angle / sun.y.to_radians().tan()).atan().to_degrees()
-        };
-        let terminator = steps(-180.0, 180.0, 120).map(|x| place(v(x, night(x))));
-        // The day is a little lighter; it is the side of the pole that has sunlight.
-        let pole = if sun.y > 0.0 { edge } else { 3.0 * edge };
-        let day = terminator.clone().chain([v(SCREEN, pole), v(0.0, pole)]);
-        g.area(day, GREY, 0.2);
-        g.stroke(terminator, GREY, 0.8, "");
-        for tens in (-150..=150).step_by(30).map(f64::from) {
-            g.stroke(
-                [v(tens, 90.0), v(tens, -90.0)].map(place),
-                Color::Neutral,
-                0.5,
-                "",
-            );
-        }
-        for tens in (-60..=60).step_by(30).map(f64::from) {
-            g.stroke(
-                [v(-180.0, tens), v(180.0, tens)].map(place),
-                Color::Neutral,
-                0.5,
-                "",
-            );
-        }
-        for coast in COAST {
-            let points = coast.iter().map(|&(x, y)| v(x.into(), y.into()) / 10.0);
-            line(g, points, Color::Planet, 0.6);
-        }
-        for (x, y) in BASES {
-            let at = place(v(x, y));
-            g.stroke(
-                rectangle(at - 1.6, at + 1.6).into_iter().chain([at - 1.6]),
-                WHITE,
-                0.6,
-                "",
-            );
-        }
-        let period = station.period();
-        for (orbit, color) in [(station, YELLOW), (ship, GREEN)] {
-            let dim = if color == GREEN {
-                Color::Frame
-            } else {
-                Color::Sun
-            };
-            line(g, track(orbit, [-0.9 * period, 0.0]), dim, 0.6);
-            line(g, track(orbit, [0.0, 0.9 * period]), color, 1.1);
-            let horizon = (earth().radius / orbit.radius()).acos();
-            line(g, circle_around(now(&orbit), horizon), dim, 0.8);
-        }
-        for (orbit, color, name, side) in [
-            (station, YELLOW, "ISS", Anchor::Right),
-            (ship, GREEN, "GL-02", Anchor::Left),
-        ] {
-            let at = place(now(&orbit));
-            g.stroke([at - v(5.0, 0.0), at + v(5.0, 0.0)], color, 2.0, "");
-            g.stroke([at - v(0.0, 5.0), at + v(0.0, 5.0)], color, 2.0, "");
-            let away = if matches!(side, Anchor::Left) {
-                6.0
-            } else {
-                -6.0
-            };
-            g.small(at + v(away, 7.0), name, side, color);
-        }
-        g.title("Map: Earth");
+    // So far behind the ship that the two names do not cover each other.
+    let station = station.later(-900.0);
+    let coasts = COAST.iter().map(|coast| {
+        let points = coast.iter();
+        let points = points.map(|&(x, y)| [f64::from(x) / 10.0, f64::from(y) / 10.0]);
+        points.collect()
+    });
+    let atlas = Atlas {
+        coasts: Outlines(coasts.collect()),
+        ..Atlas::default()
+    };
+    let bases = BASES.map(|(x, y)| Mark {
+        name: "",
+        place: on_globe(v(x, y)),
+    });
+    let facts = Facts {
+        name: "Earth",
+        radius: earth().radius,
+        atlas: Some(&atlas),
+        sun: on_globe(sun()),
+        bases: bases.to_vec(),
+        beacons: Vec::new(),
+        moons: Vec::new(),
+        ships: Vec::new(),
+        own: traveler("GL-02", ship),
+        target: Some(Target::Traveler(traveler("ISS", station))),
+    };
+    let view = View {
+        center: [0.0, 0.0],
+        zoom: 1.0,
+    };
+    let sketch = map::draw(&facts, &view, Show::default(), false);
+    glass::live(&BUTTONS, &sketch, |g| {
         for (number, at) in [
-            (1, place(now(&ship)) + v(8.0, -11.0)),
+            (1, place(now(&ship)) + v(6.0, 17.0)),
             (2, place(now(&station)) + v(-10.0, -12.0)),
             (3, place(v(-105.0, -62.0))),
             (4, place(v(5.0, 23.0))),
-            (5, place(v(148.0, 62.0))),
+            (5, place(v(152.0, 60.0))),
             (6, place(v(-83.0, -10.0))),
             (7, place(v(-64.0, 25.0))),
         ] {
             g.mark(number, at);
         }
-        let bottom = SCREEN - CH / 2.0;
-        for (label, text, color, y) in [
-            ("SHP:", ship_line(ship), GREEN, bottom - CH),
-            ("TGT:", readout("ISS", &station) + "]", YELLOW, bottom),
-        ] {
-            g.small(v(CW / 2.0, y), label, Anchor::Left, color);
-            g.small(v(4.0 * CW, y), &text, Anchor::Left, color);
-        }
     })
-}
-
-fn ship_line(ship: Elements) -> String {
-    format!("{}, Crs {:05.1}°]", readout("GL-02", &ship), course(ship))
 }
 
 /// Two revolutions: the plane stays, the Earth turns below it.
@@ -264,25 +200,6 @@ pub fn ground_track() -> Canvas {
 
 /// The page with the display parameters, as it is when the simulator starts.
 pub fn parameters() -> Canvas {
-    let labels = ["UP", "DN", "MOD", "OK", "", "", "", "", "", "", "", ""];
-    glass::screen(labels, |g| {
-        g.title("Map: Display parameters");
-        let items = [
-            ("Orbit lines", "Groundtrack"),
-            ("Horizon lines", "ON"),
-            ("Terminator", "Line+shading"),
-            ("Grid lines", "ON"),
-            ("Coastlines", "ON"),
-            ("Contour lines", "ON"),
-            ("Base markers", "ON"),
-            ("Navaid markers", "OFF"),
-            ("Natural satellites", "OFF"),
-        ];
-        for ((name, value), row) in items.into_iter().zip((0..).map(f64::from)) {
-            let y = (3.5 + row) * CH;
-            g.small(v(2.5 * CW, y), name, Anchor::Left, WHITE);
-            g.small(v(25.0 * CW, y), value, Anchor::Left, WHITE);
-        }
-        g.frame(v(2.0 * CW, 3.0 * CH), v(SCREEN - 2.0 * CW, 4.0 * CH), WHITE);
-    })
+    let page = map::settings(Show::default(), 0);
+    glass::live(&["UP", "DN", "MOD", "OK"], &page, |_| ())
 }

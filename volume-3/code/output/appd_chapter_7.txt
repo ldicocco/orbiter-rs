@@ -1,0 +1,16 @@
+Exercise 1
+  06/000002/000007, and its parent 05/000001/000003
+Exercise 2
+  2147483648 tiles, 282 TB; 1424 are there, one in 1.5 million
+Exercise 3
+  1080 rows: τ = 0.442, 212 tiles
+  2160 rows: τ = 0.221, 716 tiles
+Exercise 4
+  1202132303023 the Vehicle Assembly Building
+  1202132303032 three kilometers to the east
+  1202022202022 just east of 90° west
+  0313133313133 just west of it
+Exercise 5
+  300 kept: 1721 different tiles, 146 times one was read again
+  700 kept: 1721 different tiles, 39 times one was read again
+  2000 kept: 1721 different tiles, 0 times one was read again

@@ -5,7 +5,7 @@ use std::array;
 use orbiter_core::camera::{Aperture, View, Viewfinder};
 use orbiter_core::glam::{DVec2, DVec3};
 use orbiter_core::hud::{Glass, INKS};
-use orbiter_core::mfd;
+use orbiter_core::mfd::{self, surface};
 use orbiter_core::sketch::{Align, Ink, Mark, Sketch, Words};
 
 use crate::canvas::{Anchor, Canvas, Color, Font, Text, v};
@@ -73,6 +73,14 @@ fn color_of(ink: Ink) -> Color {
         _ if ink == mfd::RED[0] => Color::Red,
         _ if ink == mfd::GREEN[1] => Color::Frame,
         _ if ink == mfd::YELLOW[1] => Color::Sun,
+        _ if ink == surface::BLACK => Color::Glass,
+        Ink([red, green, blue]) if red == green && green == blue && red < 100 => {
+            Color::Neutral
+        }
+        _ if ink == surface::TAPE => Color::Orbit,
+        _ if ink == surface::SKY => Color::Planet,
+        _ if ink == surface::EARTH => Color::Ground,
+        _ if ink == surface::BELOW_ZERO => Color::Amber,
         _ => Color::Faint,
     }
 }

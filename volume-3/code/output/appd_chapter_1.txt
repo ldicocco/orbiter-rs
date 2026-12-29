@@ -1,0 +1,13 @@
+Exercise 1
+  29 %, 4368 N
+Exercise 2
+  12.7 km
+Exercise 3
+  Earth     41 m², a circle of 7 m
+  Mars    8944 m², a circle of 107 m
+Exercise 4
+  7.0e-9 kg/m³, 7.9 km
+Exercise 5
+  3.41e-5 kg/m³, 17 Pa, 511 N, 0.051 m/s²
+Exercise 6
+  45 minutes, 8.8 m/s at the end

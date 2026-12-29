@@ -57,8 +57,8 @@ is the lever plus the key, and never more than 1:
 
 ![The level of the main engine. A lever is moved and stays. A key gives full thrust as long as it is held.](../images/ch05-levers.svg)
 
-The main engines can be commanded in both ways: `Ctrl` with `+` moves the lever, and `+` alone
-is full thrust. The small thrusters have no lever. If a small thruster could stay on, the ship would
+The main engines can be commanded in both ways: `Ctrl` with `+` moves the lever, and `+` alone is
+full thrust. The small thrusters have no lever. If a small thruster could stay on, the ship would
 spin faster and faster while you look out of the window.
 
 Now, what can a pilot do with the hands? We write it down:
@@ -67,9 +67,9 @@ Now, what can a pilot do with the hands? We write it down:
 {{#include ../../../crates/orbiter-sim/src/pilot.rs:control}}
 ```
 
-There are only four kinds of things. You can fire a group, raise a lever, lower it, or cut the main
-engines at once. `Pilot` is a component of the ship. Before each step, somebody notes in it what the
-hands do, and how strongly.
+There are only a few kinds of things. You can fire a group, raise a lever, lower it, or cut the main
+engines at once. (The brakes of the wheels and the trim have their use in Volume 3.) `Pilot` is a
+component of the ship. Before each step, somebody notes in it what the hands do, and how strongly.
 
 Notice what is *not* there. The word "key" does not appear in the code. This module belongs to
 `orbiter-sim`, which runs without a window. A test can be a pilot, or a script, a joystick, or
@@ -107,6 +107,9 @@ Now the ship has to do what its pilot wants:
 ```rust
 {{#include ../../../crates/orbiter-sim/src/pilot.rs:obey}}
 ```
+
+The lines about rudders and brakes are for the runway and the air of Volume 3. A ship without them
+goes past.
 
 This system runs in the phase `Thrust::Command`, before the engines burn. The call of `drain`
 empties the list, so nothing that was held once is held forever.
@@ -184,17 +187,17 @@ And in the program, one small system carries the message over the border:
 {{#include ../../../crates/orbiter-app/src/control.rs:fly}}
 ```
 
-The resource `Focus` says which ship the person at the keyboard flies. A scenario names it, and
-`F3` changes to the next one. The system first takes the hands of *all* pilots off everything. When
-you change the ship while you hold a key, the old ship must not fly on with it.
+The resource `Focus` says which ship the person at the keyboard flies. A scenario names it, and `F3`
+changes to the next one. The system first takes the hands of *all* pilots off everything. When you
+change the ship while you hold a key, the old ship must not fly on with it.
 
 ## Without a numeric pad
 
 Nearly every key for flying is on the numeric pad, and a small laptop has none. The first Orbiter
 came out in 2000, when a computer was a box under a desk with a large keyboard. But already the
-laptops of that time had to do without the pad, and they hid it under the right hand: the keys
-`7`, `8`, `9`, `U`, `I`, `O`, `J`, `K`, `L` and `M` lie nearly like the numbers
-of a pad, and a special key turned them into it.
+laptops of that time had to do without the pad, and they hid it under the right hand: the keys `7`,
+`8`, `9`, `U`, `I`, `O`, `J`, `K`, `L` and `M` lie nearly like the numbers of a pad, and a special
+key turned them into it.
 
 We do the same. As long as the left thumb holds the **space bar**, the keys under the right hand are
 the pad:
@@ -261,7 +264,7 @@ And a test types on a keyboard that does not exist, to see whether the space bar
 ## What it leaves out
 
 - Joysticks and gamepads. Bevy reports them, and Exercise 5 shows how little is missing.
-- Rudders, trim and wheel brakes have to wait for the air and the ground in Volume 3.
+- Rudders, trim and wheel brakes need the air and the ground of Volume 3.
 - The program reads a keymap, but you cannot change it with the mouse. The option `--keys` prints
   all keys in the format of the file. Change the lines that you do not like, and save them as
   `keymap.cfg` in the folder with the original's files.

@@ -1,8 +1,8 @@
 # Chapter 20 · The COM/NAV MFD and Radio Navigation
 
 > [!NOTE]
-> **Status.** The COM/NAV MFD works, and so do the transmitters of ships and docking ports. Those of
-> bases, beacons and runways follow with milestone M4. The simulator's own code has drawn the screen
+> **Status.** The COM/NAV MFD works, and so do all transmitters: those of ships, docking ports, bases
+> and runways, and more than 3,000 beacons on the Earth. The simulator's own code has drawn the screen
 > in this chapter, with other colors and numbered marks.
 
 Some instruments compute what they show. Others *listen*. The HSI, the VOR/VTOL MFD, the Docking MFD and
@@ -74,8 +74,9 @@ down.
 On the 4° slope your altitude is **70 m for each kilometer** that is left: 700 m at 10 km,
 350 m at 5 km. This rule works even if the instrument does not.
 
-Each direction of a runway has its own frequency. If you tune the wrong one, you are led to the
-other end.
+Both ends of a runway may send on the same frequency, like those of Cape Canaveral. Then you hear the end
+that is nearer, and this is the one ahead of you. If they have two frequencies, tune the right one, or
+you are led to the other end.
 
 ### IDS and XPDR: docking
 
@@ -97,8 +98,8 @@ is as exact as one with five.
 - The scenario file has the frequencies of ships and stations, in the lines `XPDR` and `IDS`. They
   are channels: 0 is 108.00 MHz, and each step is 0.05 MHz (Appendix B).
 - Later, with the windows of Chapter 8, `Ctrl`+`I` will open the object information of a ship, a
-  station or a base, and `Ctrl`+`M` a map with all beacons. The Map MFD of milestone M4 will show
-  beacons, too (Chapter 16).
+  station or a base, and `Ctrl`+`M` a map with all beacons. The Map MFD shows
+  beacons, too, if you turn on *Navaid markers* (Chapter 16).
 
 These frequencies are used in the chapters of this book:
 
@@ -138,7 +139,7 @@ You want the port 1 of the ISS, 137.40 MHz, on NAV1, and the receiver stands at 
 
 ## Using it: tune the runway
 
-This will work with milestone M4. You come home to Cape Canaveral and want runway 33 on NAV2.
+You come home to Cape Canaveral and want runway 33 on NAV2.
 
 1. Hold the left `Shift` and press `F1`, then `C`: the COM/NAV MFD appears on the left.
 2. Press `.` with `Shift` until NAV2 is yellow.

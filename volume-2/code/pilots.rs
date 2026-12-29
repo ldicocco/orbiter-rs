@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use orbiter_core::autopilot::Direction;
 use orbiter_core::docking::Approach;
 use orbiter_core::glam::DVec3;
-use orbiter_core::mfd::align::{Burn, Facts, Plan, Side};
+use orbiter_core::mfd::align::{Burn, Facts, Phase, Plan, Side};
 use orbiter_core::mfd::docking::corridor;
 use orbiter_core::rendezvous::{Relative, orbit_axes};
 use orbiter_core::vessel::Group;
@@ -29,6 +29,9 @@ pub fn plan(flight: &Flight) -> Plan {
         mass: flight.mass(),
         thrust: cockpit.thrust(Group::Main),
         target: Some(("ISS", target)),
+        phase: Phase::Orbit,
+        is_auto: true,
+        pole: DVec3::Y,
     };
     Plan::new(&facts, None).expect("a target")
 }
@@ -49,7 +52,7 @@ pub fn next_node(flight: &Flight) -> Option<(Side, Burn)> {
 pub fn align(flight: &mut Flight, (side, burn): (Side, Burn)) -> [f64; 2] {
     flight.point(match side {
         Side::Ascending => Direction::Antinormal,
-        Side::Descending => Direction::Normal,
+        _ => Direction::Normal,
     });
     flight.wait(burn.start());
     // The tilt becomes smaller until it would begin to grow again.

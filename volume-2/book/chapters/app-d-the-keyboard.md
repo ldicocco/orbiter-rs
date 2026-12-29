@@ -159,6 +159,16 @@ pub enum Control {
     Lower(Lever),
     /// Puts the levers of the main and the retro engines to zero.
     Cut,
+    /// Pulls the brake of a wheel.
+    Brake(Wheel),
+}
+
+/// The wheels that have a brake.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[expect(missing_docs, reason = "the names say it")]
+pub enum Wheel {
+    Left,
+    Right,
 }
 
 /// The levers in the cockpit.
@@ -169,6 +179,8 @@ pub enum Lever {
     Main,
     /// The engines that carry the ship.
     Hover,
+    /// The wheel that trims the elevator.
+    Trim,
 }
 
 /// The pilot of a ship. A ship without this component listens to nobody.

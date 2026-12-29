@@ -1,17 +1,16 @@
-//! The Align Planes MFD: where and how long to push so that the ship flies in the plane of
-//! its target.
+//! The Align Planes MFD: where and how long to push so that the ship flies in the plane
+//! of its target, and when to launch for it.
 //!
 //! Port of: Src/Orbiter/MfdAlign.cpp
-//! Not ported: a plane from two typed numbers; the modes for a ship on the ground and on its
-//!   way up (Volume 3)
+//! Not ported: a plane from two typed numbers (Volume 4)
 
 use std::f64::consts::{FRAC_PI_2, TAU};
 
-use glam::DVec2;
+use glam::{DVec2, DVec3};
 
 use super::chart::{Chart, onto};
 use super::{CELL, GREEN, SIDE, WHITE, YELLOW, page, write};
-use crate::elements::Orbit;
+use crate::elements::{Elements, Orbit};
 use crate::gravity::StateVector;
 use crate::maneuvers::{Crossing, Node, steady_turn};
 use crate::sketch::{Align, Ink, Sketch};
@@ -37,6 +36,25 @@ pub struct Facts<'a> {
     pub thrust: f64,
     /// The name of the target, and its state in the same way.
     pub target: Option<(&'a str, StateVector)>,
+    /// What the ship is doing.
+    pub phase: Phase,
+    /// Whether the instrument has found this out itself.
+    pub is_auto: bool,
+    /// The direction from the center of the body to its north pole.
+    pub pole: DVec3,
+}
+
+/// What a ship is doing. C++: `Instrument_OPlaneAlign::Mode`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Phase {
+    /// It flies in an orbit.
+    #[default]
+    Orbit,
+    /// It is on the way up, and its orbit still goes through the ground. C++:
+    /// `BALLISTIC`.
+    Ascent,
+    /// It stands on the ground and waits for its launch. C++: `SURFACE`.
+    Ground,
 }
 
 /// Which of the two nodes.
@@ -46,6 +64,8 @@ pub enum Side {
     Ascending,
     /// It goes down through it.
     Descending,
+    /// It never goes through it, and this is where it is nearest.
+    Closest,
 }
 
 /// The burn at a node.
@@ -77,6 +97,8 @@ pub struct Plan {
     pub rate: f64,
     /// The burn at the ascending and at the descending node.
     pub burns: [Option<Burn>; 2],
+    /// The burn for a ship on the ground that never comes into the plane.
+    pub closest: Option<Burn>,
     /// Where the ship should be burning at this moment.
     pub burning: Option<Side>,
     time: f64,
@@ -88,15 +110,16 @@ impl Plan {
     /// Computes both burns. The `last` plan is from half a second ago.
     pub fn new(facts: &Facts, last: Option<&Self>) -> Option<Self> {
         let (_, target) = facts.target?;
-        let own = Orbit::from_state(facts.ship, facts.mu);
+        let own = facts.orbit();
         let other = target.angular_momentum();
-        let Crossing {
-            tilt,
-            ascending,
-            descending,
-        } = Crossing::new(&own, facts.ship, other);
+        let crossing = match facts.phase {
+            Phase::Ground => Crossing::from_ground(facts.ship, facts.pole, other),
+            _ => Crossing::new(&own, facts.ship, other),
+        };
+        let tilt = crossing.tilt;
         let burn = |node: Node| {
-            // The pilot holds the ship at a right angle to the orbit during the whole burn.
+            // The pilot holds the ship at a right angle to the orbit during the whole
+            // burn.
             let cost = steady_turn(node.speed, tilt);
             Burn {
                 node,
@@ -104,26 +127,22 @@ impl Plan {
                 length: cost * facts.mass / facts.thrust,
             }
         };
-        let burns = [ascending.map(burn), descending.map(burn)];
-        // The node that is less than a quarter of the way ahead or behind.
-        let near = |side: Option<Burn>| {
-            side.is_some_and(|burn| {
-                let ahead = burn.node.ahead;
-                !(FRAC_PI_2..TAU - FRAC_PI_2).contains(&ahead)
-            })
-        };
-        let near = match burns {
-            [ascending, _] if near(ascending) => Some((Side::Ascending, ascending?)),
-            [_, descending] if near(descending) => {
-                Some((Side::Descending, descending?))
-            }
+        let burns =
+            [crossing.ascending, crossing.descending].map(|node| node.map(burn));
+        let closest = crossing.closest.map(burn);
+        let near = match (facts.phase, burns) {
+            (Phase::Ground, _) => next(burns, closest),
+            // The node that is less than a quarter of the way ahead or behind.
+            (_, [Some(burn), _]) if is_near(&burn) => Some((Side::Ascending, burn)),
+            (_, [_, Some(burn)]) if is_near(&burn) => Some((Side::Descending, burn)),
             _ => None,
         };
         // Once begun, the burn may go on until the other node is nearer.
         let was_burning = |side| last.is_some_and(|last| last.burning == Some(side));
         let burning = near.and_then(|(side, burn)| {
             // Behind a node the next time there is nearly a revolution away.
-            let after = own.period().map_or(f64::INFINITY, |t| t - burn.node.time);
+            let period = own.period().filter(|_| facts.phase != Phase::Ground);
+            let after = period.map_or(f64::INFINITY, |t| t - burn.node.time);
             let away = burn.node.time.min(after);
             (away < burn.length / 2.0 || was_burning(side)).then_some(side)
         });
@@ -139,12 +158,56 @@ impl Plan {
             tilt,
             rate,
             burns,
+            closest,
             burning,
             time: facts.time,
         })
     }
 }
+
+/// Whether a node is less than a quarter of the way ahead or behind.
+fn is_near(burn: &Burn) -> bool {
+    !(FRAC_PI_2..TAU - FRAC_PI_2).contains(&burn.node.ahead)
+}
 // ANCHOR_END: plan
+
+/// The burn that comes first on the ground.
+fn next(burns: [Option<Burn>; 2], closest: Option<Burn>) -> Option<(Side, Burn)> {
+    let [ascending, descending] = burns;
+    let burns = [
+        (Side::Ascending, ascending),
+        (Side::Descending, descending),
+        (Side::Closest, closest),
+    ];
+    let burns = burns
+        .into_iter()
+        .filter_map(|(side, burn)| Some((side, burn?)));
+    burns.min_by(|(_, one), (_, other)| one.node.time.total_cmp(&other.node.time))
+}
+
+// ANCHOR: ascent
+impl Facts<'_> {
+    /// The orbit of the ship. As long as it climbs, the lowest point of its orbit is
+    /// deep inside of the body, and the ship would never come around. So this point is
+    /// lifted to the ground: the engines will do the same.
+    fn orbit(&self) -> Orbit {
+        let orbit = Orbit::from_state(self.ship, self.mu);
+        let is_low = orbit.periapsis_distance() < self.radius;
+        match orbit.apoapsis_distance() {
+            Some(highest) if self.phase == Phase::Ascent && is_low => {
+                let semi_major_axis = (highest + self.radius) / 2.0;
+                let elements = Elements {
+                    semi_major_axis,
+                    eccentricity: 1.0 - self.radius / semi_major_axis,
+                    ..orbit.elements
+                };
+                Orbit::new(elements, self.mu)
+            }
+            _ => orbit,
+        }
+    }
+}
+// ANCHOR_END: ascent
 
 // ANCHOR: draw
 /// Draws the screen. C++: `Instrument_OPlaneAlign::UpdateDraw`.
@@ -159,6 +222,14 @@ pub fn draw(facts: &Facts, plan: Option<&Plan>) -> Sketch {
     text(13.5, 1.0, WHITE[1], "Tgt");
     let name = facts.target.map_or("[None]", |(name, _)| name);
     text(17.0, 1.0, WHITE[0], name);
+    let phase = match facts.phase {
+        Phase::Orbit => "Orbit",
+        Phase::Ascent => "Ballist",
+        Phase::Ground => "Surface",
+    };
+    let who = if facts.is_auto { "Auto" } else { "Mode" };
+    text(0.0, 1.0, WHITE[1], who);
+    text(5.0, 1.0, WHITE[0], phase);
     let Some(plan) = plan else {
         text(0.0, 3.0, GREEN[0], "No target orbit selected.");
         text(0.0, 4.0, GREEN[0], "Use Shift-T to select a target.");
@@ -185,17 +256,19 @@ pub fn draw(facts: &Facts, plan: Option<&Plan>) -> Sketch {
     text(24.0, 4.7, GREEN[0], &format!("R {rate:+7.3}°/s"));
 
     // The next node is always in the first line.
+    let [ascending, descending] = plan.burns;
     let names = [
-        (Side::Ascending, "AN", "NML-"),
-        (Side::Descending, "DN", "NML+"),
+        ((Side::Ascending, "AN", "NML-"), ascending),
+        ((Side::Descending, "DN", "NML+"), descending),
+        ((Side::Closest, "CE", " 90°"), plan.closest),
     ];
     let mut burns: Vec<_> = names
         .into_iter()
-        .zip(plan.burns)
         .filter_map(|(name, burn)| Some((name, burn?)))
         .collect();
     burns.sort_by(|(_, one), (_, other)| one.node.time.total_cmp(&other.node.time));
     let number = |value: f64| signed(format_args!("{:.3}", Reading(value)));
+    let is_on_ground = facts.phase == Phase::Ground;
 
     text(0.0, 7.0, GREEN[0], "Node encounter");
     text(3.0, 8.0, GREEN[0], "dA[°] TtN[s]");
@@ -209,7 +282,7 @@ pub fn draw(facts: &Facts, plan: Option<&Plan>) -> Sketch {
         (4.0, "Dir"),
         (10.0, "dV[m/s]"),
         (19.0, "BT[s]"),
-        (26.0, "TtB[s]"),
+        (26.0, if is_on_ground { "TtL[s]" } else { "TtB[s]" }),
     ] {
         text(column, 16.5, GREEN[0], heading);
     }
@@ -227,14 +300,23 @@ pub fn draw(facts: &Facts, plan: Option<&Plan>) -> Sketch {
         text(0.0, row, GREEN[0], &format!("{name}  {direction} {cost}"));
         text(18.0, row, GREEN[0], &number(burn.length));
         if plan.burning == Some(side) {
-            text(26.0, row, YELLOW[0], "[BURN]");
+            let order = if is_on_ground { "[LAUNCH]" } else { "[BURN]" };
+            text(26.0, row, YELLOW[0], order);
         } else {
             text(25.0, row, GREEN[0], &number(burn.start()));
         }
     }
-    if plan.orbits[0].periapsis_distance() < facts.radius {
-        text(0.0, 12.0, YELLOW[1], "Orbit goes through");
-        text(0.0, 13.0, YELLOW[1], "the surface.");
+    let warning = if plan.closest.is_some() {
+        ["The target's plane", "is never above you."]
+    } else if facts.phase == Phase::Orbit
+        && plan.orbits[0].periapsis_distance() < facts.radius
+    {
+        ["Orbit goes through", "the surface."]
+    } else {
+        [""; 2]
+    };
+    for (line, row) in warning.into_iter().zip([12.0, 13.0]) {
+        text(0.0, row, YELLOW[1], line);
     }
 
     for column in [[0.0, 11.0], [12.0, 23.0], [24.0, 35.0]] {
@@ -275,9 +357,11 @@ fn dial(sketch: &mut Sketch, ship: StateVector, plan: &Plan) {
     // On the screen the flight goes to the left, against the hands of a clock.
     let turned = |angle: f64| DVec2::from_angle(-angle).rotate(place);
     sketch.ink = YELLOW[0];
-    let nodes = plan.burns.iter().zip(["AN", "DN"]);
-    for (node, name) in
-        nodes.filter_map(|(burn, name)| Some((burn.as_ref()?.node, name)))
+    let [ascending, descending] = plan.burns;
+    let nodes = [(ascending, "AN"), (descending, "DN"), (plan.closest, "CE")];
+    for (node, name) in nodes
+        .into_iter()
+        .filter_map(|(burn, name)| Some((burn?.node, name)))
     {
         let end = turned(node.ahead);
         sketch.line([center, center + end]);
@@ -295,8 +379,8 @@ mod tests {
     const MU: f64 = 3.986e14;
     const RADIUS: f64 = 6.771e6;
 
-    /// Two circles whose planes differ by `degrees`. The ship is so many degrees behind the
-    /// place where it comes up through the plane of the target.
+    /// Two circles whose planes differ by `degrees`. The ship is so many degrees behind
+    /// the place where it comes up through the plane of the target.
     fn facts(degrees: f64, behind: f64) -> Facts<'static> {
         let speed = (MU / RADIUS).sqrt();
         let (sin, cos) = behind.to_radians().sin_cos();
@@ -317,6 +401,9 @@ mod tests {
             mass: 1000.0,
             thrust: 1000.0,
             target: Some(("ISS", state(0.0))),
+            phase: Phase::Orbit,
+            is_auto: true,
+            pole: DVec3::Y,
         }
     }
 
@@ -354,4 +441,63 @@ mod tests {
         let gone = Plan::new(&facts(0.2, -100.0), Some(&second)).unwrap();
         assert_eq!(gone.burning, None);
     }
+
+    // ANCHOR: test_launch
+    #[test]
+    fn on_the_ground_it_is_a_launch_clock() {
+        // A site on the equator that turns once in a day of 86,400 seconds, and a target
+        // whose plane it meets in 100 seconds.
+        let rate = TAU / 86_400.0;
+        let site = StateVector {
+            position: 6.371e6 * DVec3::X,
+            velocity: 6.371e6 * rate * DVec3::Z,
+        };
+        let node = DVec3::X * (100.0 * rate).cos() + DVec3::Z * (100.0 * rate).sin();
+        let normal = DVec3::Y * 0.9 - node.cross(DVec3::Y) * 0.4;
+        let target = StateVector {
+            position: RADIUS * node,
+            velocity: 7672.0 * node.cross(normal.normalize()),
+        };
+        let facts = |thrust: f64, phase| Facts {
+            ship: site,
+            target: Some(("ISS", target)),
+            thrust,
+            phase,
+            ..facts(0.0, 0.0)
+        };
+        let plan = |facts: &Facts| Plan::new(facts, None).unwrap();
+        let strong = plan(&facts(1e6, Phase::Ground));
+        let burn = next(strong.burns, None).unwrap().1;
+        assert!((burn.node.time - 100.0).abs() < 1e-6, "{burn:?}");
+        assert_eq!(strong.burning, None);
+        // The other chance comes half a day later.
+        let times = strong.burns.map(|burn| burn.unwrap().node.time);
+        assert!(((times[0] - times[1]).abs() - 43_200.0).abs() < 1e-6);
+        // Weak engines need so long that the countdown is over.
+        let weak = plan(&facts(100.0, Phase::Ground));
+        assert!(weak.burning.is_some());
+        let shows = |facts: &Facts, word: &str| {
+            let sketch = draw(facts, Some(&plan(facts)));
+            sketch.marks().any(|(_, mark)| {
+                matches!(mark, crate::sketch::Mark::Words(words) if words.text == word)
+            })
+        };
+        assert!(shows(&facts(100.0, Phase::Ground), "[LAUNCH]"));
+        assert!(shows(&facts(1e6, Phase::Ground), "TtL[s]"));
+    }
+
+    #[test]
+    fn on_the_way_up_the_orbit_ends_at_the_ground() {
+        let mut facts = facts(1.0, 10.0);
+        facts.ship.velocity *= 0.5;
+        let real = facts.orbit();
+        assert!(real.periapsis_distance() < facts.radius);
+        facts.phase = Phase::Ascent;
+        let orbit = facts.orbit();
+        assert!((orbit.periapsis_distance() - facts.radius).abs() < 1e-3);
+        let [one, other] =
+            [real, orbit].map(|orbit| orbit.apoapsis_distance().unwrap());
+        assert!((one - other).abs() < 1e-3);
+    }
+    // ANCHOR_END: test_launch
 }

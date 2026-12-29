@@ -278,8 +278,9 @@ The names on the left of the `=` must be written as in the tables above.
 
 | Keys | They wait for |
 |---|---|
-| `Delete`, `Insert`, `Alt`+`Numpad /`, `,`, `.` | air and ground (M4) |
-| all keys of the ships: `G`, `K`, `B`, `O`, `U`, `D` and the others | the moving parts of the ships (M4 and M5) |
+| `O`, `U` and `D` of the Delta-glider, and `Ctrl`+`Space` | its airlocks, hatch and radiator, and the dialog for them (M5) |
+| the keys of Shuttle-A, Atlantis and the Hubble Telescope | these ships (M5) |
+| `Alt`+`Numpad +`, `Alt`+`Numpad -` | the scramjets of the DG-S (M5) |
 | `F8`, the arrows that move a panel or change the seat, `Ctrl`+`Alt` with an arrow | panels and virtual cockpits (M5) |
 | `Ctrl`+`Alt`+`R` | a field for typing names (M5) |
 | `Ctrl`+`S`, `Ctrl`+`C`, `Ctrl`+`Q` | saving, recording and the launchpad (M5); until then, close the window to end the flight |

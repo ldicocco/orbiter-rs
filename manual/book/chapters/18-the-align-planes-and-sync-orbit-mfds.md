@@ -1,8 +1,8 @@
 # Chapter 18 · The Align Planes and Sync Orbit MFDs
 
 > [!NOTE]
-> **Status.** Both instruments work in orbit. The simulator's own code has drawn their screens in
-> this chapter, with other colors and numbered marks. The launch clock follows with milestone M4.
+> **Status.** Both instruments work, in orbit and on the ground. The simulator's own code has drawn
+> their screens in this chapter, with other colors and numbered marks.
 
 To meet another ship you have to agree with it about three things: the *plane* of the orbit,
 its *shape*, and the *time*. This chapter is about the instruments for the first and the last.
@@ -54,21 +54,22 @@ node and half after it. When it is time, the word *[BURN]* appears in the line.
 | `REF` | `R` | choose the reference body |
 | `AR` | `A` | follow the body that pulls most strongly |
 | `TGT` | `T` | choose a target |
+| `MOD` | `M` | what the ship is doing: Auto, Orbit, Ascent or Surface. In the mode Auto the instrument sees it by itself |
 
-With milestone M4 two more will come: `ELS` (`E`) for a plane without a target, given by its
-inclination and its longitude of the ascending node, and `MOD` (`M`) for the time before and
-during a launch.
+In the original, a fifth button `ELS` (`E`) takes a plane without a target, given by two typed numbers. It
+comes with milestone M5.
 
 ### Before the launch
 
-On the ground the instrument will be a launch clock (milestone M4). The Earth carries you around,
+On the ground the instrument is a launch clock. The Earth carries you around,
 and with you your future orbit. Twice a day the launch site passes through the target's plane. A
 launch at such a moment needs no expensive correction later.
 
 ![The rotation of the Earth carries the launch site through the plane of the target's orbit twice a day.](../images/ch18-launch.svg)
 
-In the mode Surface, the times count down to these two moments: launch toward the northeast at
-the AN and toward the southeast at the DN. The word *[LAUNCH]* appears at the right time. If your
+On the ground, the times count down to these two moments: launch toward the northeast at
+the DN and toward the southeast at the AN. The word *[LAUNCH]* appears at the right time. During the
+climb, watch RInc. It says how far the plane that you are making is from that of the target. If your
 latitude is higher than the inclination of the target, you never pass through its plane. The
 instrument then shows CE, the *closest encounter*, the moment with the smallest error.
 

@@ -25,9 +25,9 @@ longitude and latitude. The third is the distance.
 
 ![An external camera has two angles and a distance around its target.](../images/ch22-camera.svg)
 
-We follow the original and store the direction in which the camera *looks*, not the one in which it
-*stands*. Let $\vec d$ be this direction with the length 1, let $\vec p$ be the center of the target
-and $R$ its radius. A camera at the distance of $D$ radii is at
+We follow the original and store the direction in which the camera *looks*, not the one in which it *stands*.
+Let $\vec d$ be this direction with the length 1, let $\vec p$ be the center of the target and $R$
+its radius. A camera at the distance of $D$ radii is at
 
 $$
 \vec c = \vec p - D R\, \vec d
@@ -125,7 +125,10 @@ answer, the picture would flip by 180 degrees at this moment. So the camera reme
 the last picture, and takes the answer that is closer to it.
 
 > [!NOTE]
-> The original solves this in another way: it looks for a sudden jump of the azimuth. That works as long as the target turns only a little between two frames. When you jump forward by six hours, the Earth turns by a right angle at once, and this looks like such a jump. With our first version, which had the rule of the original, the camera in the table above hung upside down.
+> The original solves this in another way: it looks for a sudden jump of the azimuth. That works as
+> long as the target turns only a little between two frames. When you jump forward by six hours, the
+> Earth turns by a right angle at once, and this looks like such a jump. With our first version,
+> which had the rule of the original, the camera in the table above hung upside down.
 
 Changing the mode must not move the camera. So `set_mode` first asks for the direction in which the
 camera looks, and then computes the angles that have the same direction in the new frame. You press
@@ -141,9 +144,10 @@ angles are a direction over the ground.
 {{#include ../../../crates/orbiter-core/src/camera.rs:standing}}
 ```
 
-Without a heading of its own, the observer looks at the target and follows it. This is how one films
-a rocket. It also makes an instrument out of the camera. Put it in front of the Brandenburg Gate,
-let it follow the Moon, and ask how high it looks:
+`elevation` is the height of the ground at this place, and zero until Volume 3. Without a heading of
+its own, the observer looks at the target and follows it. This is how one films a rocket. It also
+makes an instrument out of the camera. Put it in front of the Brandenburg Gate, let it follow the
+Moon, and ask how high it looks:
 
 ```text
 {{#include ../../code/output/ch22_camera.txt:12:18}}
@@ -228,8 +232,8 @@ $$
 {{#include ../../../crates/orbiter-core/src/camera.rs:journey}}
 ```
 
-From $q$ follows the place between the two ends, with one division. The result looks like a
-flight. The Earth shrinks, for a moment there are only stars, and then Jupiter grows:
+From $q$ follows the place between the two ends, with one division. The result looks like a flight.
+The Earth shrinks, for a moment there are only stars, and then Jupiter grows:
 
 ![The distance from the Earth and from Jupiter during the journey. Dashed: how a journey evenly in meters would end.](../images/ch22-journey.svg)
 

@@ -1,16 +1,19 @@
 //! A solar system, read from the configuration files.
 //!
 //! Port of: Src/Orbiter/Psys.cpp, Src/Orbiter/Celbody.cpp, Src/Orbiter/Element.cpp
-//! Not ported: what only the picture needs (Volume 1, Chapter 21); atmospheres (Volume 3);
-//!   surface bases (Volume 3)
+//! Not ported: what only the picture needs (Volume 1, Chapter 21); surface bases (Volume 3)
 
 use std::f64::consts::TAU;
+use std::sync::Arc;
 
+use crate::atmosphere::{AirSource, Atmosphere};
 use crate::config::{Config, Mistake};
-use crate::constants::{DAY, MJD_J2000};
+use crate::constants::{DAY, GRAVITATIONAL_CONSTANT, MJD_J2000};
 use crate::dates::epoch_to_mjd;
 use crate::elements::Elements;
+use crate::elevation::Relief;
 use crate::files::{FileError, FileProblem, Installation};
+use crate::frames::Place;
 
 // ANCHOR: system
 /// All bodies of a planetary system. A parent comes before its children.
@@ -39,6 +42,10 @@ pub struct CelestialBody {
     pub spin: Spin,
     /// How far it is from being a ball.
     pub shape: Shape,
+    /// What is known about its air.
+    pub air: AirSource,
+    /// The heights of its ground, if there are any.
+    pub relief: Option<Arc<Relief>>,
 }
 // ANCHOR_END: system
 
@@ -121,6 +128,16 @@ pub struct Shape {
 
 // ANCHOR: read
 impl System {
+    /// The same system, but all its planets have lost their air and their mountains.
+    /// The first two volumes of the book compute with it.
+    pub fn without_air(mut self) -> Self {
+        for body in &mut self.bodies {
+            body.air = AirSource::default();
+            body.relief = None;
+        }
+        self
+    }
+
     /// Reads a system, such as `Sol`, and all its bodies. C++: `PlanetarySystem::Read`.
     pub fn read(installation: &Installation, name: &str) -> Result<Self, FileError> {
         let file = installation.read(&format!("Config/{name}.cfg"))?;
@@ -144,8 +161,8 @@ impl System {
         Ok(system)
     }
 
-    /// Adds the bodies `Planet1`, `Planet2` ... with their moons, `Earth:Moon1` ..., and the
-    /// moons of those, `Earth:Moon1:Moon1` ..., until a number is missing.
+    /// Adds the bodies `Planet1`, `Planet2` ... with their moons, `Earth:Moon1` ...,
+    /// and the moons of those, `Earth:Moon1:Moon1` ..., until a number is missing.
     fn add_all(
         &mut self,
         installation: &Installation,
@@ -207,7 +224,26 @@ impl CelestialBody {
                 });
             }
         }
-        Self::from_config(&config, name, parent).map_err(|mistake| file.wrong(mistake))
+        let body = Self::from_config(&config, name, parent)
+            .map_err(|mistake| file.wrong(mistake))?;
+        // The launchpad of the original writes this file, if somebody chooses another
+        // air.
+        let choice = installation.read(&format!("Config/{}/Atmosphere.cfg", body.name));
+        let module = choice.ok().and_then(|file| {
+            let config = Config::parse(&file.text);
+            let name = config.get("Module_Atm")?.value.to_owned();
+            // Without a model that we know, the planet keeps its own.
+            Atmosphere::by_name(&name).is_some().then_some(name)
+        });
+        let relief = Relief::open(installation, &body.name, body.radius)?;
+        Ok(Self {
+            air: AirSource {
+                module: module.or(body.air.module),
+                ..body.air
+            },
+            relief: relief.map(Arc::new),
+            ..body
+        })
     }
 
     /// Reads a body from its file. C++: the constructor of `CelestialBody`.
@@ -257,10 +293,32 @@ impl CelestialBody {
                         .map(|degree| degree as u32),
                 ),
             },
+            air: AirSource::from_config(config)?,
+            relief: None,
         })
     }
 }
 // ANCHOR_END: body
+
+impl CelestialBody {
+    /// How far the ground is from the center at a longitude and a latitude in degrees.
+    pub fn ground_at(&self, position: [f64; 2]) -> f64 {
+        let [longitude, latitude] = position.map(f64::to_radians);
+        let place = Place {
+            longitude,
+            latitude,
+            radius: self.radius,
+        };
+        let ground = self.relief.as_ref().map(|relief| relief.ground(place, 0.0));
+        self.radius + ground.map_or(0.0, |ground| ground.elevation)
+    }
+
+    /// The air around it, if there is any.
+    pub fn atmosphere(&self) -> Option<Atmosphere> {
+        let gravity = GRAVITATIONAL_CONSTANT * self.mass / self.radius.powi(2);
+        self.air.build(gravity)
+    }
+}
 
 impl EpochElements {
     /// Reads the mean orbit in the file of a body.

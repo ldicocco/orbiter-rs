@@ -1,0 +1,51 @@
+where the nose comes to rest, and the speed at 5 km with full tanks
+  elevator   trim    angle     speed   lift/drag
+      -0.1      0   -1.91°  1078 m/s         0.2
+         0      0   -0.71°   370 m/s         1.0
+         0    0.5    0.60°   264 m/s         2.9
+         0      1    1.86°   217 m/s         5.3
+      0.25      1    4.67°   166 m/s         5.2
+       0.5      1    7.27°   141 m/s         4.6
+      0.75      1    9.66°   126 m/s         4.0
+         1      1   11.85°   116 m/s         3.5
+
+the nose, 5 degrees too high at the start
+  0.5 s  3.96°  1.0 s  1.36°  1.5 s  0.64°  2.0 s  1.17°
+  2.5 s  1.88°  3.0 s  2.19°  3.5 s  2.14°  4.0 s  1.98°
+  4.5 s  1.87°  5.0 s  1.86°  5.5 s  1.90°  6.0 s  1.95°
+  back at its highest point after 3.14 s
+  as a spring without friction: 3.23 s
+
+the path, 35 % too fast at the start
+   15 s   5401 m  225 m/s,  +38.1 m/s upward
+   30 s   5819 m  183 m/s,  +10.5 m/s upward
+   45 s   5611 m  177 m/s,  -38.5 m/s upward
+   60 s   4742 m  201 m/s,  -72.2 m/s upward
+   75 s   3648 m  222 m/s,  -66.5 m/s upward
+   90 s   2903 m  221 m/s,  -31.1 m/s upward
+  105 s   2659 m  199 m/s,   -5.9 m/s upward
+  120 s   2575 m  177 m/s,   -9.7 m/s upward
+  135 s   2287 m  170 m/s,  -29.4 m/s upward
+  150 s   1724 m  178 m/s,  -43.2 m/s upward
+  165 s   1082 m  184 m/s,  -39.6 m/s upward
+  180 s    589 m  181 m/s,  -25.9 m/s upward
+  96 s from the fastest climb to the next
+  Lanchester: 98 s for 217 m/s
+
+the angle of the swinging nose with long steps: errors in degrees
+          once per step          in pieces
+  step   after 4 s     20 s   after 4 s     20 s
+  0.02     0.014     0.000       0.000     0.000
+  0.05     0.041     0.000       0.000     0.000
+   0.1     0.102     0.000       0.000     0.000
+   0.2     0.298     0.001       0.000     0.000
+   0.5     1.539     0.737       0.000     0.000
+     1     4.128     4.991       0.000     0.000
+     2    89.957    75.482       0.000     0.000
+
+turns at 5 km with 180 m/s, flown by a program
+  bank      speed   angle of attack   degrees per second   formula    radius
+   15°    182 m/s              3.6°                 0.80      0.83   13049 m
+   30°    180 m/s              4.4°                 1.76      1.80    5888 m
+   45°    179 m/s              6.0°                 3.08      3.14    3330 m
+   60°    184 m/s              8.8°                 5.16      5.28    2050 m

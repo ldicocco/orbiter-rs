@@ -108,25 +108,25 @@ reasons.
 First, the ships do not turn about their own centers anymore. A small mass that is far away from the
 axis is harder to turn than one on the axis, and its share grows with the square of the distance. If
 the center of a ship is at $\mathbf{d}$ from the common center, this adds its mass times
-$d_y^2 + d_z^2$ to the moment about $x$, and in the same way for the other axes. This rule is
-called the parallel axis theorem, or Steiner's theorem.
+$d_y^2 + d_z^2$ to the moment about $x$, and in the same way for the other axes. This rule is called
+the parallel axis theorem, or Steiner's theorem.
 
 Second, the axes of the ships point in different directions. The ShuttlePB has its port on its back,
 so it hangs on the nose of a Delta-glider like a flag on a pole.
 
-And a third thing is new. If you push such a pair so that it should turn about the $y$ axis, it
-also begins to turn a little about $z$. Three numbers cannot describe this. The full description
-has nine, in a symmetric matrix, the **inertia tensor**:
+And a third thing is new. If you push such a pair so that it should turn about the $y$ axis, it also
+begins to turn a little about $z$. Three numbers cannot describe this. The full description has
+nine, in a symmetric matrix, the **inertia tensor**:
 
 $$
 \mathbf{J} = \frac{1}{\sum m_i} \sum_i m_i \left( \mathbf{A}_i\thinspace  \mathbf{J}_i\thinspace  \mathbf{A}_i^T + d_i^2\thinspace \mathbf{1} - \mathbf{d}_i \mathbf{d}_i^T \right).
 $$
 
-Do not be afraid of it. $\mathbf{A}_i$ is the rotation of the ship $i$ in the pair. Read from
-right to left, $\mathbf{A}_i\thinspace \mathbf{J}_i\thinspace \mathbf{A}_i^T$ says: take the spin into the axes of the
-ship, multiply by its three numbers there, and take the result back. The other two terms are
-Steiner's rule for all axes at once, where $\mathbf{d}\mathbf{d}^T$ is the matrix of all products
-$d_x d_x$, $d_x d_y$ and so on. In Rust it looks like this:
+Do not be afraid of it. $\mathbf{A}_i$ is the rotation of the ship $i$ in the pair. Read from right
+to left, $\mathbf{A}_i\thinspace \mathbf{J}_i\thinspace \mathbf{A}_i^T$ says: take the spin into the axes of the ship,
+multiply by its three numbers there, and take the result back. The other two terms are Steiner's
+rule for all axes at once, where $\mathbf{d}\mathbf{d}^T$ is the matrix of all products $d_x d_x$,
+$d_x d_y$ and so on. In Rust it looks like this:
 
 ```rust
 impl Composite {
@@ -250,8 +250,8 @@ they are turned by 2.91°
 ### Six points
 
 The original does it without a matrix, and in a pretty way. A body with the moments $J_x$, $J_y$ and
-$J_z$ turns like six points, each with a sixth of its mass, which lie on the axes. Those on the
-$x$ axis are at the distance
+$J_z$ turns like six points, each with a sixth of its mass, which lie on the axes. Those on the $x$
+axis are at the distance
 
 $$
 \pm\sqrt{\frac{3}{2}\left(J_y + J_z - J_x\right)}
@@ -281,8 +281,8 @@ quietly as a wheel. With the full tensor it wobbles, because it rolls about an a
 own.
 
 > [!NOTE]
-> **Different from the original.** We compute with the full tensor. The diagonal is still
-> there, and a golden vector compares it with the original.
+> **Different from the original.** We compute with the full tensor. The diagonal is still there, and
+> a golden vector compares it with the original.
 
 ## The same thruster on another body
 
@@ -312,11 +312,32 @@ let push =
 ```
 
 Then the push goes into the principal axes, the integrator of Chapter 2 does its work, and the
-result comes back:
+result comes back. `Formation` collects what the air and the ground do to every ship of the
+composite. In space it is empty:
 
 ```rust
 // The equations of the turn are easy only about the principal axes.
 let mass = mean_mass(whole.mass, push.burned);
+let field = voyage.field();
+let exposed = frames
+    .iter()
+    .zip(&members)
+    .filter_map(|(&(ship, _), member)| {
+        let ship = ships.get(ship).ok()?;
+        Some((member, ship))
+    });
+let exposed: Vec<_> = exposed.collect();
+let passage = voyage.passage(&flight, push.force.length() / mass);
+let outside = exposed.iter().filter_map(|(member, ship)| {
+    Some((
+        **member,
+        passage.as_ref()?.outside(&ship.winged, &ship.shod, member),
+    ))
+});
+let formation = Formation {
+    whole,
+    ships: outside.collect(),
+};
 let axes = whole.principal;
 let along = axes.inverse();
 let craft = Craft {
@@ -324,12 +345,12 @@ let craft = Craft {
     push: along * push.force / mass,
     torque: along * push.torque / mass,
     tides: tides.0,
+    load: (!formation.is_empty()).then_some(&formation),
 };
 let turning = Turning {
     attitude: turning.attitude * axes,
     spin: along * turning.spin,
 };
-let field = voyage.field();
 let (flight, turning) =
     flight.after_with(turning, &craft, field, integration.0);
 let flight = flight.from_strongest(field);
@@ -418,6 +439,13 @@ pub struct FliesWith {
 #[derive(Component, Debug)]
 #[relationship_target(relationship = FliesWith)]
 pub struct Company(Vec<Entity>);
+
+impl Company {
+    /// The ships.
+    pub fn iter(&self) -> impl Iterator<Item = Entity> {
+        self.0.iter().copied()
+    }
+}
 
 /// The ship that moves the composite to which a ship belongs. A ship alone leads itself.
 pub fn lead_of(world: &World, ship: Entity) -> Entity {
@@ -536,9 +564,8 @@ cargo run --release -- --scenario volume-2/code/scenarios/two-ships.scn
 ```
 
 You are the pilot of the small ship. Wait for a moment until the ships are docked. Then touch the
-key `+` on the number pad for a tenth of a second, and use `5` on the number pad to stop what
-you have done. The program for this knows how heavy the pair is. With `Ctrl` and `D` you are free
-again.
+key `+` on the number pad for a tenth of a second, and use `5` on the number pad to stop what you
+have done. The program for this knows how heavy the pair is. With `Ctrl` and `D` you are free again.
 
 ## How we know
 

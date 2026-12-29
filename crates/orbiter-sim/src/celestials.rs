@@ -2,12 +2,15 @@
 //!
 //! Port of: Src/Orbiter/Body.h, Src/Orbiter/Celbody.cpp, Src/Orbiter/Psys.cpp
 //! Not ported: bodies that move by integration, which the original has planned and not
-//!   finished; atmospheres (Volume 3); surface bases (Volume 3)
+//!   finished; surface bases (Volume 3)
+
+use std::sync::Arc;
 
 use bevy::prelude::*;
 use orbiter_core::almanac::Almanac;
 use orbiter_core::system::{Spin, System};
 
+use crate::air::{Envelope, Terrain};
 use crate::{Clock, NextState, SimStep, State, StepPhase};
 
 // ANCHOR: components
@@ -98,6 +101,12 @@ pub fn spawn_system(world: &mut World, system: &System, almanac: Almanac) {
         if let Some(parent) = body.parent {
             entity.insert(Orbits(entities[parent]));
         }
+        if let Some(air) = body.atmosphere() {
+            entity.insert(Envelope(air));
+        }
+        if let Some(relief) = &body.relief {
+            entity.insert(Terrain(Arc::clone(relief)));
+        }
         entities.push(entity.id());
     }
     world.insert_resource(Sky { entities, almanac });
@@ -131,6 +140,7 @@ pub(crate) fn plugin(app: &mut App) {
 
 #[cfg(test)]
 mod tests {
+    use orbiter_core::atmosphere::AirSource;
     use orbiter_core::constants::{GRAVITATIONAL_CONSTANT, MJD_J2000};
     use orbiter_core::elements::{Elements, Orbit};
     use orbiter_core::files::Installation;
@@ -167,6 +177,8 @@ mod tests {
             },
             spin: Spin::default(),
             shape: Shape::default(),
+            air: AirSource::default(),
+            relief: None,
         }
     }
 

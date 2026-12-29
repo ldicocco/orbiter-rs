@@ -55,71 +55,117 @@ pub struct Spot {
 }
 ```
 
-A base needs one more file. `Config/Moon/Base/Brighton.cfg` has the name of the base and its
-location. Every body has a folder with such files, or it names other folders in a list:
+A base needs one more file. `Config/Moon/Base/Brighton.cfg` has the name of the base, its location,
+and a list of its buildings and pads. Every body has a folder with such files, or it names other
+folders in a list. Some of them count only for a while: a base of 1969 looks different in 1981.
 
 ```rust
-/// The longitude and the latitude of a surface base, in degrees.
-///
-/// The file of the body has them in a list, or it names folders with a file for each base.
-/// Without such a list, the folder is `Config/<Body>/Base`. C++: `Planet::ScanBases`.
-// DIVERGES: the original skips folders that belong to another time or another context.
-pub fn base_location(
-    installation: &Installation,
-    body: &str,
-    base: &str,
-) -> Result<Option<[f64; 2]>, FileError> {
-    let file = installation.read(&format!("Config/{body}.cfg"))?;
-    let config = Config::parse(&file.text);
-    let list = config.list("SURFBASE");
-    let lines = || list.into_iter().flatten().copied();
-
-    let places = lines().filter_map(|line| {
-        let (name, value) = line.text.split_once(':')?;
-        let key = name.trim();
-        Some(Item { line, key, value })
-    });
-    if let Some(place) = places.into_iter().find(|place| place.is(base)) {
-        return place
-            .numbers()
-            .map(Some)
-            .map_err(|mistake| file.wrong(mistake));
-    }
-
-    let folders = lines()
-        .map(|line| line.entry())
-        .filter(|entry| entry.is("DIR"));
-    let mut folders: Vec<_> = folders
-        .map(|entry| folder(entry.value).to_owned())
-        .collect();
-    if list.is_none() {
-        folders.push(format!("{body}/Base"));
-    }
-    for folder in folders {
-        for name in installation.names(&format!("Config/{folder}"), "cfg") {
-            let file = installation.read(&format!("Config/{folder}/{name}"))?;
-            let config = Config::parse(&file.text);
-            let name = config.get("Name").map(|item| item.value);
-            if name.is_some_and(|name| name.eq_ignore_ascii_case(base)) {
-                let place = config.numbers("Location");
-                return place.map_err(|mistake| file.wrong(mistake));
-            }
-        }
-    }
-    Ok(None)
+/// The folders below `Config` with the files of a body's bases at a date. The file of the
+/// body has a list of them. Without one, it is `<Body>/Base`. C++: `Planet::ScanBases`.
+fn folders(config: &Config, body: &str, date: f64) -> Vec<String> {
+    let Some(list) = config.list("SURFBASE") else {
+        return vec![format!("{body}/Base")];
+    };
+    let entries = list.iter().map(|line| line.entry());
+    let folders = entries.filter(|entry| entry.is("DIR"));
+    folders
+        .filter_map(|entry| folder(entry.value, date).map(str::to_owned))
+        .collect()
 }
 
-/// The folder in `Earth\1969Base PERIOD - 40222`.
-fn folder(value: &str) -> &str {
-    let options = ["PERIOD", "CONTEXT"];
-    let end = options.iter().filter_map(|word| value.find(word)).min();
-    end.map_or(value, |end| &value[..end]).trim()
+/// The folder in `Earth\1969Base PERIOD - 40222`, if it belongs to this date.
+// DIVERGES: a folder with the word `CONTEXT` never counts, because the port does not read
+// the entry `Context` of a scenario.
+fn folder(value: &str, date: f64) -> Option<&str> {
+    let mut words = value.split_ascii_whitespace();
+    let is_in_period = words.any(|word| word == "PERIOD").then(|| {
+        let mut limit = |usual| {
+            let limit = words.next().and_then(|word| word.parse().ok());
+            limit.unwrap_or(usual)
+        };
+        (limit(f64::MIN)..=limit(f64::MAX)).contains(&date)
+    });
+    let end = value.find("PERIOD").unwrap_or(value.len());
+    (is_in_period.unwrap_or(true) && !value.contains("CONTEXT"))
+        .then(|| value[..end].trim())
+}
+
+/// All bases of a body at a date. What is wrong with a file does not disturb the others.
+/// The list can also have bases without a file, such as `Tranquility: 23.47 0.67`.
+pub fn bases(
+    orbiter: &Installation,
+    body: &str,
+    date: f64,
+) -> Result<Vec<Result<Base, FileError>>, FileError> {
+    let own = orbiter.read(&format!("Config/{body}.cfg"))?;
+    let config = Config::parse(&own.text);
+    let list = config.list("SURFBASE").into_iter().flatten().copied();
+    let bare = list.filter_map(|line| {
+        let (name, value) = line.text.split_once(':')?;
+        let key = name.trim();
+        let location = Item { line, key, value }.numbers();
+        let base = location.map(|location| Base::bare(key, location));
+        Some(base.map_err(|mistake| own.wrong(mistake)))
+    });
+    let folders = folders(&config, body, date);
+    let files = folders.iter().flat_map(|folder| {
+        let names = orbiter.names(&format!("Config/{folder}"), "cfg");
+        names
+            .into_iter()
+            .map(move |name| format!("Config/{folder}/{name}"))
+    });
+    let read = |path: String| {
+        let file = orbiter.read(&path)?;
+        // The folder of the Moon has files of another kind, too.
+        if !file.text.trim_start().starts_with("BASE-V2.0") {
+            return Ok(None);
+        }
+        let base = Base::read(&file.text);
+        base.map(Some).map_err(|mistake| file.wrong(mistake))
+    };
+    let files = files.filter_map(|path| read(path).transpose());
+    Ok(bare.chain(files).collect())
 }
 ```
 
-The pads are objects in the same file. They come when we build the base, in Volume 3. Until then,
-all ships of a base stand on top of each other in its center. Nobody has complained, because nobody
-can see them yet.
+`Base::read` is the subject of (Volume 3, Chapter 12). Here we need only one answer from it: where
+is the pad with this number?
+
+```rust
+impl Base {
+    /// The place of its center on a body with this radius.
+    pub fn place(&self, radius: f64) -> Place {
+        let [longitude, latitude] = self.location.map(f64::to_radians);
+        Place {
+            longitude,
+            latitude,
+            radius,
+        }
+    }
+
+    /// Its pads, in the order of their numbers.
+    pub fn pads(&self) -> impl Iterator<Item = &Pad> {
+        self.objects.iter().filter_map(|object| match object {
+            Object::Pad(pad) => Some(pad),
+            _ => None,
+        })
+    }
+
+    /// The longitude and the latitude of a pad, in degrees. For a number that no pad
+    /// has it is the center of the base. C++: `Base::Pad_EquPos`.
+    pub fn berth(&self, number: usize, radius: f64) -> [f64; 2] {
+        let site = Site {
+            center: self.location,
+            radius,
+        };
+        let pad = self.pads().find(|pad| pad.number == number);
+        pad.map_or(self.location, |pad| {
+            let place = site.below(pad.stand.place);
+            [place.longitude, place.latitude].map(f64::to_degrees)
+        })
+    }
+}
+```
 
 ## Two steps
 
@@ -131,7 +177,8 @@ that does not exist, eight others are already flying. We do it in two steps:
 The first one reads everything and touches no world. Its result is a value of the type `Loaded`. If
 you have one, then every file was there and every ship has a place. (An `Outfit` is what a ship gets
 besides its place, such as fuel. The pilot's instruments also come from the file. All of this is for
-Volume 2, and you can read over it here.)
+Volume 2, and you can read over it here. So are the bases, except for the places of their pads, and
+`atlases`, the maps for an instrument. They wait for Volume 3.)
 
 ```rust
 /// A scenario that has been read and checked, with everything that the world will need.
@@ -146,11 +193,22 @@ pub struct Loaded {
     pub display: Option<hud::Mode>,
     /// What it says about the multifunction displays.
     instruments: Vec<(Side, Notes)>,
+    /// The bases on the ground of the bodies.
+    pub bases: Vec<Settlement>,
+    /// The maps of the bodies, in their order.
+    atlases: Vec<Arc<Atlas>>,
+    /// Files of bases and maps that could not be read. The rest of the world does without
+    /// them.
+    pub mistakes: Vec<FileError>,
     almanac: Almanac,
     /// What the ships begin with, in the order of the scenario.
     starts: Vec<(Start, Outfit)>,
+    orbiter: Installation,
     text: String,
 }
+
+/// A base and its body, as an index into [`System::bodies`].
+pub type Settlement = (usize, Arc<Base>);
 
 /// Where a ship begins. The body is an index into [`System::bodies`].
 enum Start {
@@ -166,8 +224,8 @@ enum Start {
 }
 
 impl Loaded {
-    /// Reads a scenario, such as `Scenarios/Delta-glider/Brighton Beach.scn`, and all other
-    /// files that belong to it.
+    /// Reads a scenario, such as `Scenarios/Delta-glider/Brighton Beach.scn`, and all
+    /// other files that belong to it.
     pub fn read(orbiter: &Installation, path: &str) -> Result<Self, LoadError> {
         Self::from_file(orbiter, orbiter.read(path)?)
     }
@@ -184,11 +242,20 @@ impl Loaded {
         let name = scenario.system.as_deref().unwrap_or("Sol");
         let system = System::read(orbiter, name)?;
         let almanac = Almanac::read(orbiter, &system)?;
+        let (bases, mut mistakes) = settlements(orbiter, &system, scenario.date);
+        let atlases = system.bodies.iter().map(|body| {
+            let atlas = Atlas::read(orbiter, &body.name);
+            Arc::new(atlas.unwrap_or_else(|mistake| {
+                mistakes.push(mistake);
+                Atlas::default()
+            }))
+        });
+        let atlases = atlases.collect();
         let starts = scenario
             .ships
             .iter()
             .map(|ship| {
-                let start = start(orbiter, &system, &scenario.ships, ship)?;
+                let start = start(&system, &bases, &scenario.ships, ship)?;
                 let outfit = Outfit::read(orbiter, &file, ship)?;
                 Ok((start, outfit))
             })
@@ -199,8 +266,12 @@ impl Loaded {
             camera,
             display: hud::Mode::read(&config),
             instruments: instruments(&config),
+            bases,
+            atlases,
+            mistakes,
             almanac,
             starts,
+            orbiter: orbiter.clone(),
             text: file.text,
         })
     }
@@ -214,8 +285,8 @@ to ask the partner of a partner:
 ```rust
 /// Finds out where a ship begins.
 fn start(
-    orbiter: &Installation,
     system: &System,
+    bases: &[Settlement],
     ships: &[scenario::Ship],
     ship: &scenario::Ship,
 ) -> Result<Start, LoadError> {
@@ -237,21 +308,24 @@ fn start(
             relative: *relative,
         }),
         Whereabouts::Landed { body, spot } => {
-            let position = match (spot.position, &spot.base) {
-                (Some(position), _) => Some(position),
-                (None, Some(base)) => {
-                    // `Brighton Beach:1` is a pad. The port does not know the pads yet.
-                    let name = base.split_once(':').map_or(&**base, |(name, _)| name);
-                    base_location(orbiter, body, name)?
-                }
-                (None, None) => None,
+            let body = index(body)?;
+            let berth = || {
+                // `Brighton Beach:1` is the first pad.
+                let base = spot.base.as_deref()?;
+                let (name, pad) = base.split_once(':').unwrap_or((base, ""));
+                let base = bases.iter().find(|(place, base)| {
+                    *place == body && base.name.eq_ignore_ascii_case(name.trim())
+                });
+                let pad = pad.trim().parse().unwrap_or_default();
+                Some(base?.1.berth(pad, system.bodies[body].radius))
             };
+            let position = spot.position.or_else(berth);
             let own = match &ship.place {
                 Whereabouts::Landed { spot, .. } => spot.clone(),
                 _ => Spot::default(),
             };
             Ok(Start::Standing {
-                body: index(body)?,
+                body,
                 spot: own,
                 position: position.ok_or_else(nowhere)?,
             })
@@ -284,9 +358,10 @@ fn host<'a>(
 }
 ```
 
-`host` goes through the ships like a wave: first the ship itself, then all its partners, then
-theirs. The check `old != new` keeps two docked ships from asking each other forever. This is called
-a **breadth-first search**.
+`berth` is the place of a pad, or the center of the base if the scenario names none. `host` goes
+through the ships like a wave: first the ship itself, then all its partners, then theirs. The check
+`old != new` keeps two docked ships from asking each other forever. This is called a **breadth-first
+search**.
 
 Whatever goes wrong here has a name:
 
@@ -338,7 +413,8 @@ impl std::error::Error for LoadError {
 
 The second step fills the world, and nothing can go wrong any more. It uses what we have,
 `spawn_system` from Chapter 16 and `launch` from Chapter 17. `Focus` is the ship of the pilot, and
-`connect` belongs to the outfit:
+`connect` belongs to the outfit. `settle`, `chart` and `look_around` prepare the bases, the maps and
+the air of Volume 3:
 
 ```rust
 /// The text from which the world was made.
@@ -346,15 +422,15 @@ The second step fills the world, and nothing can go wrong any more. It uses what
 struct Source(String);
 
 impl Loaded {
-    /// Fills the world. What was in it before disappears. If the scenario has no date, the
-    /// flight begins `now`. C++: `PlanetarySystem::InitState`.
+    /// Fills the world. What was in it before disappears. If the scenario has no date,
+    /// the flight begins `now`. C++: `PlanetarySystem::InitState`.
     ///
     /// # Panics
     ///
     /// If the world was not set up by [`SimulationPlugin`](crate::SimulationPlugin).
     pub fn spawn(self, world: &mut World, now: f64) {
         let mut old =
-            world.query_filtered::<Entity, Or<(With<Ship>, With<Celestial>)>>();
+            world.query_filtered::<Entity, Or<(With<Ship>, With<Celestial>, With<SurfaceBase>)>>();
         let old: Vec<_> = old.iter(world).collect();
         for entity in old {
             world.despawn(entity);
@@ -364,6 +440,12 @@ impl Loaded {
         world.insert_resource(Clock(SimClock::new(date)));
         spawn_system(world, &self.system, self.almanac);
         let bodies = world.resource::<Sky>().entities().to_vec();
+        for (body, atlas) in bodies.iter().zip(self.atlases) {
+            chart(world, *body, atlas);
+        }
+        for (body, base) in self.bases {
+            settle(world, &self.orbiter, bodies[body], base);
+        }
         let mut focus = None;
         let mut bonds = Vec::new();
         for (ship, (start, outfit)) in self.scenario.ships.into_iter().zip(self.starts)
@@ -382,7 +464,7 @@ impl Loaded {
                     spot,
                     position,
                 } => {
-                    let radius = self.system.bodies[body].radius;
+                    let radius = self.system.bodies[body].ground_at(position);
                     let landed = Landed::new(spot, position, radius);
                     land(world, ship.name, bodies[body], landed)
                 }
@@ -395,6 +477,7 @@ impl Loaded {
         world.insert_resource(Focus(focus));
         world.insert_resource(Source(self.text));
         connect(world, bonds, self.instruments);
+        look_around(world);
     }
 }
 ```
@@ -415,13 +498,15 @@ component remembers:
 pub struct Landed {
     /// The place, as a scenario describes it.
     pub spot: Spot,
-    /// The place in the axes of the body, which turn with it.
+    /// The place of its center in the axes of the body, which turn with it.
     pub(crate) place: DVec3,
+    /// The distance of the ground from the center of the body.
+    pub(crate) ground: f64,
 }
 
 impl Landed {
-    /// A ship that stands at a longitude and a latitude, in degrees, on a body with this
-    /// radius.
+    /// A ship that stands at a longitude and a latitude, in degrees, where the ground has
+    /// this distance from the center of the body.
     pub fn new(spot: Spot, [longitude, latitude]: [f64; 2], radius: f64) -> Self {
         let place = Place {
             longitude: longitude.to_radians(),
@@ -430,6 +515,7 @@ impl Landed {
         };
         Self {
             place: place.into(),
+            ground: radius,
             spot,
         }
     }
@@ -460,6 +546,8 @@ impl Landed {
     }
 }
 ```
+
+The ground has a height, which is zero everywhere in this volume.
 
 `state_at` is Chapter 13. The attitude of the body turns the place into the axes of space, and the
 rotation gives the speed. Then the system that moves the ships on the ground is short:
@@ -884,8 +972,8 @@ has a function that writes its lines. If a part would write the same as at the b
 flight, its old lines stay.
 
 ```rust
-/// The world as the text of a scenario: the text from which it was made, with the date and
-/// the places of the ships as they are now. C++: `Orbiter::SaveScenario`.
+/// The world as the text of a scenario: the text from which it was made, with the date
+/// and the places of the ships as they are now. C++: `Orbiter::SaveScenario`.
 ///
 /// # Panics
 ///
@@ -932,7 +1020,8 @@ fn current(world: &mut World) -> Scenario {
             })
         })
         .collect();
-    // A query promises no order, and new ships come into the file in the order of this list.
+    // A query promises no order, and new ships come into the file in the order of this
+    // list.
     ships.sort_by(|a, b| a.name.cmp(&b.name));
     let focus = world.resource::<Focus>().0;
     let focus = focus.and_then(|ship| world.get::<Name>(ship));
@@ -959,12 +1048,12 @@ Scenarios/Delta-glider/Brighton Beach.scn, MJD 52006.7485
 
 GL-01    DeltaGlider      stands on Earth at 23.00° north, -82.40° east
 GL-02    DeltaGlider      stands on Mars at 12.74° north, -135.43° east
-GL-NT    DeltaGlider      stands on Moon at 41.12° north, -33.44° east
+GL-NT    DeltaGlider      stands on Moon at 41.13° north, -33.44° east
 ISS      ProjectAlpha_ISS 360.3 km above Earth, once around in 91.7 min
 Luna-OB1 Wheel            500.0 km above Moon, once around in 158.3 min
 Mir      Mir              301.8 km above Earth, once around in 90.4 min
-PB-01    ShuttlePB        stands on Moon at 41.12° north, -33.44° east
-SH-02    ShuttleA         stands on Moon at 41.12° north, -33.44° east
+PB-01    ShuttlePB        stands on Moon at 41.12° north, -33.45° east
+SH-02    ShuttleA         stands on Moon at 41.13° north, -33.43° east
 ```
 
 A negative longitude is west. The program lets an hour go by and saves:
@@ -1011,8 +1100,8 @@ minutes later it is a line in a file:
 A flight that ends early:
 Stone:Stone
   STATUS Landed Earth
-  POS -116.51230148290033 2.185580416940974
-  HEADING 60.47898931163588
+  POS -116.51230403663313 2.185578972468693
+  HEADING 60.478987942746414
 END
 ```
 
@@ -1078,7 +1167,8 @@ Solaris.cfg: not found
           let landed = app.world().get::<Landed>(ship).expect("on the ground");
           assert_eq!(landed.spot.base, None);
           let place = landed.place;
-          // It has the speed of the ground, which turns a third of a circle in this time.
+          // It has the speed of the ground, which turns a third of a circle in this
+          // time.
           let state = seen(&app, ship, planet);
           assert!((state.position.length() - 1e6).abs() < 1e-3);
           let equator = std::f64::consts::TAU * 1e6 / 3600.0;
@@ -1090,8 +1180,8 @@ Solaris.cfg: not found
               (spin.attitude_at(date) * place).into(),
               1e-9,
           );
-          // The formula for a free fall from 50 to 0 kilometers gives 16.503 seconds. At
-          // this moment the place was under the ship.
+          // The formula for a free fall from 50 to 0 kilometers gives 16.503 seconds.
+          // At this moment the place was under the ship.
           let then = MJD_J2000 + 16.503 / 86_400.0;
           assert_near(spin.attitude_at(then) * place, [1e6, 0.0, 0.0], 1e-5);
       }
@@ -1102,14 +1192,14 @@ Solaris.cfg: not found
 
 - **Docking.** Docked ships are two entities that fall side by side, at the same place. In Volume 2
   they become one body, and get the right distance.
-- **Pads, hills and legs.** All ground is a smooth ball, and a base is a point. Volume 3 changes
-  that.
+- **Hills, legs and buildings.** In this volume all ground is a smooth ball, a ship is a point, and
+  a pad is only a place. Volume 3 changes that.
 - **How a ship is turned.** Behind `AROT` and `VROT` stand an attitude and a spin. They are the
   first thing in Volume 2.
 - **The other blocks.** Focus and camera come with the picture in Chapter 23. The instruments wait
   for Volume 2. Their lines are safe until then.
-- **Bases for certain times.** A folder with bases can be marked with a period, so that the launch
-  pads of 1969 are there only in 1969. We ignore this.
+- **Bases for certain stories.** A folder with bases can also be marked with the word `CONTEXT`. It
+  counts only for scenarios that say the same word. We ignore these folders.
 
 ## Summary
 

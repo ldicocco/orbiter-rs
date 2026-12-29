@@ -16,7 +16,7 @@ fn listen(flight: &Flight) {
     let cockpit = flight.cockpit();
     for (number, &channel) in (1..).zip(cockpit.receivers()) {
         let heard = cockpit.signal(channel);
-        let name = heard.map_or("-".to_owned(), |signal| signal.name(cockpit));
+        let name = heard.map_or("-".to_owned(), |signal| signal.sender.name(cockpit));
         println!("NAV{number}  {channel} MHz  {name}");
     }
 }

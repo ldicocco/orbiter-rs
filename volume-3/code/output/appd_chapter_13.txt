@@ -1,0 +1,38 @@
+so high does a ship have to be to see a beacon
+    30 km       71 m
+   130 km     1327 m
+   270 km     5726 m
+   500 km    19671 m
+from 10 km one sees it at 357 km
+
+runways with another name
+  of 14 runways
+  2°: 36  94.9°: 09  355°: 36  359.9°: 36
+
+above the 4° of the HSI, and above the beam to the lamps
+  320 s  12.51 km  +13.0°  -0.01°
+  340 s   9.48 km  +12.0°  -0.01°
+  360 s   6.64 km  +10.3°  +0.00°
+  380 s   3.97 km   +6.2°  -0.02°
+
+where two bearings meet
+  -79.5° 25.5°: KSCX 343°, UHA 228°, wrong by 0 m, rounded 1.8 km
+    -83° 26°: KSCX  41°, UHA 171°, wrong by 0 m, rounded 5.0 km
+  -81.6° 25.6°: KSCX  18°, UHA 198°, wrong by 0 m, rounded 18.1 km
+
+if one starts too late into a plane of 51.6°
+   1 min: the Earth turns  0.25°, the planes differ by  0.20°,    26 m/s
+   5 min: the Earth turns  1.25°, the planes differ by  0.98°,   132 m/s
+  10 min: the Earth turns  2.51°, the planes differ by  1.96°,   264 m/s
+  60 min: the Earth turns 15.04°, the planes differ by 11.77°,  1580 m/s
+
+from other distances
+  before the base   surplus   touches the ground
+            10 km   25.7 km        524 m behind the beginning of the runway
+            30 km   17.7 km        527 m behind the beginning of the runway
+            60 km    5.1 km        525 m behind the beginning of the runway
+            90 km    2.1 km        524 m behind the beginning of the runway
+           130 km   -6.6 km        529 m behind the beginning of the runway
+           170 km  -23.7 km        528 m behind the beginning of the runway
+           180 km  -28.0 km        528 m behind the beginning of the runway
+           190 km  -32.3 km       4758 m before it

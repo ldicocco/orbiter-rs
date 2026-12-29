@@ -19,22 +19,22 @@
 <text x="169.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">0:00</text>
 <text x="169.00" y="57.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">full thrust</text>
 <circle cx="280.00" cy="36.00" r="6.00" fill="#15803d"/>
-<text x="280.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">0:16</text>
-<text x="280.00" y="57.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">152 m/s: rotate</text>
+<text x="280.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">0:18</text>
+<text x="280.00" y="57.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">150 m/s: pull</text>
 <text x="280.00" y="71.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">gear up, turn</text>
 <circle cx="391.00" cy="36.00" r="6.00" fill="#c2410c"/>
-<text x="391.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">0:43</text>
-<text x="391.00" y="57.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">1 km: nose to 70°</text>
+<text x="391.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">1:24</text>
+<text x="391.00" y="57.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">4 km: nose to 70°</text>
 <circle cx="502.00" cy="36.00" r="6.00" fill="#c2410c"/>
-<text x="502.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">2:29</text>
+<text x="502.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">2:58</text>
 <text x="502.00" y="57.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">30 km: nose to 20°</text>
 <text x="502.00" y="71.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">thrusters on</text>
 <circle cx="58.00" cy="128.00" r="6.00" fill="#c2410c"/>
-<text x="58.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">3:40</text>
-<text x="58.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">50 km: hold the</text>
+<text x="58.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">3:58</text>
+<text x="58.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">48 km: hold the</text>
 <text x="58.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">marker level</text>
 <circle cx="169.00" cy="128.00" r="6.00" fill="#c2410c"/>
-<text x="169.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">11:36</text>
+<text x="169.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">12:03</text>
 <text x="169.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">ApR 6.731M:</text>
 <text x="169.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">engines off</text>
 <circle cx="280.00" cy="128.00" r="6.00" fill="#1d4ed8"/>
@@ -42,8 +42,8 @@
 <text x="280.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">coast up,</text>
 <text x="280.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">turn prograde</text>
 <circle cx="391.00" cy="128.00" r="6.00" fill="#c2410c"/>
-<text x="391.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">42:08</text>
-<text x="391.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">101 m/s, 6 s:</text>
+<text x="391.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">42:22</text>
+<text x="391.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">102 m/s, 6 s:</text>
 <text x="391.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">circular orbit</text>
 <circle cx="502.00" cy="128.00" r="6.00" fill="#1d4ed8"/>
 <text x="502.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">one orbit later</text>

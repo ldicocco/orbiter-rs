@@ -121,6 +121,7 @@ fn swings(ship: RigidBody, days: u32) -> Vec<f64> {
         push: DVec3::ZERO,
         torque: DVec3::ZERO,
         tides: true,
+        load: None,
     };
     let mut state = (flight, turning);
     let mut revolution = || {

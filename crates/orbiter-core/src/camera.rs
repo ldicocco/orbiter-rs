@@ -5,8 +5,8 @@
 //!   presets; the height of the ground below an observer (Volume 3); cameras that a plugin
 //!   controls
 //!
-//! The axes of a camera are x to the right, y up and z forward. They are left-handed, like
-//! all frames of the original.
+//! The axes of a camera are x to the right, y up and z forward. They are left-handed,
+//! like all frames of the original.
 
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
@@ -21,8 +21,8 @@ use crate::frames::{Place, turn};
 pub struct Heading {
     /// The angle from the z axis toward the negative x axis, in radians.
     pub azimuth: f64,
-    /// The angle above the plane of x and z, in radians. Beyond a right angle the camera is
-    /// upside down.
+    /// The angle above the plane of x and z, in radians. Beyond a right angle the
+    /// camera is upside down.
     pub elevation: f64,
 }
 
@@ -156,8 +156,8 @@ impl Tracker {
         }
     }
 
-    /// The same angles in another mode. Usually [`Self::set_mode`] is better, which keeps the
-    /// direction instead.
+    /// The same angles in another mode. Usually [`Self::set_mode`] is better, which
+    /// keeps the direction instead.
     pub fn tied(self, mode: TrackMode) -> Self {
         Self { mode, ..self }
     }
@@ -189,8 +189,8 @@ impl Tracker {
     }
 
     // ANCHOR: following
-    /// The view at this moment. `other` is the place of the second body for the modes that
-    /// need one. C++: `Camera::Update`.
+    /// The view at this moment. `other` is the place of the second body for the modes
+    /// that need one. C++: `Camera::Update`.
     pub fn follow(&mut self, target: &Target, other: Option<DVec3>) -> View {
         let to_other =
             other.and_then(|other| (other - target.position).try_normalize());
@@ -203,10 +203,11 @@ impl Tracker {
         if let Some(direction) = direction {
             self.direction = direction;
             let heading = Heading::toward(self.frame(target).inverse() * direction);
-            // When the axis of the target turns over the line of sight, the picture would jump
-            // from upright to upside down. The camera keeps the side that was up.
-            // DIVERGES: the original looks for a jump of the azimuth, which a turn of the
-            // target by a right angle between two frames makes, too.
+            // When the axis of the target turns over the line of sight, the picture
+            // would jump from upright to upside down. The camera keeps the side that
+            // was up.
+            // DIVERGES: the original looks for a jump of the azimuth, which a turn of
+            // the target by a right angle between two frames makes, too.
             let up = self.frame(target) * heading.rotation() * DVec3::Y;
             let turns_over = self.mode == TrackMode::AbsoluteDirection;
             self.heading = if turns_over && up.dot(self.up) < 0.0 {
@@ -229,9 +230,9 @@ impl Tracker {
 
 // ANCHOR: move
 impl Tracker {
-    /// Moves the camera around its target by two angles. Near the ground of a planet it goes
-    /// slower, so that the ground passes at the same pace. C++: `Camera::ShiftPhi`,
-    /// `Camera::AddPhi`.
+    /// Moves the camera around its target by two angles. Near the ground of a planet it
+    /// goes slower, so that the ground passes at the same pace. C++:
+    /// `Camera::ShiftPhi`, `Camera::AddPhi`.
     pub fn turn(&mut self, azimuth: f64, elevation: f64, target: &Target) {
         let height = (self.distance - 1.0) / self.distance;
         let pace = if target.ground { height.max(1e-6) } else { 1.0 };
@@ -241,8 +242,9 @@ impl Tracker {
         self.direction = self.frame(target) * self.heading.rotation() * DVec3::Z;
     }
 
-    /// Moves the camera away, or closer with a negative number. Again it goes slower near the
-    /// target, and it never goes inside. C++: `Camera::ShiftDist`, `Camera::ChangeDist`.
+    /// Moves the camera away, or closer with a negative number. Again it goes slower
+    /// near the target, and it never goes inside. C++: `Camera::ShiftDist`,
+    /// `Camera::ChangeDist`.
     pub fn retreat(&mut self, shift: f64, target: &Target) {
         let height = (self.distance - 1.0) / self.distance;
         let shift = shift * height.max(1e-4).max(1.0 / target.radius);
@@ -265,20 +267,21 @@ pub struct GroundObserver {
     pub latitude: f64,
     /// The height above the ground, in meters.
     pub altitude: f64,
-    /// The direction, counted from the east toward the north. Without one the camera looks at
-    /// its target.
+    /// The direction, counted from the east toward the north. Without one the camera
+    /// looks at its target.
     pub heading: Option<Heading>,
 }
 
 impl GroundObserver {
     // ANCHOR: standing
-    /// The view from a place on `planet` to the target. C++: `GroundObserver::GlobalPos`,
+    /// The view from a place on `planet` to the target. The ground there is `elevation`
+    /// meters above the mean radius. C++: `GroundObserver::GlobalPos`,
     /// `GroundObserver::SetDirection`.
-    pub fn view(&self, planet: &Target, target: DVec3) -> View {
+    pub fn view(&self, planet: &Target, elevation: f64, target: DVec3) -> View {
         let place = Place {
             longitude: self.longitude,
             latitude: self.latitude,
-            radius: planet.radius + self.altitude,
+            radius: planet.radius + elevation + self.altitude,
         };
         let horizon = place.horizon();
         let position = planet.position + planet.attitude * horizon.origin;
@@ -294,8 +297,8 @@ impl GroundObserver {
     }
     // ANCHOR_END: standing
 
-    /// Walks to the right, forward and up, in meters, as seen in `view`. The ground is never
-    /// closer than a meter. C++: `GroundObserver::MoveBy`.
+    /// Walks to the right, forward and up, in meters, as seen in `view`. The ground is
+    /// never closer than a meter. C++: `GroundObserver::MoveBy`.
     pub fn walk(
         &mut self,
         [right, forward, up]: [f64; 3],
@@ -310,7 +313,8 @@ impl GroundObserver {
         self.altitude = (self.altitude + up).max(1.0);
     }
 
-    /// Turns the head, unless the camera looks at its target. C++: `GroundObserver::TiltBy`.
+    /// Turns the head, unless the camera looks at its target. C++:
+    /// `GroundObserver::TiltBy`.
     pub fn tilt(&mut self, azimuth: f64, elevation: f64) {
         if let Some(heading) = &mut self.heading {
             heading.azimuth += azimuth;
@@ -329,7 +333,8 @@ pub struct Head {
 }
 
 impl Head {
-    /// How far a head can turn to the left and to the right, in radians. C++: `camdp_left`.
+    /// How far a head can turn to the left and to the right, in radians. C++:
+    /// `camdp_left`.
     const TURN: f64 = 0.8 * PI;
     /// How far it can look up and down.
     const NOD: f64 = 0.8 * FRAC_PI_2;
@@ -343,7 +348,8 @@ impl Head {
         };
     }
 
-    /// The view out of a ship, for a pilot whose eyes are at `seat` while they look ahead.
+    /// The view out of a ship, for a pilot whose eyes are at `seat` while they look
+    /// ahead.
     /// C++: `Camera::SetCockpitDir`.
     pub fn view(&self, ship: &Target, seat: DVec3) -> View {
         /// The eyes, as seen from the joint of the neck, in meters.
@@ -373,8 +379,8 @@ pub struct Stop {
 
 /// What the camera sees on the way from one body to another, after the part `time` of the
 /// journey, from 0 to 1.
-// DIVERGES: the original moves the camera in meters and turns it at once. Between ships that
-// looks the same. Between planets the camera would arrive within one frame.
+// DIVERGES: the original moves the camera in meters and turns it at once. Between ships
+// that looks the same. Between planets the camera would arrive within one frame.
 pub fn journey(from: &Stop, to: &Stop, time: f64) -> View {
     let time = time.clamp(0.0, 1.0);
     let smooth = time * time * (3.0 - 2.0 * time);
@@ -420,7 +426,8 @@ impl Aperture {
         self.0
     }
 
-    /// The next full step of ten degrees of the field of view. C++: `OAPI_LKEY_StepIncFOV`.
+    /// The next full step of ten degrees of the field of view. C++:
+    /// `OAPI_LKEY_StepIncFOV`.
     pub fn step(self, wider: bool) -> Self {
         let fives = self.0.to_degrees() / 5.0;
         let next = if wider {
@@ -431,8 +438,8 @@ impl Aperture {
         Self::new((next * 5.0).to_radians())
     }
 
-    /// How many pixels a small thing covers, whose size and distance are given, in a picture
-    /// with this height. C++: `Camera::Apprad`.
+    /// How many pixels a small thing covers, whose size and distance are given, in a
+    /// picture with this height. C++: `Camera::Apprad`.
     pub fn pixels(self, size: f64, distance: f64, height: f64) -> f64 {
         size / distance * height / (2.0 * self.0.tan())
     }
@@ -452,8 +459,8 @@ pub struct Viewfinder {
 }
 
 impl Viewfinder {
-    /// Where a point is in the picture, in pixels from the upper left corner, or `None` if it
-    /// is behind the camera. C++: `Camera::Direction2Viewport`.
+    /// Where a point is in the picture, in pixels from the upper left corner, or `None`
+    /// if it is behind the camera. C++: `Camera::Direction2Viewport`.
     pub fn point(&self, point: DVec3) -> Option<[f64; 2]> {
         self.direction(point - self.view.position)
     }
@@ -747,7 +754,7 @@ mod tests {
         };
         let up = |view: &View| (view.position - earth.position).normalize();
         let ship = earth.position + DVec3::new(-3e6, 7e6, 5e6);
-        let locked = observer.view(&earth, ship);
+        let locked = observer.view(&earth, 0.0, ship);
         let direction = seen(&locked, ship).normalize();
         assert_near(direction, [0.0, 0.0, 1.0], 1e-12);
         assert!((locked.attitude * DVec3::X).dot(up(&locked)).abs() < 1e-9);
@@ -758,7 +765,7 @@ mod tests {
                 heading,
                 ..observer
             }
-            .view(&earth, ship);
+            .view(&earth, 0.0, ship);
             earth.attitude.inverse() * view.attitude * DVec3::Z
         };
         let place = Place {
@@ -790,14 +797,14 @@ mod tests {
             heading: Some(Heading::default()),
         };
         // To the east, along the equator.
-        let view = observer.view(&earth, DVec3::ZERO);
+        let view = observer.view(&earth, 0.0, DVec3::ZERO);
         observer.walk([0.0, 1000.0, -5.0], &view, &earth);
         let walked = (observer.longitude - 0.3) * (RADIUS + 2.0);
         assert!((walked - 1000.0).abs() < 1e-3);
         assert!(observer.latitude.abs() < 1e-9);
         assert_eq!(observer.altitude, 1.0);
         // The north is to the left.
-        let view = observer.view(&earth, DVec3::ZERO);
+        let view = observer.view(&earth, 0.0, DVec3::ZERO);
         observer.walk([-1000.0, 0.0, 0.0], &view, &earth);
         assert!((observer.latitude * RADIUS - 1000.0).abs() < 1.0);
     }

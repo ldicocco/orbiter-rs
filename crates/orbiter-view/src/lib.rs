@@ -3,8 +3,12 @@
 //! New: the original leaves drawing to a graphics client for Direct3D 9. That client has
 //!   another license (LGPL), so nothing here is taken from it.
 
+pub mod air;
+pub mod bases;
 pub mod camera;
+pub mod clouds;
 pub mod displays;
+pub mod fire;
 pub mod frame;
 pub mod globes;
 pub mod hud;
@@ -14,6 +18,7 @@ pub mod lines;
 pub mod models;
 pub mod pad;
 pub mod stars;
+pub mod terrain;
 
 use bevy::prelude::*;
 use orbiter_core::glam::DVec3;
@@ -37,7 +42,17 @@ impl Plugin for ViewPlugin {
                 PostUpdate,
                 (Look, Place).chain().before(TransformSystems::Propagate),
             )
-            .add_plugins((globes::plugin, stars::plugin, lines::plugin, models::plugin))
+            .add_plugins((
+                air::plugin,
+                clouds::plugin,
+                globes::plugin,
+                terrain::plugin,
+                stars::plugin,
+                lines::plugin,
+                models::plugin,
+                bases::plugin,
+                fire::plugin,
+            ))
             .add_systems(PostUpdate, place_bodies.in_set(Place));
     }
 }

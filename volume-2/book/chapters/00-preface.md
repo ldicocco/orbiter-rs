@@ -41,6 +41,8 @@ numbers of the original's ships.
 
 At the end of the volume the simulator has reached milestone M3, the first flight. You can start it
 at any point of your reading and fly what the chapter is about. Most chapters come with a scenario.
+The pictures show the program of that milestone. Later volumes add air, ground and better light, so
+today's window looks richer.
 
 ## What is not here
 

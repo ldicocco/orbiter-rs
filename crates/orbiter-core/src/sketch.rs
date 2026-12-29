@@ -1,7 +1,8 @@
-//! A drawing that is a list of lines and words, for everything that a ship shows its pilot.
+//! A drawing that is a list of lines and words, for everything that a ship shows its
+//! pilot.
 //!
-//! New: the original draws with `oapi::Sketchpad`. Its functions go to the graphics client at
-//!   once, and nobody can ask afterwards what is in the picture.
+//! New: the original draws with `oapi::Sketchpad`. Its functions go to the graphics
+//!   client at once, and nobody can ask afterwards what is in the picture.
 
 use std::f64::consts::TAU;
 
@@ -37,7 +38,8 @@ pub enum Mark {
 pub struct Words {
     /// The words themselves, in one row.
     pub text: String,
-    /// The left end of the row, its middle or its right end, at half the height of a capital.
+    /// The left end of the row, its middle or its right end, at half the height of a
+    /// capital.
     pub at: DVec2,
     /// Which of the three.
     pub align: Align,
@@ -101,8 +103,8 @@ impl Sketch {
         }
     }
 
-    /// A line from point to point, cut into dashes. A dash and the gap after it have the same
-    /// length along the line.
+    /// A line from point to point, cut into dashes. A dash and the gap after it have
+    /// the same length along the line.
     pub fn dashed(&mut self, points: impl IntoIterator<Item = DVec2>, length: f64) {
         let mut points = points.into_iter();
         let Some(mut at) = points.next() else { return };
@@ -177,7 +179,8 @@ impl Sketch {
 
 // ANCHOR: strokes
 impl Sketch {
-    /// The whole drawing as lines. The words become lines, too, and of an area its outline.
+    /// The whole drawing as lines. The words become lines, too, and of an area its
+    /// outline.
     pub fn strokes(&self) -> impl Iterator<Item = (Ink, Vec<DVec2>)> {
         self.marks().flat_map(|(ink, mark)| {
             let strokes = match mark {
@@ -216,7 +219,8 @@ impl Words {
         /// The height of a capital on the grid of the letters.
         const HEIGHT: f64 = 6.0;
         let scale = self.size / HEIGHT;
-        // The point of the grid at half the height, a little to the right of the left end.
+        // The point of the grid at half the height, a little to the right of the left
+        // end.
         let origin = DVec2::new(self.left() + 0.7 * scale, self.at.y);
         let advance = DVec2::X * Self::ADVANCE * self.size;
         let places = (0..).map(move |place| origin + f64::from(place) * advance);
@@ -248,10 +252,10 @@ fn strokes_of(letter: char) -> &'static str {
     }
 }
 
-/// The strokes of all letters. Two digits are a point: so many units to the right, and so
-/// many up. A capital is four units wide, and it stands between the heights 2 and 8. Below
-/// it there is room for the foot of a `g`.
-const LETTERS: [(char, &str); 95] = [
+/// The strokes of all letters. Two digits are a point: so many units to the right, and
+/// so many up. A capital is four units wide, and it stands between the heights 2 and 8.
+/// Below it there is room for the foot of a `g`.
+const LETTERS: [(char, &str); 96] = [
     ('!', "2824 2322"),
     ('"', "1816 3836"),
     ('#', "1317 3337 0646 0444"),
@@ -349,6 +353,7 @@ const LETTERS: [(char, &str); 95] = [
     ('}', "18272635242312"),
     ('~', "04153445"),
     ('°', "1728372617"),
+    ('²', "1728371535"),
 ];
 // ANCHOR_END: letters
 
@@ -358,7 +363,7 @@ mod tests {
 
     #[test]
     fn every_letter_of_the_keyboard_can_be_drawn() {
-        for letter in ('!'..='~').chain(['°']) {
+        for letter in ('!'..='~').chain(['°', '²']) {
             assert_ne!(strokes_of(letter), "0208484202", "{letter}");
             for stroke in strokes_of(letter).split(' ') {
                 assert!(stroke.len() >= 4 && stroke.len() % 2 == 0, "{letter}");

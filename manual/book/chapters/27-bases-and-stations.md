@@ -1,10 +1,10 @@
 # Chapter 27 · Bases and Stations
 
 > [!NOTE]
-> **Status.** The stations work today, with their shapes, docking ports and transmitters. The bases
-> with their runways and radio beacons are planned for M4. Positions, frequencies and orbits on
-> these pages are read from the files of the original simulator; where those differ from the real
-> places, the files count here.
+> **Status.** The bases and the stations work today, with their buildings, runways and pads, their
+> docking ports and all their transmitters. The information window, the large map and the names on
+> the ground are planned for M5. Positions, frequencies and orbits on these pages are read from the
+> files of the original simulator; where those differ from the real places, the files count here.
 
 Where can you start, and where can you land? This chapter is the address book: all bases of the
 standard installation, their runways and frequencies, and the stations above them. Keep it next to
@@ -14,8 +14,8 @@ you when you plan a flight. How to tune a radio is in Chapter 20, how a landing 
 
 ![The bases of the Earth on a grid of longitude and latitude; the numbers are those of the table.](../images/ch27-world.svg)
 
-Most of these places are launch sites with one simple pad. Six have a runway. Longitudes to the
-east and latitudes to the north are positive, as in the scenario files.
+Most of these places are launch sites with one simple pad. Six have a runway. Longitudes to the east
+and latitudes to the north are positive, as in the scenario files.
 
 | No. | Base | Longitude | Latitude | What is there |
 |---:|---|---:|---:|---|
@@ -65,9 +65,9 @@ Edwards, Mojave, Palmdale, China Lake and Inyokern; number 4 stands for all of t
 
 ## Runways
 
-A runway is named after its compass direction, without the last digit: runway 33 leads toward
-330°, and the same concrete from the other end is runway 15. The ILS frequency belongs to one
-direction. Its beam reaches 30 kilometers.
+A runway is named after its compass direction, without the last digit: runway 33 leads toward 330°,
+and the same concrete from the other end is runway 15. The ILS frequency belongs to one direction.
+Its beam reaches 30 kilometers.
 
 | Base | Length | Directions | ILS |
 |---|---:|---|---|
@@ -89,10 +89,9 @@ Delta-glider needs less than three; Atlantis wants more than four.
 ![Cape Canaveral, true to scale: the two runways, the landing pads and the radio beacon.](../images/ch27-cape.svg)
 
 This is the home of most scenarios. In the north lies the long runway of the Space Shuttle (SLF),
-where the missions of this manual start and end. Seven kilometers south of the
-position of the base there are ten landing pads for vertical flight. The VOR beacon stands 17
-kilometers to the south, 11 to the east; at the end of an approach do not fly to it, but to the
-runway.
+where the missions of this manual start and end. Seven kilometers south of the position of the base
+there are ten landing pads for vertical flight. The VOR beacon stands 17 kilometers to the south, 11
+to the east; at the end of an approach do not fly to it, but to the runway.
 
 | Radio | Frequency | Range |
 |---|---|---|
@@ -101,11 +100,11 @@ runway.
 | ILS runway 31 and 13 | 132.60 MHz | 30 km |
 | Landing pads (VTOL) | 128.10, 128.20 and 132.05 to 132.75 MHz | the last kilometers |
 
-Besides the beacons of the bases, the original knows about 3,250 real VOR beacons on the whole Earth. The
-map (`Ctrl`+`M`) shows them, and any of them helps you to find your way.
+Besides the beacons of the bases, the original knows about 3,250 real VOR beacons on the whole
+Earth. The map (`Ctrl`+`M`) shows them, and any of them helps you to find your way.
 
-Habana, the neighbor in the south, has the beacon `UHA` on 116.10 MHz (400 km). The flight from the Cape to
-Habana covers 640 kilometers. It is a good first journey in the air.
+Habana, the neighbor in the south, has the beacon `UHA` on 116.10 MHz (400 km). The flight from the
+Cape to Habana covers 640 kilometers. It is a good first journey in the air.
 
 ## Brighton Beach on the Moon
 
@@ -123,15 +122,15 @@ pads stand in a circle, and you can ask each one on its own frequency:
 | 5 | northeast | 132.60 MHz |
 | 6 | southeast | 132.70 MHz |
 
-The beacon `LBB` on 116.30 MHz reaches 500 kilometers. Remember that the base lies about 2.5 kilometers
-*below* the Moon's mean radius. Chapter 24 tells how to land here.
+The beacon `LBB` on 116.30 MHz reaches 500 kilometers. Remember that the base lies about 2.5
+kilometers *below* the Moon's mean radius. Chapter 24 tells how to land here.
 
 ## Olympus on Mars
 
-The other base outside the Earth stands near the greatest volcano of the solar system: 135.4° west, 12.7°
-north. Its beacon `OSRB` transmits on 114.20 MHz, and its pads use 129.70, 132.20 and 132.10 MHz. Mars has
-thin air: wings carry little, and the hover engines must do the work. The scenario
-is `Shuttle-A/Olympus spaceport on Mars`.
+The other base outside the Earth stands near the greatest volcano of the solar system: 135.4° west,
+12.7° north. Its beacon `OSRB` transmits on 114.20 MHz, and its pads use 129.70, 132.20 and 132.10
+MHz. Mars has thin air: wings carry little, and the hover engines must do the work. The scenario is
+`Shuttle-A/Olympus spaceport on Mars`.
 
 ## The stations
 
@@ -151,17 +150,17 @@ since each one brings its own list of ships: in `Challenges/Challenge 2 - Lunar 
 flies only 127 kilometers high, and near the Moon's equator.
 
 **Getting there.** From Cape Canaveral, at 28.6° of latitude, you can launch directly into the plane
-of the ISS, twice a day (Chapter 21). For Mir it is not quite possible: its plane is inclined by 26.9°, a
-little less than the latitude of the Cape. Launch straight east at the right moment and turn the last two
-degrees in orbit. The real Mir flew at 51.6°; this one lies close to the plane of the planets, so that
-flights to Mars can begin there.
+of the ISS, twice a day (Chapter 21). For Mir it is not quite possible: its plane is inclined by
+26.9°, a little less than the latitude of the Cape. Launch straight east at the right moment and
+turn the last two degrees in orbit. The real Mir flew at 51.6°; this one lies close to the plane of
+the planets, so that flights to Mars can begin there.
 
 ![The orbit of Luna-OB1: it leads over the poles, and the Moon turns below it.](../images/ch27-lunar-orbit.svg)
 
 **Luna-OB1** flies over the poles of the Moon. Therefore it passes over every place of the ground,
 Brighton Beach included, and you can launch into its plane from there twice in each turn of the
-Moon, that is, about every two weeks. The Moon turns so slowly that a missed window hurts.
-A plane change of a few degrees is then the cheaper way.
+Moon, that is, about every two weeks. The Moon turns so slowly that a missed window hurts. A plane
+change of a few degrees is then the cheaper way.
 
 ## All frequencies on one page
 
@@ -180,10 +179,10 @@ A plane change of a few degrees is then the cheaper way.
 
 ## Finding a base in the simulator
 
-`Ctrl`+`I` opens the information window: choose a planet, then the base, and you see its position, its
-runways, its pads and its frequencies. `Ctrl`+`M` shows the map with all bases. For the ship, the Map MFD does
-the same: `Shift`+`T`, then the name (Chapter 16). In the planetarium (`F9`) the names stand directly on the
-planet.
+`Ctrl`+`I` opens the information window: choose a planet, then the base, and you see its position,
+its runways, its pads and its frequencies. `Ctrl`+`M` shows the map with all bases. For the ship,
+the Map MFD does the same: `Shift`+`T`, then the name (Chapter 16). In the planetarium (`F9`) the
+names stand directly on the planet.
 
-How a base becomes a place on a turning planet is told in Volume 3, Chapter 12, and how beacons and beams
-lead you to the runway in Chapter 13 there.
+How a base becomes a place on a turning planet is told in Volume 3, Chapter 12, and how beacons and
+beams lead you to the runway in Chapter 13 there.

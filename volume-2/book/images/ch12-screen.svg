@@ -28,6 +28,8 @@
 <text x="214.50" y="19.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">Earth</text>
 <text x="190.00" y="31.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#cbd5e1" xml:space="preserve">Tgt</text>
 <text x="214.50" y="31.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">ISS</text>
+<text x="95.50" y="31.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#cbd5e1" xml:space="preserve">Auto</text>
+<text x="130.50" y="31.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">Orbit</text>
 <text x="95.50" y="49.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">Current</text>
 <text x="179.50" y="49.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">Target</text>
 <text x="263.50" y="49.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">Relative</text>

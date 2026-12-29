@@ -1,8 +1,7 @@
 # Chapter 14 · Multifunction Displays
 
 > [!NOTE]
-> **Status.** Everything in this chapter works, with six modes: Orbit, Docking, Align Planes, Sync
-> Orbit, Transfer and COM/NAV. The four modes for flight near the ground follow with milestone M4.
+> **Status.** Everything in this chapter works, with all ten modes.
 > The pictures of the displays are drawn by the simulator's own code, only in other colors and
 > letters.
 
@@ -64,20 +63,20 @@ are the functions of the current mode: `Shift`+`T` in the Orbit MFD asks for a t
 
 If you do not want to change the mode, press `SEL` again.
 
-These are the modes. The last column says which of them work already:
+These are the modes:
 
-| Mode | Key | What it is for | Explained in | Works |
-|---|---|---|---|---|
-| Orbit | `O` | the shape, size and position of your orbit and of a target's | Chapter 15 | yes |
-| Surface | `S` | flight near the ground: attitude, speeds, altitude, air | Chapter 16 | with M4 |
-| Map | `M` | the ground track on a map of the planet | Chapter 16 | with M4 |
-| HSI | `H` | flying toward a beacon or down to a runway | Chapter 16 | with M4 |
-| VOR/VTOL | `L` | hovering down to a landing pad | Chapter 17 | with M4 |
-| Docking | `D` | the last kilometers to a docking port | Chapter 17 | yes |
-| Align Planes | `A` | turning your orbit into the plane of a target's | Chapter 18 | yes |
-| Sync Orbit | `Y` | arriving at a point at the same time as the target | Chapter 18 | yes |
-| Transfer | `X` | the way to a moon or to another planet | Chapter 19 | yes |
-| COM/NAV | `C` | tuning the radio receivers | Chapter 20 | yes |
+| Mode | Key | What it is for | Explained in |
+|---|---|---|---|
+| Orbit | `O` | the shape, size and position of your orbit and of a target's | Chapter 15 |
+| Surface | `S` | flight near the ground: attitude, speeds, altitude, air | Chapter 16 |
+| Map | `M` | the ground track on a map of the planet | Chapter 16 |
+| HSI | `H` | flying toward a beacon or down to a runway | Chapter 16 |
+| VOR/VTOL | `L` | hovering down to a landing pad | Chapter 17 |
+| Docking | `D` | the last kilometers to a docking port | Chapter 17 |
+| Align Planes | `A` | turning your orbit into the plane of a target's | Chapter 18 |
+| Sync Orbit | `Y` | arriving at a point at the same time as the target | Chapter 18 |
+| Transfer | `X` | the way to a moon or to another planet | Chapter 19 |
+| COM/NAV | `C` | tuning the radio receivers | Chapter 20 |
 
 ## The menu
 
@@ -160,8 +159,7 @@ made by its users. Orbiter-rs will have a way to add modes too, but not before m
 
 ## Using it: two displays for each phase
 
-You have two screens and ten modes. These pairs are a good beginning. The rows with Surface, Map,
-HSI and VOR/VTOL have to wait for milestone M4:
+You have two screens and ten modes. These pairs are a good beginning:
 
 | Phase | Left | Right |
 |---|---|---|
@@ -176,10 +174,9 @@ HSI and VOR/VTOL have to wait for milestone M4:
 
 Try it before you need it. Start the scenario `Delta-glider/DG Mk4 in orbit`, and press `Ctrl`+`P`
 for a pause. Hold the left Shift key and press `F1`, then `C`: the left display shows the radio
-receivers. Press `F1` and `O` with it, and you have the orbit back. The right display is dark,
-because the scenario asks there for the Surface MFD, which does not work yet. Hold the right Shift
-key and press `Esc` to switch it on, then `F1` and `A`: it shows the Align Planes MFD, which has
-no target yet. Press `T`, still with Shift, and choose one.
+receivers. Press `F1` and `O` with it, and you have the orbit back. The right display shows the
+Surface MFD. Hold the right Shift key and press `F1`, then `A`: it shows the Align Planes MFD, which
+has no target yet. Press `T`, still with Shift, and choose one.
 
 ## Common mistakes
 

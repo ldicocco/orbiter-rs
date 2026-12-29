@@ -1,0 +1,33 @@
+Base                  Body   Objects  Solid  Triangles  Pictures
+Baikonur              Earth       92      0       1136         6
+Cape Canaveral        Earth      178      0       2246        12
+Doberai               Earth       10      0        470         6
+Edwards               Earth       95      0       1214         4
+Habana                Earth       43      0        954        19
+Kourou                Earth       74      0        856         5
+Mojave Spaceport      Earth       51      0        814        11
+Palmdale AF Plant 42  Earth       41      0        648         8
+Salto di Quirra       Earth       15      0        160         3
+White Sands           Earth       23      0        338         6
+Woomera               Earth       37      0        640         7
+Brighton Beach        Moon        26     20        894         7
+Olympus               Mars        16      0        500         2
+and 26 bases with one object.
+
+Objects of each kind:
+  433  BLOCK
+  103  HANGAR2
+   52  LPAD2
+   35  HANGAR3
+   25  TANK
+   20  HANGAR
+   19  LPAD1
+   10  LPAD2A
+    9  RUNWAY
+    8  MESH
+    8  RUNWAYLIGHTS
+    4  TRAIN2
+    1  TRAIN1
+
+Lines that mean nothing:
+none

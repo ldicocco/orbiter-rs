@@ -380,17 +380,15 @@ mod tests {
 
     #[test]
     fn the_station_is_ahead_after_the_launch_of_chapter_21() {
-        let launch = windows(&STATION, RUNWAY, STATION.date)[0];
-        let flight = ascent(STATION.inclination(), 6.731e6);
-        let top = flight.event("insertion");
+        // 15:08 UT.
+        let launch = STATION.date.floor() + (15.0 + 8.0 / 60.0) / 24.0;
+        let flight = ascent(STATION.inclination());
+        let top = flight.event("in orbit");
         // The ship flies in the station's plane from the place of the launch.
-        let normal = STATION.normal();
-        let start = place(launch, RUNWAY);
-        let start = (start - normal * start.dot(normal)).normalize();
-        let flown = top.position.x.atan2(top.position.y).rem_euclid(TAU);
-        let ship = start * flown.cos() + normal.cross(start) * flown.sin();
+        let ship = in_plane(&STATION, RUNWAY, launch, top).position.normalize();
         let station = STATION.at(launch + top.time / DAY).position.normalize();
+        let normal = STATION.normal();
         let ahead = ship.cross(station).dot(normal).atan2(ship.dot(station));
-        quoted("degrees ahead", ahead.to_degrees(), 80.5, 1.0);
+        quoted("degrees ahead", ahead.to_degrees(), 58.2, 1.0);
     }
 }

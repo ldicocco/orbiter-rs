@@ -1,23 +1,22 @@
 # The Surface, HSI and Map MFDs
 
 > [!NOTE]
-> **Status.** Planned for milestone M4, together with air, ground and runways. Today none of it
-> works, and a display that a scenario sets to one of these modes stays dark. The screens are
-> drawings of the instruments as they will look.
+> **Status.** All three instruments work. The simulator's own code has drawn their screens in this
+> chapter, with other colors and numbered marks.
 
 Three displays belong to the world below you. The **Surface MFD** replaces the dials of an
 airplane: attitude, speed, altitude and air. The **HSI** leads you along a line to a beacon or
 down to a runway. The **Map** shows where on the planet you are, and where your orbit will
 take you.
 
-The drawings of the first two belong together. They show the same moment as the HUD of
+The screens of the first two belong together. They show the same moment as the HUD of
 Chapter 13: a Delta-glider 11.7 km before runway 33 of Cape Canaveral, 982 m above the ground.
 
 ## The Surface MFD
 
 Key on the mode page: `S`.
 
-![A drawing of the Surface MFD as it will look, not a screenshot: the artificial horizon in the middle, tapes for speed and altitude beside it, and the data of the air and the position below.](../images/ch16-surface.svg)
+![The Surface MFD: the artificial horizon in the middle, tapes for speed and altitude beside it, and the data of the air and the position below.](../images/ch16-surface.svg)
 
 **The artificial horizon** is the round window in the middle. Blue is sky, brown is ground.
 Imagine that you look out through it.
@@ -78,7 +77,7 @@ has a limit (Chapter 26). Above the air, the fields show N/A or dashes.
 Key on the mode page: `H`. The letters mean *horizontal situation indicator*. The instrument has
 one task: it shows a line on the ground, and on which side of it you are.
 
-![A drawing of the HSI as it will look, not a screenshot: the left dial listens to a radio beacon, the right one to the beams of a runway.](../images/ch16-hsi.svg)
+![The HSI: the left dial listens to a radio beacon, the right one to the beams of a runway.](../images/ch16-hsi.svg)
 
 There are two independent dials. Each of them listens to one of your radio receivers, which you
 tune in the COM/NAV MFD (Chapter 20).
@@ -114,39 +113,40 @@ tune in the COM/NAV MFD (Chapter 20).
 
 **The runway beams** (ILS) fix the course, so that `OB-` and `OB+` do nothing. In return you get
 the horizontal bar. It works like the needle: if the bar is above the middle, the glide
-slope is above you, and you are too low. The slope of the original is always 4.0°. The bar
-stops at 2° above and below it.
+slope is above you, and you are too low. The slope is always 4.0°, at every runway. A
+glider comes down much more steeply (Chapter 26), and then the bar stays at its lower end. The bar
+stops at 2° above and below the middle.
 
 ## The Map MFD
 
 Key on the mode page: `M`.
 
-![A drawing of the Map MFD as it will look, not a screenshot: the ground track of the ship in green, that of the space station in yellow, and the border between day and night.](../images/ch16-map.svg)
+![The Map MFD: the ground track of the ship in green, that of the space station in yellow, and the border between day and night.](../images/ch16-map.svg)
 
 | | On the map | Meaning |
 |---|---|---|
 | 1 | green cross | your position, or rather the point below you |
 | 2 | yellow cross | the target |
 | 3 | bright line | where your orbit will take you |
-| 4 | dim line | where you have been |
+| 4 | dim line | where you have been, as long as this display has been watching |
 | 5 | circle | your horizon: from inside it you are visible, and you can see everything in it |
 | 6 | grey line | the *terminator*, the border between day and night; the lighter side has day |
 | 7 | small square | a base |
 
-The lines at the bottom give your position, altitude and course (Crs), and the position and
-altitude of the target. If you choose a base as the target, you get its distance (Dst) and
+The lines at the bottom give your position, altitude and course (Crs), and those
+of the target. If you choose a base as the target, you get its distance (Dst) and
 direction (Brg) instead, and the HUD marks this base on its compass tape.
 
 | Button | Key | What it does |
 |---|---|---|
 | `REF` | `R` | choose the planet or moon |
-| `TGT` | `T` | choose a base or a ship as the target |
+| `TGT` | `T` | choose a base, a ship or a moon as the target. The list begins with the nearest. The same target chosen again is no target any more |
 | `ZM-`, `ZM+` | `X`, `Z` | make the map smaller or larger, up to 128 times |
 | `TRK` | `K` | track mode: the map stays centered on your ship |
 | `DSP` | `D` | opens the page with the display options |
 | `UP`, `DN`, `<`, `>` | `-`, `=`, `[`, `]` | move the map; not in track mode |
 
-![The page with the display options of the Map MFD as it will look, with the settings of the beginning.](../images/ch16-parameters.svg)
+![The page with the display options of the Map MFD, with the settings of the beginning.](../images/ch16-parameters.svg)
 
 On the page of options, `UP` (`-`) and `DN` (`=`) choose a line, `MOD` (`M`) changes it, and `OK`
 (`O`) returns to the map. Turn on *Navaid markers* to see radio beacons. The names of bases

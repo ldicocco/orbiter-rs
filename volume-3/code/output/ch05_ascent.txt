@@ -1,0 +1,77 @@
+a rocket with two stages
+  time   altitude      speed   above the horizon     mass
+   0 s     0.0 km      0 m/s               90.0°  300.0 t
+  60 s     8.5 km    340 m/s               68.7°  218.4 t
+ 120 s    40.5 km   1230 m/s               38.9°  136.8 t
+ 147 s    64.9 km   2002 m/s               31.3°   85.0 t
+ 180 s    96.7 km   2136 m/s               24.7°   78.2 t
+ 240 s   142.4 km   2527 m/s               14.6°   65.8 t
+ 300 s   173.5 km   3118 m/s                7.4°   53.4 t
+ 360 s   191.5 km   3948 m/s                3.0°   41.0 t
+ 420 s   199.1 km   5140 m/s                0.6°   28.5 t
+ 480 s   200.1 km   7062 m/s               -0.0°   16.1 t
+ 495 s   200.0 km   7779 m/s               -0.0°   13.0 t
+½ϱv² is largest after 67 s: 30.1 kPa at 11.0 km and Mach 1.38
+the bill, in m/s
+  speed       7779
+  gravity     1692
+  air           43
+  steering      57
+  sum         9571   engines 9574
+
+how far the rocket leans over after the start
+   push   at the staging   gravity   air   largest ½ϱv²   end
+   1.0°   79.9 km   57°     2050     36       27.9 kPa   empty, 537 m/s too slow
+   1.5°   73.1 km   43°     1856     39       28.8 kPa   empty, 175 m/s too slow
+   2.0°   64.9 km   31°     1692     43       30.1 kPa   empty, 4 m/s too slow
+   2.5°   56.2 km   22°     1555     50       31.9 kPa   empty, 29 m/s too slow
+   3.0°   47.5 km   14°     1409     65       34.1 kPa   empty, 319 m/s too slow
+   3.5°   38.9 km    7°     1232    128       37.0 kPa   empty, 951 m/s too slow
+   4.0°   30.7 km    2°     1036   4048      249.1 kPa   empty, 4984 m/s too slow
+   5.0°   16.0 km   -7°      572   2406      551.7 kPa   in the sea after 220 s
+the same with 2°, and less thrust while the air is hard
+  30 kPa   64.9 km   31°     1691     43       30.0 kPa   empty, 2 m/s too slow
+  27 kPa   62.3 km   28°     1670     43       27.0 kPa   empty, 5 m/s too slow
+  24 kPa   57.8 km   24°     1629     45       24.1 kPa   empty, 49 m/s too slow
+  21 kPa   49.2 km   16°     1527     51       21.1 kPa   empty, 314 m/s too slow
+
+a Delta-glider climbs to 200 km, 28.6° of inclination
+  time   altitude      speed    nose   angle of attack   ½ϱv²
+   0 s     0.1 km    150 m/s   11.0°              6.0°    13.6 kPa
+  60 s     8.6 km    298 m/s   37.8°              0.1°    21.6 kPa
+ 120 s    21.6 km    562 m/s   30.1°              1.7°    10.9 kPa
+ 180 s    38.9 km   1102 m/s   19.7°              5.3°     2.9 kPa
+ 240 s    60.8 km   1601 m/s   42.4°             26.1°     0.4 kPa
+ 300 s    88.8 km   2234 m/s   35.3°             23.0°     0.0 kPa
+ 360 s   116.7 km   2947 m/s   29.2°             20.3°     0.0 kPa
+ 420 s   142.7 km   3724 m/s   22.8°             16.5°     0.0 kPa
+ 480 s   165.3 km   4564 m/s   16.0°             11.7°     0.0 kPa
+ 540 s   183.4 km   5459 m/s    8.6°              5.9°     0.0 kPa
+ 600 s   195.5 km   6401 m/s    0.2°             -1.1°     0.0 kPa
+in orbit: 196 x 208 km
+its bill, in m/s over the ground
+  engines     9702
+  gravity    -1483
+  air         -528
+  nozzles     -130
+  steering    -346
+  left        7214
+  gained      7219
+the small thrusters used 6 m/s
+
+other paths of the glider
+  steepest     engines   gravity   air   nozzles   steering   fuel left
+       10°       10484      1016  1859       258        135     7246 kg
+       20°        9862      1178  1071       177        223     7541 kg
+       30°        9709      1331   727       145        291     7616 kg
+       40°        9702      1483   528       130        346     7621 kg
+       50°        9718      1631   410       123        341     7613 kg
+       60°        9773      1779   330       121        330     7587 kg
+
+where to go for an inclination, from 28.6° north
+  wanted   heading   engines   inclination of the orbit
+   28.6°     90.0°  9702 m/s         28.60°
+     40°     59.2°  9767 m/s         39.99°
+   51.6°     42.8°  9848 m/s         51.58°
+     70°     20.1° 10004 m/s         69.98°
+     90°     -3.0° 10192 m/s         89.98°

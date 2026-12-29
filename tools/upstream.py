@@ -3,6 +3,7 @@
 
     tools/upstream.py fetch      check out the pinned commit into upstream/ (sources and data)
     tools/upstream.py data       merge its data files into data/, laid out like an installation
+    tools/upstream.py tiles DIR  link the tiles of planets from an installation of Orbiter
     tools/upstream.py check      every Rust module names its origin; the files named exist
     tools/upstream.py table      rewrite the table of ported files in PORTING.md
     tools/upstream.py status     what changed upstream since the pin in files we ported
@@ -154,6 +155,25 @@ def cmd_data() -> int:
     return 0
 
 
+def cmd_tiles(installation: Path) -> int:
+    """The archives with the surfaces of planets are not in the original's repository, only in
+    its releases. They have gigabytes, so data/ gets links to them and no copies."""
+    archives = sorted(installation.expanduser().resolve().glob("Textures/*/Archive"))
+    if not archives:
+        raise SystemExit(f"no Textures/<Planet>/Archive in {installation}")
+    for archive in archives:
+        link = DATA / "Textures" / archive.parent.name / "Archive"
+        link.parent.mkdir(parents=True, exist_ok=True)
+        if link.is_symlink():
+            link.unlink()
+        if link.exists():
+            print(f"{link.relative_to(ROOT)} exists already")
+        else:
+            link.symlink_to(archive, target_is_directory=True)
+            print(f"{link.relative_to(ROOT)} -> {archive}")
+    return 0
+
+
 def cmd_check() -> int:
     problems = []
     found = modules()
@@ -218,8 +238,14 @@ def main() -> int:
     commands = {"fetch": cmd_fetch, "data": cmd_data, "check": cmd_check,
                 "table": cmd_table, "status": cmd_status}
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=commands)
-    return commands[parser.parse_args().command]()
+    parser.add_argument("command", choices=[*commands, "tiles"])
+    parser.add_argument("installation", nargs="?", type=Path, help="for tiles: the folder of an Orbiter")
+    args = parser.parse_args()
+    if args.command == "tiles":
+        if args.installation is None:
+            parser.error("tiles needs the folder of an installation")
+        return cmd_tiles(args.installation)
+    return commands[args.command]()
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ publish.workspace = true
 
 [dependencies]
 bevy = { workspace = true, features = ["3d", "ui", "png"] }
+half.workspace = true
 orbiter-core.workspace = true
 orbiter-sim.workspace = true
 

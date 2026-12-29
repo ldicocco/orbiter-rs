@@ -3,6 +3,9 @@
 use std::path::{Path, PathBuf};
 
 use orbiter_core::almanac::Almanac;
+use orbiter_core::archive::TileSource;
+use orbiter_core::base::{Base, bases};
+use orbiter_core::clouds::{CloudMap, Shading};
 use orbiter_core::config::Config;
 use orbiter_core::constants::{GRAVITATIONAL_CONSTANT, MJD_J2000};
 use orbiter_core::e15::E15;
@@ -17,6 +20,7 @@ use orbiter_core::scenario::{Relative, Scenario, Whereabouts};
 use orbiter_core::stars::Star;
 use orbiter_core::system::System;
 use orbiter_core::tass17::Tass17;
+use orbiter_core::tiles::Layer;
 use orbiter_core::vsop87::Vsop87;
 use orbiter_golden::{
     Value, assert_near, cases, gravity_file, horizons, number, numbers, section,
@@ -149,8 +153,8 @@ fn the_moon_is_where_the_original_has_it() {
     }
 }
 
-/// The golden cases of a theory for one moon: dates and states. The other cases of the oracle,
-/// with the mode `fast`, are about the original's way to connect samples.
+/// The golden cases of a theory for one moon: dates and states. The other cases of the
+/// oracle, with the mode `fast`, are about the original's way to connect samples.
 fn asked_by_date(theory: &str, moon: i32) -> Vec<(f64, Value)> {
     let cases_of_moon: Vec<_> = cases(&section("ephemeris", "cases"))
         .iter()
@@ -366,4 +370,63 @@ fn every_map_and_every_star_can_be_read() {
             .iter()
             .all(|star| (star.direction.length() - 1.0).abs() < 1e-12)
     );
+}
+
+#[test]
+#[ignore = "needs the original's files: tools/upstream.py fetch, then data"]
+fn clouds_have_maps() {
+    let orbiter = Installation::new(data());
+    let map = |name: &str| {
+        let map = CloudMap::read(&orbiter, name, 4096);
+        map.unwrap_or_else(|error| panic!("{error}"))
+    };
+    let widths = |map: &CloudMap| -> Vec<_> {
+        map.sizes.iter().map(|size| 4 * size.columns).collect()
+    };
+    let venus = map("Venus").expect("clouds");
+    assert_eq!(widths(&venus), [2048, 1024, 512, 256, 128, 64]);
+    assert_eq!(venus.opacity(DVec3::X), 1.0);
+    let colors = venus.colors.expect("yellow clouds");
+    assert!(colors.pixels.iter().all(|[red, _, blue, _]| red >= blue));
+    assert_eq!(map("Mars"), None);
+
+    // Those of the Earth are not part of the repository of the original.
+    if TileSource::open(&orbiter, "Earth", Layer::Cloud).is_empty() {
+        return;
+    }
+    let earth = map("Earth").expect("clouds");
+    assert_eq!(widths(&earth), [4096, 2048, 1024, 512, 256, 128, 64]);
+    assert_eq!(earth.colors, None);
+    // All sizes show the same.
+    let mean = |size: &Shading| {
+        let opacities = size.blocks.iter().flat_map(|block| block.unpack());
+        let sum: f64 = opacities.map(f64::from).sum();
+        sum / 255.0 / (16 * size.blocks.len()) as f64
+    };
+    let means: Vec<_> = earth.sizes.iter().map(mean).collect();
+    assert!(
+        means.iter().all(|mean| (mean - means[0]).abs() < 0.01),
+        "{means:?}"
+    );
+}
+
+#[test]
+#[ignore = "needs the original's files: tools/upstream.py fetch, then data"]
+fn every_base_can_be_read() {
+    let orbiter = Installation::new(data());
+    let system = System::read(&orbiter, "Sol").expect("a system");
+    let all = |body: &str| {
+        let bases = bases(&orbiter, body, 51_982.0);
+        let bases = bases.unwrap_or_else(|error| panic!("{error}"));
+        let base = |base: Result<Base, _>| base.unwrap_or_else(|e| panic!("{e}"));
+        bases.into_iter().map(base).collect::<Vec<_>>()
+    };
+    let bases: Vec<_> = system.bodies.iter().map(|body| all(&body.name)).collect();
+    for base in bases.iter().flatten() {
+        assert_eq!(base.strange, [], "{}", base.name);
+        assert!(!base.objects.is_empty(), "{}", base.name);
+    }
+    let moon = &bases[system.index("Moon").expect("a moon")];
+    let brighton = moon.iter().find(|base| base.name == "Brighton Beach");
+    assert_eq!(brighton.expect("a base").pads().count(), 6);
 }

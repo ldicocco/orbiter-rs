@@ -1,8 +1,8 @@
 //! Maps of planets: the picture formats of the original's textures.
 //!
 //! New: the original leaves this to Windows and to its graphics clients. The formats are
-//!   those of Microsoft; the order of the tiles was found by comparing them with each other
-//!   (Volume 1, Chapter 21).
+//!   those of Microsoft; the order of the tiles was found by comparing them with each
+//!   other (Volume 1, Chapter 21).
 
 use std::borrow::Cow;
 
@@ -40,8 +40,8 @@ fn run_lengths(mut packed: &[u8], row: usize, height: usize) -> Vec<u8> {
     while let [count, value, rest @ ..] = packed {
         packed = rest;
         match (*count, *value) {
-            // A number of 0 has a special meaning: the end of a row, the end of the picture,
-            // a jump, or bytes that are not packed.
+            // A number of 0 has a special meaning: the end of a row, the end of the
+            // picture, a jump, or bytes that are not packed.
             (0, 0) => [x, y] = [0, y + 1],
             (0, 1) => break,
             (0, 2) => {
@@ -115,18 +115,19 @@ impl Picture {
     // ANCHOR_END: bmp
 
     // ANCHOR: dds
-    /// Reads a compressed picture of the kinds DXT1 and DXT3 from the beginning of `bytes`,
-    /// and returns the rest.
+    /// Reads a compressed picture of the kinds DXT1, DXT3 and DXT5 from the beginning of
+    /// `bytes`, and returns the rest.
     pub fn dds(bytes: &[u8]) -> Option<(Self, &[u8])> {
         const HEADER: usize = 128;
         if !bytes.starts_with(b"DDS ") {
             return None;
         }
         let [height, width] = [number(bytes, 12, 4)?, number(bytes, 16, 4)?];
-        // DXT3 has eight more bytes in front of every block, with the opacity.
-        let opacity = match bytes.get(84..88)? {
+        // The others have eight more bytes in front of every block, with the opacity.
+        let kind = bytes.get(84..88)?;
+        let opacity = match kind {
             b"DXT1" => 0,
-            b"DXT3" => 8,
+            b"DXT3" | b"DXT5" => 8,
             _ => return None,
         };
         let too_large = width.max(height) > 1 << 14;
@@ -138,11 +139,18 @@ impl Picture {
         let mut pixels = vec![[0; 4]; width * height];
         for (index, block) in blocks.chunks_exact(8 + opacity).enumerate() {
             let (alpha, colors) = block.split_at(opacity);
+            let opacities = match alpha.first_chunk() {
+                Some(alpha) if kind == b"DXT5" => Some(Shades(*alpha).unpack()),
+                // Four bits per pixel: 0 to 15 become 0 to 255.
+                Some(alpha) => Some(std::array::from_fn(|inside| {
+                    ((alpha[inside / 2] >> (inside % 2 * 4)) & 15) * 17
+                })),
+                None => None,
+            };
             let [left, top] = [index % (width / 4) * 4, index / (width / 4) * 4];
             for (inside, mut color) in block_colors(colors, opacity == 0).enumerate() {
-                if let Some(two) = alpha.get(inside / 2) {
-                    // Four bits per pixel: 0 to 15 become 0 to 255.
-                    color[3] = ((two >> (inside % 2 * 4)) & 15) * 17;
+                if let Some(opacities) = opacities {
+                    color[3] = opacities[inside];
                 }
                 pixels[(top + inside / 4) * width + left + inside % 4] = color;
             }
@@ -158,8 +166,8 @@ impl Picture {
 }
 
 // ANCHOR: block
-/// The 16 colors of a block of 4 × 4 pixels. It has two colors in 16 bits each, and two bits
-/// per pixel that say where between the two its color lies.
+/// The 16 colors of a block of 4 × 4 pixels. It has two colors in 16 bits each, and two
+/// bits per pixel that say where between the two its color lies.
 fn block_colors(block: &[u8], may_be_clear: bool) -> impl Iterator<Item = [u8; 4]> {
     let word = |at: usize| u32::from(block[at]) | u32::from(block[at + 1]) << 8;
     let [first, second] = [word(0), word(2)];
@@ -184,6 +192,62 @@ fn block_colors(block: &[u8], may_be_clear: bool) -> impl Iterator<Item = [u8; 4
 }
 // ANCHOR_END: block
 
+// ANCHOR: shades
+/// The opacity of 4 × 4 pixels in a DXT5 picture: two values, and three bits per pixel
+/// that say where between the two it lies. Graphics cards know such blocks without
+/// colors, too, under the name BC4.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Shades(pub [u8; 8]);
+
+impl Shades {
+    /// The eight values that the pixels can have.
+    fn palette([first, second]: [u8; 2]) -> [u8; 8] {
+        let [a, b] = [first, second].map(u16::from);
+        let between = |step: usize, steps: u16| {
+            let step = step as u16 - 1;
+            ((a * (steps - step) + b * step) / steps) as u8
+        };
+        std::array::from_fn(|index| match index {
+            0 => first,
+            1 => second,
+            _ if first > second => between(index, 7),
+            6 => 0,
+            7 => 255,
+            _ => between(index, 5),
+        })
+    }
+
+    /// The values of the pixels, row by row.
+    pub fn unpack(self) -> [u8; 16] {
+        let [first, second, places @ ..] = self.0;
+        let palette = Self::palette([first, second]);
+        let places = places.iter().rev();
+        let places = places.fold(0_u64, |bits, byte| bits << 8 | u64::from(*byte));
+        std::array::from_fn(|pixel| palette[(places >> (3 * pixel) & 7) as usize])
+    }
+
+    /// The block that comes nearest to these values.
+    pub fn pack(pixels: [u8; 16]) -> Self {
+        let first = pixels.iter().copied().max().unwrap_or(0);
+        let second = pixels.iter().copied().min().unwrap_or(0);
+        let palette = Self::palette([first, second]);
+        let nearest = |pixel: u8| {
+            let entries = palette.iter().enumerate();
+            let entry = entries.min_by_key(|(_, entry)| entry.abs_diff(pixel));
+            entry.map_or(0, |(index, _)| index as u64)
+        };
+        let places = pixels.iter().rev();
+        let places = places.fold(0, |bits, pixel| bits << 3 | nearest(*pixel));
+        let places = places.to_le_bytes();
+        Self(std::array::from_fn(|byte| match byte {
+            0 => first,
+            1 => second,
+            _ => places[byte - 2],
+        }))
+    }
+}
+// ANCHOR_END: shades
+
 // ANCHOR: globe
 /// How many tiles go around the globe in each row from the pole to the equator, for the
 /// levels from the fifth on.
@@ -195,9 +259,9 @@ const ROWS: [&[usize]; 4] = [
 ];
 
 impl Picture {
-    /// Reads the map of a whole globe from a texture file of the original (`.tex`). Such a
-    /// file has the same map in several sizes, each cut into more tiles than the one before.
-    /// The result has the finest level that is not larger than `largest`.
+    /// Reads the map of a whole globe from a texture file of the original (`.tex`).
+    /// Such a file has the same map in several sizes, each cut into more tiles than the
+    /// one before. The result has the finest level that is not larger than `largest`.
     ///
     /// The left edge is at 180 degrees west, and the top at the north pole.
     pub fn globe(bytes: &[u8], largest: usize) -> Option<Self> {
@@ -205,8 +269,9 @@ impl Picture {
             std::iter::successors(Self::dds(bytes), |(_, rest)| Self::dds(rest))
                 .map(|(tile, _)| tile)
                 .collect();
-        // The first three levels have one picture each. The fourth one has two, for the west
-        // and the east, and all others have two halves, for the north and the south.
+        // The first three levels have one picture each. The fourth one has two, for the
+        // west and the east, and all others have two halves, for the north and the
+        // south.
         let mut begin = 5;
         let mut finest = None;
         for rows in ROWS.into_iter().take(largest.saturating_sub(4)) {
@@ -233,8 +298,8 @@ impl Picture {
         }
     }
 
-    /// Puts the tiles of a hemisphere together. Near the pole there are fewer of them, and
-    /// they are stretched.
+    /// Puts the tiles of a hemisphere together. Near the pole there are fewer of them,
+    /// and they are stretched.
     fn half(tiles: &[Self], rows: &[usize]) -> Self {
         let size = tiles[0].width;
         let width = size * rows.last().copied().unwrap_or(1);
@@ -370,6 +435,26 @@ mod tests {
         assert_eq!(colors[..4], [RED, RED, BLUE, BLUE]);
         let [near_red, near_blue] = [[170, 0, 85, 255], [85, 0, 170, 255]];
         assert_eq!(colors[4..8], [near_red, near_red, near_blue, near_blue]);
+    }
+
+    #[test]
+    fn shades_lie_between_two_values() {
+        // 0, 1, 2 to 7 are in the first eight pixels, and 0 in all others.
+        let places = 0o76_543_210_u64.to_le_bytes();
+        let block = |first, second| {
+            let mut block = [first, second, 0, 0, 0, 0, 0, 0];
+            block[2..].copy_from_slice(&places[..6]);
+            Shades(block).unpack()
+        };
+        assert_eq!(block(140, 0)[..8], [140, 0, 120, 100, 80, 60, 40, 20]);
+        assert_eq!(block(0, 100)[..8], [0, 100, 20, 40, 60, 80, 0, 255]);
+
+        let flat = [77; 16];
+        assert_eq!(Shades::pack(flat).unpack(), flat);
+        let slope: [u8; 16] = std::array::from_fn(|pixel| 10 * pixel as u8);
+        let packed = Shades::pack(slope).unpack();
+        // The steps are 150/7 apart.
+        assert!(slope.iter().zip(packed).all(|(a, b)| a.abs_diff(b) <= 11));
     }
 
     #[test]

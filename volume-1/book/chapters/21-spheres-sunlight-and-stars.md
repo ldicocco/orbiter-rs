@@ -70,31 +70,56 @@ A screen has 256 steps from black to white, and not a factor of nine thousand. O
 problem with the pupil and with nerves that get used to the dark, and a photographer with the
 shutter. In both cases the light is multiplied by a number, the **exposure**.
 
-A surface sends light back in all directions. If it is white like paper and gets the light $E$
-from the front, a camera sees it with the luminance $L = E/\pi$. The $\pi$ comes from the sum over
-all directions of a half sphere. Our rule is simple: this paper shall be just white in the picture.
+A surface sends light back in all directions. If it is white like paper and gets the light $E$ from
+the front, a camera sees it with the luminance $L = E/\pi$. The $\pi$ comes from the sum over all
+directions of a half sphere. Our rule is simple: this paper shall be just white in the picture.
 
 ```rust
-/// Opens or closes the camera until a white surface that faces the Sun here is just white in
-/// the picture.
+/// Opens or closes the camera until a white surface that faces the Sun here is just
+/// white in the picture.
+///
+/// In the evening the camera opens as our eyes do: by far not enough to make the night as
+/// bright as the day.
 fn expose(
     eye: Res<Eye>,
     stars: Query<&State, (With<Celestial>, Without<Orbits>)>,
+    daylights: Daylights,
+    shutter: Res<Shutter>,
     mut camera: Single<&mut Exposure, With<Camera3d>>,
 ) {
-    if let Some(sun) = stars.iter().next() {
-        camera.ev100 = exposure_value(illuminance(sun.position.distance(eye.0)));
-    }
+    /// By how many steps the camera opens when there is only half of the light.
+    const ADAPTION: f64 = 0.4;
+    /// By how many steps it opens because meadows are darker than paper.
+    const GREENER: f64 = 0.5;
+    /// The part of the sunlight below which it opens no further.
+    const DARKEST: f64 = 1e-4;
+    let Some(sun) = stars.iter().next() else {
+        return;
+    };
+    let away = sun.position - eye.0;
+    let to_sun = away.normalize_or(DVec3::X);
+    let light = daylights.at(eye.0, to_sun);
+    let up = light.up.dot(to_sun);
+    let here = brightness(light.sky + light.ray * up.max(0.0)).clamp(DARKEST, 1.0);
+    // High above the ground there is always some sunlit land or cloud in view. Deep in
+    // the air there is more gray and green to see than white.
+    let steps = (GREENER - ADAPTION * here.log2()) * light.depth;
+    let steps = steps + shutter.0;
+    camera.ev100 = exposure_value(illuminance(away.length())) - steps as f32;
 }
 
 /// The exposure value with which a white surface in this light, in lux, becomes white.
 fn exposure_value(illuminance: f64) -> f32 {
-    // White paper sends the light back in all directions, and to the camera one part in π.
+    // White paper sends the light back in all directions: one part in π to the camera.
     let luminance = illuminance / PI;
     // Bevy divides by 1.2 · 2^EV.
     (luminance / 1.2).log2() as f32
 }
 ```
+
+In space, `depth` is zero, and only the last line of `expose` counts. The lines before it are for
+the evening on a planet with air, where the light fades slowly and our eyes get used to it. They
+belong to Volume 3, Chapter 14.
 
 The logarithm is a tradition of photography. An **exposure value** that is larger by one means half
 as much light. The table above has the values in its last column. For a sunny day on the Earth we
@@ -132,8 +157,8 @@ the Earth, on the Moon    13.21
 
 This is forty times our moonlight, and you can see it with the naked eye when the Moon is a thin
 crescent: the dark part of it glows faintly. But compared with the Sun it is a ten thousandth, and
-after the exposure nothing remains. So we set the ambient light to zero, and the shadows are black,
-as in the photographs from Apollo.
+after the exposure nothing remains. So in space the ambient light is zero, and the shadows are
+black, as in the photographs from Apollo.
 
 ## The edge of a shadow
 
@@ -235,9 +260,11 @@ on a ball can be *calculated* in every pixel. So every body gets a material of o
 material knows where the Sun is, seen from this body:
 
 ```rust
-/// How many balls can cast a shadow on another one at the same time. Jupiter has four large
-/// moons.
+/// How many balls can cast a shadow on another one at the same time. Jupiter has four
+/// large moons.
 const SHADES: usize = 4;
+/// The number of colors between the middle and the edge of a shadow.
+const EMBERS: usize = 16;
 
 /// The surface of a globe or of rings.
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
@@ -247,26 +274,60 @@ pub struct GlobeMaterial {
     #[texture(1)]
     #[sampler(2)]
     map: Handle<Image>,
+    /// The rings around a planet, for their shadow on it.
+    #[texture(3)]
+    #[sampler(4)]
+    bands: Handle<Image>,
+    #[storage(100, read_only)]
+    airs: Handle<ShaderBuffer>,
+    #[texture(101, dimension = "2d_array")]
+    rays: Handle<Image>,
+    #[texture(102, dimension = "2d_array")]
+    #[sampler(103)]
+    glows: Handle<Image>,
     alpha_mode: AlphaMode,
 }
 
-/// Everything about the light on one body. Lengths are in its radii, seen from its center.
+/// Everything about the light on one body. Lengths are in its radii, seen from its
+/// center.
 #[derive(ShaderType, Clone, Copy, Debug, Default)]
-struct Light {
+pub(crate) struct Light {
     /// The place of the Sun, and its radius.
-    sun: Vec4,
+    pub(crate) sun: Vec4,
     /// The places and radii of the balls that cast a shadow. A radius of 0 is no ball.
-    shades: [Vec4; SHADES],
+    pub(crate) shades: [Vec4; SHADES],
     /// The color, which is multiplied with that of the map.
     color: Vec3,
     /// The light on a surface that faces the Sun, in lux.
-    illuminance: f32,
+    pub(crate) illuminance: f32,
     /// The axis of rings.
     axis: Vec3,
     /// The light that the body sends out itself, in candela per square meter.
     glow: f32,
     /// The outer and the inner edge of rings. For a globe both are 1.
     edges: Vec2,
+    /// The outer and the inner edge of the rings around a globe, or 0 if there are none.
+    rings: Vec2,
+    /// The light that the air of the first of the `shades` bends into its shadow, from
+    /// the middle of the shadow to its edge.
+    embers: [Vec4; EMBERS],
+    /// The number of the body in [`Skies`], or −1 if it has no air.
+    pub(crate) air: i32,
+}
+
+impl GlobeMaterial {
+    fn new(light: Light, map: Handle<Image>, airs: &Airs) -> Self {
+        let Airs { airs, rays, glows } = airs.clone();
+        Self {
+            light,
+            bands: map.clone(),
+            map,
+            airs,
+            rays,
+            glows,
+            alpha_mode: AlphaMode::Opaque,
+        }
+    }
 }
 
 impl Material for GlobeMaterial {
@@ -293,6 +354,12 @@ A `Material` is a small contract with Bevy. We write down the data and name the 
 brings the rest: the camera, the depth buffer, the order of drawing. `#[uniform(0)]` means that the
 graphics card gets these numbers under the number 0, and the shader expects them there.
 
+The fields with the numbers 100 to 103 and the number `air` are for planets with an atmosphere. They
+get their meaning in Volume 3, Chapter 14, and so do the function `seen` and the block with
+`light.air` in the shader below. `bands` and `embers` belong to the shadow of Saturn's rings and to
+the red light of an eclipse, which are both in Volume 3, Chapter 15. For the Moon on an ordinary
+day, all of them do nothing.
+
 Lengths are in radii of the body. This is not only elegant, it is the lesson of Chapter 20: seen
 from the center of a planet, everything that matters is between 1 and some millions, and an `f32`
 can do that.
@@ -308,29 +375,43 @@ borrow checker. The heart of ours is this:
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let texel = textureSample(map, map_sampler, in.uv);
     let color = light.color * texel.rgb;
+    let scene = in.world_position.xyz;
+    let point = in.position.xy;
     if light.glow > 0.0 {
-        return vec4(min(color * light.glow * view.exposure, vec3(BRIGHTEST)), 1.0);
+        let glowing = min(color * light.glow * view.exposure, vec3(BRIGHTEST));
+        return vec4(seen(glowing, scene, point), 1.0);
     }
 
     // The mesh has the direction from the center as its normal.
     let vertical = normalize(in.world_normal);
     let place = vertical * mix(light.edges.x, light.edges.y, in.uv.y);
     let to_sun = normalize(light.sun.xyz - place);
-    var lit = max(dot(vertical, to_sun), 0.0);
+    var lit = vec3(max(dot(vertical, to_sun), 0.0));
+    if light.air >= 0 {
+        // The Sun through the air, and the light of the sky.
+        let air = u32(light.air);
+        let sun_up = dot(vertical, to_sun);
+        lit = lit * sunlight(air, 0.0, sun_up) + glow(2 * air + 1, 0.0, 1.0, sun_up);
+    }
     if light.edges.x != light.edges.y {
-        // Rings are a cloud of ice. It is brighter on the side of the Sun, and some of the
-        // light comes through.
+        // Rings are a cloud of ice. It is brighter on the side of the Sun, and some of
+        // the light comes through.
         let to_camera = view.world_position - in.world_position.xyz;
         let same_side = dot(light.axis, to_sun) * dot(light.axis, to_camera) > 0.0;
-        lit = select(0.3, 1.0, same_side);
+        lit = vec3(select(0.3, 1.0, same_side));
     }
+    let unshaded = lit;
     for (var i = 0; i < 4; i++) {
         if light.shades[i].w > 0.0 {
-            lit *= left_by(light.shades[i], place);
+            lit *= left_by(light.shades[i], light.sun, place);
         }
     }
+    if light.shades[0].w > 0.0 {
+        lit += unshaded * bent_by(light.shades[0], light.sun, place, light.embers);
+    }
+    lit *= left_by_rings(place, to_sun);
     let luminance = color * light.illuminance * lit / PI;
-    return vec4(luminance * view.exposure, texel.a);
+    return vec4(seen(luminance * view.exposure, scene, point), texel.a);
 }
 ```
 
@@ -341,22 +422,24 @@ stand in the light takes its part away. At the end comes $E/\pi$ and the exposur
 The rings of Saturn take the same way with two changes. They have two sides, and `mix` finds the
 place between their outer and their inner edge.
 
-The part that a shadow takes is the function `covered` once more, now in the language of the shader:
+The part that a shadow takes is the function `covered` once more, now in the language of the shader.
+It has a file of its own, because a globe is not the only thing that can lie in a shadow:
 
 ```rust
-/// The angle from the center of a ball to its edge, as seen from a place at this distance.
+/// The angle from the center of a ball to its edge, as seen from a place at this
+/// distance.
 fn angular_radius(radius: f32, distance: f32) -> f32 {
     return asin(min(radius / distance, 1.0));
 }
 
-/// The area that a line cuts off from a disk. The line is `middle` away from its center, and
-/// `half_chord` is half of its length inside the disk.
+/// The area that a line cuts off from a disk. The line is `middle` away from its
+/// center, and `half_chord` is half of its length inside the disk.
 fn segment(radius: f32, middle: f32, half_chord: f32) -> f32 {
     return radius * radius * atan2(half_chord, middle) - middle * half_chord;
 }
 
-/// The part of the Sun that a ball in front of it covers: `covered` in sunlight.rs, in radii
-/// of the Sun's disk, and with an arc tangent, which keeps its digits in an f32.
+/// The part of the Sun that a ball in front of it covers: `covered` in sunlight.rs, in
+/// radii of the Sun's disk, and with an arc tangent, which keeps its digits in an f32.
 fn covered(apart: f32, front: f32) -> f32 {
     if apart >= 1.0 + front {
         return 0.0;
@@ -372,12 +455,12 @@ fn covered(apart: f32, front: f32) -> f32 {
 }
 
 /// The part of the sunlight that a ball leaves.
-fn left_by(ball: vec4<f32>, place: vec3<f32>) -> f32 {
+fn left_by(ball: vec4<f32>, sun: vec4<f32>, place: vec3<f32>) -> f32 {
     let to_ball = ball.xyz - place;
-    let to_sun = light.sun.xyz - place;
+    let to_sun = sun.xyz - place;
     let apart = atan2(length(cross(to_ball, to_sun)), dot(to_ball, to_sun));
     let front = angular_radius(ball.w, length(to_ball));
-    let behind = angular_radius(light.sun.w, length(to_sun));
+    let behind = angular_radius(sun.w, length(to_sun));
     return 1.0 - covered(apart / behind, front / behind);
 }
 ```
@@ -388,9 +471,9 @@ see rings of noise in the penumbra of a planet.
 
 ### Who stands in the light?
 
-There are 33 balls in our solar system. To ask all of them in every pixel would be a waste,
-since almost always the answer is "nobody". So the program finds the candidates once per frame, in
-`f64`, and passes at most four of them to the shader:
+There are 33 balls in our solar system. To ask all of them in every pixel would be a waste, since
+almost always the answer is "nobody". So the program finds the candidates once per frame, in `f64`,
+and passes at most four of them to the shader:
 
 ```rust
 impl Ball {
@@ -418,8 +501,9 @@ the list is empty and the shader has nothing to do.
 The mesh of a ball is a grid of longitudes and latitudes:
 
 ```rust
-/// A ball with the radius 1, in the frame of the scene. Its picture goes around it as on a
-/// globe, from 180 degrees west to 180 degrees east and from the north pole to the south.
+/// A ball with the radius 1, in the frame of the scene. Its picture goes around it as
+/// on a globe, from 180 degrees west to 180 degrees east and from the north pole to the
+/// south.
 fn ball(columns: u32, rows: u32) -> Mesh {
     let part = |index: u32, count: u32| f64::from(index) / f64::from(count);
     let corners =
@@ -468,8 +552,8 @@ cards like: blocks of 4 × 4 pixels, with two colors each and two bits per pixel
 between the two. Eight bytes instead of 64:
 
 ```rust
-/// The 16 colors of a block of 4 × 4 pixels. It has two colors in 16 bits each, and two bits
-/// per pixel that say where between the two its color lies.
+/// The 16 colors of a block of 4 × 4 pixels. It has two colors in 16 bits each, and two
+/// bits per pixel that say where between the two its color lies.
 fn block_colors(block: &[u8], may_be_clear: bool) -> impl Iterator<Item = [u8; 4]> {
     let word = |at: usize| u32::from(block[at]) | u32::from(block[at + 1]) << 8;
     let [first, second] = [word(0), word(2)];
@@ -499,11 +583,11 @@ For now we put the tiles of one size together to one picture. In Volume 3 every 
 of its own, and only those that you look at are loaded.
 
 > [!NOTE]
-> The repository of the original has beautiful maps of Jupiter, Saturn, Uranus, Neptune, Mercury, Venus
-> and many moons. For the Earth, our Moon and Mars it has only small drawings in two colors. The real
-> maps of these three are gigabytes that have to be downloaded separately. Until Volume 3 we paint the
-> Earth from the drawing of its coastlines, like a globe for children: blue water, and land with the
-> color that is common at its latitude.
+> The repository of the original has beautiful maps of Jupiter, Saturn, Uranus, Neptune, Mercury,
+> Venus and many moons. For the Earth, our Moon and Mars it has only small drawings in two colors.
+> The real maps of these three are gigabytes that have to be downloaded separately. Until Volume 3
+> we paint the Earth from the drawing of its coastlines, like a globe for children: blue water, and
+> land with the color that is common at its latitude.
 
 Reading and unpacking a map takes time, and there is one for almost every body. If the first frame
 waited for all of them, the window would stay black for a while. So every body gets a white ball at
@@ -520,18 +604,17 @@ fn dress(
     bodies: Query<(Entity, &Name), Added<Celestial>>,
     pictures: Option<Res<Pictures>>,
     shapes: Res<Shapes>,
+    airs: Res<Airs>,
     mut materials: ResMut<Assets<GlobeMaterial>>,
 ) {
     for (entity, name) in &bodies {
-        let material = materials.add(GlobeMaterial {
-            light: Light {
-                color: Vec3::ONE,
-                edges: Vec2::ONE,
-                ..default()
-            },
-            map: shapes.white.clone(),
-            alpha_mode: AlphaMode::Opaque,
-        });
+        let light = Light {
+            color: Vec3::ONE,
+            edges: Vec2::ONE,
+            ..default()
+        };
+        let material = GlobeMaterial::new(light, shapes.white.clone(), &airs);
+        let material = materials.add(material);
         commands
             .entity(entity)
             .insert((Mesh3d(shapes.ball.clone()), MeshMaterial3d(material)));
@@ -555,6 +638,7 @@ fn wear(
     mut materials: ResMut<Assets<GlobeMaterial>>,
     mut images: ResMut<Assets<Image>>,
     mut meshes: ResMut<Assets<Mesh>>,
+    airs: Res<Airs>,
 ) {
     for (entity, mut reading, material) in &mut bodies {
         let Some(looks) = block_on(poll_once(&mut reading.0)) else {
@@ -576,17 +660,25 @@ fn wear(
                 height: rings.bands.len(),
                 pixels: rings.bands.clone(),
             };
+            let edges = Vec2::new(rings.outer as f32, rings.inner as f32);
+            let bands = images.add(image(&bands));
+            if let Some(mut material) = materials.get_mut(material) {
+                material.light.rings = edges;
+                material.bands = bands.clone();
+            }
+            let light = Light {
+                color: Vec3::ONE,
+                edges,
+                ..default()
+            };
             let material = GlobeMaterial {
-                light: Light {
-                    color: Vec3::ONE,
-                    edges: Vec2::new(rings.outer as f32, rings.inner as f32),
-                    ..default()
-                },
-                map: images.add(image(&bands)),
                 alpha_mode: AlphaMode::Blend,
+                ..GlobeMaterial::new(light, bands, &airs)
             };
             commands.entity(entity).with_child((
                 RingsOf(entity),
+                // Even if tiles are drawn instead of the ball.
+                Visibility::Visible,
                 Mesh3d(meshes.add(disk(&rings, 512))),
                 MeshMaterial3d(materials.add(material)),
             ));
@@ -711,7 +803,8 @@ fn sky(stars: &[Star], brightness: &StarBrightness) -> Mesh {
     for star in &stars[..count] {
         let color = brightness.color(star).map(|part| part as f32);
         places.extend([frame::direction(star.direction); 4]);
-        // The brightest stars are a little larger, because no point can be brighter than white.
+        // The brightest stars are a little larger, because no point can be brighter
+        // than white.
         let size = 1.0 + 0.4 * (brightness.brightest - star.magnitude).max(0.0) as f32;
         colors.extend([Vec3::from(color).extend(size); 4]);
     }
@@ -744,7 +837,9 @@ fn vertex(star: Vertex) -> Spot {
     let height = view.viewport.w;
     let radius = max(SIZE * height / 1000.0, 1.5) * star.color.a;
     position += vec4(star.uv * 2.0 * radius / view.viewport.zw * position.w, 0.0, 0.0);
-    return Spot(position, star.uv, star.color.rgb);
+    // Near the horizon the air makes stars faint and red.
+    let color = star.color.rgb * visible * left_from(normalize(star.position));
+    return Spot(position, star.uv, color);
 }
 
 @fragment
@@ -753,6 +848,9 @@ fn fragment(spot: Spot) -> @location(0) vec4<f32> {
     return vec4(spot.color * light, 0.0);
 }
 ```
+
+`visible` and `left_from` dim the stars by day and near the horizon of a planet with air. In space
+both are 1.
 
 The most interesting character is the last zero of `vec4(star.position, 0.0)`. For a *place* the
 fourth coordinate is 1, and the matrix of the camera moves it. For a *direction* it is 0, and the
@@ -884,7 +982,8 @@ and the Sun.
   were inside the air. The Moon would turn red with every sunset. Volume 3, Chapter 14, takes care
   of it.
 - **The red Moon.** For the same reason, a Moon in the shadow of the Earth is black here. In reality
-  it gets a little red light from all the sunrises and sunsets around the Earth.
+  it gets a little red light from all the sunrises and sunsets around the Earth
+  (Volume 3, Chapter 15).
 - **The shadow of the rings on Saturn.** The planet takes light from the rings, but not the rings
   from the planet.
 - **Dust.** Our balls get darker toward their edge. The full Moon does not: it looks like a flat

@@ -11,7 +11,8 @@ use crate::encke::LongSteps;
 use crate::flight::{Field, Flight};
 use crate::frames::turn;
 use crate::gravity::StateVector;
-use crate::integrators::{Kicked, Motion, Plan, Rate};
+use crate::integrators::{Kicked, Method, Motion, Plan, Rate};
+use crate::system::Spin;
 
 // ANCHOR: turning
 /// How a ship points, and how it turns.
@@ -62,8 +63,9 @@ impl RigidBody {
     /// The torque per kilogram with which a planet turns the ship, and the loss of spin
     /// that goes with it. `planet` is the way to its center, along the ship's axes.
     /// C++: `RigidBody::GetTorque`.
-    // DIVERGES: the original limits the loss for the sake of its integrators, in two places
-    // and in two ways, one of which mixes up seconds and their inverse. No ship reaches it.
+    // DIVERGES: the original limits the loss for the sake of its integrators, in two
+    // places and in two ways, one of which mixes up seconds and their inverse. No ship
+    // reaches it.
     pub fn tide(&self, planet: DVec3, mu: f64, spin: DVec3) -> DVec3 {
         let down = planet.normalize();
         let strength = 3.0 * mu / planet.length().powi(3);
@@ -109,6 +111,16 @@ impl Motion for Turning {
 // ANCHOR_END: motion
 
 impl Turning {
+    /// How a ship turns that stands on a body and points to `standing` in the axes of the
+    /// body.
+    pub fn carried(standing: DQuat, spin: &Spin, date: f64) -> Self {
+        Self {
+            attitude: spin.attitude_at(date) * standing,
+            // The ground turns once a day, and the ship with it.
+            spin: standing.inverse() * DVec3::Y * spin.rate(),
+        }
+    }
+
     /// The same with an attitude of length one. Sums make it a little longer or shorter.
     fn normalized(self) -> Self {
         Self {
@@ -177,8 +189,8 @@ fn plan(step: f64, turn: f64) -> Option<Plan> {
 }
 
 impl RigidBody {
-    /// The turn of a ship that is left alone, after some time. If it turns more than fifty
-    /// times in between, it stays as it is.
+    /// The turn of a ship that is left alone, after some time. If it turns more than
+    /// fifty times in between, it stays as it is.
     pub fn spun(&self, turning: Turning, time: f64) -> Turning {
         let Some(Plan { method, substeps }) = plan(time, turning.spin.length() * time)
         else {
@@ -193,31 +205,70 @@ impl RigidBody {
 }
 // ANCHOR_END: spun
 
+// ANCHOR: load
+/// Forces that depend on where a ship is and on how it moves, such as those of the air.
+pub trait Load {
+    /// The force and the torque per kilogram along the ship's axes, `time` seconds
+    /// after the beginning of the step. The state is seen from the body around which
+    /// the ship flies.
+    fn at(&self, time: f64, course: StateVector, turning: Turning) -> [DVec3; 2];
+
+    /// The longest part of a step, in seconds, in which the integrators can follow these
+    /// forces at the moment.
+    fn longest_part(&self, time: f64, course: StateVector, turning: Turning) -> f64;
+
+    /// Where a ship that touches the ground is at another moment of the step, if it
+    /// stands still from now on. `None` if it does not touch the ground.
+    fn resting(
+        &self,
+        _now_and_then: [f64; 2],
+        _course: StateVector,
+        _turning: Turning,
+    ) -> Option<(StateVector, Turning)> {
+        None
+    }
+}
+// ANCHOR_END: load
+
 // ANCHOR: craft
 /// What decides how a ship moves during a step, besides the bodies around it.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Craft {
+#[derive(Clone, Copy)]
+pub struct Craft<'a> {
     /// The ship itself.
     pub body: RigidBody,
-    /// The push of its engines per kilogram, along its own axes, in N/kg. C++: `Flin_add`.
+    /// The push of its engines per kilogram, along its own axes, in N/kg. C++:
+    /// `Flin_add`.
     pub push: DVec3,
     /// The torque of its engines per kilogram, in N·m/kg. C++: `Amom_add`.
     pub torque: DVec3,
     /// Whether planets turn it. C++: `RigidBody::bDistmass`.
     pub tides: bool,
+    /// What the air and the ground do to it.
+    // DIVERGES: the original computes the force of the air once per step, at its
+    // beginning.
+    pub load: Option<&'a dyn Load>,
 }
 
-impl Craft {
+impl Craft<'_> {
     /// Whether nothing but gravity moves it, as if it were a point.
     fn is_adrift(&self) -> bool {
-        self.push == DVec3::ZERO && self.torque == DVec3::ZERO
+        self.push == DVec3::ZERO && self.torque == DVec3::ZERO && self.load.is_none()
+    }
+
+    /// Force and torque per kilogram of the engines and of everything outside.
+    fn pushed(&self, time: f64, course: StateVector, turning: Turning) -> [DVec3; 2] {
+        let [force, torque] = self
+            .load
+            .map_or([DVec3::ZERO; 2], |load| load.at(time, course, turning));
+        [self.push + force, self.torque + torque]
     }
 }
 // ANCHOR_END: craft
 
 impl Flight {
     // ANCHOR: craft_step
-    /// The flight and the turn of a ship at the end of the step. C++: `RigidBody::Update`.
+    /// The flight and the turn of a ship at the end of the step. C++:
+    /// `RigidBody::Update`.
     pub fn after_with(
         self,
         turning: Turning,
@@ -254,26 +305,110 @@ impl Flight {
             let begin = f64::from(number) * part;
             let rate = |time, (course, turning): (StateVector, Turning)| {
                 let attitude = turning.attitude.normalize();
-                let pull =
-                    field.acceleration(self.center, begin + time, course.position);
+                let time = begin + time;
+                let pull = field.acceleration(self.center, time, course.position);
                 let planet = attitude.inverse() * -course.position;
                 let tide = match tides {
                     true => craft.body.tide(planet, mu, turning.spin),
                     false => DVec3::ZERO,
                 };
+                let aligned = Turning {
+                    attitude,
+                    ..turning
+                };
+                let [push, torque] = craft.pushed(time, course, aligned);
                 let fall = Rate {
                     velocity: course.velocity,
-                    acceleration: pull + attitude * craft.push,
+                    acceleration: pull + attitude * push,
                 };
-                (fall, craft.body.rate(turning, craft.torque + tide))
+                (fall, craft.body.rate(turning, torque + tide))
             };
-            let (course, turning) = method.step(state, part, rate);
-            (course, turning.normalized())
+            match craft.load {
+                Some(load) => follow(load, state, [begin, part], method, rate),
+                None => step_of(method, state, part, rate),
+            }
         });
         (Self { state, ..self }, turning)
     }
     // ANCHOR_END: craft_step
 }
+
+/// A ship that moves and turns.
+type Moving = (StateVector, Turning);
+type MovingRate = (Rate, TurnRate);
+
+/// One step of a method, with an attitude of length one at the end.
+fn step_of(
+    method: Method,
+    state: Moving,
+    part: f64,
+    rate: impl Fn(f64, Moving) -> MovingRate,
+) -> Moving {
+    let (course, turning) = method.step(state, part, rate);
+    (course, turning.normalized())
+}
+
+// ANCHOR: follow
+/// The same step in as many pieces as a load needs. After each piece it is asked again,
+/// because a ship may fall into thick air, or touch the ground.
+fn follow(
+    load: &dyn Load,
+    start: Moving,
+    [begin, length]: [f64; 2],
+    method: Method,
+    rate: impl Fn(f64, Moving) -> MovingRate,
+) -> Moving {
+    /// The most pieces of a step. With a higher time warp, no method can follow a wing.
+    const MOST_PIECES: u32 = 4000;
+    // Fast oscillations grow in the method of second order.
+    let method = match method {
+        Method::Rk2 => Method::Rk4,
+        other => other,
+    };
+    let mut state = start;
+    let mut done = 0.0;
+    for _ in 0..MOST_PIECES {
+        let (course, turning) = state;
+        let rest = length - done;
+        let longest = load.longest_part(begin + done, course, turning);
+        // The last pieces are equal, so that none is too short.
+        let piece = rest / (rest / longest).ceil().max(1.0);
+        state = step_of(method, state, piece, |time, state| rate(done + time, state));
+        done += piece;
+        if done >= length * (1.0 - 1e-12) {
+            return state;
+        }
+    }
+    // On the ground it stops.
+    let (course, turning) = state;
+    let rest = [begin + done, begin + length];
+    if let Some(state) = load.resting(rest, course, turning) {
+        return state;
+    }
+    // In the air it flies on as an arrow would: it points where it pointed, and does not
+    // turn.
+    let still = |(course, turning): Moving| {
+        let spin = DVec3::ZERO;
+        (course, Turning { spin, ..turning })
+    };
+    let piece = ((length - done) / f64::from(MOST_PIECES)).max(0.0);
+    (0..MOST_PIECES).fold(still(state), |state, number| {
+        let time = done + f64::from(number) * piece;
+        step_of(method, state, piece, |after, state| {
+            let (fall, _) = rate(time + after, state);
+            let attitude = DQuat::from_xyzw(0.0, 0.0, 0.0, 0.0);
+            let acceleration = DVec3::ZERO;
+            (
+                fall,
+                TurnRate {
+                    attitude,
+                    acceleration,
+                },
+            )
+        })
+    })
+}
+// ANCHOR_END: follow
 
 #[cfg(test)]
 mod tests {
@@ -284,7 +419,6 @@ mod tests {
     use super::*;
     use crate::flight::Attractor;
     use crate::frames::attitude;
-    use crate::integrators::Method;
 
     /// A Delta-glider.
     const GLIDER: RigidBody = RigidBody {
@@ -535,6 +669,7 @@ mod tests {
         push: DVec3::ZERO,
         torque: DVec3::ZERO,
         tides: false,
+        load: None,
     };
 
     #[test]
@@ -584,7 +719,8 @@ mod tests {
             let speed = end.state.velocity.length();
             assert!(speed < 1e-4, "{step} s: {speed:e}");
             let away = end.state.position - away.state.position;
-            // The first half of the turn pushes it to the left, and the second only stops it.
+            // The first half of the turn pushes it to the left, and the second only
+            // stops it.
             let expected = -DVec3::X * 5.0 / spin.y * 10.0;
             assert!(away.distance(expected) < 1e-4, "{step} s: {away}");
         }

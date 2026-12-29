@@ -53,9 +53,9 @@ on a highway. The flight between them takes 46 minutes. Notice something strange
 forward twice, and in the end you are slower than before. The engine has paid for the height, and a
 bit of your speed has gone into it as well.
 
-For small changes there is a rule that fits into a pilot's head. In a low orbit around the Earth,
-*one meter per second moves the opposite side by 3.5 kilometers.* Exercise 2 shows where the number
-comes from.
+For small changes there is a rule that fits into a pilot's head. In a low orbit around the Earth, *one
+meter per second moves the opposite side by 3.5 kilometers.* Exercise 2 shows where the number comes
+from.
 
 ## Turning the plane
 
@@ -69,9 +69,9 @@ You can change the plane only at a node. The reason is simple. After a burn, you
 goes through the place where you were. If this place is not in the plane of the target, the new
 orbit cannot lie in this plane.
 
-At the node the velocity has to turn by the angle $i$ between the planes, and its length shall
-stay the same. The old velocity, the new one and the burn form a triangle with two equal sides. Half
-of it is a triangle with a right angle, and so
+At the node the velocity has to turn by the angle $i$ between the planes, and its length shall stay
+the same. The old velocity, the new one and the burn form a triangle with two equal sides. Half of
+it is a triangle with a right angle, and so
 
 $$
 \Delta v = 2 v \sin\frac{i}{2}.
@@ -135,11 +135,11 @@ For the plane there is an instrument, *Align Planes*, in `MfdAlign.cpp`:
 
 ![The Align Planes MFD, drawn by the functions of this chapter, some minutes before the ascending node.](../images/ch12-screen.svg)
 
-- `RInc` is the *relative inclination*, the angle between both planes. `R` below it says how fast
-  it changes. During a burn it must be negative.
-- The dial shows your orbit from above. `P` is the ship, and it flies against the hands of a
-  clock. The yellow line is where the planes meet, with the ascending node `AN` and the descending
-  node `DN`.
+- `RInc` is the *relative inclination*, the angle between both planes. `R` below it says how fast it
+  changes. During a burn it must be negative.
+- The dial shows your orbit from above. `P` is the ship, and it flies against the hands of a clock.
+  The yellow line is where the planes meet, with the ascending node `AN` and the descending node
+  `DN`.
 - `dA` is the angle from the ship to each node, and `TtN` the time to it.
 - The lower part is the plan: the direction, the price, the length of the burn `BT`, and the time
   until it begins, `TtB`.
@@ -155,7 +155,7 @@ is another node half a revolution later.
 
 The same instrument helps before a launch. For a ship on the ground, it counts down to the moment
 when the rotation of the planet carries the launch site through the plane of the target. This part
-comes with the ground in Volume 3.
+belongs to Volume 3, Chapter 13.
 
 ## In Rust
 
@@ -202,9 +202,10 @@ change the mode. The plan of the last time goes into the plan of this time:
 {{#include ../../../crates/orbiter-core/src/mfd/align.rs:plan}}
 ```
 
-The variable `near` is the node that is less than a quarter of a revolution away, ahead of the ship
-or behind it. Look at the last lines about `burning`: the burn begins when the way to this node is
-shorter than half the burn. It then goes on as long as the same node is near.
+`Phase::Ground` is the case of a ship that waits for its launch, and `closest` belongs to it. In an
+orbit, the variable `near` is the node that is less than a quarter of a revolution away, ahead of
+the ship or behind it. Look at the last lines about `burning`: the burn begins when the way to this
+node is shorter than half the burn. It then goes on as long as the same node is near.
 
 The mode itself is only glue. It keeps the plan between two pictures:
 
@@ -259,8 +260,8 @@ With a tenth of the thrust, nearly nothing is lost. With one percent, the burn t
 revolution, and nine percent of the fuel are for nothing.
 
 Try the first maneuver yourself. Start the scenario, speed up the time until `TtB` is below 100
-seconds, go back to normal time, press `'`, and wait for the yellow word. Then hold the main
-engine, and watch `RInc`.
+seconds, go back to normal time, press `'`, and wait for the yellow word. Then hold the main engine,
+and watch `RInc`.
 
 ## How we know
 
@@ -311,9 +312,9 @@ still be there.
 1. Satellites for television stand still over the equator, 35,793 kilometers high. What do the two
    burns from an orbit of 300 kilometers cost, and how long does the flight take? *Hint:
    `Hohmann::new`.*
-2. Show that a small push $\Delta v$ on a circle with radius $r$ and speed $v$ moves the
-   opposite side by about $4r\,\Delta v/v$. What is this for one meter per second, around the Earth
-   and around the Moon? *Hint: how does $a$ change when $v$ changes a little?*
+2. Show that a small push $\Delta v$ on a circle with radius $r$ and speed $v$ moves the opposite
+   side by about $4r\,\Delta v/v$. What is this for one meter per second, around the Earth and
+   around the Moon? *Hint: how does $a$ change when $v$ changes a little?*
 3. At what angle does turning the plane cost as much as leaving the Earth from the same orbit? By
    how much is the pilot's way, always at a right angle, more expensive than the sudden push, for 1,
    28 and 90 degrees?

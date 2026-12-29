@@ -121,8 +121,8 @@ direction, and hold `Num +` for 41 seconds. That makes 1000 meters per second.
 
 So the burn does not decide where you go. It decides *which orbit* you are on, and you always come
 back to the place of the burn. The way to change something here is to push over there, half an orbit
-away. This is why flying in space consists of short burns and long waits, and why `T` is one of
-the most important keys. A burn takes seconds, and the waiting takes an hour.
+away. This is why flying in space consists of short burns and long waits, and why `T` is one of the
+most important keys. A burn takes seconds, and the waiting takes an hour.
 
 ### Along and across
 
@@ -210,6 +210,7 @@ and writes a text:
 The closure `write` returns an `Option`, and each `?` in it is a question that may have no answer.
 Is there a ship with a pilot? Does it orbit something that has a mass? If one answer is no, there is
 nothing to write, and the box disappears. Without the closure there would be a nest of `if let`.
+(`Devices` writes about the wheels, the air brake and the trim, for the flights of Volume 3.)
 
 `Low` and `High` come from `Orbit::from_state` of Volume 1. The system computes the whole orbit from
 place and velocity in every frame, during a burn as well. That is a handful of formulas. So the
@@ -263,12 +264,12 @@ burning, during which the ship travels nearly 300 kilometers, and of the pull of
 not the Earth.
 
 The other two are 12 kilometers off at the top. Look at the column with the nose. The turn was a tap
-of 0.2 seconds and a wait of 9.15 seconds, and that makes 90.2 degrees and not 90. The nose looks
-*backward* by a fifth of a degree, so 3.5 of the 1000 m/s push against the direction of flight.
-Theory with 90.2 degrees gives 933.5 and 3408.0 kilometers, and the difference is down to one and a
-half kilometers. You have just seen what the rule is worth: a tiny part of the push, but along the
-path, does more than all the rest that is not ideal. This is why real missions measure their
-direction very carefully before a burn.
+of 0.2 seconds and a wait of 9.15 seconds, and that makes 90.2 degrees and not 90. The nose looks *backward*
+by a fifth of a degree, so 3.5 of the 1000 m/s push against the direction of flight. Theory with
+90.2 degrees gives 933.5 and 3408.0 kilometers, and the difference is down to one and a half
+kilometers. You have just seen what the rule is worth: a tiny part of the push, but along the path,
+does more than all the rest that is not ideal. This is why real missions measure their direction
+very carefully before a burn.
 
 You will not fly so exactly, and you do not have to. Do the four experiments with your own hands,
 write down `Low` and `High`, and compare them with the table.
@@ -277,8 +278,8 @@ write down `Low` and `High`, and compare them with the table.
 
 - The view from the seat, the horizon, and marks for the direction of flight (Chapter 9).
 - Autopilots, which turn and hold the ship for you (Chapter 8).
-- Landing. The Earth has no air in our simulator yet, and its surface only stops what falls on it
-  (Volume 3).
+- Landing. In this volume the Earth has no air, and its surface only stops what falls on it (Volume
+  3).
 - Docking. The port on the back is there, but nothing happens when two ports meet (Chapter 14).
 
 ## Summary

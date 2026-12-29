@@ -207,7 +207,7 @@ a point of it:
 ```
 
 The `4` is one line: from (3, 2) up to (3, 8), then down to (0, 4) at the left, and to (4, 4) at
-the right. The whole alphabet of 95 letters needs less than a hundred lines, and any width of the
+the right. The whole alphabet of 96 letters needs less than a hundred lines, and any width of the
 pen and any size will do.
 
 **Painting.** The program has one short function that puts a drawing over the scene. For every point

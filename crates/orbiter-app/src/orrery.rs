@@ -17,7 +17,7 @@ use orbiter_sim::loading::{LoadError, Loaded};
 use orbiter_sim::pilot::Focus;
 use orbiter_sim::ships::Ship;
 use orbiter_sim::{Clock, State};
-use orbiter_view::camera::{Observer, Tie};
+use orbiter_view::camera::{Observer, Shutter, Tie};
 use orbiter_view::lines::Shown;
 
 use crate::control::Paused;
@@ -82,12 +82,25 @@ pub(crate) fn open(world: &mut World, loaded: Loaded, options: &Options) {
     let setting = loaded.camera.clone();
     let display = loaded.display;
     let first_ship = loaded.scenario.ships.first().map(|ship| ship.name.clone());
+    for mistake in &loaded.mistakes {
+        warn!("{mistake}");
+    }
+    for (_, base) in &loaded.bases {
+        for (line, text) in &base.strange {
+            warn!("{}, line {line}: `{text}` means nothing", base.name);
+        }
+    }
     loaded.spawn(world, now());
     if let Some(warp) = options.warp {
         world.resource_mut::<Clock>().set_warp(warp, 0.0);
     }
     world.resource_mut::<Paused>().0 = options.paused;
-    world.resource_mut::<Shown>().sky = options.planetarium;
+    world.insert_resource(Shutter(options.exposure));
+    let mut shown = world.resource_mut::<Shown>();
+    shown.sky = options.planetarium;
+    if options.bare {
+        (shown.orbits, shown.names) = (false, false);
+    }
     if let Some(mode) = options.hud.or(display) {
         world.insert_resource(HeadUp::showing(mode));
     }
@@ -173,8 +186,8 @@ fn track(mode: TrackMode, other: Option<Entity>) -> Option<Tie> {
     other.map(|other| Tie::Track(Tracker::default().tied(mode), Some(other)))
 }
 
-/// A direction from which most of a body is in the sunlight: with the Sun behind the right
-/// shoulder, and a little above.
+/// A direction from which most of a body is in the sunlight: with the Sun behind the
+/// right shoulder, and a little above.
 fn daylight(world: &World, body: Entity) -> Heading {
     let from_sun = world.get::<State>(body).map(|state| state.position);
     let heading = from_sun.and_then(|from_sun| from_sun.try_normalize());

@@ -53,13 +53,17 @@ A screen has 256 steps from black to white, and not a factor of nine thousand. O
 problem with the pupil and with nerves that get used to the dark, and a photographer with the
 shutter. In both cases the light is multiplied by a number, the **exposure**.
 
-A surface sends light back in all directions. If it is white like paper and gets the light $E$
-from the front, a camera sees it with the luminance $L = E/\pi$. The $\pi$ comes from the sum over
-all directions of a half sphere. Our rule is simple: this paper shall be just white in the picture.
+A surface sends light back in all directions. If it is white like paper and gets the light $E$ from
+the front, a camera sees it with the luminance $L = E/\pi$. The $\pi$ comes from the sum over all
+directions of a half sphere. Our rule is simple: this paper shall be just white in the picture.
 
 ```rust
 {{#include ../../../crates/orbiter-view/src/camera.rs:expose}}
 ```
+
+In space, `depth` is zero, and only the last line of `expose` counts. The lines before it are for
+the evening on a planet with air, where the light fades slowly and our eyes get used to it. They
+belong to Volume 3, Chapter 14.
 
 The logarithm is a tradition of photography. An **exposure value** that is larger by one means half
 as much light. The table above has the values in its last column. For a sunny day on the Earth we
@@ -95,8 +99,8 @@ is the ground of a planet nearby. The full Earth gives the Moon 13 lux:
 
 This is forty times our moonlight, and you can see it with the naked eye when the Moon is a thin
 crescent: the dark part of it glows faintly. But compared with the Sun it is a ten thousandth, and
-after the exposure nothing remains. So we set the ambient light to zero, and the shadows are black,
-as in the photographs from Apollo.
+after the exposure nothing remains. So in space the ambient light is zero, and the shadows are
+black, as in the photographs from Apollo.
 
 ## The edge of a shadow
 
@@ -152,6 +156,12 @@ A `Material` is a small contract with Bevy. We write down the data and name the 
 brings the rest: the camera, the depth buffer, the order of drawing. `#[uniform(0)]` means that the
 graphics card gets these numbers under the number 0, and the shader expects them there.
 
+The fields with the numbers 100 to 103 and the number `air` are for planets with an atmosphere. They
+get their meaning in Volume 3, Chapter 14, and so do the function `seen` and the block with
+`light.air` in the shader below. `bands` and `embers` belong to the shadow of Saturn's rings and to
+the red light of an eclipse, which are both in Volume 3, Chapter 15. For the Moon on an ordinary
+day, all of them do nothing.
+
 Lengths are in radii of the body. This is not only elegant, it is the lesson of Chapter 20: seen
 from the center of a planet, everything that matters is between 1 and some millions, and an `f32`
 can do that.
@@ -173,10 +183,11 @@ stand in the light takes its part away. At the end comes $E/\pi$ and the exposur
 The rings of Saturn take the same way with two changes. They have two sides, and `mix` finds the
 place between their outer and their inner edge.
 
-The part that a shadow takes is the function `covered` once more, now in the language of the shader:
+The part that a shadow takes is the function `covered` once more, now in the language of the shader.
+It has a file of its own, because a globe is not the only thing that can lie in a shadow:
 
 ```rust
-{{#include ../../../crates/orbiter-view/src/globe.wesl:left}}
+{{#include ../../../crates/orbiter-view/src/eclipse.wesl:left}}
 ```
 
 In Rust we had an arc cosine. Here it is an arc tangent, for the reason that you know from Chapter
@@ -185,9 +196,9 @@ see rings of noise in the penumbra of a planet.
 
 ### Who stands in the light?
 
-There are 33 balls in our solar system. To ask all of them in every pixel would be a waste,
-since almost always the answer is "nobody". So the program finds the candidates once per frame, in
-`f64`, and passes at most four of them to the shader:
+There are 33 balls in our solar system. To ask all of them in every pixel would be a waste, since
+almost always the answer is "nobody". So the program finds the candidates once per frame, in `f64`,
+and passes at most four of them to the shader:
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/sunlight.rs:shades}}
@@ -223,11 +234,11 @@ For now we put the tiles of one size together to one picture. In Volume 3 every 
 of its own, and only those that you look at are loaded.
 
 > [!NOTE]
-> The repository of the original has beautiful maps of Jupiter, Saturn, Uranus, Neptune, Mercury, Venus
-> and many moons. For the Earth, our Moon and Mars it has only small drawings in two colors. The real
-> maps of these three are gigabytes that have to be downloaded separately. Until Volume 3 we paint the
-> Earth from the drawing of its coastlines, like a globe for children: blue water, and land with the
-> color that is common at its latitude.
+> The repository of the original has beautiful maps of Jupiter, Saturn, Uranus, Neptune, Mercury,
+> Venus and many moons. For the Earth, our Moon and Mars it has only small drawings in two colors.
+> The real maps of these three are gigabytes that have to be downloaded separately. Until Volume 3
+> we paint the Earth from the drawing of its coastlines, like a globe for children: blue water, and
+> land with the color that is common at its latitude.
 
 Reading and unpacking a map takes time, and there is one for almost every body. If the first frame
 waited for all of them, the window would stay black for a while. So every body gets a white ball at
@@ -291,6 +302,9 @@ the same size on the screen, whatever the field of view:
 ```rust
 {{#include ../../../crates/orbiter-view/src/stars.wesl:vertex}}
 ```
+
+`visible` and `left_from` dim the stars by day and near the horizon of a planet with air. In space
+both are 1.
 
 The most interesting character is the last zero of `vec4(star.position, 0.0)`. For a *place* the
 fourth coordinate is 1, and the matrix of the camera moves it. For a *direction* it is 0, and the
@@ -366,7 +380,8 @@ and the Sun.
   were inside the air. The Moon would turn red with every sunset. Volume 3, Chapter 14, takes care
   of it.
 - **The red Moon.** For the same reason, a Moon in the shadow of the Earth is black here. In reality
-  it gets a little red light from all the sunrises and sunsets around the Earth.
+  it gets a little red light from all the sunrises and sunsets around the Earth
+  (Volume 3, Chapter 15).
 - **The shadow of the rings on Saturn.** The planet takes light from the rings, but not the rings
   from the planet.
 - **Dust.** Our balls get darker toward their edge. The full Moon does not: it looks like a flat

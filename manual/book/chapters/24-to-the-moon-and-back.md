@@ -1,10 +1,11 @@
 # Chapter 24 · To the Moon and Back
 
 > [!NOTE]
-> **Status.** The flight to the Moon, the orbit around it, and the flight back work today. The
-> launch, the Map MFD, the beacons of the bases and the landing come with M4. The trajectories in
-> this chapter are computed with the gravity of the Earth and the Moon, on a round lunar orbit;
-> every start day will give you slightly different numbers.
+> **Status.** This mission works today. The way out is computed with the gravity of the Earth and
+> the Moon, on a round lunar orbit. The landing, the start and the way home come from a flight in
+> the simulator: a small program was the pilot and followed the steps that you read here
+> (`volume-3/code/examples/manual_ch24.rs`). Every start day will give you slightly different
+> numbers. The airlocks and the radiators do not move yet.
 
 Three days there, three days back, and one landing on hover engines in the light of the Earth. The
 Delta-glider can do it with one tank, and you need not be a better pilot than in the last two
@@ -25,8 +26,8 @@ the list is the most important:
 - `Ecc` below 0.005.
 - Gear up, nose cone closed, radiators open (`D`).
 
-As long as you cannot launch, begin with the following scenario. The ship is in the right plane, and
-the burn is due a quarter of an hour after the start. Copy the text into a file with the name
+If you would like to begin in orbit, take the following scenario. The ship is in the right plane,
+and the burn is due a quarter of an hour after the start. Copy the text into a file with the name
 `To the Moon.scn` in the folder `Scenarios` (Appendix B explains this format):
 
 ```text
@@ -91,21 +92,21 @@ takes a bit over three. We choose **3,130 m/s**.
 
 1. Open the Transfer MFD on the left (left `Shift`+`F1`, then left `Shift`+`X`). The reference is
    `Earth`; select the target `Moon` with left `Shift`+`T`.
-2. Switch on the hypothetical orbit (HTO) with left `Shift`+`X`. A dashed ellipse appears. It is
-   the orbit you *would* get.
+2. Switch on the hypothetical orbit (HTO) with left `Shift`+`X`. A dashed ellipse appears. It is the
+   orbit you *would* get.
 3. Raise `Dv` with left `Shift`+`=` to 3.130k. Hold the keys, and the numbers run faster.
-4. Now turn the ellipse with left `Shift`+`,` and `Shift`+`.` until the two values `TLi` are
-   equal: the one of your orbit on the left, and the one of the Moon on the right. Then you and the
-   Moon will be at the crossing at the same time.
+4. Now turn the ellipse with left `Shift`+`,` and `Shift`+`.` until the two values `TLi` are equal:
+   the one of your orbit on the left, and the one of the Moon on the right. Then you and the Moon
+   will be at the crossing at the same time.
 
 ![The Transfer MFD ten minutes before the burn: both values TLi say 276.97 degrees, so ship and Moon reach the crossing together.](../images/ch24-transfer-mfd.svg)
 
 This drawing ignores the Moon's gravity, and so it is only the first aim. For the second one, switch
 to the numerical trajectory with left `Shift`+`M`. It shows how the path is really bent near the
 Moon, and it is computed again after every change. If it ends before the Moon, make its steps longer
-with `Shift`+`Z`. Then change `Dv` and `TLe` by single steps until the path passes just in front
-of the Moon, and the line `Min` says about **1.86M**: that is 120 kilometers above the ground,
-because the Moon has a radius of 1,738 kilometers.
+with `Shift`+`Z`. Then change `Dv` and `TLe` by single steps until the path passes just in front of
+the Moon, and the line `Min` says about **1.86M**: that is 120 kilometers above the ground, because
+the Moon has a radius of 1,738 kilometers.
 
 > [!TIP]
 > In the scenario above, `TLe` 220° and `Dv` 3.150k do this. You arrive after 2.7 days, a little
@@ -137,16 +138,16 @@ How exact was the burn? **One meter per second** more or less moves the point wh
 Moon by about 1,000 kilometers. That sounds worse than it is, because the same push also corrects
 it, and early pushes are cheap.
 
-- **After two hours** refresh the numerical path with `Shift`+`U`, look at `Min`, and bring it
-  back to 1.86M with a few meters per second. A test flight in the simulator needed 7 m/s.
+- **After two hours** refresh the numerical path with `Shift`+`U`, look at `Min`, and bring it back
+  to 1.86M with a few meters per second. A test flight in the simulator needed 7 m/s.
 - **After 66 hours** the Moon's pull is the stronger one. Change the reference of the Orbit MFD to
-  `Moon` (`Shift`+`R`). It shows an open curve, and `PeA` is the height at which you will pass.
-  Turn the ship at a right angle to the flight, to the left or right, and push until `PeA` is **120
+  `Moon` (`Shift`+`R`). It shows an open curve, and `PeA` is the height at which you will pass. Turn
+  the ship at a right angle to the flight, to the left or right, and push until `PeA` is **120
   kilometers**.
-- **Now the base** (from M4 on). Open the Map MFD with the reference `Moon` and look at your track.
-  It must pass over Brighton Beach, at 41° north and 33° west. Push along `;` (normal) or `'`
-  (antinormal) until it does. So far out this costs roughly 70 m/s, 30 kilograms of fuel (to be
-  confirmed in flight). The same turn in the low orbit would cost over 1,100.
+- **Now the base.** Open the Map MFD with the reference `Moon` and look at your track. It must pass
+  over Brighton Beach, at 41° north and 33° west. Push along `;` (normal) or `'` (antinormal) until
+  it does. So far out this costs roughly 70 m/s, 30 kilograms of fuel. The same turn in the low
+  orbit would cost over 1,100.
 
 > [!TIP]
 > Do this in turns: plane first, then `PeA`, then the plane again. Each push changes the other value
@@ -191,8 +192,6 @@ The Moon turns under your orbit, but only by about one degree per loop. One loop
 
 ## The landing
 
-This section waits for M4: today the ground is only a picture, and there is no base on it.
-
 There is no air, so nothing brakes you, nothing carries you, and nothing stops you from flying very
 low and very fast. First tune the radios in the COM/NAV MFD: **116.30 MHz** for the VOR beacon of
 Brighton Beach (`LBB`, 500 km) and **132.20 MHz** for pad 1. Pads 2 to 6 follow in steps of 0.10
@@ -207,14 +206,15 @@ MHz.
    later the Moon has turned the base closer to it.
 2. **57 minutes before the base**, half an orbit away, burn 24 m/s retrograde. Your lowest point is
    now 15 kilometers high and lies over the base. Warp.
-3. At 15 kilometers you make 1,697 m/s. Turn to retrograde with `]`, and look at `DST` of the VOR.
-   Give full thrust at **79 kilometers**.
+3. At 15 kilometers you make 1,700 m/s. Turn to retrograde with `]`, and look at `DST` of the VOR.
+   Give full thrust at **84 kilometers**.
 4. Keep the nose exactly on the horizon, by hand as soon as you begin to sink. The main engines
    brake, and the hover engines carry you (`Numpad 0`). You need little at first, because at this
    speed the ship nearly flies around the Moon, and 26 kN at the end.
-5. After **85 seconds** you have 100 m/s left and are 12.4 kilometers high. Engines off. Turn the
-   nose forward, level the ship with `L`, and take away the rest of the speed with the retro
-   engines.
+5. After **85 seconds** you have 100 m/s left, are 13.7 kilometers above the base, and have 6
+   kilometers to go. Engines off. Turn the nose forward and level the ship with `L`. From 3
+   kilometers on take away the rest of the speed with the retro engines, so that you stand above the
+   pad.
 6. Go down with 85 m/s, straight. Below 1.3 kilometers above the pad slow down: a good rule is *one
    fifteenth of the altitude*, 40 m/s at 600 meters, 10 at 150, 1 at 15.
 7. Gear down with `G` at 2 kilometers. In the VTOL display center the cross with the thrusters in
@@ -222,36 +222,47 @@ MHz.
 
 ![The landing: the solid line is the height, the dashed line the speed over the ground.](../images/ch24-touchdown.svg)
 
-The landing costs 895 kilograms of fuel, most of it for braking. Hovering is the expensive part:
-each minute costs 40 kilograms.
+From the full thrust to the ground it takes five minutes. Our flight touched down ten centimeters
+from the middle of the pad; a program has steady hands. The landing costs 927 kilograms of fuel,
+most of it for braking. Hovering is the part that you can waste: each minute costs 40 kilograms.
+
+![A screenshot of the program: a Delta-glider on a pad of Brighton Beach. Behind it stands a hangar.](../images/screens/ch24-pad.png)
 
 ## Is there enough fuel?
 
-![The fuel of the whole round trip: the climb from the Earth needs more than everything else together, and 2.3 tons are left at the end.](../images/ch24-fuel.svg)
+![The fuel of the whole round trip: the climb from the Earth needs more than everything else together, and 2.2 tons are left at the end.](../images/ch24-fuel.svg)
 
 More than half of the round trip's fuel is gone before you are in your first orbit. The reserve of
-2.3 tons is worth nearly 7 km/s, because the ship is light by then. So use it: hover longer, fly to
+2.2 tons is worth nearly 7 km/s, because the ship is light by then. So use it: hover longer, fly to
 another pad, take the faster way home.
 
 ## Back to the Earth
 
-1. **Start.** Nose cone and airlocks closed. Hover engines up to 50 meters, turn to a heading of
-   **67°**, gear up, then full main thrust with the nose 20° above the horizon, later lower. Without
-   air you do not need to climb first: only over the mountains. When `ApA` says 120 kilometers,
-   engines off; circle there. This needs about 1,850 m/s (to be confirmed in flight).
-2. **Why 67°?** The Moon runs around the Earth with one kilometer per second. To fall home, you must
-   leave it *backward*, against its motion, and this heading puts that direction into the plane of
-   your orbit.
-3. **Homeward.** Press `[` and burn **870 m/s**, 42 seconds, when you are over the near side, about
-   49° west (to be confirmed in flight). You then leave the Moon with nearly 1 km/s, against its
-   motion.
-4. **About 16 hours later**, outside the Moon's reach, set the reference of the Orbit MFD to `Earth`
-   and look at `PeA`. Out here a push of 1 m/s across the flight changes it by about 60 kilometers.
-   Set it to 265 kilometers.
-5. **Arrival.** Three days later you come back with 11 km/s. Real capsules now dive into the air.
-   You have fuel, so do it gently: at the lowest point burn retrograde, 3,130 m/s, about 2½ minutes.
-   You are in the orbit in which you began.
-6. Go home with Chapter 25.
+1. **Start.** Hover engines up to 50 meters, turn to the **east**, a heading of 90°, gear up, then
+   full main thrust with the nose 20° above the horizon. At a height of 3 kilometers lower the nose
+   to 5°. Without air you do not need to climb first: only over the mountains. After two minutes
+   `ApA` says 120 kilometers. Engines off; make the orbit round at the highest point. All of this
+   needs 1,830 m/s.
+2. **Homeward.** Press `[` and burn **900 m/s**, 44 seconds, when the Map shows you at **90° west**.
+   That is the edge of the Moon as the Earth sees it. You leave the Moon with one kilometer per
+   second.
+3. **Why there?** The Moon runs around the Earth, also with about one kilometer per second. To fall
+   home, you must leave it *backward*, against its motion, so that almost nothing of that speed is
+   left. The push at the western edge sends you out on the other side, backward and a little toward
+   the Earth.
+4. **16 hours later** the Earth's pull is the stronger one. Set the reference of the Orbit MFD to
+   `Earth` and look at `PeA`. Do not be alarmed if it is negative: one degree more or less at the
+   burn is worth more than 1,000 kilometers here. Turn the ship at a right angle to the flight, and
+   push. Each meter per second changes `PeA` by about 57 kilometers. Our flight needed 17 m/s for
+   265 kilometers.
+5. **One day before the arrival** look again, because the Sun and the Moon have pulled, too: another
+   16 m/s. Four hours before, one is enough.
+6. **Arrival.** Three days after the burn you come back with 10.9 km/s. Real capsules now dive into
+   the air. You have fuel, so do it gently: at the lowest point burn retrograde, 3,137 m/s, 145
+   seconds. Begin half of it before the point. You are as high as in the beginning, but in another
+   plane.
+7. Look at `Inc` in the Orbit MFD with the frame `EQU`. If it is larger than 28.6°, your track
+   passes over Cape Canaveral, and you go home with Chapter 25. In our flight it was 73°.
 
 > [!NOTE]
 > The original does not calculate heat, so a direct entry with 11 km/s would not burn your ship. The

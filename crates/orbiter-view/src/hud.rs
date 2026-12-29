@@ -11,8 +11,12 @@ use orbiter_core::frames::Frame;
 use orbiter_core::glam::DVec3;
 use orbiter_core::hud::{Glass, Mode, OverGround, Target, docking, orbit, surface};
 use orbiter_core::sketch::{Ink, Sketch};
+use orbiter_core::vessel::Device;
+use orbiter_sim::Clock;
+use orbiter_sim::air::Nearby;
+use orbiter_sim::animations::{AnimationStates, Switches};
 use orbiter_sim::celestials::Rotation;
-use orbiter_sim::displays::Cockpit;
+use orbiter_sim::displays::{Cockpit, Displays};
 use orbiter_sim::docking::Guide;
 use orbiter_sim::hud::HeadUp;
 use orbiter_sim::turning::Attitude;
@@ -50,15 +54,44 @@ fn sketch(display: HeadUp, cockpit: Cockpit, finder: Viewfinder) -> Option<Sketc
     let center = display.reference.or(cockpit.center(ship))?;
     let motion = cockpit.motion(ship, center)?;
     let name = cockpit.name(center);
-    Some(match display.mode {
+    let mut sketch = match display.mode {
         Mode::Orbit => orbit(&glass, motion, name),
         Mode::Surface => {
             let Rotation(spin) = world.get(center)?;
             let date = cockpit.clock().date();
-            let ship = OverGround::new(motion, spin, cockpit.radius(center)?, date);
-            surface(&glass, ship, name)
+            let radius = cockpit.radius(center)?;
+            let view = OverGround::new(motion, spin, radius, date);
+            let nearby = world.get(ship).and_then(|Nearby(around)| around.as_ref());
+            let is_here = cockpit.center(ship) == Some(center);
+            let view = match nearby.filter(|_| is_here) {
+                Some(around) => view.near(around),
+                None => view,
+            };
+            let base = world.resource::<Displays>().destination(world);
+            let base = base.filter(|base| is_here && base.body == center);
+            let fix = base.and_then(|base| cockpit.fix(base.base.place(radius)));
+            let base = fix.map(|fix| fix.bearing);
+            surface(&glass, OverGround { base, ..view }, name)
         }
         Mode::Docking => show_way(&glass, cockpit, display.guide),
+    };
+    if shows_wheels(cockpit) {
+        glass.wheels(&mut sketch);
+    }
+    Some(sketch)
+}
+
+/// Whether the wheels are down. While they move, the answer changes twice in a second.
+fn shows_wheels(Cockpit { world, ship }: Cockpit) -> bool {
+    let switches = world.get::<Switches>(ship).map(|Switches(all)| all.iter());
+    let gear = switches
+        .and_then(|mut all| all.find(|switch| switch.device == Device::Gear))
+        .and_then(|gear| world.get::<AnimationStates>(ship)?.0.get(gear.animation));
+    let now = world.resource::<Clock>().now();
+    gear.is_some_and(|gear| match gear.state {
+        0.0 => false,
+        1.0 => true,
+        _ => now.fract() < 0.5,
     })
 }
 // ANCHOR_END: show

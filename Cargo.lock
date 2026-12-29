@@ -4287,6 +4287,7 @@ name = "orbiter-core"
 version = "0.1.0"
 dependencies = [
  "glam",
+ "miniz_oxide 0.9.1",
  "orbiter-golden",
 ]
 
@@ -4311,6 +4312,7 @@ name = "orbiter-view"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "half",
  "orbiter-core",
  "orbiter-golden",
  "orbiter-sim",
@@ -5571,7 +5573,11 @@ dependencies = [
 name = "volume-3"
 version = "0.1.0"
 dependencies = [
+ "bevy",
  "orbiter-core",
+ "orbiter-golden",
+ "orbiter-sim",
+ "volume-2",
 ]
 
 [[package]]

@@ -71,8 +71,8 @@ is the lever plus the key, and never more than 1:
 
 ![The level of the main engine. A lever is moved and stays. A key gives full thrust as long as it is held.](../images/ch05-levers.svg)
 
-The main engines can be commanded in both ways: `Ctrl` with `+` moves the lever, and `+` alone
-is full thrust. The small thrusters have no lever. If a small thruster could stay on, the ship would
+The main engines can be commanded in both ways: `Ctrl` with `+` moves the lever, and `+` alone is
+full thrust. The small thrusters have no lever. If a small thruster could stay on, the ship would
 spin faster and faster while you look out of the window.
 
 Now, what can a pilot do with the hands? We write it down:
@@ -89,6 +89,16 @@ pub enum Control {
     Lower(Lever),
     /// Puts the levers of the main and the retro engines to zero.
     Cut,
+    /// Pulls the brake of a wheel.
+    Brake(Wheel),
+}
+
+/// The wheels that have a brake.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[expect(missing_docs, reason = "the names say it")]
+pub enum Wheel {
+    Left,
+    Right,
 }
 
 /// The levers in the cockpit.
@@ -99,6 +109,8 @@ pub enum Lever {
     Main,
     /// The engines that carry the ship.
     Hover,
+    /// The wheel that trims the elevator.
+    Trim,
 }
 
 /// The pilot of a ship. A ship without this component listens to nobody.
@@ -122,9 +134,9 @@ impl Pilot {
 }
 ```
 
-There are only four kinds of things. You can fire a group, raise a lever, lower it, or cut the main
-engines at once. `Pilot` is a component of the ship. Before each step, somebody notes in it what the
-hands do, and how strongly.
+There are only a few kinds of things. You can fire a group, raise a lever, lower it, or cut the main
+engines at once. (The brakes of the wheels and the trim have their use in Volume 3.) `Pilot` is a
+component of the ship. Before each step, somebody notes in it what the hands do, and how strongly.
 
 Notice what is *not* there. The word "key" does not appear in the code. This module belongs to
 `orbiter-sim`, which runs without a window. A test can be a pilot, or a script, a joystick, or
@@ -239,19 +251,38 @@ RCS stands for *reaction control system*, the usual name for all small thrusters
 Now the ship has to do what its pilot wants:
 
 ```rust
+/// A ship with a pilot, and what the hands can reach.
+#[derive(QueryData)]
+#[query_data(mutable)]
+pub(crate) struct Flown {
+    ship: Entity,
+    pilot: &'static mut Pilot,
+    small: &'static SmallThrusters,
+    rudders: Option<&'static mut Rudders>,
+    brakes: Option<&'static mut Brakes>,
+}
+
 /// Lets every ship do what its pilot wants. C++: `Orbiter::KbdInputImmediate_OnRunning`.
-pub(crate) fn obey(
-    clock: Res<Clock>,
-    mut helm: Helm,
-    mut ships: Query<(Entity, &mut Pilot, &SmallThrusters)>,
-) {
+pub(crate) fn obey(clock: Res<Clock>, mut helm: Helm, mut ships: Query<Flown>) {
     /// How far a lever moves in a second, as a part of its way.
     const SPEED: f64 = 0.2;
-    for (ship, mut pilot, small) in &mut ships {
-        for (control, strength) in pilot.hands.drain(..) {
+    /// The same for the wheel of the trim, whose way is from −1 to 1.
+    const TRIM_SPEED: f64 = 0.25;
+    for mut flown in &mut ships {
+        let ship = flown.ship;
+        for (control, strength) in flown.pilot.hands.drain(..) {
             let way = SPEED * strength * clock.step();
+            if let Some(rudders) = &mut flown.rudders {
+                let way = TRIM_SPEED * strength * clock.step();
+                match control {
+                    Control::Fire(group) => rudders.hold(group, strength),
+                    Control::Raise(Lever::Trim) => rudders.trim(way),
+                    Control::Lower(Lever::Trim) => rudders.trim(-way),
+                    _ => {}
+                }
+            }
             match control {
-                Control::Fire(group) if small.allow(group) => {
+                Control::Fire(group) if flown.small.allow(group) => {
                     helm.hold(ship, group, strength);
                     // Main and retro engines never work against each other.
                     match group {
@@ -265,15 +296,24 @@ pub(crate) fn obey(
                 Control::Lower(Lever::Main) => helm.shift_main(ship, -way),
                 Control::Raise(Lever::Hover) => helm.shift(ship, Group::Hover, way),
                 Control::Lower(Lever::Hover) => helm.shift(ship, Group::Hover, -way),
+                Control::Raise(Lever::Trim) | Control::Lower(Lever::Trim) => {}
                 Control::Cut => {
                     helm.set(ship, Group::Main, 0.0);
                     helm.set(ship, Group::Retro, 0.0);
+                }
+                Control::Brake(wheel) => {
+                    if let Some(brakes) = &mut flown.brakes {
+                        brakes.hold(wheel, strength);
+                    }
                 }
             }
         }
     }
 }
 ```
+
+The lines about rudders and brakes are for the runway and the air of Volume 3. A ship without them
+goes past.
 
 This system runs in the phase `Thrust::Command`, before the engines burn. The call of `drain`
 empties the list, so nothing that was held once is held forever.
@@ -460,7 +500,8 @@ And in the program, one small system carries the message over the border:
 /// Tells the pilot of the ship what the hands on the keyboard do.
 fn fly(controls: Controls, focus: Res<Focus>, mut pilots: Query<&mut Pilot>) {
     for mut pilot in &mut pilots {
-        // The time may stand still, and then nobody has asked the pilot since the last frame.
+        // The time may stand still, and then nobody has asked the pilot since the last
+        // frame.
         pilot.let_go();
     }
     let pilot = focus.0.and_then(|ship| pilots.get_mut(ship).ok());
@@ -472,17 +513,17 @@ fn fly(controls: Controls, focus: Res<Focus>, mut pilots: Query<&mut Pilot>) {
 }
 ```
 
-The resource `Focus` says which ship the person at the keyboard flies. A scenario names it, and
-`F3` changes to the next one. The system first takes the hands of *all* pilots off everything. When
-you change the ship while you hold a key, the old ship must not fly on with it.
+The resource `Focus` says which ship the person at the keyboard flies. A scenario names it, and `F3`
+changes to the next one. The system first takes the hands of *all* pilots off everything. When you
+change the ship while you hold a key, the old ship must not fly on with it.
 
 ## Without a numeric pad
 
 Nearly every key for flying is on the numeric pad, and a small laptop has none. The first Orbiter
 came out in 2000, when a computer was a box under a desk with a large keyboard. But already the
-laptops of that time had to do without the pad, and they hid it under the right hand: the keys
-`7`, `8`, `9`, `U`, `I`, `O`, `J`, `K`, `L` and `M` lie nearly like the numbers
-of a pad, and a special key turned them into it.
+laptops of that time had to do without the pad, and they hid it under the right hand: the keys `7`,
+`8`, `9`, `U`, `I`, `O`, `J`, `K`, `L` and `M` lie nearly like the numbers of a pad, and a special
+key turned them into it.
 
 We do the same. As long as the left thumb holds the **space bar**, the keys under the right hand are
 the pad:
@@ -670,7 +711,7 @@ fn the_space_bar_turns_letters_into_a_pad() {
 ## What it leaves out
 
 - Joysticks and gamepads. Bevy reports them, and Exercise 5 shows how little is missing.
-- Rudders, trim and wheel brakes have to wait for the air and the ground in Volume 3.
+- Rudders, trim and wheel brakes need the air and the ground of Volume 3.
 - The program reads a keymap, but you cannot change it with the mouse. The option `--keys` prints
   all keys in the format of the file. Change the lines that you do not like, and save them as
   `keymap.cfg` in the folder with the original's files.

@@ -1,7 +1,7 @@
 //! What the pilot wants, apart from the keys that say it.
 //!
 //! Port of: Src/Orbiter/Keymap.cpp, Src/Orbiter/Keymap.h
-//! Not ported: the actions that need an instrument panel, a dialog or wings; writing the file
+//! Not ported: the actions that need an instrument panel or a dialog; writing the file
 //!   `keymap.cfg` when the program ends
 
 use std::fmt;
@@ -10,9 +10,10 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use orbiter_core::autopilot::Direction;
 use orbiter_core::config::Config;
-use orbiter_core::vessel::Group;
+use orbiter_core::vessel::{Device, Group};
+use orbiter_sim::animations::Turn;
 use orbiter_sim::autopilots::Program;
-use orbiter_sim::pilot::{Control, Lever};
+use orbiter_sim::pilot::{Control, Lever, Wheel};
 
 use crate::pad::Keyboard;
 
@@ -28,6 +29,10 @@ pub enum Action {
     ChangeThrusterMode,
     /// Small thrusters off, or on again. C++: `OAPI_LKEY_RCSEnable`.
     SwitchThrusters,
+    /// Connects the rudders with the stick, or not. C++: `Vessel::ToggleADCtrlMode`.
+    SwitchRudders,
+    /// Opens or closes something on the ship.
+    Operate(Device, Turn),
     /// Starts or ends an autopilot. C++: `OAPI_LKEY_NMKillrot` and its neighbors.
     Autopilot(Program),
     /// To the next ship. C++: `OAPI_LKEY_DlgSelectVessel`.
@@ -292,7 +297,7 @@ pub struct Keymap(Vec<Binding>);
 impl Default for Keymap {
     fn default() -> Self {
         use Action::*;
-        use Control::{Cut, Fire, Lower, Raise};
+        use Control::{Brake, Cut, Fire, Lower, Raise};
         use Group::{
             Back, BankLeft, BankRight, Down, Forward, Left, Main, PitchDown, PitchUp,
             Retro, Right, Up, YawLeft, YawRight,
@@ -362,6 +367,21 @@ impl Default for Keymap {
             ("NMNormal", toward(Direction::Normal), "SEMICOLON"),
             ("NMAntinormal", toward(Direction::Antinormal), "APOSTROPHE"),
             ("NMKillrot", Autopilot(Program::KillRotation), "NUMPAD5"),
+            ("IncElevatorTrim", Hold(Raise(Lever::Trim)), "DELETE"),
+            ("DecElevatorTrim", Hold(Lower(Lever::Trim)), "INSERT"),
+            ("WheelbrakeLeft", Hold(Brake(Wheel::Left)), "COMMA"),
+            ("WheelbrakeRight", Hold(Brake(Wheel::Right)), "PERIOD"),
+            // New: in the original these keys are fixed, most of them in the module of
+            // the Delta-glider, and have no names.
+            ("ControlSurfaces", SwitchRudders, "DIVIDE ALT"),
+            ("Gear", Operate(Device::Gear, Turn::Other), "G"),
+            ("NoseCone", Operate(Device::NoseCone, Turn::Other), "K"),
+            ("AirBrakeOpen", Operate(Device::AirBrake, Turn::Open), "B"),
+            (
+                "AirBrakeClose",
+                Operate(Device::AirBrake, Turn::Close),
+                "B CTRL",
+            ),
             ("HUD", HeadUp, "H CTRL"),
             ("HUDMode", NextHeadUpMode, "H"),
             ("HUDColour", NextHeadUpColor, "H ALT"),

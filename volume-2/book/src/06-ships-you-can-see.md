@@ -70,10 +70,10 @@ when the corners go around clockwise, and Bevy sees it when they go around count
 ![The same triangle in both programs. Exchanging two corners makes its front the front again.](../images/ch06-winding.svg)
 
 It is tempting to think that the mirror from Volume 1, Chapter 20 takes care of this. There we
-change the sign of every $z$, and a mirror turns clockwise into counterclockwise. But look again.
-We do not hold a mirror to the world. The original counts $z$ into the screen and Bevy counts it
-out of the screen, so the same point gets another *number*. The ship stays where it is, and so does
-its picture. A triangle that was clockwise on the screen of the original is clockwise on ours. Bevy
+change the sign of every $z$, and a mirror turns clockwise into counterclockwise. But look again. We
+do not hold a mirror to the world. The original counts $z$ into the screen and Bevy counts it out of
+the screen, so the same point gets another *number*. The ship stays where it is, and so does its
+picture. A triangle that was clockwise on the screen of the original is clockwise on ours. Bevy
 would show us the back of every ship from the inside.
 
 So two corners of every triangle have to change their places:
@@ -83,12 +83,12 @@ So two corners of every triangle have to change their places:
 ```
 
 If you want to check such an argument, take one triangle and compute. The corners $(0,0,0)$,
-$(0,1,0)$ and $(1,0,0)$ are clockwise for somebody who looks along $+z$, with $x$ to the right
-and $y$ up. The cross product of the two edges is $(0,1,0) \times (1,0,0) = (0,0,-1)$, and it
-points back to the viewer: in the original's axes, the cross product of a clockwise triangle points
-out of its front. In Bevy, the direction to the viewer is $+z$, but the cross product of the three
-places, computed from the new numbers, is still $(0,0,-1)$. It points away from the viewer. After
-the exchange it has the other sign.
+$(0,1,0)$ and $(1,0,0)$ are clockwise for somebody who looks along $+z$, with $x$ to the right and
+$y$ up. The cross product of the two edges is $(0,1,0) \times (1,0,0) = (0,0,-1)$, and it points
+back to the viewer: in the original's axes, the cross product of a clockwise triangle points out of
+its front. In Bevy, the direction to the viewer is $+z$, but the cross product of the three places,
+computed from the new numbers, is still $(0,0,-1)$. It points away from the viewer. After the
+exchange it has the other sign.
 
 ## Normals
 
@@ -153,9 +153,9 @@ made the meshes looked at the result, and that is how they wanted it.
 
 ![The elevator of the ShuttlePB is an animation with a state between 0 and 1. In the middle the flaps are level.](../images/ch06-flaps.svg)
 
-A flap goes up and down, a door opens, a wheel comes out. In Orbiter all of these are an
-**animation**. It has one number, its *state*, between 0 and 1. A program that wants to move
-something changes this number, and does not have to know what happens in the picture.
+A flap goes up and down, a door opens, a wheel comes out. In Orbiter all of these are an **animation**.
+It has one number, its *state*, between 0 and 1. A program that wants to move something changes this
+number, and does not have to know what happens in the picture.
 
 What does happen is written in a list of movements. Each of them says: while the state goes from
 here to there, turn these groups about this axis by this angle. Instead of turning, a movement can
@@ -215,9 +215,9 @@ it, because the same function writes a `0` in place of the name of every picture
 The reader leaves out empty groups. That is dangerous, because the modules refer to groups by their
 numbers. No mesh of the original has an empty group, so it does no harm there. We keep them.
 
-Drawing is not the business of the simulator. Orbiter hands meshes, textures and animations to a
-*graphics client*, a plugin that somebody else may write. We have the same border in another place,
-between `orbiter-sim` and `orbiter-view`.
+Drawing is not the business of the simulator. Orbiter hands meshes, textures and animations to a *graphics
+client*, a plugin that somebody else may write. We have the same border in another place, between
+`orbiter-sim` and `orbiter-view`.
 
 ## In Rust
 
@@ -250,6 +250,8 @@ states until they arrive. A scenario can contain both numbers, such as `GEAR 1.0
 {{#include ../../../crates/orbiter-sim/src/animations.rs:run}}
 ```
 
+(With a `goal`, an animation stops on its way. The air brakes of Volume 3 do that.)
+
 `orbiter-view` does the rest. A ship with the component `Shape` asks for its meshes by name, and a
 task reads the files in the background. When they are there, the ship gets one child entity for
 every group:
@@ -257,6 +259,9 @@ every group:
 ```rust
 {{#include ../../../crates/orbiter-view/src/models.rs:dress}}
 ```
+
+`Coat` is Bevy's material with a small addition for ships in air, which `airs.before` prepares
+(Volume 3, Chapter 14).
 
 A Delta-glider becomes 122 entities. That sounds like a lot, but ten Delta-gliders share the same
 triangles and the same materials, because the workshop keeps every mesh only once. Bevy notices this
@@ -284,9 +289,9 @@ moons cover:
 {{#include ../../../crates/orbiter-view/src/models.rs:sunlight}}
 ```
 
-There is no other light. The side of a ship that faces away from the Sun is black, as in photographs
-from the Moon, where there is no air to scatter the light. In a low orbit this is not the whole
-truth, as you will see in Exercise 4.
+In space there is no other light, because the `sky` in the last lines is black there. The side of a
+ship that faces away from the Sun is black, too, as in photographs from the Moon, where there is no
+air to scatter the light. In a low orbit this is not the whole truth, as you will see in Exercise 4.
 
 ## At work
 
@@ -306,9 +311,9 @@ on the side of the normals:
 {{#include ../../code/output/ch06_mesh.txt:1:17}}
 ```
 
-One file is empty, and it is empty in the original, too. A picture is missing in the cockpit of the
-Delta-glider: it exists, but in a format that `Picture::dds` cannot read. We will need it for the
-panels in Volume 4.
+One file is empty, and it is empty in the original, too. No picture is missing. One of them, in the
+cockpit of the Delta-glider, is of a third kind, DXT5, which `Picture::dds` learned for the clouds of
+Volume 3, Chapter 15.
 
 The last part of the program follows the lowest corner of two wheels while the gear comes out:
 
@@ -349,23 +354,22 @@ pilot wants the nose up, the ends of the elevator go up, so that the air pushes 
 
 ## What it leaves out
 
-- Pictures in formats other than DXT1, DXT3 and BMP. Only cockpits and panels have them.
+- Pictures in formats other than DXT1, DXT3, DXT5 and BMP.
 - Normal maps, night maps and other additions for newer graphics clients. We only read what is in
   the mesh file.
 - Most of the moving parts of the Delta-glider, and all of the ships whose modules we have not
   ported. Those ships are in the simulator, and you can see them, but nothing on them moves (Volume
   4).
-- The flaps of the ShuttlePB do not move in flight yet, because in space they do nothing. They get
-  their work in Volume 3.
-- Flames. An engine burns, but you do not see it (Volume 3, Chapter 16).
+- Flaps and rudders do nothing in space. They get their work in Volume 3.
+- Flames, and the light and the shadows of the air (Volume 3, Chapters 14 to 16).
 - The light of the planets. A planet below a ship is a large, bright lamp.
 
 ## Summary
 
 - A mesh file is a list of groups with corners and triangles, then the materials and the names of
   the textures. Its rules are simple, and its exceptions are found by reading all files.
-- The order of the corners says which side of a triangle is the front. Changing the sign of $z$
-  does not mirror the picture, so for Bevy two corners have to change their places.
+- The order of the corners says which side of a triangle is the front. Changing the sign of $z$ does
+  not mirror the picture, so for Bevy two corners have to change their places.
 - A missing normal is the mean of the triangles around a corner, weighted with their angles.
 - The exponent of an old material becomes a roughness. The bright spots are similar, not equal.
 - An animation is one number between 0 and 1. The place of every part follows from this number
@@ -382,9 +386,9 @@ pilot wants the nose up, the ends of the elevator go up, so that the air pushes 
    round. What do you have to change to make its edges sharp? *Hint:* how many corners does a cube
    have?
 
-3. A robot arm has three joints that turn about the $z$ axis, with parts of 4, 3 and 1 meters
-   behind them. When all angles are 0, it points along $x$. Build it as `Animations` and find out
-   where its end is when the angles are 90, $-90$ and $-90$ degrees. Then check the result on paper.
+3. A robot arm has three joints that turn about the $z$ axis, with parts of 4, 3 and 1 meters behind
+   them. When all angles are 0, it points along $x$. Build it as `Animations` and find out where its
+   end is when the angles are 90, $-90$ and $-90$ degrees. Then check the result on paper.
    *Hint:* the joints must turn both ways, so where is the middle?
 
 4. The Earth reflects about 30 % of the sunlight. A ship is 400 kilometers above the middle of its

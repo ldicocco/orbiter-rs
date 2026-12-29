@@ -1,7 +1,6 @@
 //! The figures of Chapter 21.
 
-use orbiter_core::constants::DAY;
-use orbiter_core::glam::DVec3;
+use orbiter_core::glam::{DVec2, DVec3};
 
 use super::drawing::{Kind, Screen, timeline};
 use super::flight::{Ascent, ascent, earth};
@@ -15,7 +14,7 @@ pub const TARGET: f64 = 6.731e6;
 
 /// The climb into the plane of the station.
 pub fn flight() -> Ascent {
-    ascent(STATION.inclination(), TARGET)
+    ascent(STATION.inclination())
 }
 
 /// The original's own flight (`Flights/DG to the moon`), seconds after the engines start
@@ -154,19 +153,19 @@ pub fn climb() -> Canvas {
     }
     for (seconds, lines, offset, anchor) in [
         (
-            84.0,
+            115.0,
             ["nose 70° up: out", "of the thick air"],
             v(22.0, 4.0),
             Anchor::Left,
         ),
         (
-            190.0,
+            205.0,
             ["nose 20° up at 30 km:", "now speed counts"],
-            v(-10.0, 30.0),
-            Anchor::Right,
+            v(26.0, -8.0),
+            Anchor::Left,
         ),
         (
-            246.0,
+            275.0,
             ["nose near the horizon", "above 50 km"],
             v(0.0, 44.0),
             Anchor::Center,
@@ -189,7 +188,7 @@ pub fn climb() -> Canvas {
     }
     c.note(
         place(62e3, 5e3),
-        "150 m/s: rotate, 10° up, gear up, turn to the heading",
+        "150 m/s: pull, gear up, turn to the heading",
         Anchor::Left,
         Color::Neutral,
     );
@@ -209,7 +208,7 @@ pub fn profile() -> Canvas {
         .moments
         .iter()
         .map(|m| (m.time, m.air_velocity(flight.wind).length() / 1e2));
-    let end = flight.event("cut-off").time;
+    let end = flight.event("engines off").time;
     p.curve(altitudes.filter(|(t, _)| *t <= end), Color::Orbit);
     p.dashed(speeds.filter(|(t, _)| *t <= end), Color::Motion);
     for (time, altitude) in RECORDED {
@@ -222,17 +221,19 @@ pub fn profile() -> Canvas {
         (Anchor::Right, Color::Orbit),
     );
     p.label(
-        [430.0, 36.0],
-        v(8.0, -4.0),
+        [440.0, 28.0],
+        v(0.0, -4.0),
         "speed in the air, in units of 100 m/s",
         (Anchor::Left, Color::Motion),
     );
-    p.label(
-        [160.0, 20.0],
-        v(6.0, -8.0),
-        "a flight recorded in the original",
-        (Anchor::Left, Color::Frame),
-    );
+    for (text, altitude) in [("a flight recorded", 34.0), ("in the original", 28.5)] {
+        p.label(
+            [12.0, altitude],
+            DVec2::ZERO,
+            text,
+            (Anchor::Left, Color::Frame),
+        );
+    }
     p.finish()
 }
 
@@ -247,9 +248,9 @@ pub fn cut_off() -> Canvas {
         ],
     );
     let flight = flight();
-    // The original's checklist starts half of the climb before the crossing.
-    let launch = windows(&STATION, RUNWAY, STATION.date)[0] - 354.0 / DAY;
-    let ship = in_plane(&STATION, RUNWAY, launch, flight.event("cut-off"));
+    // Half of the climb before the crossing: 15:08 UT.
+    let launch = STATION.date.floor() + (15.0 + 8.0 / 60.0) / 24.0;
+    let ship = in_plane(&STATION, RUNWAY, launch, flight.event("engines off"));
     let readout = Readout::new(&ship, Frame::Equator);
     let station = Readout::new(&STATION.at(ship.date), Frame::Equator);
     screen.text(&mut c, [24.5, 0.0], "Frm EQU Prj SHP", Color::Amber);
@@ -274,7 +275,7 @@ pub fn cut_off() -> Canvas {
     let mut remark = |line: f64, y: f64, lines: &[&str]| {
         screen.remark(&mut c, [-0.3, line], y, lines);
     };
-    remark(4.0, 246.0, &["PeR is still low: 16 km", "above the ground"]);
+    remark(4.0, 246.0, &["PeR is still low: 15 km", "above the ground"]);
     remark(5.0, 198.0, &["ApR has reached 6.731M:", "engines off, now"]);
     remark(
         10.0,
@@ -294,7 +295,7 @@ pub fn insertion() -> Canvas {
     let mut c = Canvas::new(v(-10.6, -7.6), v(21.2, 15.2), 26.5);
     let flight = flight();
     // Altitudes are drawn ten times too large.
-    let lift = |p: orbiter_core::glam::DVec2| {
+    let lift = |p: DVec2| {
         let altitude = p.length() - earth().radius;
         p.normalize() * (5.0 + altitude * 5e-6)
     };
@@ -303,22 +304,21 @@ pub fn insertion() -> Canvas {
         let event = flight.events.iter().find(|event| event.0 == name);
         event.expect("the event has happened").1
     };
-    let (cut, top) = (index("cut-off"), index("insertion"));
+    let (cut, top) = (index("engines off"), index("second burn"));
     let path = |range: &[super::flight::Moment]| -> Vec<_> {
-        range.iter().step_by(4).map(|m| lift(m.position)).collect()
+        range.iter().map(|m| lift(m.position)).collect()
     };
-    c.curve(path(&flight.moments[..cut]), Color::Motion);
-    c.curve(path(&flight.moments[cut..]), Color::Orbit);
+    c.curve(path(&flight.moments[..=cut]), Color::Motion);
+    c.curve(path(&flight.moments[cut..=top]), Color::Orbit);
     // Without the second burn the ship falls back on the other side.
     let end = flight.moments[top];
-    let mirror = |p: orbiter_core::glam::DVec2| {
+    let mirror = |p: DVec2| {
         let axis = end.position.normalize();
         axis * (2.0 * p.dot(axis)) - p
     };
-    let back: Vec<_> = flight.moments[cut..top]
+    let back: Vec<_> = flight.moments[cut..=top]
         .iter()
         .rev()
-        .step_by(4)
         .map(|m| lift(mirror(m.position)))
         .collect();
     c.stroke(back, Color::Neutral, 1.0, "4 3");
@@ -343,7 +343,7 @@ pub fn insertion() -> Canvas {
     c.label(at + v(1.7, 1.1), "engines off", Anchor::Left, Color::Motion);
     c.note(
         at + v(1.7, 0.45),
-        "92 km up, after 12 minutes",
+        "94 km up, after 12 minutes",
         Anchor::Left,
         Color::Neutral,
     );
@@ -355,7 +355,7 @@ pub fn insertion() -> Canvas {
     c.label(at + v(0.9, 0.0), "second burn", Anchor::Left, Color::Motion);
     c.note(
         at + v(0.9, -0.65),
-        "360 km up, 101 m/s",
+        "360 km up, 102 m/s",
         Anchor::Left,
         Color::Neutral,
     );
@@ -383,13 +383,13 @@ pub fn events() -> Canvas {
             Kind::Coast,
         ),
         ("0:00", &["full thrust"], Kind::Burn),
-        ("0:16", &["152 m/s: rotate", "gear up, turn"], Kind::Contact),
-        ("0:43", &["1 km: nose to 70°"], Kind::Burn),
-        ("2:29", &["30 km: nose to 20°", "thrusters on"], Kind::Burn),
-        ("3:40", &["50 km: hold the", "marker level"], Kind::Burn),
-        ("11:36", &["ApR 6.731M:", "engines off"], Kind::Burn),
+        ("0:18", &["150 m/s: pull", "gear up, turn"], Kind::Contact),
+        ("1:24", &["4 km: nose to 70°"], Kind::Burn),
+        ("2:58", &["30 km: nose to 20°", "thrusters on"], Kind::Burn),
+        ("3:58", &["48 km: hold the", "marker level"], Kind::Burn),
+        ("12:03", &["ApR 6.731M:", "engines off"], Kind::Burn),
         ("12 to 42 min", &["coast up,", "turn prograde"], Kind::Coast),
-        ("42:08", &["101 m/s, 6 s:", "circular orbit"], Kind::Burn),
+        ("42:22", &["102 m/s, 6 s:", "circular orbit"], Kind::Burn),
         (
             "one orbit later",
             &["trim the plane", "at a node"],

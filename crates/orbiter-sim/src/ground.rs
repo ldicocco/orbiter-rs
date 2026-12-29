@@ -1,7 +1,8 @@
 //! Ships that stand on the ground, and turn with it.
 //!
 //! Port of: Src/Orbiter/Vessel.cpp
-//! Not ported: wheels, legs and springs (Volume 3); hills (Volume 3)
+//!
+//! Wheels and springs are the business of [`feet`](crate::feet).
 
 use bevy::prelude::*;
 use orbiter_core::frames::Place;
@@ -21,13 +22,15 @@ use crate::{Clock, NextState, SimStep, StepPhase};
 pub struct Landed {
     /// The place, as a scenario describes it.
     pub spot: Spot,
-    /// The place in the axes of the body, which turn with it.
+    /// The place of its center in the axes of the body, which turn with it.
     pub(crate) place: DVec3,
+    /// The distance of the ground from the center of the body.
+    pub(crate) ground: f64,
 }
 
 impl Landed {
-    /// A ship that stands at a longitude and a latitude, in degrees, on a body with this
-    /// radius.
+    /// A ship that stands at a longitude and a latitude, in degrees, where the ground has
+    /// this distance from the center of the body.
     pub fn new(spot: Spot, [longitude, latitude]: [f64; 2], radius: f64) -> Self {
         let place = Place {
             longitude: longitude.to_radians(),
@@ -36,6 +39,7 @@ impl Landed {
         };
         Self {
             place: place.into(),
+            ground: radius,
             spot,
         }
     }
@@ -68,23 +72,26 @@ impl Landed {
 // ANCHOR_END: landed
 
 impl Landed {
-    /// A ship at a place that is fixed to the axes of the body, on the ground or above it.
+    /// A ship at a place that is fixed to the axes of the body, on the ground or above
+    /// it.
     // New: a ship can hang on another one that stands.
-    pub(crate) fn held(place: DVec3, radius: f64) -> Self {
+    pub(crate) fn held(place: DVec3, ground: f64) -> Self {
         let above = Place::from(place);
         let position = [above.longitude, above.latitude].map(f64::to_degrees);
         let spot = Spot {
             position: Some(position),
-            altitude: Some(above.radius - radius),
+            altitude: Some(above.radius - ground),
             ..default()
         };
-        Self { spot, place }
+        // Built from the angles and not from `place`, it is the same to the last bit
+        // after it has been saved and loaded.
+        Self::new(spot, position, ground)
     }
 
-    /// The place of another ship that is so far away from this one, in the axes of the body.
+    /// The place of another ship that is so far away from this one, in the axes of the
+    /// body.
     pub(crate) fn beside(&self, away: DVec3) -> Self {
-        let ground = self.place.length() - self.spot.altitude.unwrap_or(0.0);
-        Self::held(self.place + away, ground)
+        Self::held(self.place + away, self.ground)
     }
 }
 
@@ -163,7 +170,8 @@ mod tests {
             let landed = app.world().get::<Landed>(ship).expect("on the ground");
             assert_eq!(landed.spot.base, None);
             let place = landed.place;
-            // It has the speed of the ground, which turns a third of a circle in this time.
+            // It has the speed of the ground, which turns a third of a circle in this
+            // time.
             let state = seen(&app, ship, planet);
             assert!((state.position.length() - 1e6).abs() < 1e-3);
             let equator = std::f64::consts::TAU * 1e6 / 3600.0;
@@ -175,8 +183,8 @@ mod tests {
                 (spin.attitude_at(date) * place).into(),
                 1e-9,
             );
-            // The formula for a free fall from 50 to 0 kilometers gives 16.503 seconds. At
-            // this moment the place was under the ship.
+            // The formula for a free fall from 50 to 0 kilometers gives 16.503 seconds.
+            // At this moment the place was under the ship.
             let then = MJD_J2000 + 16.503 / 86_400.0;
             assert_near(spin.attitude_at(then) * place, [1e6, 0.0, 0.0], 1e-5);
         }

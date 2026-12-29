@@ -23,7 +23,8 @@ use crate::vessels::{Attachment, PartOf, Parts};
 use crate::{SimStep, StepPhase};
 
 // ANCHOR: attached
-/// A ship that another one carries. It goes where that one goes, and nothing else moves it.
+/// A ship that another one carries. It goes where that one goes, and nothing else moves
+/// it.
 /// C++: `Vessel::attach`, `attach_rpos`, `attach_rrot`.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 #[relationship(relationship_target = Load)]
@@ -91,8 +92,8 @@ fn point_now(world: &World, point: Entity) -> Option<vessel::Attachment> {
     Some(at_rest.moved(&changes.flatten().unwrap_or_default()))
 }
 
-/// A ship, everything that it carries, and what that carries in turn, each with its axes in
-/// those of the first ship.
+/// A ship, everything that it carries, and what that carries in turn, each with its
+/// axes in those of the first ship.
 fn with_loads(world: &World, carrier: Entity) -> Vec<(Entity, Frame)> {
     let mut found = vec![(carrier, Frame::default())];
     let mut next = 0;
@@ -111,7 +112,7 @@ fn with_loads(world: &World, carrier: Entity) -> Vec<(Entity, Frame)> {
 /// Puts everything that a ship carries into its place. C++: `Vessel::UpdatePassive`.
 // DIVERGES: the original gives the load the velocity of its carrier, although a turning
 // carrier swings it around.
-fn carry(world: &mut World, carrier: Entity) {
+pub(crate) fn carry(world: &mut World, carrier: Entity) {
     let ships = with_loads(world, carrier);
     let (Some(&center), Some(&Course(state)), Some(&Attitude(turning))) =
         (world.get(carrier), world.get(carrier), world.get(carrier))
@@ -185,8 +186,8 @@ pub fn attach(world: &mut World, hold: Entity, hook: Entity) -> bool {
     hang(world, hold, hook, Some(attitude)).is_some()
 }
 
-/// The same for a load that has this attitude in the axes of the carrier, if the hold cares
-/// about it.
+/// The same for a load that has this attitude in the axes of the carrier, if the hold
+/// cares about it.
 // DIVERGES: the original does not look at any of these conditions.
 fn hang(
     world: &mut World,
@@ -219,11 +220,16 @@ fn carriers(world: &World, ship: Entity) -> impl Iterator<Item = Entity> {
         Cockpit { world, ship }.carrier_of(ship)
     })
 }
+
+/// The ship at the end of this chain, which nobody carries.
+pub(crate) fn first_carrier(world: &World, ship: Entity) -> Entity {
+    carriers(world, ship).last().unwrap_or(ship)
+}
 // ANCHOR_END: attach
 
 // ANCHOR: release
-/// Lets go of a load and pushes it away from the hold, with a speed in m/s. The carrier does
-/// not feel the push. Returns whether there was something to let go. C++:
+/// Lets go of a load and pushes it away from the hold, with a speed in m/s. The carrier
+/// does not feel the push. Returns whether there was something to let go. C++:
 /// `Vessel::DetachChild`, `DetachFromParent`.
 pub fn release(world: &mut World, load: Entity, speed: f64) -> bool {
     let Some(&AttachedTo { hold, .. }) = world.get(load) else {
@@ -236,7 +242,7 @@ pub fn release(world: &mut World, load: Entity, speed: f64) -> bool {
         .map_or(default(), |(Attitude(turning), hold)| {
             turning.attitude * hold.direction
         });
-    let first = carriers(world, load).last().unwrap_or(load);
+    let first = first_carrier(world, load);
     let mut ships = with_loads(world, first);
     ships.retain(|(ship, _)| *ship == load);
 
@@ -335,7 +341,8 @@ mod tests {
         }
     }
 
-    /// A ship with a hold on its back, and one on an arm that turns from the front to the top.
+    /// A ship with a hold on its back, and one on an arm that turns from the front to
+    /// the top.
     fn carrier() -> Design {
         let mut design = shuttle_pb();
         let arm = design.animations.list.len();
@@ -422,8 +429,8 @@ mod tests {
         attach(app.world_mut(), hold, hook)
     }
 
-    /// Where a ship is and how fast it moves, along the axes of another one. Both look from
-    /// their planet: from the Sun, a micrometer would be too small to see.
+    /// Where a ship is and how fast it moves, along the axes of another one. Both look
+    /// from their planet: from the Sun, a micrometer would be too small to see.
     fn from_ship(app: &App, thing: Entity, ship: Entity) -> [DVec3; 2] {
         let Attitude(turning) = app.world().get(ship).expect("an attitude");
         let courses = [thing, ship].map(|ship| app.world().get::<Course>(ship));

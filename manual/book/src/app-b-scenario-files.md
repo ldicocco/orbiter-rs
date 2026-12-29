@@ -190,7 +190,7 @@ way to see what is above your head tonight.
 | `TRACKMODE TargetFrom name` | the camera is between the second object and the target |
 | `TRACKMODE Ground planet` | it stands on the ground |
 | `GROUNDLOCATION lng lat h` | where: longitude and latitude in degrees, height in meters |
-| `GROUNDDIRECTION φ θ` | where it looks; without this line, at the target |
+| `GROUNDDIRECTION φ θ` | where it looks: φ from the east over the north, so 0 is east, 90 north and 180 west, and θ above the horizon; without this line, at the target |
 | `FOV 50` | field of view, in degrees |
 
 A block `BEGIN_PRESET` ... `END_PRESET` inside the camera block holds the views that you have stored (Chapter 6).

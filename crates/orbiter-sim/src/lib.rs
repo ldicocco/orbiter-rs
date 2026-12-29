@@ -6,14 +6,18 @@
 //! The crate uses Bevy's ECS without a renderer, so a simulation can run in a test, on a
 //! server or in a terminal.
 
+pub mod air;
 pub mod animations;
 pub mod attachments;
 pub mod autopilots;
+pub mod bases;
 pub mod celestials;
+pub mod collisions;
 pub mod composites;
 pub mod displays;
 pub mod docking;
 pub mod engines;
+pub mod feet;
 pub mod ground;
 pub mod hud;
 pub mod jump;
@@ -21,7 +25,6 @@ pub mod loading;
 mod outfit;
 pub mod pilot;
 pub mod predictions;
-
 pub mod radio;
 pub mod ships;
 pub mod turning;
@@ -94,8 +97,8 @@ impl From<State> for StateVector {
 #[derive(Resource, Deref, DerefMut, Clone, Debug)]
 pub struct Clock(pub SimClock);
 
-/// Sets up the clock, the phases of [`SimStep`] and the systems that move bodies. The bodies
-/// themselves come from [`celestials::spawn_system`].
+/// Sets up the clock, the phases of [`SimStep`] and the systems that move bodies. The
+/// bodies themselves come from [`celestials::spawn_system`].
 pub struct SimulationPlugin {
     /// The Modified Julian Date at which the simulation starts.
     pub start: f64,
@@ -113,14 +116,16 @@ impl Plugin for SimulationPlugin {
             .add_systems(SimStep, publish.in_set(Publish))
             .add_observer(start_with_equal_states)
             .add_plugins((
-                celestials::plugin,
-                ships::plugin,
-                ground::plugin,
-                turning::plugin,
-                engines::plugin,
+                (
+                    celestials::plugin,
+                    ships::plugin,
+                    ground::plugin,
+                    feet::plugin,
+                ),
+                (turning::plugin, engines::plugin, air::plugin),
                 composites::plugin,
                 docking::plugin,
-                attachments::plugin,
+                (attachments::plugin, collisions::plugin),
                 pilot::plugin,
                 autopilots::plugin,
                 animations::plugin,

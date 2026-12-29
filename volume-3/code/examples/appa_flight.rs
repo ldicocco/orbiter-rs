@@ -5,9 +5,10 @@
 
 use std::f64::consts::E;
 
+use orbiter_core::atmosphere::{MARS_2006, US_STANDARD_1976, VENUS_2006};
 use orbiter_core::bodies::{Body, find};
-use volume_3::atmosphere::{Exponential, MARS_2006, US_STANDARD_1976, VENUS_2006};
-use volume_3::wing::{AREA, delta_glider};
+use volume_3::simple::SimpleAir;
+use volume_3::wing::{delta_glider, slowest};
 
 fn main() {
     slow_flight();
@@ -24,11 +25,7 @@ fn slow_flight() {
     const MASS: f64 = 15_000.0;
     println!("Delta-glider of 15 tonnes at the mean radius: lift equals weight at");
     println!("             density    15 degrees    20 degrees");
-    let titan = Exponential {
-        pressure: 1.46e5,
-        density: 6.131,
-        gravity: body("Titan").surface_gravity(),
-    };
+    let titan = SimpleAir::of("Titan").expect("a world with air");
     let places = [
         ("Earth", US_STANDARD_1976.at(0.0)),
         ("Mars", MARS_2006.at(0.0)),
@@ -37,10 +34,11 @@ fn slow_flight() {
     ];
     for (name, air) in places {
         let weight = MASS * body(name).surface_gravity();
-        let [normal, slowest] = [15f64, 20.0].map(|degrees| {
-            let lift = delta_glider(degrees.to_radians(), 0.0).lift;
-            (2.0 * weight / (air.density * AREA * lift)).sqrt()
-        });
+        let slowest = slowest(weight, air.density);
+        // The lift is proportional to the square of the speed.
+        let part = delta_glider(20f64.to_radians(), 0.0).lift
+            / delta_glider(15f64.to_radians(), 0.0).lift;
+        let normal = slowest * part.sqrt();
         println!(
             "{name:<8} {:>7.3} kg/m³ {normal:>8.1} m/s {slowest:>9.1} m/s",
             air.density

@@ -6,14 +6,14 @@ files are in `Src/Orbiter` of the original.
 
 ## Head-up display
 
-The modes have the numbers 0 to 3. `H` goes from one to the next, `Ctrl`+`H` switches the
-display off and on.
+The modes have the numbers 0 to 3. `H` goes from one to the next, `Ctrl`+`H` switches the display
+off and on.
 
 | Mode | Number | Reference | Marks | Class |
 |---|---|---|---|---|
 | none | 0 | | | |
 | orbit | 1 | a body (`REF`), chosen automatically or by the pilot | ladder of the angle to the orbital plane, ribbon with the angle from prograde, prograde and retrograde marks, an arrow to prograde when it is out of sight; boxes `OS` (orbital speed) and `RAD` | `HUD_Orbit` |
-| surface | 2 | the planet below | horizon ladder, heading tape, mark of the velocity over the ground; boxes `ALT` (with `R` when measured from the terrain) and `TAS`, or `GS` when the air pressure is below 1 mPa; in the port only `ALT` and `GS` until Volume 3 | `HUD_Surface` |
+| surface | 2 | the planet below | horizon ladder, heading tape, mark of the velocity over the ground; boxes `ALT` (with `R` when measured from the terrain) and `TAS`, or `GS` when the air pressure is below 1 mPa; an arrow to a base that the pilot has chosen | `HUD_Surface` |
 | docking | 3 | a navigation receiver tuned to an XPDR or IDS transmitter, or a ship chosen by name | orbit ladder, square around the target with the distance, mark of the velocity relative to it, up to ten gates in front of the port | `HUD_Docking` |
 
 Every class has two drawing functions, `Display` for lines and `UpdateMesh` for textured triangles.
@@ -61,8 +61,8 @@ labels and, in the same order, the keys.
 Three more buttons belong to every display: `PWR` (`Esc`), `SEL` (`F1`) and `MNU` (the key left of
 the 1). In the port the labels, keys and help texts of a mode are one table, and the menu page is
 drawn from it. This table shows our Transfer mode. The original has two more buttons on a second
-page, `ST-` and `ST+` with the keys `F` and `G`, which change the length of the steps. Of the
-Align Planes mode, `ELS` and `MOD` are not ported yet. They need a field for typing numbers.
+page, `ST-` and `ST+` with the keys `F` and `G`, which change the length of the steps. Of the Align
+Planes mode, `ELS` is not ported yet. It needs a field for typing numbers.
 
 ## When they are drawn
 
@@ -103,9 +103,8 @@ there are written as blue, green, red. So `00FFFF` is yellow.
 ## Numbers on the screen
 
 `DistStr` and `FloatStr` in `Astro.cpp` write a number with four digits and a letter: `6.771M` is
-6771 kilometers in meters. The letters are `k`, `M` and `G`, and for distances also `AU` and
-`pc`. The type `Distance` in `orbiter-core` does the same, to the last digit, because pilots
-compare.
+6771 kilometers in meters. The letters are `k`, `M` and `G`, and for distances also `AU` and `pc`.
+The type `Distance` in `orbiter-core` does the same, to the last digit, because pilots compare.
 
 ## Modes from outside
 

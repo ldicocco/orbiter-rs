@@ -1,0 +1,30 @@
+Exercise 1
+  Earth    3570 m
+  Moon     1864 m
+  Mars     2604 m
+  Phobos    149 m
+Exercise 2
+  the rail has 1260.0 m
+  slowest    1 m/s: 47.5 s, 15.2 s in each slow zone
+  slowest  0.1 m/s: 64.5 s, 23.7 s in each slow zone
+  slowest 0.01 m/s: 81.9 s, 32.4 s in each slow zone
+Exercise 3
+  [0.000, 1.000]
+  [0.146, 0.457]
+  [0.317, 0.116]
+  [0.500, 0.000]
+  [0.683, 0.116]
+  [0.854, 0.457]
+  [1.000, 1.000]
+Exercise 4
+  10.2 m  Brighton Beach, a house of 44 by 12 m at -1350 -690
+   9.3 m  Brighton Beach, a house of 95 by 12 m at -1315 -775
+   3.8 m  Brighton Beach, a house of 40 by 30 m at -1186.5 -685
+   2.1 m  Cape Canaveral, a house of 17 by 65 m at 42 576
+   1.7 m  Doberai, a house of 40 by 80 m at 20 -40
+  28 of 591 are more than a meter in the air
+Exercise 5
+  Top of the World: 3 objects
+  line 12: `HIGHT 5` means nothing
+  line 14: `LAPD1` means nothing
+  line 15: `POS 60 0 0` means nothing

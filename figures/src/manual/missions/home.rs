@@ -1,12 +1,12 @@
 //! The figures of Chapter 25, for the scenario `Checklists/Mission 3 - Deorbit`.
 
-use std::f64::consts::{FRAC_PI_2, PI, TAU};
+use std::f64::consts::{FRAC_PI_2, PI};
 
 use orbiter_core::constants::DAY;
 
 use super::drawing::{Kind, Screen, digits, timeline};
-use super::entry::{Entry, INTERFACE, deorbit, entry, fall};
-use super::flight::{Moment, Shape, earth, glider};
+use super::entry::{Fall, INTERFACE, Moment, choices, descent, fall};
+use super::flight::{Shape, earth, wind};
 use super::meeting::{DOCKED, RUNWAY};
 use crate::canvas::{
     Anchor, Canvas, Color, Font, Text, rectangle, ring, steps, unit, v,
@@ -14,74 +14,22 @@ use crate::canvas::{
 use crate::plot::{Axis, Plot};
 use crate::shapes;
 
-/// The mass of the ship: 18.1 % of the main tank.
-pub const MASS: f64 = glider::DRY - 86.0 + 0.181 * glider::MAIN_TANK;
+/// The mass of the ship: 18.1 % of the main tank, and nearly all of the small one.
+#[cfg(test)]
+const MASS: f64 = 13_849.0;
 /// The altitude of Mir's orbit, and that to which the burn lowers the other side.
 pub const ORBIT: f64 = 306e3;
 pub const TARGET: f64 = 40e3;
-/// The pass of the Cape that the chapter takes, in seconds after the start.
-const PASS: f64 = 7_140.0;
+/// The burn, in seconds after the start of the scenario.
+const BURN: f64 = 3_660.0;
+/// From the speed of 750 m/s to the runway, in kilometers.
+const GLIDE: f64 = 166.0;
 /// The glide slope that the instruments show, in radians.
 const SLOPE: f64 = 4.0 * PI / 180.0;
 
-/// The way from the burn to ten kilometers above the runway.
-pub struct Plan {
-    /// Of the burn, in m/s.
-    pub burn: f64,
-    /// The times and distances over the ground: from the burn to the air, and through it.
-    pub fall: [f64; 2],
-    pub entry: Entry,
-}
-
-impl Plan {
-    /// The moment in the air when this distance over the ground is left, in meters.
-    fn with_left(&self, left: f64) -> &Moment {
-        self.entry
-            .moments
-            .iter()
-            .find(|m| self.range() - m.downrange(self.entry.wind) < left)
-            .expect("the ship comes that close")
-    }
-
-    pub fn new(periapsis: f64) -> Self {
-        let [angle, speed, flown] = fall(ORBIT, periapsis);
-        let shape = Shape::between(earth().radius + periapsis, earth().radius + ORBIT);
-        // The time from the highest point to the place `flown` further.
-        let anomaly = PI + flown;
-        let half = ((1.0 - shape.e) / (1.0 + shape.e)).sqrt() * (anomaly / 2.0).tan();
-        let eccentric = (2.0 * half.atan()).rem_euclid(TAU);
-        let mean = eccentric - shape.e * eccentric.sin();
-        let time = (mean - PI) / TAU * shape.period(earth().mu());
-        let entry = entry(speed, angle, MASS, DOCKED.inclination(), true);
-        let turned = -entry.wind * time;
-        Self {
-            burn: deorbit(ORBIT, periapsis),
-            fall: [time, (flown - turned) * earth().radius],
-            entry,
-        }
-    }
-
-    pub fn end(&self) -> &Moment {
-        self.entry.moments.last().expect("the entry has moments")
-    }
-
-    pub fn range(&self) -> f64 {
-        self.end().downrange(self.entry.wind)
-    }
-
-    pub fn seconds(&self) -> f64 {
-        self.fall[0] + self.end().time
-    }
-}
-
-/// The time of the burn after the beginning of the scenario, in seconds, for a landing
-/// after the pass at `pass`.
-pub fn time_of_burn(plan: &Plan, pass: f64) -> f64 {
-    // Along the orbit, the ship covers less in the air than Mir above it.
-    let distance = plan.fall[1] + plan.range();
-    let turning = -plan.entry.wind;
-    let rate = TAU / DOCKED.shape().period(earth().mu()) - turning;
-    pass - distance / earth().radius / rate
+/// The way from the burn to the air.
+fn fall_to(lowest: f64) -> Fall {
+    fall(ORBIT, lowest, DOCKED.inclination())
 }
 
 /// The whole way on a map.
@@ -91,43 +39,46 @@ pub fn track() -> Canvas {
         Axis::linear("latitude (degrees)", [-60.0, 60.0], 20.0),
         v(560.0, 236.0),
     );
-    let plan = Plan::new(TARGET);
-    let burn = time_of_burn(&plan, PASS);
-    let over = |time: f64| {
-        let [x, y] = DOCKED.at(DOCKED.date + time / DAY).ground();
-        (x, y)
-    };
-    // Mir's track stands for the ship's: the line over the ground is almost the same.
-    let line = |from: f64, to: f64| -> Vec<Vec<(f64, f64)>> {
-        let points: Vec<_> = steps(from, to, 120).map(over).collect();
-        points
-            .chunk_by(|a, b| (a.0 - b.0).abs() < 90.0)
-            .map(<[_]>::to_vec)
-            .collect()
-    };
-    let part = plan.fall[1] / (plan.fall[1] + plan.range());
-    let air = burn + (PASS - burn) * part;
-    for (from, to, color) in [
-        (0.0, burn, Color::Faint),
-        (burn, air, Color::Orbit),
-        (air, PASS, Color::Motion),
-    ] {
-        for piece in line(from, to) {
-            p.curve(piece, color);
+    let flight = descent();
+    // Before the burn, the ship flies with Mir.
+    let before = steps(0.0, BURN, 60).map(|time| {
+        let [longitude, latitude] = DOCKED.at(DOCKED.date + time / DAY).ground();
+        (longitude, latitude)
+    });
+    let place = |moment: &Moment| (moment.longitude, moment.latitude);
+    let [falls, flies] = [true, false].map(|is_above| {
+        let moments = flight.iter();
+        let part = moments.filter(|m| (m.altitude * 1e3 > INTERFACE) == is_above);
+        part.map(place).collect::<Vec<_>>()
+    });
+    let parts = [
+        (before.collect::<Vec<_>>(), Color::Faint),
+        (falls, Color::Orbit),
+        (flies, Color::Motion),
+    ];
+    for (part, color) in &parts {
+        for piece in part.chunk_by(|a, b| (a.0 - b.0).abs() < 90.0) {
+            p.curve(piece.iter().copied(), *color);
         }
     }
-    for (time, text, offset, anchor, color) in [
+    let [start, burn, air] = parts.map(|(part, _)| part[0]);
+    for ((x, y), text, offset, anchor, color) in [
         (burn, "burn", v(0.0, -13.0), Anchor::Center, Color::Orbit),
         (
             air,
             "120 km high: the air begins",
-            v(8.0, -9.0),
-            Anchor::Left,
+            v(-2.0, 13.0),
+            Anchor::Right,
             Color::Motion,
         ),
-        (0.0, "start", v(0.0, -13.0), Anchor::Center, Color::Neutral),
+        (
+            start,
+            "start",
+            v(0.0, -13.0),
+            Anchor::Center,
+            Color::Neutral,
+        ),
     ] {
-        let (x, y) = over(time);
         p.dot(x, y, color);
         p.label([x, y], offset, text, (anchor, color));
     }
@@ -145,29 +96,30 @@ pub fn track() -> Canvas {
 pub fn choice() -> Canvas {
     let mut p = Plot::sized(
         Axis::linear("PeA after the burn (km)", [-300.0, 100.0], 50.0),
-        Axis::linear("from the burn to the runway (1,000 km)", [0.0, 24.0], 4.0),
+        Axis::linear("from the burn to the runway (1,000 km)", [0.0, 28.0], 4.0),
         v(560.0, 300.0),
     );
-    let ways: Vec<_> = steps(-300.0, 65.0, 73)
-        .map(|altitude| {
-            let plan = Plan::new(altitude * 1e3);
-            let total = (plan.fall[1] + plan.range()) / 1e6;
-            (altitude, total, plan.fall[1] / 1e6, plan.burn)
-        })
-        .collect();
-    p.curve(ways.iter().map(|w| (w.0, w.1)), Color::Motion);
-    p.dashed(ways.iter().map(|w| (w.0, w.2)), Color::Orbit);
-    let here = Plan::new(TARGET);
-    let total = (here.fall[1] + here.range()) / 1e6;
-    p.dot(TARGET / 1e3, total, Color::Motion);
+    let ways = choices();
+    p.curve(
+        ways.iter().map(|way| (way[0], (way[2] + GLIDE) / 1e3)),
+        Color::Motion,
+    );
+    p.dashed(
+        steps(-300.0, 65.0, 73).map(|low| (low, fall_to(low * 1e3).distance / 1e6)),
+        Color::Orbit,
+    );
+    let here = ways.iter().find(|way| way[0] * 1e3 == TARGET);
+    let [low, burn, range] = *here.expect("the choice of the chapter");
+    let total = (range + GLIDE) / 1e3;
+    p.dot(low, total, Color::Motion);
     p.label(
-        [TARGET / 1e3, total],
+        [low, total],
         v(-8.0, 12.0),
-        &format!("this chapter: 40 km, {:.0} m/s", here.burn),
+        &format!("this chapter: 40 km, {burn:.0} m/s"),
         (Anchor::Right, Color::Motion),
     );
     p.label(
-        [-200.0, 12.6],
+        [-200.0, 15.6],
         v(0.0, 13.0),
         "to the runway",
         (Anchor::Right, Color::Motion),
@@ -178,7 +130,7 @@ pub fn choice() -> Canvas {
         "to the air, 120 km high",
         (Anchor::Left, Color::Orbit),
     );
-    let (low, high) = (p.at(75.0, 0.0), p.at(100.0, 24.0));
+    let (low, high) = (p.at(70.0, 0.0), p.at(100.0, 28.0));
     let c = p.canvas();
     c.area(rectangle(low, high), Color::Sun);
     let style = Text {
@@ -197,45 +149,42 @@ pub fn profile() -> Canvas {
         Axis::linear("altitude (km)", [0.0, 120.0], 20.0),
         v(560.0, 340.0),
     );
-    let plan = Plan::new(TARGET);
-    let entry = &plan.entry;
-    let fast = |m: &Moment| m.air_velocity(entry.wind).length() / 1e3;
+    let flight = descent();
+    let at = |moment: &Moment| (moment.speed / 1e3, moment.altitude);
     p.curve(
-        entry.moments.iter().map(|m| (fast(m), m.altitude() / 1e3)),
+        flight
+            .iter()
+            .filter(|m| m.altitude * 1e3 < INTERFACE)
+            .map(at),
         Color::Motion,
     );
-    for (left, offset, anchor) in [
-        (4_000e3, v(-8.0, 0.0), Anchor::Right),
-        (3_000e3, v(-8.0, 6.0), Anchor::Right),
-        (2_000e3, v(-8.0, 8.0), Anchor::Right),
-        (1_000e3, v(-6.0, 12.0), Anchor::Right),
-        (500e3, v(-6.0, 12.0), Anchor::Right),
-        (200e3, v(8.0, -6.0), Anchor::Left),
+    for (left, text, offset, anchor) in [
+        (8_000.0, "8,000", v(-8.0, 9.0), Anchor::Right),
+        (6_000.0, "6,000", v(8.0, -8.0), Anchor::Left),
+        (4_000.0, "4,000", v(-2.0, 13.0), Anchor::Right),
+        (3_000.0, "3,000", v(6.0, -12.0), Anchor::Left),
+        (2_000.0, "2,000", v(-2.0, 13.0), Anchor::Right),
+        (1_000.0, "1,000", v(6.0, -12.0), Anchor::Left),
+        (500.0, "500", v(-6.0, 12.0), Anchor::Right),
+        (300.0, "300", v(8.0, -10.0), Anchor::Left),
+        (67.0, "67", v(8.0, -6.0), Anchor::Left),
     ] {
-        let m = plan.with_left(left);
-        let at = [fast(m), m.altitude() / 1e3];
-        p.dot(at[0], at[1], Color::Motion);
-        let text = format!("{:.0} km to go", left / 1e3);
-        p.label(at, offset, &text, (anchor, Color::Motion));
+        let (x, y) = at(with_left(&flight, left));
+        p.dot(x, y, Color::Motion);
+        p.label(
+            [x, y],
+            offset,
+            &format!("{text} km to go"),
+            (anchor, Color::Motion),
+        );
     }
-    // The average bank angle above Mach 10, once the pilot has found the right one.
-    let steady: Vec<f64> = entry
-        .moments
-        .iter()
-        .zip(&entry.banks)
-        .filter(|(m, _)| m.mach(entry.wind) > 10.0)
-        .map(|(_, bank)| bank.to_degrees())
-        .skip_while(|&bank| bank < 70.0)
-        .collect();
-    let bank = steady.iter().sum::<f64>() / steady.len() as f64;
-    let load = entry.greatest_load();
     for (x, y, text) in [
-        (6.2, 50.0, format!("nose 40° up, bank around {bank:.0}°:")),
-        (6.2, 44.0, format!("at most {load:.1} times your weight")),
-        (2.6, 24.0, "below Mach 10: lower the nose,".to_owned()),
-        (2.6, 18.0, "below Mach 3: glide, wings level".to_owned()),
+        (6.2, 98.0, "nose 40° up, bank 65° to 80°"),
+        (3.2, 88.0, "below 5.8 km/s: nose 11° up,"),
+        (3.2, 82.0, "bank 65° to 30°"),
+        (2.6, 25.0, "below 750 m/s: glide, wings level"),
     ] {
-        p.label([x, y], v(0.0, 0.0), &text, (Anchor::Center, Color::Neutral));
+        p.label([x, y], v(0.0, 0.0), text, (Anchor::Center, Color::Neutral));
     }
     p.finish()
 }
@@ -259,9 +208,9 @@ pub fn bank() -> Canvas {
         ),
         (
             465.0,
-            83.0,
-            "bank 83°",
-            ["almost nothing points up:", "you sink into denser air"],
+            80.0,
+            "bank 80°",
+            ["a sixth of it points up:", "you do not climb again"],
         ),
     ] {
         let center = v(x, 94.0);
@@ -598,80 +547,76 @@ pub fn hsi() -> Canvas {
 
 /// The last sixty kilometers from above.
 pub fn pattern() -> Canvas {
-    let mut c = Canvas::new(v(-34.0, -44.0), v(74.0, 66.0), 7.5);
+    let mut c = Canvas::new(v(-57.0, -30.0), v(92.0, 41.0), 6.1);
     // North is up; the threshold of runway 33 is at the origin.
     let ahead = unit(FRAC_PI_2 + 30f64.to_radians());
-    let gate = -ahead * 16.0;
-    const TURN: f64 = 5.0;
-    // A left turn onto the line, from the northeast-bound arrival.
-    let from = 35f64.to_radians();
-    let center = gate + ahead.perp() * TURN;
-    let begin = center + unit(from - FRAC_PI_2) * TURN;
-    let arrive = begin - unit(from) * 38.0;
-    c.curve([arrive, begin], Color::Motion);
-    let end = ahead.to_angle() - FRAC_PI_2;
-    c.curve(
-        steps(from - FRAC_PI_2, end, 40).map(|t| center + unit(t) * TURN),
-        Color::Motion,
-    );
-    c.curve([gate, v(0.0, 0.0)], Color::Motion);
+    let place = |moment: &Moment| {
+        let [x, y] = [
+            (moment.longitude - RUNWAY[0]) * RUNWAY[1].to_radians().cos(),
+            moment.latitude - RUNWAY[1],
+        ];
+        v(x, y) * PI / 180.0 * earth().radius / 1e3
+    };
+    let flight = descent();
+    let path: Vec<_> = flight
+        .iter()
+        .map(|moment| (moment, place(moment)))
+        .skip_while(|(moment, at)| moment.left > 200.0 || at.x < -56.0)
+        .collect();
+    c.curve(path.iter().map(|(_, at)| *at), Color::Motion);
     let far = ahead * 5.13;
     c.stroke([v(0.0, 0.0), far], Color::Ground, 7.0, "");
     c.stroke([v(0.0, 0.0), far], Color::Neutral, 1.0, "5 4");
-    c.label(far + v(1.0, 1.6), "runway 33", Anchor::Left, Color::Neutral);
+    c.label(
+        far + v(-1.0, 1.4),
+        "runway 33",
+        Anchor::Right,
+        Color::Neutral,
+    );
     c.stroke([v(0.0, 0.0), -ahead * 30.0], Color::Faint, 1.2, "4 3");
-    for (at, heading) in [
-        (arrive + unit(from) * 12.0, from),
-        (gate + ahead * 7.0, ahead.to_angle()),
+    for (time, offset, lines) in [
+        (
+            4_325.0,
+            v(-1.0, 4.4),
+            ["17 km high, 420 m/s,", "airbrakes out"],
+        ),
+        (4_430.0, v(-8.0, 3.6), ["10 km high, 224 m/s", ""]),
+        (4_550.0, v(-10.0, -2.2), ["6 km high, 167 m/s", ""]),
+        (
+            4_610.0,
+            v(2.4, -1.6),
+            ["3.5 km high, 149 m/s:", "turn, 20° of bank"],
+        ),
+        (
+            4_685.0,
+            v(2.0, 1.4),
+            ["16 km out, 1.3 km high:", "on the axis, gear down"],
+        ),
+        (4_825.0, v(2.4, 0.6), ["threshold: 100 m/s,", "nose up"]),
     ] {
-        shapes::ship(&mut c, at, heading, 26.0, Color::Motion);
-    }
-    for (at, offset, lines, anchor) in [
-        (
-            arrive + unit(from) * 12.0,
-            v(1.0, -3.0),
-            ["10 km high, 240 m/s,", "airbrakes as needed"],
-            Anchor::Left,
-        ),
-        (
-            begin,
-            v(1.6, -1.0),
-            ["1,500 m high, 150 m/s:", "turn, 25° of bank"],
-            Anchor::Left,
-        ),
-        (
-            gate,
-            v(3.0, 1.0),
-            ["16 km out, 1,119 m high:", "on the slope, gear down"],
-            Anchor::Left,
-        ),
-        (
-            v(0.0, 0.0),
-            v(2.4, -0.6),
-            ["threshold: 110 m/s,", "raise the nose"],
-            Anchor::Left,
-        ),
-    ] {
-        c.dot(at, Color::Orbit);
+        let near = path.windows(2).find(|pair| pair[1].0.time > time);
+        let Some([(_, at), (_, next)]) = near else {
+            continue;
+        };
+        shapes::ship(&mut c, *at, (*next - *at).to_angle(), 20.0, Color::Motion);
         for (text, row) in lines.iter().zip([0.0, 1.0]) {
             c.note(
-                at + offset - v(0.0, row * 1.95),
+                *at + offset - v(0.0, row * 2.1),
                 text,
-                anchor,
+                Anchor::Left,
                 Color::Neutral,
             );
         }
     }
-    c.dimension(v(-32.0, -37.5), v(-22.0, -37.5), "10 km", Color::Neutral);
-    c.arrow(v(-30.0, 10.0), v(-30.0, 18.0), Color::Neutral);
-    c.note(v(-30.0, 19.8), "north", Anchor::Center, Color::Neutral);
+    c.dimension(v(-54.0, -27.0), v(-44.0, -27.0), "10 km", Color::Neutral);
+    c.arrow(v(-54.0, -10.0), v(-54.0, -2.0), Color::Neutral);
+    c.note(v(-54.0, -0.2), "north", Anchor::Center, Color::Neutral);
     c
 }
 
 /// The way down in its true proportions: how flat it is.
 pub fn geometry() -> Canvas {
     let mut c = Canvas::new(v(-10.6, -7.7), v(21.2, 15.2), 26.5);
-    let plan = Plan::new(TARGET);
     let ground = earth().radius;
     let show = |angle: f64, altitude: f64| {
         unit(FRAC_PI_2 + 0.6 - angle) * (5.4 + altitude * 5e-6)
@@ -690,27 +635,30 @@ pub fn geometry() -> Canvas {
         "",
     );
     let shape = Shape::between(ground + TARGET, ground + ORBIT);
-    let flown = fall(ORBIT, TARGET)[2];
+    let Fall {
+        angle: flown, time, ..
+    } = fall_to(TARGET);
     c.curve(
         steps(0.0, flown, 90).map(|t| show(t, shape.radius(PI + t) - ground)),
         Color::Orbit,
     );
-    let entry = &plan.entry;
-    let angle = |m: &Moment| flown + m.position.x.atan2(m.position.y);
-    c.curve(
-        entry
-            .moments
-            .iter()
-            .step_by(20)
-            .map(|m| show(angle(m), m.altitude())),
-        Color::Motion,
-    );
+    // The ground turns below the ship.
+    let turning = wind(DOCKED.inclination()).abs();
+    let flight = descent();
+    let mut air = flight.iter().filter(|m| m.altitude * 1e3 < INTERFACE);
+    let first = air.next().expect("the ship comes into the air");
+    let angle = |m: &Moment| {
+        flown + (first.left - m.left) * 1e3 / ground + turning * (m.time - first.time)
+    };
+    // The last curve would be a tangle here.
+    let far = air.filter(|m| m.left > 60.0 && m.time < 4_400.0);
+    c.curve(far.map(|m| show(angle(m), m.altitude * 1e3)), Color::Motion);
     let at = show(0.0, ORBIT);
     c.dot(at, Color::Orbit);
     c.label(at + v(-0.4, 0.7), "burn", Anchor::Right, Color::Orbit);
     c.note(
         at + v(-0.4, 0.1),
-        &format!("{:.0} m/s backward", plan.burn),
+        "78 m/s backward",
         Anchor::Right,
         Color::Neutral,
     );
@@ -724,127 +672,140 @@ pub fn geometry() -> Canvas {
     );
     c.note(
         at + v(1.35, -1.1),
-        &format!("after {:.0} minutes", plan.fall[0] / 60.0),
+        &format!("after {:.0} minutes", time / 60.0),
         Anchor::Left,
         Color::Neutral,
     );
-    let end = plan.end();
+    let end = flight.last().expect("the flight has moments");
     let at = show(angle(end), 0.0);
     c.dot(at, Color::Frame);
-    c.label(at + v(-0.35, 0.55), "runway", Anchor::Right, Color::Paper);
+    c.label(at + v(0.1, 1.0), "runway", Anchor::Left, Color::Paper);
     c.note(
-        at + v(-0.35, 0.0),
-        &format!("after {:.0} minutes", plan.seconds() / 60.0 + 4.0),
-        Anchor::Right,
+        at + v(0.1, 0.45),
+        &format!("after {:.0} minutes", end.time / 60.0),
+        Anchor::Left,
         Color::Paper,
     );
     c
 }
 
+/// The first moment at which only so many kilometers are left.
+fn with_left(flight: &[Moment], left: f64) -> &Moment {
+    let mut air = flight.iter().filter(|m| m.altitude * 1e3 < INTERFACE);
+    air.find(|m| m.left < left)
+        .expect("the ship comes that close")
+}
+
 pub fn events() -> Canvas {
-    let plan = Plan::new(TARGET);
-    let burn = format!(
-        "{:.0} m/s, {:.1} s",
-        plan.burn,
-        glider::burn(MASS, plan.burn)
-    );
     timeline(&[
         (
-            "− 60 min",
+            "− 61 min",
             &["undock from Mir,", "close the nose cone"],
             Kind::Contact,
         ),
-        ("0:00", &["backward:", &burn], Kind::Burn),
+        ("0:00", &["backward:", "78 m/s, 3.4 s"], Kind::Burn),
         ("5 min", &["nose forward,", "level, 40° up"], Kind::Coast),
-        ("28 min", &["120 km high,", "6,600 km to go"], Kind::Coast),
-        ("33 min", &["83 km: begin", "to bank"], Kind::Coast),
-        (
-            "45 min",
-            &["41 km: greatest load,", "350 km to go"],
-            Kind::Coast,
-        ),
-        ("47 min", &["35 km, Mach 3:", "glide"], Kind::Coast),
-        ("53 min", &["10 km: ILS and", "HSI, airbrakes"], Kind::Coast),
-        ("56 min", &["on the slope,", "gear down"], Kind::Coast),
-        ("58 min", &["touchdown,", "wheel brakes"], Kind::Contact),
+        ("28 min", &["120 km high,", "12,400 km to go"], Kind::Coast),
+        ("33 min", &["81 km: bank", "to the left"], Kind::Coast),
+        ("46 min", &["5.8 km/s: nose", "down to 11°"], Kind::Coast),
+        ("70 min", &["750 m/s, 34 km:", "glide"], Kind::Coast),
+        ("74 min", &["10 km: ILS and", "HSI"], Kind::Coast),
+        ("78 min", &["on the axis,", "gear down"], Kind::Coast),
+        ("80 min", &["touchdown,", "wheel brakes"], Kind::Contact),
     ])
 }
 
 #[cfg(test)]
 mod tests {
-    use super::super::flight::quoted;
+    use super::super::entry::{deorbit, event};
+    use super::super::flight::{glider, quoted};
     use super::*;
 
     #[test]
-    fn the_plan_of_chapter_25() {
-        let plan = Plan::new(TARGET);
-        quoted("burn", plan.burn, 79.0, 0.5);
-        quoted("its length", glider::burn(MASS, plan.burn), 3.5, 0.05);
-        quoted("minutes of falling", plan.fall[0] / 60.0, 28.0, 0.5);
-        quoted("kilometers of falling", plan.fall[1] / 1e3, 11_800.0, 50.0);
-        quoted("kilometers in the air", plan.range() / 1e3, 6_600.0, 50.0);
-        quoted("minutes to 10 km", plan.seconds() / 60.0, 53.0, 0.5);
-        for (pass, burn) in [(PASS, 4_491.0), (12_880.0, 10_231.0)] {
-            quoted("time of the burn", time_of_burn(&plan, pass), burn, 5.0);
-        }
+    fn the_fall_agrees_with_the_simulator() {
+        let [time, _, _, _, left] = event("the air begins");
+        let fall = fall_to(TARGET);
+        quoted("time of the fall", fall.time, time, 20.0);
+        // The Cape is first behind the ship, and then ahead of it.
+        let [.., behind] = event("  burn");
+        let around = 2.0 * PI * earth().radius / 1e3 - behind - left;
+        quoted("distance of the fall", fall.distance / 1e3, around, 100.0);
+        quoted("the burn", deorbit(ORBIT, TARGET), 78.5, 0.7);
+        quoted("its length", glider::burn(MASS, 78.5), 3.4, 0.05);
     }
 
     #[test]
     fn the_table_of_the_entry() {
-        let plan = Plan::new(TARGET);
-        let entry = &plan.entry;
+        let flight = descent();
         for (left, altitude, speed) in [
-            (6_000.0, 108.0, 7.46),
-            (4_000.0, 79.0, 7.43),
-            (3_000.0, 71.0, 7.20),
-            (2_000.0, 62.0, 6.48),
-            (1_000.0, 52.0, 4.54),
-            (500.0, 44.0, 2.70),
-            (300.0, 39.0, 1.53),
-            (200.0, 34.0, 0.93),
-            (100.0, 20.0, 0.78),
+            (8_000.0, 78.0, 7.2),
+            (6_000.0, 71.0, 6.6),
+            (5_000.0, 67.0, 6.0),
+            (4_000.0, 64.0, 5.4),
+            (3_000.0, 61.0, 4.7),
+            (2_000.0, 56.0, 3.9),
+            (1_500.0, 54.0, 3.3),
+            (1_000.0, 50.0, 2.6),
+            (500.0, 43.0, 1.7),
+            (300.0, 39.0, 1.2),
         ] {
-            let m = plan.with_left(left * 1e3);
-            quoted("altitude", m.altitude() / 1e3, altitude, 0.6);
-            quoted(
-                "speed",
-                m.air_velocity(entry.wind).length() / 1e3,
-                speed,
-                0.01,
-            );
+            let m = with_left(&flight, left);
+            quoted("altitude", m.altitude, altitude, 0.6);
+            quoted("speed", m.speed / 1e3, speed, 0.06);
         }
     }
 
-    #[test]
-    fn banking_to_one_side_reaches_far() {
-        let Entry {
-            moments,
-            banks,
-            wind,
-        } = Plan::new(TARGET).entry;
-        let (mut heading, mut aside) = (0.0f64, 0.0f64);
-        for (pair, bank) in moments.windows(2).zip(&banks) {
-            let (now, step) = (&pair[0], pair[1].time - pair[0].time);
-            let speed = now.air_velocity(wind).length();
-            let lift = glider::areas(now.attack, now.mach(wind))[0]
-                * now.dynamic_pressure(wind)
-                / now.mass;
-            heading += lift * bank.sin() / speed * step;
-            aside += speed * heading.min(FRAC_PI_2).sin() * step;
-        }
-        assert!(aside > 1_600e3, "{aside} m to the side");
+    // `VLiftCoeff` in `DeltaGlider.cpp`.
+
+    /// The area of the vertical fins, in m².
+    const FINS: f64 = 15.0;
+    /// The area of the wing, in m².
+    const WING: f64 = 90.0;
+    /// The coefficients of lift and drag at an angle of attack (radians) and Mach number.
+    fn coefficients(attack: f64, mach: f64) -> [f64; 2] {
+        const TABLE: [(f64, f64); 7] = [
+            (-60.0, 0.0),
+            (-30.0, -0.4),
+            (-2.0, 0.0),
+            (15.0, 0.7),
+            (20.0, 1.0),
+            (25.0, 0.8),
+            (60.0, 0.0),
+        ];
+        let degrees = attack.to_degrees();
+        let lift = TABLE
+            .windows(2)
+            .find(|pair| (pair[0].0..=pair[1].0).contains(&degrees))
+            .map_or(0.0, |pair| {
+                let [(x0, y0), (x1, y1)] = [pair[0], pair[1]];
+                y0 + (y1 - y0) * (degrees - x0) / (x1 - x0)
+            });
+        let wave = match mach {
+            m if m < 0.75 => 0.0,
+            m if m < 1.0 => 0.04 * (m - 0.75) / 0.25,
+            m if m < 1.1 => 0.04,
+            m => 0.04 * (0.21 / (m * m - 1.0)).sqrt(),
+        };
+        let induced = lift * lift / (PI * 1.5 * 0.7);
+        [lift, 0.015 + 0.4 * attack.sin().powi(2) + induced + wave]
+    }
+
+    /// Lift and drag per dynamic pressure, in m².
+    fn areas(attack: f64, mach: f64) -> [f64; 2] {
+        let [lift, drag] = coefficients(attack, mach);
+        [lift * WING, drag * WING + 0.03 * FINS]
     }
 
     #[test]
     fn the_wings_near_the_ground() {
         let speed = |attack: f64| {
-            let lift = glider::coefficients(attack.to_radians(), 0.2)[0];
+            let lift = coefficients(attack.to_radians(), 0.2)[0];
             (2.0 * MASS * 9.81 / 1.225 / 90.0 / lift).sqrt()
         };
-        quoted("level at 2 degrees", speed(2.0), 124.0, 1.0);
+        quoted("level at 2 degrees", speed(2.0), 122.0, 1.0);
         quoted("level at 10 degrees", speed(10.0), 71.0, 1.0);
         let glide = |attack: f64| {
-            let [lift, drag] = glider::areas(attack.to_radians(), 0.3);
+            let [lift, drag] = areas(attack.to_radians(), 0.3);
             lift / drag
         };
         let best = steps(2.0, 14.0, 60).map(glide).fold(0.0, f64::max);

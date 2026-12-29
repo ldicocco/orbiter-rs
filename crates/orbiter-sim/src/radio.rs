@@ -1,13 +1,18 @@
-//! The radios of ships: transponders, the beams of docking ports, and receivers.
+//! The radios of ships and of the ground: transponders, the beams of docking ports,
+//! beacons, and receivers.
 //!
 //! Port of: Src/Orbiter/Vessel.cpp, Src/Orbiter/Nav.cpp
-//! Not ported: the transmitters of surface bases (Volume 3)
 
 use bevy::prelude::*;
 use orbiter_core::config::{Item, Mistake};
+use orbiter_core::frames::Place;
+use orbiter_core::glam::DVec3;
 use orbiter_core::radio::{BEACON_RANGE, Channel, TRANSPONDER_RANGE, strength};
 use orbiter_core::scenario::Notes;
+use orbiter_core::stations::{Fix, Station};
+use orbiter_core::surroundings::Surroundings;
 
+use crate::air::Nearby;
 use crate::displays::Cockpit;
 
 // ANCHOR: radios
@@ -39,33 +44,72 @@ impl Beacon {
 }
 // ANCHOR_END: radios
 
+// ANCHOR: stations
+/// All transmitters on the ground of a body. C++: `Planet::navlist`.
+#[derive(Component, Clone, Debug, Default, PartialEq)]
+pub struct Stations(pub Vec<Station>);
+// ANCHOR_END: stations
+
 // ANCHOR: signal
 /// What a receiver hears.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Signal {
-    /// The ship that sends.
-    pub ship: Entity,
-    /// The port that sends, unless it is the transponder of the ship.
-    pub port: Option<Entity>,
+    /// Who sends.
+    pub sender: Sender,
     /// How strong it is, from 1 on.
     pub strength: f64,
 }
 
-impl Signal {
+/// Who sends.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sender {
+    /// The transponder of a ship.
+    Transponder(Entity),
+    /// A docking port.
+    Port {
+        /// The ship to which it belongs.
+        ship: Entity,
+        /// The port itself.
+        port: Entity,
+    },
+    /// A station on the ground.
+    Station {
+        /// The body.
+        body: Entity,
+        /// The number of the station among all [`Stations`] of the body.
+        number: usize,
+    },
+}
+
+impl Sender {
     /// What the instruments call it. C++: `Nav::IdString`.
-    pub fn name(&self, cockpit: Cockpit) -> String {
-        let ship = cockpit.name(self.ship);
-        let is_it = |port| Some(port) == self.port;
-        match cockpit.ports(self.ship).position(is_it) {
-            Some(number) => format!("IDS D-{:02} {ship}", number + 1),
-            None => format!("XPDR {ship}"),
+    pub fn name(self, cockpit: Cockpit) -> String {
+        match self {
+            Self::Transponder(ship) => format!("XPDR {}", cockpit.name(ship)),
+            Self::Port { ship, port } => {
+                let number = cockpit.ports(ship).position(|other| other == port);
+                let number = number.map_or(0, |number| number + 1);
+                format!("IDS D-{number:02} {}", cockpit.name(ship))
+            }
+            Self::Station { .. } => {
+                let station = self.station(cockpit);
+                station.map_or_else(String::new, |station| station.kind.to_string())
+            }
         }
+    }
+
+    /// The station on the ground, if it is one.
+    pub fn station(self, cockpit: Cockpit<'_>) -> Option<&Station> {
+        let Self::Station { body, number } = self else {
+            return None;
+        };
+        cockpit.world.get::<Stations>(body)?.0.get(number)
     }
 }
 
-impl Cockpit<'_> {
+impl<'w> Cockpit<'w> {
     /// The channels of the receivers in this cockpit.
-    pub fn receivers(&self) -> &[Channel] {
+    pub fn receivers(&self) -> &'w [Channel] {
         let receivers = self.world.get::<Receivers>(self.ship);
         receivers.map_or(&[], |receivers| &receivers.0)
     }
@@ -74,33 +118,66 @@ impl Cockpit<'_> {
     /// C++: `Vessel::UpdateReceiverStatus`.
     // DIVERGES: the original looks for transmitters every few seconds.
     pub fn signal(self, channel: Channel) -> Option<Signal> {
-        let signals = self.ships().into_iter().flat_map(|ship| {
-            let transponder = self.world.get::<Transponder>(ship);
-            let own = transponder
-                .filter(|sender| sender.0 == channel)
-                .map(|_| (None, TRANSPONDER_RANGE));
-            let beams = self.ports(ship).filter_map(|port| {
-                let beacon = self.world.get::<Beacon>(port)?;
-                (beacon.channel == channel).then_some((Some(port), beacon.range))
-            });
-            own.into_iter()
-                .chain(beams)
-                .filter_map(move |(port, range)| {
-                    let away = match port {
-                        Some(port) => self.port_from_here(port)?.origin,
-                        None => self.motion(ship, self.ship)?.position,
-                    };
-                    let strength = strength(range, away.length());
-                    Some(Signal {
-                        ship,
-                        port,
-                        strength,
-                    })
-                })
-        });
+        let ships = self.ships().into_iter();
+        let ships = ships.flat_map(|ship| self.heard_from(ship, channel));
+        let signals = ships.chain(self.heard_from_below(channel));
         signals
             .filter(|signal| signal.strength >= 1.0)
             .max_by(|one, other| one.strength.total_cmp(&other.strength))
+    }
+
+    /// The transmitters of another ship.
+    fn heard_from(self, ship: Entity, channel: Channel) -> Vec<Signal> {
+        let transponder = self.world.get::<Transponder>(ship);
+        let own = transponder
+            .filter(|sender| sender.0 == channel)
+            .and_then(|_| {
+                let away = self.motion(ship, self.ship)?.position;
+                Some(Signal {
+                    sender: Sender::Transponder(ship),
+                    strength: strength(TRANSPONDER_RANGE, away.length()),
+                })
+            });
+        let beams = self.ports(ship).filter_map(|port| {
+            let beacon = self.world.get::<Beacon>(port)?;
+            let beacon = Some(beacon).filter(|beacon| beacon.channel == channel)?;
+            let away = self.port_from_here(port)?.origin;
+            Some(Signal {
+                sender: Sender::Port { ship, port },
+                strength: strength(beacon.range, away.length()),
+            })
+        });
+        own.into_iter().chain(beams).collect()
+    }
+
+    /// The transmitters on the body around which the ship flies.
+    fn heard_from_below(self, channel: Channel) -> impl Iterator<Item = Signal> {
+        let below = self.center(self.ship).and_then(|body| {
+            let Stations(stations) = self.world.get(body)?;
+            Some((body, DVec3::from(self.nearby()?.place), stations))
+        });
+        below.into_iter().flat_map(move |(body, here, stations)| {
+            let stations = stations.iter().enumerate();
+            stations
+                .filter(move |(_, station)| station.channel == channel)
+                .map(move |(number, station)| Signal {
+                    sender: Sender::Station { body, number },
+                    strength: strength(
+                        station.range,
+                        here.distance(station.place.into()),
+                    ),
+                })
+        })
+    }
+
+    /// What the ship finds around itself, if it is near a body.
+    pub fn nearby(self) -> Option<&'w Surroundings> {
+        self.world.get::<Nearby>(self.ship)?.0.as_ref()
+    }
+
+    /// The way over the ground to a place.
+    pub fn fix(self, there: Place) -> Option<Fix> {
+        Some(Fix::new(self.nearby()?.place, there))
     }
 }
 // ANCHOR_END: signal

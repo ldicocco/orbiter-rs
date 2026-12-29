@@ -22,6 +22,11 @@ import build_book as bb
 import volumes
 from volumes import ROOT, TOOLS, Volume
 
+try:
+    from PIL import Image
+except ImportError:
+    Image = None  # the PDFs then keep the PNG files and can be four times as large
+
 # Typst resolves paths that start with "/" against `--root` (the repository), so the
 # generated files import the template the same way at any depth.
 TEMPLATE_IMPORT = '#import "/tools/typst/book.typ": *'
@@ -67,6 +72,7 @@ def to_typst(build: Path, src_md: Path, stem: str, idprefix: str | None = None, 
     # Fragments are `#include`d, and included files do not see the importer's
     # definitions: give each fragment access to the template's blocks.
     body = fix_table_alignment(typ.read_text(encoding="utf-8"))
+    body = compress_screenshots(body, build)
     typ.write_text(FRAGMENT_IMPORT + body, encoding="utf-8", newline="\n")
     return typ
 
@@ -80,6 +86,22 @@ def fix_table_alignment(typst: str) -> str:
         return "align: (" + ", ".join(items) + ",)"
 
     return re.sub(r"align: \(((?:auto|left|center|right|,)+)\)", fix, typst)
+
+
+def compress_screenshots(typst: str, build: Path) -> str:
+    """Let the PDF show JPEG copies of the screenshots, where they are smaller."""
+
+    def copy(m: re.Match) -> str:
+        png = build / m.group(1)
+        jpeg = build / f"{png.stem}.jpg"
+        with Image.open(png) as picture:
+            picture.convert("RGB").save(jpeg, quality=90, subsampling=0, optimize=True)
+        smaller = jpeg.stat().st_size < png.stat().st_size
+        return f'image("{jpeg.name}"' if smaller else m.group(0)
+
+    if Image is None:
+        return typst
+    return re.sub(r'image\("([^"]*/screens/[^"]+\.png)"', copy, typst)
 
 
 def compile_typst(main: Path, pdf: Path) -> None:

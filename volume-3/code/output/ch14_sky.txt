@@ -1,0 +1,40 @@
+the part of the light that is scattered on 100 km, on the ground
+                       red    green     blue
+wavelength in nm       680      550      440
+Earth, gas           0.485    1.148    2.865
+Earth, haze          2.000    2.000    2.000
+Mars, gas            0.013    0.032    0.080
+Mars, haze           3.067    2.539    2.093
+a molecule of carbon dioxide scatters 2.58 times as much as one of air
+
+the part of the sunlight that reaches the ground of the Earth
+elevation         red      green       blue   error of the table
+    90°    0.925667   0.859347   0.763894   0.000002
+    30°    0.857351   0.739537   0.584670   0.000006
+    10°    0.651105   0.434378   0.223881   0.000004
+     5°    0.453878   0.222331   0.064289   0.000002
+     2°    0.215238   0.063029   0.005844   0.000004
+     0°    0.019163   0.002252   0.000021   0.000000
+
+the light on level ground, in lux
+               Earth                 Mars
+elevation     Sun      sky        Sun      sky
+    90°    112679   9297.1      39844  13100.1
+    60°     95473   9253.5      32726  12506.0
+    30°     48994   7788.8      14200   8565.2
+    10°     10516   5005.0       1576   3365.2
+     5°      2955   3399.2        224   1833.8
+     0°         0   1033.5          0    609.4
+  -0.8°         0    698.6          0    478.3
+    -2°         0    344.0          0    322.4
+    -4°         0     68.9          0    149.7
+    -6°         0      9.7          0     60.5
+
+the sky, if white paper in the Sun is 1
+                    toward the Sun, 10° high     straight up
+Earth, Sun at 60°    0.0854  0.1468  0.2589    0.0324  0.0513  0.1024
+Earth, Sun at 5°     0.7646  0.4365  0.2100    0.0072  0.0114  0.0224
+Earth, Sun at 0°     0.1146  0.0414  0.0268    0.0036  0.0037  0.0065
+Mars, Sun at 60°     0.3528  0.2222  0.1231    0.2832  0.2113  0.1318
+Mars, Sun at 5°      0.5627  0.7664  1.2343    0.0164  0.0108  0.0067
+Mars, Sun at 0°      0.1771  0.2215  0.2729    0.0061  0.0041  0.0025

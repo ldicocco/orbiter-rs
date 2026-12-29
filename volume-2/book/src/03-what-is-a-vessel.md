@@ -25,7 +25,8 @@ optional. A ship *may* have tanks. It *may* have engines, and if it has some, th
 fifty of them. A station has docking ports and no engine. The empty tank has nothing at all.
 
 So there is a short list of facts that every ship needs, and several lists of parts, which may be
-empty. We call the whole description a **design**:
+empty. We call the whole description a **design**. Four of its lists belong to the next volume: the
+flames and puffs of the engines, and what the air and the ground can touch:
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/vessel.rs:design}}
@@ -38,9 +39,9 @@ hundred function calls.
 
 The `Default` is worth a look. An author who forgets a line gets a ship that is 10 meters large and
 has a mass of 1000 kilograms. If the moments of inertia are missing, the size has to do: twice the
-size about the two long axes, and once the size about $z$. The unit is wrong, because meters are
-not square meters, so this is no more than a guess. We take over the numbers, because old add-ons
-rely on them.
+size about the two long axes, and once the size about $z$. The unit is wrong, because meters are not
+square meters, so this is no more than a guess. We take over the numbers, because old add-ons rely
+on them.
 
 ## Tanks and engines
 
@@ -134,10 +135,10 @@ in the clothes of a program. In Rust we write it as data:
 {{#include ../../../crates/orbiter-core/src/ships.rs:pb}}
 ```
 
-This is the complete ShuttlePB, except for its wings, which have to wait for the air in Volume 3.
-The closures `engine` and `small` save us from repeating what all its engines share. The indices are
-those of the original, and they must not change: old scenarios store the levels of the engines by
-their number.
+This is the complete ShuttlePB. The four functions `pb_flames`, `pb_jets`, `pb_airframe` and
+`pb_gear` describe its fire, its wings and its feet. They have to wait for Volume 3. The closures
+`engine` and `small` save us from repeating what all its engines share. The indices are those of the
+original, and they must not change: old scenarios store the levels of the engines by their number.
 
 A mistake in such a table is hard to see. If one thruster of "nose up" pushed to the wrong side, the
 ship would still fly, and only feel a little odd. So we let a test compare the groups with their
@@ -192,7 +193,8 @@ The function `equip` builds all of this from a design:
 ```
 
 You need not understand every line yet. Some of the parts belong to later chapters: `Pilot` to
-Chapter 5, `Shape` and `AnimationStates` to Chapter 6, and the radios to Chapter 14.
+Chapter 5, `Shape` and `AnimationStates` to Chapter 6, and the radios to Chapter 14. `Wings`, `Feet`
+and `Fire` belong to Volume 3.
 
 The order of the loops matters. The tanks come first, so that the thrusters can refer to them, and
 the thrusters come before the groups. Bevy keeps the parts in the order in which they were added, so
@@ -248,9 +250,9 @@ for all engines in the world:
 ```
 
 For every engine, the system adds the force and the torque to the `Push` of Chapter 2, where they
-wait for the integrator. It takes the propellant out of the tank, and notes how much it was. In
-Volume 3 the air will add its own part to the same push. In the original the two sums are called
-`Flin_add` and `Amom_add`.
+wait for the integrator. It takes the propellant out of the tank, and notes how much it was. In the
+original the two sums are called `Flin_add` and `Amom_add`. (`Nearby` is the air around the ship. In
+empty space its pressure is zero.)
 
 After that the ships move, and at the very end `weigh` puts them on the scales.
 

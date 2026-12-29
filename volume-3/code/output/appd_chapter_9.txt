@@ -1,0 +1,19 @@
+Exercise 1
+  from the beach: 5 km + 336 km = 341 km
+  from 11 km: 374 km + 336 km = 710 km
+Exercise 2
+  faces of 19.2°, a spot of 1520 km; on a flat sea 2536 km
+Exercise 3
+  the horizon is 2431 m away, and hides 1.9 m of a rim at 5 km
+Exercise 4
+  Florida,   100 m: 704 tiles for mountains of 9000 m, 474 for 33 m
+  Florida, 10000 m: 525 tiles for mountains of 9000 m, 458 for 77 m
+  Nepal,   100 m: 713 tiles for mountains of 9000 m, 666 for 4321 m
+  Nepal, 10000 m: 526 tiles for mountains of 9000 m, 501 for 4328 m
+Exercise 5
+  Florida, 16 cells: 0.4 million triangles, the ball 0.012, mountains 12.7 pixels
+  Florida, 32 cells: 1.5 million triangles, the ball 0.003, mountains 5.2 pixels
+  Florida, 64 cells: 5.9 million triangles, the ball 0.001, mountains 2.2 pixels
+  Nepal, 16 cells: 0.4 million triangles, the ball 0.012, mountains 12.5 pixels
+  Nepal, 32 cells: 1.5 million triangles, the ball 0.003, mountains 5.5 pixels
+  Nepal, 64 cells: 5.9 million triangles, the ball 0.001, mountains 3.0 pixels

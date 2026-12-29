@@ -27,6 +27,8 @@ orbiter-view = { path = "crates/orbiter-view" }
 bevy = { version = "0.20.1", default-features = false }
 # The version that Bevy uses, so that a DVec3 is the same type everywhere.
 glam = "0.33"
+# The version that Bevy uses, for pictures with 16-bit numbers.
+half = "2"
 # float_roundtrip: the golden vectors must arrive with all 17 digits.
 serde_json = { version = "1", features = ["float_roundtrip"] }
 

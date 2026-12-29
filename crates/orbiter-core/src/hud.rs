@@ -1,9 +1,8 @@
 //! The head-up display: the numbers and marks in front of the view.
 //!
 //! Port of: Src/Orbiter/hud.cpp, Src/Orbiter/hud.h
-//! Not ported: the speed in the air, the height above hills and the arrow to a surface base
-//!   (Volume 3); the glass of a virtual cockpit (Volume 4); a reference or a docking port
-//!   whose name is typed
+//! Not ported: the glass of a virtual cockpit (Volume 4); a reference or a docking port whose
+//!   name is typed
 //!
 //! A mode is a function from what a ship does to a [`Sketch`]. Nothing here draws.
 
@@ -18,8 +17,10 @@ use crate::camera::Viewfinder;
 use crate::config::Config;
 use crate::frames::{Frame, Place};
 use crate::gravity::StateVector;
+use crate::mfd::surface::THINNEST;
 use crate::radio::Channel;
 use crate::sketch::{Align, Ink, Sketch};
+use crate::surroundings::Surroundings;
 use crate::system::Spin;
 use crate::units::Distance;
 
@@ -204,7 +205,8 @@ impl Glass {
         true
     }
 
-    /// An arrow around the center that says to which side one has to turn for a direction.
+    /// An arrow around the center that says to which side one has to turn for a
+    /// direction.
     /// C++: `HUD::OffscreenDirMarker`.
     fn point_to(&self, sketch: &mut Sketch, direction: DVec3, name: &str) {
         let seen = self.finder.view.attitude.inverse() * direction;
@@ -276,8 +278,8 @@ impl Glass {
 
     // ANCHOR: bars
     /// Bars every ten degrees above and below a plane. C++: `HUD::DrawLadderBar`.
-    // DIVERGES: the bars of the original have equal distances, and here every bar is where
-    // its direction is.
+    // DIVERGES: the bars of the original have equal distances, and here every bar is
+    // where its direction is.
     fn ladder(&self, sketch: &mut Sketch, level: Level) {
         let [azimuth, pitch] = level.angles(self.nose);
         let reach = (self.reach() / self.depth()).atan();
@@ -355,8 +357,8 @@ impl Glass {
 const TICK: f64 = 2.0;
 
 impl Glass {
-    /// Marks for the angle to the right of ahead, along a line that is parallel to the plane
-    /// and goes through the nose. C++: `HUD::DrawTiltedRibbon`.
+    /// Marks for the angle to the right of ahead, along a line that is parallel to the
+    /// plane and goes through the nose. C++: `HUD::DrawTiltedRibbon`.
     // DIVERGES: the original draws equal steps. But near the pole a step to the side is
     // small, and here the marks move together as the directions do.
     fn tape(&self, sketch: &mut Sketch, level: Level) {
@@ -389,8 +391,10 @@ impl Glass {
         }
     }
 
-    /// The compass at the upper edge of the glass. C++: `HUD::DrawTopRibbon`.
-    fn compass(&self, sketch: &mut Sketch, heading: f64) {
+    // ANCHOR: compass
+    /// The compass at the upper edge of the glass, with a mark for a base.
+    /// C++: `HUD::DrawTopRibbon`.
+    fn compass(&self, sketch: &mut Sketch, heading: f64, base: Option<f64>) {
         /// How far it reaches to each side, in degrees.
         const HALF: f64 = 30.0;
         let letter = 0.8 * self.letter();
@@ -414,7 +418,25 @@ impl Glass {
                 sketch.write(number, at(x, 2.2), Align::Middle, letter);
             }
         }
+        if let Some(base) = base {
+            // To the left it is negative.
+            let away = (base.to_degrees() - now + 180.0).rem_euclid(360.0) - 180.0;
+            let size = 0.6 * letter;
+            if away.abs() <= HALF {
+                // Below the number, a triangle points at the direction.
+                let tip = at(away * step, 3.0);
+                let side = DVec2::new(size, 1.5 * size);
+                sketch.outline([tip, tip + side, tip + side * DVec2::new(-1.0, 1.0)]);
+            } else {
+                // At the end of the tape, an arrow says to which side one has to turn.
+                let side = away.signum();
+                let tip = at(side * ((HALF + 1.5) * step + 1.5 * size), 0.6);
+                let back = tip - DVec2::X * side * 1.5 * size;
+                sketch.outline([tip, back + DVec2::Y * size, back - DVec2::Y * size]);
+            }
+        }
     }
+    // ANCHOR_END: compass
 }
 // ANCHOR_END: tape
 
@@ -451,6 +473,13 @@ pub struct OverGround {
     pub altitude: f64,
     /// The velocity over the ground, which turns with the body. C++: `groundvel_glob`.
     pub velocity: DVec3,
+    /// The height above the ground below, in meters. C++: `alt`.
+    pub height: f64,
+    /// Whether there is enough air to measure a speed in it.
+    pub has_air: bool,
+    /// The direction to the base to which the pilot wants to fly: 0 is north, and π/2
+    /// east.
+    pub base: Option<f64>,
 }
 
 impl OverGround {
@@ -462,6 +491,18 @@ impl OverGround {
             level: Level::of_horizon(place.into(), body),
             altitude: motion.position.length() - radius,
             velocity: motion.velocity - body * spin.velocity_of_ground(place),
+            height: motion.position.length() - radius,
+            has_air: false,
+            base: None,
+        }
+    }
+
+    /// The same with hills and air.
+    pub fn near(self, around: &Surroundings) -> Self {
+        Self {
+            height: around.height(),
+            has_air: around.pressure() > THINNEST,
+            ..self
         }
     }
 }
@@ -472,11 +513,17 @@ pub fn surface(glass: &Glass, ship: OverGround, center: &str) -> Sketch {
     glass.title(&mut sketch, "SRFCE", center);
     glass.mark_nose(&mut sketch);
     let speed = ship.velocity.length();
-    glass.show(&mut sketch, Side::Left, "GS", speed);
-    glass.show(&mut sketch, Side::Right, "ALT", ship.altitude);
+    let name = if ship.has_air { "TAS" } else { "GS" };
+    glass.show(&mut sketch, Side::Left, name, speed);
+    // Near the ground, a radar measures the height above it.
+    if ship.height < 1e4 {
+        glass.show(&mut sketch, Side::Right, "ALT R", ship.height);
+    } else {
+        glass.show(&mut sketch, Side::Right, "ALT", ship.altitude);
+    }
 
     let [heading, _] = ship.level.angles(glass.nose);
-    glass.compass(&mut sketch, heading);
+    glass.compass(&mut sketch, heading, ship.base);
     glass.ladder(&mut sketch, ship.level);
     if speed > 1.0 {
         glass.mark(&mut sketch, ship.velocity, Marker::Ahead);
@@ -485,6 +532,21 @@ pub fn surface(glass: &Glass, ship: OverGround, center: &str) -> Sketch {
 }
 
 impl Glass {
+    // ANCHOR: wheels
+    /// Three squares around the mark of the nose say that the wheels are down.
+    /// C++: `GearControl::clbkDrawHUD`.
+    pub fn wheels(&self, sketch: &mut Sketch) {
+        let Some(nose) = self.place(self.nose) else {
+            return;
+        };
+        let side = self.marker() / 2.0;
+        for corner in [[-0.5, -5.0], [-3.0, -2.0], [2.0, -2.0]] {
+            let at = |x, y| nose + side * (DVec2::from(corner) + DVec2::new(x, y));
+            sketch.outline([at(0.0, 0.0), at(1.0, 0.0), at(1.0, 1.0), at(0.0, 1.0)]);
+        }
+    }
+    // ANCHOR_END: wheels
+
     /// The mode and the name of the body, at the upper edge.
     fn title(&self, sketch: &mut Sketch, mode: &str, center: &str) {
         let letter = self.letter();
@@ -511,8 +573,8 @@ pub struct Target<'a> {
     pub port: Option<Frame>,
 }
 
-/// The display on the way to a port. The receiver, with its number, is the one that has found
-/// the port. C++: `HUD_Docking::Display`.
+/// The display on the way to a port. The receiver, with its number, is the one that has
+/// found the port. C++: `HUD_Docking::Display`.
 pub fn docking(
     glass: &Glass,
     receiver: Option<(usize, Channel)>,
@@ -583,9 +645,10 @@ impl Glass {
     }
 
     // ANCHOR: gates
-    /// Ten gates in front of a port, through which the ship has to fly. A second line under
-    /// the upper edge says where the top is. C++: `BoxCoord`.
-    // DIVERGES: the original draws only those gates that are on the glass with all corners.
+    /// Ten gates in front of a port, through which the ship has to fly. A second line
+    /// under the upper edge says where the top is. C++: `BoxCoord`.
+    // DIVERGES: the original draws only those gates that are on the glass with all
+    // corners.
     fn gates(&self, sketch: &mut Sketch, port: Frame) {
         /// The distance from gate to gate, in meters.
         const STEP: f64 = 50.0;
@@ -668,13 +731,14 @@ mod tests {
     // ANCHOR: test_prograde
     #[test]
     fn prograde_is_where_the_ship_flies() {
-        // The nose is 7 degrees too far to the right and 6 degrees too high: so the marker is
-        // on the left and low.
+        // The nose is 7 degrees too far to the right and 6 degrees too high: so the
+        // marker is on the left and low.
         let glass = glass([7.0, 6.0, 0.0]);
         let place = glass.place(circle().velocity).expect("it is in front");
         let depth = 360.0 / 25_f64.to_radians().tan();
         let seen = (place - DVec2::new(640.0, 360.0)) / depth;
-        // Toward the marker from the nose, by the rule for right-angled triangles on a ball.
+        // Toward the marker from the nose, by the rule for right-angled triangles on a
+        // ball.
         let away = 7_f64.to_radians().cos() * 6_f64.to_radians().cos();
         assert!((seen.length().atan() - away.acos()).abs() < 1e-12);
         assert!(seen.x < 0.0 && seen.y > 0.0, "{seen}");

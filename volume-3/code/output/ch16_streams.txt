@@ -1,0 +1,64 @@
+the opacity of new puffs behind a Delta-glider
+                          trail with             fire with
+  altitude    density   full   half   10 %     full   10 % thrust
+      0 km     1.23e0   0.71   0.50   0.22     1.00   0.32
+      5 km    7.36e-1   0.68   0.48   0.22     1.00   0.32
+     10 km    4.14e-1   0.64   0.45   0.20     1.00   0.32
+     20 km    8.89e-2   0.52   0.37   0.16     0.99   0.31
+     30 km    1.84e-2   0.40   0.28   0.13     0.82   0.26
+     40 km    4.00e-3   0.28   0.20   0.09     0.65   0.21
+     50 km    1.03e-3   0.18   0.13   0.06     0.50   0.16
+     60 km    3.10e-4   0.09   0.06   0.03     0.37   0.12
+     70 km    8.28e-5   0.00   0.00   0.00     0.23   0.07
+     80 km    1.85e-5   0.00   0.00   0.00     0.07   0.02
+
+a puff that leaves the glider at 200 m/s
+   age    speed   behind the ship   diameter   opacity of the trail
+  0.0 s   50 m/s             0 m          8 m           0.71
+  0.5 s   18 m/s            84 m         10 m           0.59
+  1.0 s    7 m/s           178 m         12 m           0.47
+  1.5 s    2 m/s           276 m         14 m           0.35
+  2.0 s    1 m/s           375 m         16 m           0.24
+  2.5 s    0 m/s           475 m         18 m           0.12
+  3.0 s    0 m/s           575 m         20 m           0.00
+
+how many puffs a trail needs
+              original                 here
+     speed    a puff every     every   per second   alive   opacity of one
+     0 m/s           38 m       2.0 m        75        225        0.26
+   100 m/s           38 m       2.0 m        75        225        0.26
+   200 m/s           50 m       2.0 m       100        300        0.26
+   400 m/s          100 m       2.0 m       200        600        0.26
+   800 m/s          200 m       2.7 m       300        900        0.34
+  1600 m/s          400 m       5.3 m       300        900        0.56
+  Delta-glider: 8 jets, 1220 puffs with all engines at 200 m/s
+  ShuttlePB: 6 jets, 560 puffs with all engines at 200 m/s
+
+a flame in the air
+  altitude     pressure   half angle   knots
+      0 km    101325 Pa          4°     0.83
+     10 km     26500 Pa          8°     0.53
+     20 km      5529 Pa         15°     0.13
+     30 km      1197 Pa         20°     0.01
+     40 km       287 Pa         21°     0.00
+     50 km        80 Pa         22°     0.00
+     80 km         1 Pa         22°     0.00
+
+the power of the air
+                                 most        at               glow   seconds
+                                MW/m²   altitude    speed   0 to 1   glow  original
+  a glider from a low orbit       23.5      61 km  5545 m/s     0.77   1023         0
+  a capsule from there, 1°       110.1      43 km  4438 m/s     1.00    264        80
+  a capsule from there, 3°       167.9      43 km  5132 m/s     1.00    144        74
+  a capsule from the Moon, 5.6°  178.4      57 km  9270 m/s     1.00    213       164
+  an airliner                      2.9      11 km   250 m/s     0.00      0         0
+  a jet at Mach 2                 12.5      18 km   590 m/s     0.00      0         0
+  a jet at Mach 2 near the sea   192.6       0 km   680 m/s     0.00      0         0
+
+air that is stopped
+     250 m/s      31 K warmer
+     680 m/s     230 K warmer
+    2000 m/s    1990 K warmer
+    4000 m/s    7960 K warmer
+    7800 m/s   30269 K warmer
+   11000 m/s   60199 K warmer

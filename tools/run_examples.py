@@ -15,6 +15,9 @@ volume-N/code/examples/chNN_*.rs
     // harness: run data                the same, but the program reads the original's files
                                         and gets their folder, data/, as its argument.
                                         Without that folder it is skipped
+    // harness: run tiles               the same with the pictures and heights of an
+                                        installation of Orbiter, which are too large for
+                                        data/ and are only linked there
     // harness: run last-digits=3,6-8   these lines of the output show rounding errors, and
                                         every system has a sine of its own. The snapshot
                                         comes from macOS. Elsewhere, only the words of these
@@ -51,6 +54,7 @@ TRAILER_RE = re.compile(
     r"Some errors have detailed explanations.*)$")
 NUMBER_RE = re.compile(r"\d+(?:\.\d+)?(?:e-?\d+)?")
 DATA = ROOT / "data"
+TILES = DATA / "Textures" / "Earth" / "Archive"
 ENV = {**os.environ, "CARGO_TERM_COLOR": "never"}
 
 
@@ -108,9 +112,11 @@ def run_example(vol: Volume, path: Path, bless: bool) -> Result:
     if mode != "run":
         return Result("example", name, "line 1 must be '// harness: run'")
     timeout = next((float(o[8:]) for o in options if o.startswith("timeout=")), 60.0)
-    arguments = [str(DATA)] if "data" in options else []
+    arguments = [str(DATA)] if {"data", "tiles"} & set(options) else []
     if arguments and not DATA.exists():
         return Result("example", name, skipped="needs data/: tools/upstream.py fetch, then data")
+    if "tiles" in options and not TILES.exists():
+        return Result("example", name, skipped="needs an installation: tools/upstream.py tiles")
     try:
         done = run([str(TARGET / "examples" / name), *arguments], vol.code, timeout=timeout)
     except subprocess.TimeoutExpired:

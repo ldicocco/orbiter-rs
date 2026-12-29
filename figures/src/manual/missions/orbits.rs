@@ -361,6 +361,9 @@ pub fn align() -> Canvas {
         mass: tour.burns[3].2,
         thrust: glider::THRUST,
         target: Some(("ISS", STATION.into())),
+        phase: align::Phase::Orbit,
+        is_auto: true,
+        pole: DVec3::Y,
     };
     let sketch = align::draw(&facts, align::Plan::new(&facts, None).as_ref());
     let (mut c, screen) = Screen::live(Anchor::Right, &["REF", "AR", "TGT"], &sketch);

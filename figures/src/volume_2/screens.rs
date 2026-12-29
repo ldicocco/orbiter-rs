@@ -267,6 +267,9 @@ pub fn align_mfd() -> Canvas {
         mass: 1250.0,
         thrust: 30_000.0,
         target: Some(("ISS", place(36.27, 59.22, 150.0))),
+        phase: align::Phase::Orbit,
+        is_auto: true,
+        pole: DVec3::Y,
     };
     let plan = align::Plan::new(&facts, None);
     let screen = align::draw(&facts, plan.as_ref());

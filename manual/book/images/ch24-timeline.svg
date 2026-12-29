@@ -33,7 +33,7 @@
 <text x="502.00" y="71.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">then 24 m/s down</text>
 <circle cx="58.00" cy="128.00" r="6.00" fill="#c2410c"/>
 <text x="58.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">+ 57 min</text>
-<text x="58.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">brake 79 km before</text>
+<text x="58.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">brake 84 km before</text>
 <text x="58.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the base</text>
 <circle cx="169.00" cy="128.00" r="6.00" fill="#15803d"/>
 <text x="169.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">+ 5 min</text>
@@ -41,12 +41,12 @@
 <text x="169.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the pad</text>
 <circle cx="280.00" cy="128.00" r="6.00" fill="#c2410c"/>
 <text x="280.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">departure</text>
-<text x="280.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">1,850 m/s back</text>
+<text x="280.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">1,830 m/s back</text>
 <text x="280.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">to 120 km</text>
 <circle cx="391.00" cy="128.00" r="6.00" fill="#c2410c"/>
 <text x="391.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">+ 1 orbit</text>
 <text x="391.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">homeward:</text>
-<text x="391.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">870 m/s, 42 s</text>
+<text x="391.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">900 m/s, 44 s</text>
 <circle cx="502.00" cy="128.00" r="6.00" fill="#1d4ed8"/>
 <text x="502.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">3 days later</text>
 <text x="502.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">back at the Earth</text>

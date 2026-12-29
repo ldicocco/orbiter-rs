@@ -45,8 +45,8 @@ at a few frames per second: enough to see that a program starts, not enough to f
 ## Windows
 
 Install the Visual Studio Build Tools with the workload *Desktop development with C++*, then Rust
-from `https://rustup.rs`. As on Linux, the crates without a window are tested; the simulator's
-window follows in Volume 3.
+from `https://rustup.rs`. As on Linux, the crates without a window are tested, and the simulator
+builds. Nobody has looked at its window on Windows yet.
 
 ## What to run
 
@@ -85,7 +85,9 @@ python3 tools/build_book.py all --volume 1
 python3 tools/run_examples.py --volume 1
 ```
 
-The second command compares the output of every example with the output printed in the book.
+The second command compares the output of every example with the output printed in the book. If the
+Python package Pillow is installed, the PDFs contain compressed copies of the screenshots and become
+much smaller.
 
 ## If something goes wrong
 

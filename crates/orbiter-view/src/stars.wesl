@@ -1,8 +1,13 @@
 // Stars: a small round spot at an infinite distance.
 import bevy_pbr::render::forward_io::Vertex;
 import bevy_pbr::render::mesh_view_bindings::view;
+import orbiter_view::air::left_from;
 
-/// How far the edge of a spot is from its center, in points of 1/1000 of the picture's height.
+/// The part of the starlight that eyes can still see beside the light of the sky.
+@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> visible: f32;
+
+/// How far the edge of a spot is from its center, in points of 1/1000 of the picture's
+/// height.
 const SIZE: f32 = 1.7;
 
 struct Spot {
@@ -23,7 +28,9 @@ fn vertex(star: Vertex) -> Spot {
     let height = view.viewport.w;
     let radius = max(SIZE * height / 1000.0, 1.5) * star.color.a;
     position += vec4(star.uv * 2.0 * radius / view.viewport.zw * position.w, 0.0, 0.0);
-    return Spot(position, star.uv, star.color.rgb);
+    // Near the horizon the air makes stars faint and red.
+    let color = star.color.rgb * visible * left_from(normalize(star.position));
+    return Spot(position, star.uv, color);
 }
 
 @fragment

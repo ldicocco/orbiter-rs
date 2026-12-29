@@ -1,7 +1,7 @@
 # The oracle: Orbiter's own C++ functions, compiled here to produce the golden vectors
 # that the Rust code is tested against (Volume 1, Chapter 4).
 #
-#     make -j4          build the six programs in build/
+#     make -j4          build the nine programs in build/
 #     make -j4 golden   run them and rewrite ../golden/*.json
 #     make -j4 check    run them and compare with ../golden/*.json, changing nothing
 #
@@ -13,6 +13,9 @@
 #     planets     the planets (VSOP87), precession and rotation    -> planets.json
 #     vessel      the autopilots of a ship                         -> vessel.json
 #     docking     ships that are docked to each other              -> docking.json
+#     flight      ships in the air and on the ground               -> flight.json
+#     collision   ships that hit each other                        -> collision.json
+#     base        the buildings, pads, trains and lights of bases  -> base.json
 #
 # The sources are the pinned ones of ../upstream (tools/upstream.py fetch). They are
 # compiled as they are, except for the patches below, none of which changes a number:
@@ -21,13 +24,16 @@
 #   ELP82, Galsat,  Windows paths to the data files, two modules that export a function
 #   Satsat, Vsop87  of the same name, and an `inline` that hides it from the harness
 #   Celbody.cpp     only three functions of it, cut out: the class needs the whole program
-#   Vessel.cpp,     only the autopilots and what has to do with docking, for the same reason
-#   SuperVessel.cpp
+#   Vessel.cpp,     only the autopilots, the forces of air and ground, the impulse of a
+#   SuperVessel.cpp collision, and what has to do with docking, for the same reason
+#   DeltaGlider.cpp, ShuttlePB.cpp    only how their wings answer to the air
+#   elevmgr.cpp     only the height at a place, for a tile of invented heights
+#   Baseobj.cpp     without its #include lines, with empty functions for all that draws
 
 ORBITER ?= $(abspath ../upstream)
 CORE     = $(ORBITER)/Src/Orbiter
 CELBODY  = $(ORBITER)/Src/Celbody
-ATM      = $(foreach m,Earth/Atmosphere/EarthAtmJ71G Mars/Atmosphere/MarsAtm2006 \
+ATM      = $(foreach m,Earth/Atmosphere/EarthAtmJ71G Earth/Atmosphere/EarthAtm2006 Mars/Atmosphere/MarsAtm2006 \
              Venus/Atmosphere/VenusAtm2006,$(CELBODY)/Vsop87/$(m))
 B        = build
 GOLDEN   = ../golden
@@ -41,9 +47,10 @@ CXX      ?= clang++
 CXXFLAGS = -std=c++17 -O2 -ffp-contract=off -I$(B) -Ishim -w -DORBITER_ROOT_DIR='"$(ORBITER)"'
 WITH_ALGORITHM = -include algorithm -include fstream
 
-PROGRAMS = math dynamics ephemeris planets vessel docking
+PROGRAMS = math dynamics ephemeris planets vessel docking flight collision base
 MATH_SRC = Vecmat Astro Element TimeData
-DYN_SRC  = $(MATH_SRC) PinesGrav BodyIntegrator ELP82 EarthAtmJ71G MarsAtm2006 VenusAtm2006
+DYN_SRC  = $(MATH_SRC) PinesGrav BodyIntegrator ELP82 EarthAtmJ71G \
+           EarthAtm2006 MarsAtm2006 VenusAtm2006
 EPH_SRC  = Galsat Lieske Satsat Tass17
 PLN_SRC  = Vecmat Astro TimeData Vsop87 Celbody
 DATA     = ELP82.dat ephem_e15.dat tass17.dat
@@ -61,11 +68,14 @@ $(B)/ephemeris: $(B)/ephemeris.o $(call objects,$(EPH_SRC))
 $(B)/planets: $(B)/planets.o $(call objects,$(PLN_SRC))
 $(B)/vessel: $(B)/vessel.o $(B)/Vecmat.o
 $(B)/docking: $(B)/docking.o $(B)/Vecmat.o
+$(B)/flight: $(B)/flight.o $(B)/Vecmat.o
+$(B)/collision: $(B)/collision.o $(B)/CollisionCore.o $(B)/Vecmat.o
+$(B)/base: $(B)/base.o $(B)/Vecmat.o
 $(PROGRAMS:%=$(B)/%):
 	$(CXX) -o $@ $^
 
 HARNESS = $(call objects,$(PROGRAMS))
-COPIED  = $(call objects,$(sort $(DYN_SRC) $(EPH_SRC) $(PLN_SRC)))
+COPIED  = $(call objects,$(sort $(DYN_SRC) $(EPH_SRC) $(PLN_SRC) CollisionCore))
 $(call objects,ephemeris $(EPH_SRC)): WITH_ALGORITHM =
 $(HARNESS): $(B)/%.o: %.cpp $(B)/sources
 	$(CXX) $(CXXFLAGS) $(WITH_ALGORITHM) -c -o $@ $<
@@ -76,7 +86,8 @@ $(COPIED): $(B)/%.o: $(B)/sources
 $(B)/sources: Makefile $(wildcard shim/*.h) $(ORBITER)/.git/HEAD
 	@test -d "$(CORE)" || { echo "no sources in $(ORBITER): run tools/upstream.py fetch"; exit 1; }
 	mkdir -p $(B)
-	cp $(foreach f,$(MATH_SRC) PinesGrav,$(CORE)/$(f).cpp $(CORE)/$(f).h) $(CORE)/BodyIntegrator.cpp $(B)/
+	cp $(foreach f,$(MATH_SRC) PinesGrav,$(CORE)/$(f).cpp $(CORE)/$(f).h) $(CORE)/BodyIntegrator.cpp \
+	    $(CORE)/CollisionCore.cpp $(CORE)/CollisionCore.h $(B)/
 	sed 's/int \*sing = 0)/int *sing)/' $(CORE)/Vecmat.h > $(B)/Vecmat.h
 	cp $(foreach d,$(ATM),$(wildcard $(d)/*.cpp $(d)/*.h)) $(B)/
 	cp $(addprefix $(CELBODY)/,Galsat/Galsat.h Galsat/Lieske.cpp Satsat/Satsat.h Satsat/Tass17.cpp) $(B)/
@@ -98,6 +109,18 @@ $(B)/sources: Makefile $(wildcard shim/*.h) $(ORBITER)/.git/HEAD
 	    sed -n "/^[a-z].* Vessel::$$f *(/,/^}/p" $(CORE)/Vessel.cpp; done) > $(B)/Attachments.inc
 	(for f in Add ResetMassAndCG CalcPMI ComponentStateVectors GetPMI; do \
 	    sed -n "/^[a-z].* SuperVessel::$$f *(/,/^}/p" $(CORE)/SuperVessel.cpp; done) > $(B)/SuperVessel.inc
+	(for f in UpdateAerodynamicForces UpdateAerodynamicForces_OLD; do \
+	    sed -n "/^[a-z].* Vessel::$$f *(/,/^}/p" $(CORE)/Vessel.cpp; done) > $(B)/Aerodynamics.inc
+	(for f in SetTouchdownPoints AddSurfaceForces; do \
+	    sed -n "/^bool Vessel::$$f (/,/^}/p" $(CORE)/Vessel.cpp; done) > $(B)/SurfaceForces.inc
+	(for f in TileIdx Elevation; do \
+	    LC_ALL=C sed -n "/^[a-z].* ElevationManager::$$f (/,/^}/p" $(CORE)/elevmgr.cpp; done) > $(B)/Elevation.inc
+	sed -n '/Vector omegaA_global = mul/,/Vector deltaPosB = /p' $(CORE)/Vessel.cpp > $(B)/Impulse.inc
+	sed -n '/^DLLEXPORT double oapiGet[IW][a-z]*Drag /,/^}/p' $(CORE)/OrbiterAPI.cpp > $(B)/Drag.inc
+	(LC_ALL=C sed -n '/^void [VH]LiftCoeff /,/^}/p' $(ORBITER)/Src/Vessel/DeltaGlider/DeltaGlider.cpp; \
+	    LC_ALL=C sed -n '/^void ShuttlePB::[vh]lift /,/^}/p' $(ORBITER)/Src/Vessel/ShuttlePB/ShuttlePB.cpp) \
+	    > $(B)/Lift.inc
+	for f in Baseobj.h Baseobj.cpp; do LC_ALL=C sed '/^#include/d' $(CORE)/$$f > $(B)/$$f.inc; done
 	mkdir -p $(B)/Config/Invented/Data
 	for p in $(VSOP); do n=$${p%%:*}; f=$${p##*:}; s=$$(echo $$f | cut -c1-7); mkdir -p $(B)/Config/$$n/Data; \
 	    cp $(CELBODY)/Vsop87/Data/$$f.dat $(B)/Config/$$n/Data/$$s.dat; done

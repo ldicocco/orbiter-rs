@@ -3,9 +3,9 @@
 //! Port of: Src/Orbiter/Config.cpp, Src/Orbiter/Util.cpp
 //! Not ported: the settings of the program, which are in the same file
 //!
-//! The original's functions are `GetItemString` and its family, `FindLine` and `trim_string`.
-//! A [`Config`] borrows the text and remembers where everything was, so that an error can
-//! name the line. Files are read by [`files`](crate::files).
+//! The original's functions are `GetItemString` and its family, `FindLine` and
+//! `trim_string`. A [`Config`] borrows the text and remembers where everything was, so
+//! that an error can name the line. Files are read by [`files`](crate::files).
 
 use std::fmt;
 
@@ -32,12 +32,16 @@ impl<'a> Line<'a> {
 
     /// The line as a word and what follows it, as in a scenario: `STATUS Orbiting Earth`.
     pub fn entry(self) -> Item<'a> {
+        self.content().entry()
+    }
+
+    /// The line as a value without a key, as in a list of numbers.
+    pub fn content(self) -> Item<'a> {
         Item {
             line: self,
             key: "",
             value: self.text,
         }
-        .entry()
     }
 
     /// Whether the line is this word, in upper or lower case.
@@ -61,8 +65,8 @@ pub struct Config<'a> {
 }
 
 impl<'a> Config<'a> {
-    /// Cuts a text into lines. Any text is a valid file: what is wrong with it can only be
-    /// said when somebody asks for a value.
+    /// Cuts a text into lines. Any text is a valid file: what is wrong with it can only
+    /// be said when somebody asks for a value.
     pub fn parse(text: &'a str) -> Self {
         let lines: Vec<_> = text
             .lines()
@@ -132,7 +136,8 @@ impl<'a> Config<'a> {
 // ANCHOR_END: config
 
 impl<'a> Config<'a> {
-    /// Every list with this name, with what stands behind the name, as in `BEGIN_MFD Left`.
+    /// Every list with this name, with what stands behind the name, as in
+    /// `BEGIN_MFD Left`.
     pub fn lists(&self, name: &str) -> impl Iterator<Item = (&'a str, &[Line<'a>])> {
         let [begin, end] = ["BEGIN", "END"].map(|word| format!("{word}_{name}"));
         let lines = self.lines.iter().zip(1..);

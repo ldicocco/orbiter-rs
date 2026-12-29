@@ -7,6 +7,7 @@ use bevy::ecs::schedule::{LogLevel, ScheduleBuildSettings, ScheduleConfigs};
 use bevy::ecs::system::ScheduleSystem;
 use bevy::prelude::*;
 use orbiter_core::almanac::Almanac;
+use orbiter_core::atmosphere::AirSource;
 use orbiter_core::bodies::find;
 use orbiter_core::constants::{DAY, MJD_J2000};
 use orbiter_core::dates::Date;
@@ -33,6 +34,8 @@ fn earth_alone() -> Result<(App, Entity, f64)> {
         orbit: OrbitSource::default(),
         spin: Spin::default(),
         shape: Shape::default(),
+        air: AirSource::default(),
+        relief: None,
     };
     let system = System {
         name: "Alone".to_owned(),

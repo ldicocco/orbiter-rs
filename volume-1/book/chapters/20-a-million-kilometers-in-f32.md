@@ -153,7 +153,17 @@ impl Plugin for ViewPlugin {
                 PostUpdate,
                 (Look, Place).chain().before(TransformSystems::Propagate),
             )
-            .add_plugins((globes::plugin, stars::plugin, lines::plugin, models::plugin))
+            .add_plugins((
+                air::plugin,
+                clouds::plugin,
+                globes::plugin,
+                terrain::plugin,
+                stars::plugin,
+                lines::plugin,
+                models::plugin,
+                bases::plugin,
+                fire::plugin,
+            ))
             .add_systems(PostUpdate, place_bodies.in_set(Place));
     }
 }
@@ -173,7 +183,9 @@ fn place_bodies(eye: Res<Eye>, mut bodies: Query<(&State, &mut Transform)>) {
 }
 ```
 
-Bevy's own camera stays at zero for the whole program. It can turn, but it never moves.
+Bevy's own camera stays at zero for the whole program. It can turn, but it never moves. Every plugin
+in the list draws one kind of thing, and all of them ask `frame` where it is. Chapters 21 and 23
+have the globes, the stars and the lines. Volume 2 adds the models, and Volume 3 the rest.
 
 ### The same instant
 
@@ -219,9 +231,9 @@ $$
 z = 1 - \frac{n}{d}.
 $$
 
-This is an unhappy combination. At a distance of 10 kilometers and with $n$ = 10 centimeters,
-$z$ is 0.99999. Everything farther than that has to share the few numbers between 0.99999 and 1.
-And these are numbers near 1, where the grid of `f32` is *not* fine.
+This is an unhappy combination. At a distance of 10 kilometers and with $n$ = 10 centimeters, $z$ is
+0.99999. Everything farther than that has to share the few numbers between 0.99999 and 1. And these
+are numbers near 1, where the grid of `f32` is *not* fine.
 
 Bevy does the opposite:
 

@@ -4,7 +4,7 @@ Atlantis/AtlantisCockpit         3       4752        5        0    100.0
 Atlantis/AtlantisVC            383      42082       15        0     99.8
 Carina                          15       2276        1        0    100.0
 DG/deltaglider                 122      11893       10        0     99.9
-DG/deltaglidercockpit          141      10828       19        1    100.0
+DG/deltaglidercockpit          141      10828       19        0    100.0
 Dragonfly/Dragonfly            141       4784        6        0    100.0
 ISS                            151       3644        3        0     99.9
 Mir                             11       8128        8        0    100.0

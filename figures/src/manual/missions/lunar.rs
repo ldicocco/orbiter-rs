@@ -4,7 +4,7 @@
 use orbiter_core::constants::DAY;
 use orbiter_core::glam::DVec2;
 
-use super::flight::{earth, glider, moon, moon_distance, runge_kutta};
+use super::flight::{earth, moon, moon_distance, runge_kutta};
 use crate::canvas::{steps, unit};
 
 /// The altitude of the parking orbit: that of the recorded flight.
@@ -148,57 +148,43 @@ fn root([mut low, mut high]: [f64; 2], f: impl Fn(f64) -> f64) -> f64 {
     f64::midpoint(low, high)
 }
 
+/// What `manual_ch24` of Volume 3 writes down while it lands on the Moon.
+const LOG: &str = include_str!("../../../../volume-3/code/output/manual_ch24.txt");
+
 /// One moment of the landing on the Moon.
 #[derive(Clone, Copy, Debug)]
 pub struct Descent {
+    /// Since the full thrust, in seconds.
     pub time: f64,
-    /// The way still to fly over the ground, in meters.
+    /// The way still to fly over the ground, in kilometers.
     pub distance: f64,
-    pub altitude: f64,
-    /// Over the ground, and downward, in m/s.
+    /// Above the pad, in kilometers.
+    pub height: f64,
+    /// Over the ground, in m/s.
     pub speed: f64,
-    pub sink: f64,
-    pub mass: f64,
 }
 
-/// The landing of Chapter 24: from the lowest point of an orbit at `altitude`, the main
-/// engines brake while the hover engines carry the ship.
-pub fn landing(altitude: f64, speed: f64, mass: f64) -> Vec<Descent> {
-    const STEP: f64 = 0.1;
-    let radius = moon().radius;
-    let flow = |force: f64| force / glider::EXHAUST * STEP;
-    let mut now = Descent {
-        time: 0.0,
-        distance: 0.0,
-        altitude,
-        speed,
-        sink: 0.0,
-        mass,
-    };
-    let mut path = vec![now];
-    while now.altitude > 0.0 && now.time < 1_000.0 {
-        // Full thrust down to 100 m/s, then gently to a stop above the pad.
-        let brake = if now.speed > 100.0 {
-            glider::THRUST
-        } else {
-            (now.speed / 20.0).min(2.0) * now.mass
-        };
-        // How fast to go down: ever more slowly, with a last meter per second.
-        let wanted = (now.altitude / 15.0).clamp(1.0, 85.0);
-        let r = radius + now.altitude;
-        let weight = moon().mu() / (r * r) - now.speed * now.speed / r;
-        let carry =
-            ((now.sink - wanted) * 0.3 + weight).clamp(0.0, glider::HOVER / now.mass);
-        now.sink += (weight - carry) * STEP;
-        now.speed = (now.speed - brake / now.mass * STEP).max(0.0);
-        now.altitude -= now.sink * STEP;
-        now.distance -= now.speed * STEP * radius / r;
-        now.mass -= flow(brake) + flow(carry * now.mass);
-        now.time += STEP;
-        path.push(now);
-    }
-    let end = now.distance;
-    path.iter_mut().for_each(|point| point.distance -= end);
+/// The landing of Chapter 24: the main engines brake while the hover engines carry the ship.
+pub fn landing() -> Vec<Descent> {
+    let lines = LOG
+        .lines()
+        .skip_while(|line| *line != "the landing")
+        .skip(2);
+    let mut path: Vec<_> = lines
+        .map(|line| {
+            let words = line.split_whitespace();
+            let mut numbers = words.filter_map(|word| word.parse().ok());
+            let mut next = || numbers.next().expect("a column of the log");
+            Descent {
+                time: next(),
+                distance: next(),
+                height: next(),
+                speed: next(),
+            }
+        })
+        .collect();
+    let start = path.first().map_or(0.0, |first| first.time);
+    path.iter_mut().for_each(|moment| moment.time -= start);
     path
 }
 
@@ -246,14 +232,16 @@ mod tests {
         quoted("half an orbit", low.period(mu) / 120.0, 57.0, 0.6);
         let speed = low.speed(mu, radius + 15e3);
         quoted("speed at 15 km", speed, 1_697.0, 1.0);
-        let path = landing(15e3, speed, 17_370.0);
+        let path = landing();
         let end = path.last().expect("the landing has moments");
-        quoted("touchdown", end.time, 276.0, 1.0);
-        assert!(end.sink < 1.5, "touches down with {} m/s", end.sink);
-        let after = &path[850];
-        quoted("where it begins", path[0].distance / 1e3, 79.0, 0.2);
-        quoted("speed after 85 s", after.speed, 100.0, 2.0);
-        quoted("altitude after 85 s", after.altitude / 1e3, 12.4, 0.1);
+        quoted("touchdown", end.time, 292.0, 3.0);
+        quoted("height at the end", end.height, 0.0, 0.01);
+        quoted("where it begins", path[0].distance, 82.0, 0.1);
+        quoted("speed there", path[0].speed, 1_700.0, 1.0);
+        let after = path[17];
+        quoted("time of the turn", after.time, 85.0, 1.0);
+        quoted("speed after 85 s", after.speed, 100.0, 3.0);
+        quoted("height after 85 s", after.height, 13.7, 0.1);
     }
 
     #[test]

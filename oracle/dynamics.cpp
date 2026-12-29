@@ -766,6 +766,7 @@ static void section_elp82 ()
 // ============================================================== atmospheres
 
 #include "EarthAtmJ71G.h"
+#include "EarthAtm2006.h"
 #include "MarsAtm2006.h"
 #include "VenusAtm2006.h"
 
@@ -802,6 +803,7 @@ static void section_atmosphere ()
     EarthAtmosphere_J71G earth (&cb);
     MarsAtmosphere_2006  mars (&cb);
     VenusAtmosphere_2006 venus (&cb);
+    EarthAtmosphere_2006 earth06 (&cb);
 
     printf("\"atmosphere\":{");
 
@@ -838,6 +840,7 @@ static void section_atmosphere ()
         -0.8, 0.5, 190.0, 5.0);
     printf("}");
 
+    key("earth2006"); atm_samples (&earth06, 0, 0.0, 0.0, 0.0, 0.0);
     key("mars2006"); atm_samples (&mars, 0, 0.0, 0.0, 0.0, 0.0);
     key("venus2006"); atm_samples (&venus, 0, 0.0, 0.0, 0.0, 0.0);
 

@@ -1,0 +1,24 @@
+1. how far a dark mountain can be seen, in km
+   haze       red  green   blue
+   none       807    341    137
+   as here    145    116     77
+   10 times    17     17     16
+2. the part of the Sun's light at an elevation of 2°
+   sea        0.2152  0.0630  0.0058
+   Everest    0.6754  0.3692  0.2071
+   airliner   0.7107  0.4144  0.2939
+3. sunrise in an orbit at 400 km
+   lowest point of the ray   seconds   red   green    blue
+                 0 km           0.0    0.0004  0.0000  0.0000
+                10 km           3.9    0.3082  0.0523  0.0060
+                20 km           7.8    0.4960  0.1510  0.2000
+                30 km          11.8    0.7505  0.4546  0.6058
+                50 km          19.9    0.9925  0.9824  0.9567
+               100 km          41.2    1.0000  1.0000  1.0000
+4. the sky straight up with more air, for a Sun at 60°
+      1 times    0.0325  0.0514  0.1024
+      5 times    0.0893  0.1662  0.2945
+     20 times    0.2402  0.3151  0.1968
+5. the sky straight up, for a Sun at −4°
+   with ozone   0.6091  0.4295  1.0000
+   without      0.7760  0.9331  1.0000

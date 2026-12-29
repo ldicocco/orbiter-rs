@@ -17,7 +17,7 @@ use orbiter_sim::{SimulationPlugin, State, advance};
 // ANCHOR: world
 /// A world with the solar system at a date, and without a window.
 fn solar_system(orbiter: &Installation, date: f64) -> Result<App> {
-    let system = System::read(orbiter, "Sol")?;
+    let system = System::read(orbiter, "Sol")?.without_air();
     let almanac = Almanac::read(orbiter, &system)?;
     let mut app = App::new();
     app.add_plugins(SimulationPlugin { start: date });

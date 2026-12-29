@@ -1,0 +1,16 @@
+Exercise 1
+  98 m/s and 13.6 t, 3.5 m/s² are left at the start
+Exercise 2
+   3.5 m/s²: 224 m/s, 11.4 kPa
+     5 m/s²: 268 m/s, 16.2 kPa
+    10 m/s²: 379 m/s, 32.4 kPa
+  the rocket: 406 m/s at 11.0 km
+Exercise 4
+  Kourou: 463 m/s from the ground
+  Cape Canaveral: 408 m/s from the ground
+  from 28.58° into the plane of the equator: 3842 m/s
+Exercise 5
+  from 200 to 400 km with two burns: 58 + 58 m/s
+  directly to 200 km: 9702 m/s, gravity 1483, steering 346, 196 x 208 km
+  directly to 300 km: 10046 m/s, gravity 1763, steering 482, 293 x 312 km
+  directly to 400 km: 10439 m/s, gravity 1997, steering 706, 391 x 411 km

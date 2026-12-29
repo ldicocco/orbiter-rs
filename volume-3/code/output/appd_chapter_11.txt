@@ -1,0 +1,20 @@
+Exercise 1
+  masses 1:1: 0.6000 and 0.4000 m/s, 4.0 % of the energy
+  masses 1:1000: 1.1988 and 0.9988 m/s, 4.0 % of the energy
+Exercise 2
+  k² = 15.5 m², hit 1.55 m ahead
+  0.00 m: the nose gets -0.047 m/s, the tail -0.047 m/s
+  1.55 m: the nose gets -0.094 m/s, the tail  0.000 m/s
+  5.00 m: the nose gets -0.187 m/s, the tail  0.099 m/s
+Exercise 3
+  ghosts: true
+    after 97 minutes: 2 m away
+  ghosts: false
+    47.5 minutes: they touch, 3.05 m away, -0.100 -> -0.002 m/s
+    after 97 minutes: 235 m away
+Exercise 4
+  B has to go [0.903, -0.169], 0.918 m
+  0.99 of it: they touch: true
+  1.01 of it: they touch: false
+Exercise 5
+  1.30 ms, 770 steps per second

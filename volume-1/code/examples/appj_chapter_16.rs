@@ -87,7 +87,7 @@ struct Tanks(Vec<Entity>);
 fn main() -> Result {
     let folder = std::env::args().nth(1).unwrap_or_else(|| "data".to_owned());
     let orbiter = Installation::new(folder);
-    let system = System::read(&orbiter, "Sol")?;
+    let system = System::read(&orbiter, "Sol")?.without_air();
     let almanac = Almanac::read(&orbiter, &system)?;
     let mut app = App::new();
     let start = Date::new(2026, 12, 29).mjd();

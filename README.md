@@ -9,14 +9,16 @@ code, and the file formats, so that planets and scenarios made for Orbiter can b
 around them is new. It is developed on macOS and tested on Linux; Windows is scheduled
 ([ROADMAP.md](ROADMAP.md)).
 
-![The view from the cockpit of a Delta-glider, on the way to a docking port of the space station.](manual/book/images/screens/ch13-docking.png)
+![A Delta-glider climbs away from the Earth, 30 kilometers high, with both main engines at full thrust.](volume-3/book/images/screens/ch16-climb.png)
 
 > [!NOTE]
-> **Two ships fly in space.** You can sit in a Delta-glider or a ShuttlePB, with engines,
-> autopilots, a head-up display and six instruments, change your orbit, meet the space station,
-> dock, and go to the Moon. The solar system around you is right at any date, with eclipses
-> where the almanac says. Missing are air, runways, the terrain of the planets, panels, sound, and
-> saving from the program. They come with the next two milestones.
+> **Two ships fly, from the runway to the Moon and back.** You can sit in a Delta-glider or a
+> ShuttlePB, with engines, wings, autopilots, a head-up display and all standard instruments: take off,
+> reach orbit, meet the space station, dock, land on the Moon, and come home through the air to a
+> runway. The solar system around you is right at any date, with eclipses where the almanac says, and
+> with mountains, clouds and the lights of cities if you have the maps of an installed Orbiter.
+> Missing are panels, the launchpad, sound, joysticks, more ships, and saving from the program. They
+> come with the next milestone.
 
 ## The books
 
@@ -29,7 +31,7 @@ who only want to fly.
 |---|---|---|---|
 | [Volume 1](volume-1/README.md) | Orbits | 23 chapters; 10 appendices | [PDF](volume-1/book/Falling-Around-the-World-Volume-1.pdf) · [chapters](volume-1/README.md#contents) |
 | [Volume 2](volume-2/README.md) | Ships | 19 chapters; 5 appendices | [PDF](volume-2/book/Falling-Around-the-World-Volume-2.pdf) · [chapters](volume-2/README.md#contents) |
-| [Volume 3](volume-3/README.md) | Air and Ground | chapters: 17 as sketches; 3 appendices | [PDF](volume-3/book/Falling-Around-the-World-Volume-3.pdf) · [chapters](volume-3/README.md#contents) |
+| [Volume 3](volume-3/README.md) | Air and Ground | 17 chapters; 4 appendices | [PDF](volume-3/book/Falling-Around-the-World-Volume-3.pdf) · [chapters](volume-3/README.md#contents) |
 | [Volume 4](volume-4/README.md) | The Program | chapters: 16 as sketches; 3 appendices | [PDF](volume-4/book/Falling-Around-the-World-Volume-4.pdf) · [chapters](volume-4/README.md#contents) |
 | [User Manual](manual/README.md) | How to Fly the Simulator | 27 chapters; 7 appendices | [PDF](manual/book/Orbiter-rs-User-Manual.pdf) · [chapters](manual/README.md#contents) |
 <!-- volumes:end -->
@@ -51,15 +53,17 @@ cargo test -p orbiter-core -p orbiter-sim       # physics and world, without a w
 
 Planets, moons and scenarios come from Orbiter's own files, which are not part of this repository.
 Without them, the simulator shows only the Earth and the Moon. A script collects them from the
-original's repository (about 400 MB; it needs Python 3.11 or newer). The folder of an installed
-Orbiter has the same layout, but we have not tried one yet.
+original's repository (about 400 MB; it needs Python 3.11 or newer). The detailed maps with
+mountains are not in there. If you have an installed Orbiter, 2016 or later, `tiles` connects its maps.
 
 ```sh
 python3 tools/upstream.py fetch
 python3 tools/upstream.py data                  # makes the folder data/
+python3 tools/upstream.py tiles /path/to/Orbiter   # if you have one: real maps and mountains
 cargo run --release -- --look-at Saturn
 cargo run --release -- --look-at Earth --date 2026-08-12T17:30      # the shadow of the Moon
 cargo run --release -- --scenario "Delta-glider/Docked at ISS"
+cargo run --release -- --scenario "Checklists/Quickstart"           # on a runway in Florida
 ```
 
 Outside, drag to turn, scroll to come closer, click a name to go there, and press `T` to make the

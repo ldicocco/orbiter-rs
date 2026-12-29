@@ -21,14 +21,19 @@ use orbiter_core::camera::{
     Aperture, GroundObserver, Head, JOURNEY, Stop, Target, TrackMode, Tracker, View,
     journey,
 };
+use orbiter_core::frames::Place;
 use orbiter_core::glam::{DQuat, DVec3};
+use orbiter_core::skylight::brightness;
 use orbiter_core::sunlight::illuminance;
+use orbiter_sim::air::Terrain;
 use orbiter_sim::celestials::{Celestial, Orbits, Radius, Rotation};
+use orbiter_sim::pilot::Focus;
 use orbiter_sim::ships::Ship;
 use orbiter_sim::turning::Attitude;
 use orbiter_sim::vessels::Hull;
 use orbiter_sim::{Clock, State};
 
+use crate::air::Daylights;
 use crate::input::{Action, Controls, Keymap};
 use crate::{Eye, frame};
 
@@ -163,6 +168,17 @@ struct Sight {
 pub(crate) struct Targets<'w, 's> {
     clock: Res<'w, Clock>,
     bodies: Query<'w, 's, Sight>,
+    worlds: Query<
+        'w,
+        's,
+        (
+            Entity,
+            &'static State,
+            &'static Rotation,
+            &'static Radius,
+            Option<&'static Terrain>,
+        ),
+    >,
 }
 
 impl Targets<'_, '_> {
@@ -185,6 +201,42 @@ impl Targets<'_, '_> {
         })
     }
 
+    /// How high the ground of a planet is at a place, in meters above the mean radius.
+    fn elevation(&self, planet: Entity, place: Place) -> f64 {
+        let Ok((.., &Radius(radius), Some(Terrain(relief)))) = self.worlds.get(planet)
+        else {
+            return 0.0;
+        };
+        relief.ground(place, place.radius - radius).elevation
+    }
+
+    // ANCHOR: lifted
+    /// The same position, or one above the ground if a planet is in the way.
+    fn lifted(&self, position: DVec3) -> DVec3 {
+        /// In meters.
+        const LOWEST: f64 = 1.5;
+        let near = self.worlds.iter().find_map(|world| {
+            let (planet, state, Rotation(spin), &Radius(radius), _) = world;
+            let away = position - state.position;
+            // No mountain is higher than a hundredth of the radius, except on small
+            // moons.
+            let is_near = away.length() < radius + (0.01 * radius).max(30e3);
+            is_near.then_some((planet, state.position, spin, radius, away))
+        });
+        let Some((planet, center, spin, radius, away)) = near else {
+            return position;
+        };
+        let attitude = spin.attitude_at(self.clock.date());
+        let place = Place::from(attitude.inverse() * away);
+        let lowest = radius + self.elevation(planet, place) + LOWEST;
+        let lifted = Place {
+            radius: place.radius.max(lowest),
+            ..place
+        };
+        center + attitude * DVec3::from(lifted)
+    }
+    // ANCHOR_END: lifted
+
     /// The seat of the pilot, if the body is a ship.
     fn seat(&self, body: Entity) -> Option<DVec3> {
         let (_, hull) = self.bodies.get(body).ok()?.ship?;
@@ -192,6 +244,39 @@ impl Targets<'_, '_> {
     }
 }
 // ANCHOR_END: targets
+
+// ANCHOR: leave_wreck
+/// If the target is no longer there, the camera goes to the ship that has the pilot
+/// now. If there is none, it looks at the body beside it.
+fn leave_wreck(
+    focus: Res<Focus>,
+    eye: Res<Eye>,
+    things: Query<(), With<State>>,
+    bodies: Query<(Entity, &State), With<Radius>>,
+    mut observer: ResMut<Observer>,
+) {
+    let is_gone = |target| !things.contains(target);
+    if !observer.target.is_some_and(is_gone) {
+        return;
+    }
+    if let Some(ship) = focus.0 {
+        if observer.cockpit().is_some() {
+            observer.sit_down(ship);
+        } else {
+            observer.jump_to(ship);
+        }
+        return;
+    }
+    let away = |state: &State| state.position.distance_squared(eye.0);
+    let nearest = bodies
+        .iter()
+        .min_by(|(_, one), (_, other)| away(one).total_cmp(&away(other)));
+    if let Some((body, _)) = nearest {
+        observer.stand_up();
+        observer.jump_to(body);
+    }
+}
+// ANCHOR_END: leave_wreck
 
 // ANCHOR: follow
 /// Moves the eye to the place from which the observer looks, and turns the camera.
@@ -216,11 +301,25 @@ fn follow(
     };
     let place = |body: Entity| Some(targets.get(body)?.position);
     let mut view = match tie {
-        Tie::Track(tracker, other) => tracker.follow(&target, other.and_then(place)),
-        Tie::Ground(planet, observer) => match targets.get(*planet) {
-            Some(planet) => observer.view(&planet, target.position),
-            None => return,
-        },
+        Tie::Track(tracker, other) => {
+            let view = tracker.follow(&target, other.and_then(place));
+            View {
+                position: targets.lifted(view.position),
+                ..view
+            }
+        }
+        Tie::Ground(planet, observer) => {
+            let ground = Place {
+                longitude: observer.longitude,
+                latitude: observer.latitude,
+                radius: 0.0,
+            };
+            let elevation = targets.elevation(*planet, ground);
+            match targets.get(*planet) {
+                Some(planet) => observer.view(&planet, elevation, target.position),
+                None => return,
+            }
+        }
         Tie::Cockpit(head) => head.view(&target, seat.unwrap_or_default()),
     };
 
@@ -317,15 +416,15 @@ impl Pointer<'_, '_> {
 }
 
 // ANCHOR: pace
-/// How fast the camera turns while an arrow key is held: the part of the full speed, to the
-/// right and up.
+/// How fast the camera turns while an arrow key is held: the part of the full speed, to
+/// the right and up.
 #[derive(Default)]
 struct Pace([f64; 2]);
 
 impl Pace {
     /// Gets faster, or slower, over most of a second.
-    // DIVERGES: the original changes the speed by a fiftieth with every frame, so its camera
-    // depends on how fast the computer is.
+    // DIVERGES: the original changes the speed by a fiftieth with every frame, so its
+    // camera depends on how fast the computer is.
     fn approach(&mut self, goal: [f64; 2], seconds: f64) -> [f64; 2] {
         let most = seconds / 0.8;
         for (pace, goal) in self.0.iter_mut().zip(goal) {
@@ -419,8 +518,8 @@ fn steer(
                 controls.balance([LookLeft, LookRight]),
                 controls.balance([LookDown, LookUp]),
             ];
-            // DIVERGES: in the original the arrow keys need `Alt` here, because without it
-            // they move the instrument panel. There is none yet.
+            // DIVERGES: in the original the arrow keys need `Alt` here, because without
+            // it they move the instrument panel. There is none yet.
             let keys = [looks[0] + head[0], looks[1] + head[1]];
             let [right, up] =
                 pace.approach(keys.map(|key| key.clamp(-1.0, 1.0)), seconds);
@@ -449,22 +548,48 @@ fn hide_own_ship(
     }
 }
 
+/// By how many steps the camera is open more than it would be by itself. A photographer
+/// does this for the Moon in an eclipse.
+#[derive(Resource, Clone, Copy, Debug, Default)]
+pub struct Shutter(pub f64);
+
 // ANCHOR: expose
-/// Opens or closes the camera until a white surface that faces the Sun here is just white in
-/// the picture.
+/// Opens or closes the camera until a white surface that faces the Sun here is just
+/// white in the picture.
+///
+/// In the evening the camera opens as our eyes do: by far not enough to make the night as
+/// bright as the day.
 fn expose(
     eye: Res<Eye>,
     stars: Query<&State, (With<Celestial>, Without<Orbits>)>,
+    daylights: Daylights,
+    shutter: Res<Shutter>,
     mut camera: Single<&mut Exposure, With<Camera3d>>,
 ) {
-    if let Some(sun) = stars.iter().next() {
-        camera.ev100 = exposure_value(illuminance(sun.position.distance(eye.0)));
-    }
+    /// By how many steps the camera opens when there is only half of the light.
+    const ADAPTION: f64 = 0.4;
+    /// By how many steps it opens because meadows are darker than paper.
+    const GREENER: f64 = 0.5;
+    /// The part of the sunlight below which it opens no further.
+    const DARKEST: f64 = 1e-4;
+    let Some(sun) = stars.iter().next() else {
+        return;
+    };
+    let away = sun.position - eye.0;
+    let to_sun = away.normalize_or(DVec3::X);
+    let light = daylights.at(eye.0, to_sun);
+    let up = light.up.dot(to_sun);
+    let here = brightness(light.sky + light.ray * up.max(0.0)).clamp(DARKEST, 1.0);
+    // High above the ground there is always some sunlit land or cloud in view. Deep in
+    // the air there is more gray and green to see than white.
+    let steps = (GREENER - ADAPTION * here.log2()) * light.depth;
+    let steps = steps + shutter.0;
+    camera.ev100 = exposure_value(illuminance(away.length())) - steps as f32;
 }
 
 /// The exposure value with which a white surface in this light, in lux, becomes white.
 fn exposure_value(illuminance: f64) -> f32 {
-    // White paper sends the light back in all directions, and to the camera one part in π.
+    // White paper sends the light back in all directions: one part in π to the camera.
     let luminance = illuminance / PI;
     // Bevy divides by 1.2 · 2^EV.
     (luminance / 1.2).log2() as f32
@@ -491,6 +616,7 @@ pub fn plugin(app: &mut App) {
     app.add_plugins(crate::labels::plugin)
         .insert_resource(ClearColor(Color::BLACK))
         .init_resource::<Observer>()
+        .init_resource::<Shutter>()
         .init_resource::<CurrentView>()
         .init_resource::<PointerIsTaken>()
         .init_resource::<Keymap>()
@@ -503,7 +629,7 @@ pub fn plugin(app: &mut App) {
         .add_systems(Update, steer)
         .add_systems(
             PostUpdate,
-            ((follow, expose).chain(), hide_own_ship).in_set(crate::Look),
+            ((leave_wreck, follow, expose).chain(), hide_own_ship).in_set(crate::Look),
         );
 }
 

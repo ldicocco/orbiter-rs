@@ -28,44 +28,46 @@
 <text x="542.00" y="269.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">24</text>
 <polyline points="64.00,254.00 542.00,254.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="58.00" y="257.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">0</text>
-<polyline points="64.00,214.67 542.00,214.67" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58.00" y="218.46" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">200</text>
-<polyline points="64.00,175.33 542.00,175.33" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58.00" y="179.12" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">400</text>
-<polyline points="64.00,136.00 542.00,136.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58.00" y="139.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">600</text>
-<polyline points="64.00,96.67 542.00,96.67" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58.00" y="100.47" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">800</text>
-<polyline points="64.00,57.33 542.00,57.33" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58.00" y="61.12" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">1000</text>
+<polyline points="64.00,220.29 542.00,220.29" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="224.08" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">200</text>
+<polyline points="64.00,186.57 542.00,186.57" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="190.36" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">400</text>
+<polyline points="64.00,152.86 542.00,152.86" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="156.66" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">600</text>
+<polyline points="64.00,119.14 542.00,119.14" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="122.94" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">800</text>
+<polyline points="64.00,85.43 542.00,85.43" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="89.23" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">1000</text>
+<polyline points="64.00,51.71 542.00,51.71" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="55.51" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">1200</text>
 <polyline points="64.00,18.00 542.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58.00" y="21.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">1200</text>
+<text x="58.00" y="21.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">1400</text>
 <polyline points="64.00,254.00 542.00,254.00 542.00,18.00 64.00,18.00 64.00,254.00" fill="none" stroke="#334155" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="303.00" y="290.12" text-anchor="middle" font-size="12.5" fill="#334155" xml:space="preserve">time until the meeting (hours)</text>
 <text x="14.00" y="140.12" text-anchor="middle" font-size="12.5" fill="#334155" transform="rotate(-90.00 14.00 136.00)" xml:space="preserve">first burn (m/s)</text>
-<polyline points="118.06,29.55 148.49,111.72 178.92,149.60 209.35,171.48 239.78,185.74 270.21,195.77 300.64,203.22 331.07,208.96 361.50,213.53 391.93,217.25 422.36,220.34 452.79,222.94 483.22,225.17 513.65,227.09" fill="none" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="118.06" cy="29.55" r="3.20" fill="#1d4ed8"/>
-<text x="127.06" y="29.35" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">1 loop</text>
-<circle cx="148.49" cy="111.72" r="3.20" fill="#1d4ed8"/>
-<text x="157.49" y="111.52" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">2</text>
-<circle cx="178.92" cy="149.60" r="3.20" fill="#c2410c"/>
-<text x="187.92" y="149.39" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">3 loops: this chapter</text>
-<circle cx="209.35" cy="171.48" r="3.20" fill="#1d4ed8"/>
-<text x="218.35" y="171.27" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">4</text>
-<circle cx="239.78" cy="185.74" r="3.20" fill="#1d4ed8"/>
-<text x="248.78" y="185.53" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">5</text>
-<circle cx="270.21" cy="195.77" r="3.20" fill="#1d4ed8"/>
-<circle cx="300.64" cy="203.22" r="3.20" fill="#1d4ed8"/>
-<circle cx="331.07" cy="208.96" r="3.20" fill="#1d4ed8"/>
-<circle cx="361.50" cy="213.53" r="3.20" fill="#1d4ed8"/>
-<circle cx="391.93" cy="217.25" r="3.20" fill="#1d4ed8"/>
-<circle cx="422.36" cy="220.34" r="3.20" fill="#1d4ed8"/>
-<circle cx="452.79" cy="222.94" r="3.20" fill="#1d4ed8"/>
-<circle cx="483.22" cy="225.17" r="3.20" fill="#1d4ed8"/>
-<circle cx="513.65" cy="227.09" r="3.20" fill="#1d4ed8"/>
-<circle cx="391.93" cy="243.96" r="3.20" fill="#15803d"/>
-<circle cx="422.36" cy="244.85" r="3.20" fill="#15803d"/>
-<circle cx="452.79" cy="245.60" r="3.20" fill="#15803d"/>
-<circle cx="483.22" cy="246.24" r="3.20" fill="#15803d"/>
-<text x="382.67" y="248.94" text-anchor="end" font-size="11.5" fill="#15803d" xml:space="preserve">the low way, just above the air</text>
+<polyline points="119.94,52.95 150.37,125.11 180.80,158.92 211.23,178.60 241.66,191.50 272.09,200.61 302.52,207.39 332.95,212.63 363.38,216.80 393.81,220.21 424.24,223.03 454.67,225.42 485.10,227.46 515.53,229.22" fill="none" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="119.94" cy="52.95" r="3.20" fill="#1d4ed8"/>
+<text x="128.94" y="52.75" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">1 loop</text>
+<circle cx="150.37" cy="125.11" r="3.20" fill="#1d4ed8"/>
+<text x="159.37" y="124.91" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">2</text>
+<circle cx="180.80" cy="158.92" r="3.20" fill="#c2410c"/>
+<text x="189.80" y="158.71" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">3 loops: this chapter</text>
+<circle cx="211.23" cy="178.60" r="3.20" fill="#1d4ed8"/>
+<text x="220.23" y="178.39" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">4</text>
+<circle cx="241.66" cy="191.50" r="3.20" fill="#1d4ed8"/>
+<text x="250.66" y="191.29" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">5</text>
+<circle cx="272.09" cy="200.61" r="3.20" fill="#1d4ed8"/>
+<circle cx="302.52" cy="207.39" r="3.20" fill="#1d4ed8"/>
+<circle cx="332.95" cy="212.63" r="3.20" fill="#1d4ed8"/>
+<circle cx="363.38" cy="216.80" r="3.20" fill="#1d4ed8"/>
+<circle cx="393.81" cy="220.21" r="3.20" fill="#1d4ed8"/>
+<circle cx="424.24" cy="223.03" r="3.20" fill="#1d4ed8"/>
+<circle cx="454.67" cy="225.42" r="3.20" fill="#1d4ed8"/>
+<circle cx="485.10" cy="227.46" r="3.20" fill="#1d4ed8"/>
+<circle cx="515.53" cy="229.22" r="3.20" fill="#1d4ed8"/>
+<circle cx="393.81" cy="247.92" r="3.20" fill="#15803d"/>
+<circle cx="424.24" cy="248.46" r="3.20" fill="#15803d"/>
+<circle cx="454.67" cy="248.92" r="3.20" fill="#15803d"/>
+<circle cx="485.10" cy="249.31" r="3.20" fill="#15803d"/>
+<text x="382.67" y="250.20" text-anchor="end" font-size="11.5" fill="#15803d" xml:space="preserve">the low way, just above the air</text>
 </svg>

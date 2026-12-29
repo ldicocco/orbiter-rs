@@ -1,7 +1,6 @@
 //! Engines that burn: thrust, torque, and tanks that become empty.
 //!
 //! Port of: Src/Orbiter/Vessel.cpp, Src/Orbiter/Vesselstatus.cpp
-//! Not ported: the pressure of the air (Volume 3)
 
 use std::mem;
 
@@ -11,6 +10,7 @@ use orbiter_core::config::{Item, Mistake};
 use orbiter_core::scenario::Notes;
 use orbiter_core::vessel::Group;
 
+use crate::air::Nearby;
 use crate::celestials::Mass;
 use crate::turning::Push;
 use crate::vessels::{FedBy, Hull, Parts, Tank, Throttle, Thruster, ThrusterGroup};
@@ -31,16 +31,19 @@ pub enum Thrust {
 
 // ANCHOR: burn
 /// Lets all engines work for the duration of the step. C++: `Vessel::UpdateThrustForces`.
-// DIVERGES: the original grants the thrust of a whole step to an engine whose tank becomes
-// empty during the step, and divides by the mass at the beginning of the step.
+// DIVERGES: the original grants the thrust of a whole step to an engine whose tank
+// becomes empty during the step, and divides by the mass at the beginning of the step.
 fn burn(
     clock: Res<Clock>,
     unlimited: Res<UnlimitedFuel>,
-    mut ships: Query<(&Parts, &mut Push)>,
+    mut ships: Query<(&Parts, Option<&Nearby>, &mut Push)>,
     mut engines: Query<(&Thruster, &mut Throttle, Option<&FedBy>)>,
     mut tanks: Query<&mut Tank>,
 ) {
-    for (parts, mut push) in &mut ships {
+    for (parts, nearby, mut push) in &mut ships {
+        // ANCHOR: pressure
+        let pressure = nearby.map_or(0.0, Nearby::pressure);
+        // ANCHOR_END: pressure
         for part in parts.iter() {
             let Ok((Thruster(engine), mut throttle, tank)) = engines.get_mut(part)
             else {
@@ -56,7 +59,7 @@ fn burn(
                 *throttle = Throttle::default();
                 continue;
             };
-            let mut force = engine.force(throttle.level, 0.0);
+            let mut force = engine.force(throttle.level, pressure);
             if !unlimited.0 {
                 let wanted =
                     engine.flow(throttle.level) / tank.efficiency * clock.step();
@@ -74,7 +77,7 @@ fn burn(
 }
 
 /// Weighs all ships at the end of the step. C++: `Vessel::UpdateMass`.
-fn weigh(mut ships: Query<(&Hull, &Parts, &mut Mass)>, tanks: Query<&Tank>) {
+pub(crate) fn weigh(mut ships: Query<(&Hull, &Parts, &mut Mass)>, tanks: Query<&Tank>) {
     for (hull, parts, mut mass) in &mut ships {
         let tanks = parts.iter().filter_map(|part| tanks.get(part).ok());
         let contents: f64 = tanks.map(|tank| tank.contents).sum();
@@ -288,8 +291,8 @@ impl Supplies {
                 });
             let text = list(levels.collect());
             notes.remove("FUEL");
-            // DIVERGES: the original writes nothing about a ship whose tanks are all empty,
-            // and reads that as full tanks.
+            // DIVERGES: the original writes nothing about a ship whose tanks are all
+            // empty, and reads that as full tanks.
             let empty = if text.is_empty() { "0:0.000000" } else { &text };
             notes.set("PRPLEVEL", empty);
         }
@@ -353,8 +356,8 @@ mod tests {
     use crate::turning::Attitude;
     use crate::vessels::equip;
 
-    /// A ShuttlePB and a stone beside it, so far away from the planet that it pulls both in
-    /// the same way.
+    /// A ShuttlePB and a stone beside it, so far away from the planet that it pulls
+    /// both in the same way.
     fn flight() -> (App, [Entity; 2]) {
         let (mut app, [_, planet, _]) = world();
         let start = circle(MU, 1e9);

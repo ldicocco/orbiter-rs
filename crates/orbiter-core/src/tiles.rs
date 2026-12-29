@@ -1,11 +1,14 @@
 //! The tiles of a planet: their numbers, their places and their files.
 //!
-//! Port of: Src/Orbiter/elevmgr.cpp (numbering and paths)
-//! New: the conversion of names from before 2016.
+//! Port of: Src/Orbiter/elevmgr.cpp, Src/Orbiter/ZTreeMgr.cpp
+//!
+//! The conversion of names from before 2016 is new.
+
+use std::fmt;
 
 // ANCHOR: tile
-/// A tile of level 4 or higher.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+/// A tile of level 4 or higher. The levels 1 to 3 are pictures of the whole planet.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Tile {
     /// 4 for the first level that divides the planet.
     pub level: u32,
@@ -16,6 +19,17 @@ pub struct Tile {
 }
 
 impl Tile {
+    /// The two halves of a planet: the west and the east.
+    pub const ROOTS: [Self; 2] = [Self::root(0), Self::root(1)];
+
+    const fn root(column: u32) -> Self {
+        Self {
+            level: 4,
+            row: 0,
+            column,
+        }
+    }
+
     /// The height and the width of the tiles of a level, in degrees.
     pub fn size(level: u32) -> f64 {
         180.0 / f64::from(Self::rows(level))
@@ -56,12 +70,70 @@ impl Tile {
         })
     }
 
+    /// The tile of the level before that contains this one. Level 4 has none.
+    pub fn parent(self) -> Option<Self> {
+        (self.level > 4).then(|| Self {
+            level: self.level - 1,
+            row: self.row / 2,
+            column: self.column / 2,
+        })
+    }
+
+    /// The tile itself, its parent, and so on up to level 4.
+    pub fn ancestors(self) -> impl Iterator<Item = Self> {
+        std::iter::successors(Some(self), |tile| tile.parent())
+    }
+
     /// The path of its file below the folder of a layer, without the extension.
     pub fn path(self) -> String {
         format!("{:02}/{:06}/{:06}", self.level, self.row, self.column)
     }
 }
 // ANCHOR_END: tile
+
+// ANCHOR: layer
+/// What a set of tiles shows. C++: `ZTreeMgr::Layer`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Layer {
+    /// The colors of the ground.
+    Surf,
+    /// Water, and the lights of the night.
+    Mask,
+    /// Heights.
+    Elev,
+    /// Corrections to the heights.
+    ElevMod,
+    /// Names.
+    Label,
+    /// Clouds.
+    Cloud,
+}
+
+impl Layer {
+    /// The ending of its single files.
+    pub fn extension(self) -> &'static str {
+        match self {
+            Self::Surf | Self::Mask | Self::Cloud => "dds",
+            Self::Elev | Self::ElevMod => "elv",
+            Self::Label => "lab",
+        }
+    }
+}
+
+/// The name of its archive and of its folder.
+impl fmt::Display for Layer {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::Surf => "Surf",
+            Self::Mask => "Mask",
+            Self::Elev => "Elev",
+            Self::ElevMod => "Elev_mod",
+            Self::Label => "Label",
+            Self::Cloud => "Cloud",
+        })
+    }
+}
+// ANCHOR_END: layer
 
 impl Tile {
     // ANCHOR: legacy

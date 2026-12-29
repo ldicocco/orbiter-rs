@@ -3,8 +3,12 @@
 //! Port of: Src/Orbiter/Orbiter.cpp
 //! Not ported: the wishes that need an instrument panel or a dialog
 
+use bevy::ecs::component::Mutable;
 use bevy::prelude::*;
 use orbiter_core::dates::{Date, tt_to_utc, utc_to_tt};
+use orbiter_core::vessel::Device;
+use orbiter_sim::air::Rudders;
+use orbiter_sim::animations::{Turn, operate};
 use orbiter_sim::autopilots::{Autopilot, Program};
 use orbiter_sim::displays;
 use orbiter_sim::displays::Cockpit;
@@ -92,8 +96,8 @@ pub(crate) fn grant(world: &mut World, wish: Wish) {
     }
 }
 
-/// A date after a step in the calendar. Months and hours are those of a clock on the wall, in
-/// UTC, but the dates here are in terrestrial time.
+/// A date after a step in the calendar. Months and hours are those of a clock on the
+/// wall, in UTC, but the dates here are in terrestrial time.
 fn later(date: f64, span: Span) -> f64 {
     let utc = tt_to_utc(date);
     utc_to_tt(match span {
@@ -123,6 +127,10 @@ pub(crate) enum Order {
     ChangeThrusterMode,
     /// Small thrusters off, or on again.
     SwitchThrusters,
+    /// Connects the rudders with the stick, or not. C++: `Vessel::ToggleADCtrlMode`.
+    SwitchRudders,
+    /// Opens or closes something on the ship.
+    Operate(Device, Turn),
     /// Starts or ends a program of the ship. C++: `Vessel::TglNavMode`.
     Autopilot(Program),
     /// Into the cockpit, or out of it. C++: `Orbiter::SetView`.
@@ -145,13 +153,15 @@ pub(crate) enum Order {
 /// Does what the pilot asks for.
 fn obey(world: &mut World, order: Order) {
     match order {
-        Order::ChangeThrusterMode => thrusters(world, SmallThrusters::change),
-        Order::SwitchThrusters => thrusters(world, SmallThrusters::switch),
+        Order::ChangeThrusterMode => change(world, SmallThrusters::change),
+        Order::SwitchThrusters => change(world, SmallThrusters::switch),
+        Order::SwitchRudders => change(world, Rudders::switch),
         Order::Autopilot(program) => {
-            let ship = world.resource::<Focus>().0;
-            let autopilot = ship.and_then(|ship| world.get_mut::<Autopilot>(ship));
-            if let Some(mut autopilot) = autopilot {
-                autopilot.toggle(program);
+            change(world, |autopilot: &mut Autopilot| autopilot.toggle(program));
+        }
+        Order::Operate(device, turn) => {
+            if let Some(ship) = world.resource::<Focus>().0 {
+                operate(world, ship, device, turn);
             }
         }
         Order::Cockpit => {
@@ -195,17 +205,19 @@ fn obey(world: &mut World, order: Order) {
     }
 }
 
-/// Changes what the small thrusters of the ship with the pilot do.
-fn thrusters(world: &mut World, change: fn(&mut SmallThrusters)) {
+/// Changes a component of the ship with the pilot, if it has this one.
+fn change<C: Component<Mutability = Mutable>>(
+    world: &mut World,
+    change: impl FnOnce(&mut C),
+) {
     let ship = world.resource::<Focus>().0;
-    let mode = ship.and_then(|ship| world.get_mut::<SmallThrusters>(ship));
-    if let Some(mut mode) = mode {
-        change(&mut mode);
+    if let Some(mut part) = ship.and_then(|ship| world.get_mut::<C>(ship)) {
+        change(&mut part);
     }
 }
 
-/// The ship so many places after another one, in the order of the names. After the last one
-/// comes the first.
+/// The ship so many places after another one, in the order of the names. After the last
+/// one comes the first.
 fn ship_after(world: &mut World, old: Option<Entity>, places: isize) -> Option<Entity> {
     let mut ships = world.query_filtered::<(&Name, Entity), With<Pilot>>();
     let mut ships: Vec<_> = ships.iter(world).collect();
@@ -248,6 +260,7 @@ fn listen(controls: Controls, mut commands: Commands) {
             Wish::Ship(Order::ChangeThrusterMode),
         ),
         (Action::SwitchThrusters, Wish::Ship(Order::SwitchThrusters)),
+        (Action::SwitchRudders, Wish::Ship(Order::SwitchRudders)),
         (Action::Cockpit, Wish::Ship(Order::Cockpit)),
         (Action::HeadUp, Wish::Ship(Order::HeadUp)),
         (Action::NextHeadUpMode, Wish::Ship(Order::NextHeadUpMode)),
@@ -263,7 +276,19 @@ fn listen(controls: Controls, mut commands: Commands) {
             Wish::Ship(Order::Autopilot(program)),
         )
     });
-    for (action, wish) in wishes.into_iter().chain(programs) {
+    let switches = [
+        (Device::Gear, Turn::Other),
+        (Device::NoseCone, Turn::Other),
+        (Device::AirBrake, Turn::Open),
+        (Device::AirBrake, Turn::Close),
+    ];
+    let switches = switches.map(|(device, turn)| {
+        (
+            Action::Operate(device, turn),
+            Wish::Ship(Order::Operate(device, turn)),
+        )
+    });
+    for (action, wish) in wishes.into_iter().chain(programs).chain(switches) {
         if controls.asks_for(action) {
             commands.queue(move |world: &mut World| grant(world, wish));
         }
@@ -274,7 +299,8 @@ fn listen(controls: Controls, mut commands: Commands) {
 /// Tells the pilot of the ship what the hands on the keyboard do.
 fn fly(controls: Controls, focus: Res<Focus>, mut pilots: Query<&mut Pilot>) {
     for mut pilot in &mut pilots {
-        // The time may stand still, and then nobody has asked the pilot since the last frame.
+        // The time may stand still, and then nobody has asked the pilot since the last
+        // frame.
         pilot.let_go();
     }
     let pilot = focus.0.and_then(|ship| pilots.get_mut(ship).ok());

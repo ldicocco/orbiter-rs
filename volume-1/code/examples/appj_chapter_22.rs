@@ -57,7 +57,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             radius,
             ground: true,
         };
-        let view = observer.view(&ground, states[moon].position);
+        let view = observer.view(&ground, 0.0, states[moon].position);
         let up = (view.position - ground.position).normalize();
         up.dot(view.attitude * DVec3::Z).asin().to_degrees()
     };

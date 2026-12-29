@@ -53,9 +53,9 @@ on a highway. The flight between them takes 46 minutes. Notice something strange
 forward twice, and in the end you are slower than before. The engine has paid for the height, and a
 bit of your speed has gone into it as well.
 
-For small changes there is a rule that fits into a pilot's head. In a low orbit around the Earth,
-*one meter per second moves the opposite side by 3.5 kilometers.* Exercise 2 shows where the number
-comes from.
+For small changes there is a rule that fits into a pilot's head. In a low orbit around the Earth, *one
+meter per second moves the opposite side by 3.5 kilometers.* Exercise 2 shows where the number comes
+from.
 
 ## Turning the plane
 
@@ -69,9 +69,9 @@ You can change the plane only at a node. The reason is simple. After a burn, you
 goes through the place where you were. If this place is not in the plane of the target, the new
 orbit cannot lie in this plane.
 
-At the node the velocity has to turn by the angle $i$ between the planes, and its length shall
-stay the same. The old velocity, the new one and the burn form a triangle with two equal sides. Half
-of it is a triangle with a right angle, and so
+At the node the velocity has to turn by the angle $i$ between the planes, and its length shall stay
+the same. The old velocity, the new one and the burn form a triangle with two equal sides. Half of
+it is a triangle with a right angle, and so
 
 $$
 \Delta v = 2 v \sin\frac{i}{2}.
@@ -135,11 +135,11 @@ For the plane there is an instrument, *Align Planes*, in `MfdAlign.cpp`:
 
 ![The Align Planes MFD, drawn by the functions of this chapter, some minutes before the ascending node.](../images/ch12-screen.svg)
 
-- `RInc` is the *relative inclination*, the angle between both planes. `R` below it says how fast
-  it changes. During a burn it must be negative.
-- The dial shows your orbit from above. `P` is the ship, and it flies against the hands of a
-  clock. The yellow line is where the planes meet, with the ascending node `AN` and the descending
-  node `DN`.
+- `RInc` is the *relative inclination*, the angle between both planes. `R` below it says how fast it
+  changes. During a burn it must be negative.
+- The dial shows your orbit from above. `P` is the ship, and it flies against the hands of a clock.
+  The yellow line is where the planes meet, with the ascending node `AN` and the descending node
+  `DN`.
 - `dA` is the angle from the ship to each node, and `TtN` the time to it.
 - The lower part is the plan: the direction, the price, the length of the burn `BT`, and the time
   until it begins, `TtB`.
@@ -155,7 +155,7 @@ is another node half a revolution later.
 
 The same instrument helps before a launch. For a ship on the ground, it counts down to the moment
 when the rotation of the planet carries the launch site through the plane of the target. This part
-comes with the ground in Volume 3.
+belongs to Volume 3, Chapter 13.
 
 ## In Rust
 
@@ -214,15 +214,18 @@ pub struct Node {
 pub struct Crossing {
     /// The angle between the planes, from 0 to π.
     pub tilt: f64,
-    /// Where the ship comes up through the other plane. There a push toward the antinormal
-    /// side makes the angle smaller. An open orbit may never get there.
+    /// Where the ship comes up through the other plane. There a push toward the
+    /// antinormal side makes the angle smaller. An open orbit may never get there.
     pub ascending: Option<Node>,
     /// Where it goes down. There the push goes to the normal side.
     pub descending: Option<Node>,
+    /// Where a ship on the ground is nearest to the plane, if it never comes into it.
+    pub closest: Option<Node>,
 }
 
 impl Crossing {
-    /// The nodes of an orbit on which a ship is `now`, against the plane with this normal.
+    /// The nodes of an orbit on which a ship is `now`, against the plane with this
+    /// normal.
     /// C++: `Instrument_OPlaneAlign::UpdateDraw`.
     pub fn new(orbit: &Orbit, now: StateVector, other: DVec3) -> Self {
         let own = now.angular_momentum();
@@ -243,6 +246,7 @@ impl Crossing {
             tilt: own.angle_between(other),
             ascending: node(ahead),
             descending: node(ahead + PI),
+            closest: None,
         }
     }
 }
@@ -293,15 +297,16 @@ impl Plan {
     /// Computes both burns. The `last` plan is from half a second ago.
     pub fn new(facts: &Facts, last: Option<&Self>) -> Option<Self> {
         let (_, target) = facts.target?;
-        let own = Orbit::from_state(facts.ship, facts.mu);
+        let own = facts.orbit();
         let other = target.angular_momentum();
-        let Crossing {
-            tilt,
-            ascending,
-            descending,
-        } = Crossing::new(&own, facts.ship, other);
+        let crossing = match facts.phase {
+            Phase::Ground => Crossing::from_ground(facts.ship, facts.pole, other),
+            _ => Crossing::new(&own, facts.ship, other),
+        };
+        let tilt = crossing.tilt;
         let burn = |node: Node| {
-            // The pilot holds the ship at a right angle to the orbit during the whole burn.
+            // The pilot holds the ship at a right angle to the orbit during the whole
+            // burn.
             let cost = steady_turn(node.speed, tilt);
             Burn {
                 node,
@@ -309,26 +314,22 @@ impl Plan {
                 length: cost * facts.mass / facts.thrust,
             }
         };
-        let burns = [ascending.map(burn), descending.map(burn)];
-        // The node that is less than a quarter of the way ahead or behind.
-        let near = |side: Option<Burn>| {
-            side.is_some_and(|burn| {
-                let ahead = burn.node.ahead;
-                !(FRAC_PI_2..TAU - FRAC_PI_2).contains(&ahead)
-            })
-        };
-        let near = match burns {
-            [ascending, _] if near(ascending) => Some((Side::Ascending, ascending?)),
-            [_, descending] if near(descending) => {
-                Some((Side::Descending, descending?))
-            }
+        let burns =
+            [crossing.ascending, crossing.descending].map(|node| node.map(burn));
+        let closest = crossing.closest.map(burn);
+        let near = match (facts.phase, burns) {
+            (Phase::Ground, _) => next(burns, closest),
+            // The node that is less than a quarter of the way ahead or behind.
+            (_, [Some(burn), _]) if is_near(&burn) => Some((Side::Ascending, burn)),
+            (_, [_, Some(burn)]) if is_near(&burn) => Some((Side::Descending, burn)),
             _ => None,
         };
         // Once begun, the burn may go on until the other node is nearer.
         let was_burning = |side| last.is_some_and(|last| last.burning == Some(side));
         let burning = near.and_then(|(side, burn)| {
             // Behind a node the next time there is nearly a revolution away.
-            let after = own.period().map_or(f64::INFINITY, |t| t - burn.node.time);
+            let period = own.period().filter(|_| facts.phase != Phase::Ground);
+            let after = period.map_or(f64::INFINITY, |t| t - burn.node.time);
             let away = burn.node.time.min(after);
             (away < burn.length / 2.0 || was_burning(side)).then_some(side)
         });
@@ -344,16 +345,23 @@ impl Plan {
             tilt,
             rate,
             burns,
+            closest,
             burning,
             time: facts.time,
         })
     }
 }
+
+/// Whether a node is less than a quarter of the way ahead or behind.
+fn is_near(burn: &Burn) -> bool {
+    !(FRAC_PI_2..TAU - FRAC_PI_2).contains(&burn.node.ahead)
+}
 ```
 
-The variable `near` is the node that is less than a quarter of a revolution away, ahead of the ship
-or behind it. Look at the last lines about `burning`: the burn begins when the way to this node is
-shorter than half the burn. It then goes on as long as the same node is near.
+`Phase::Ground` is the case of a ship that waits for its launch, and `closest` belongs to it. In an
+orbit, the variable `near` is the node that is less than a quarter of a revolution away, ahead of
+the ship or behind it. Look at the last lines about `burning`: the burn begins when the way to this
+node is shorter than half the burn. It then goes on as long as the same node is near.
 
 The mode itself is only glue. It keeps the plan between two pictures:
 
@@ -395,10 +403,13 @@ impl Flight {
             path: "scenario".into(),
             text: scenario.to_owned(),
         };
-        let loaded = Loaded::from_file(orbiter, file)?;
+        let mut loaded = Loaded::from_file(orbiter, file)?;
+        // Air and collisions are the business of Volume 3.
+        loaded.system = loaded.system.without_air();
         let start = loaded.scenario.date.ok_or("a date")?;
         let mut app = App::new();
-        app.add_plugins(SimulationPlugin { start });
+        app.add_plugins(SimulationPlugin { start })
+            .insert_resource(Collisions::none());
         loaded.spawn(app.world_mut(), start);
         let ship = app.world().resource::<Focus>().0.ok_or("a ship")?;
         let world = app.world();
@@ -500,7 +511,7 @@ pub fn next_node(flight: &Flight) -> Option<(Side, Burn)> {
 pub fn align(flight: &mut Flight, (side, burn): (Side, Burn)) -> [f64; 2] {
     flight.point(match side {
         Side::Ascending => Direction::Antinormal,
-        Side::Descending => Direction::Normal,
+        _ => Direction::Normal,
     });
     flight.wait(burn.start());
     // The tilt becomes smaller until it would begin to grow again.
@@ -551,8 +562,8 @@ With a tenth of the thrust, nearly nothing is lost. With one percent, the burn t
 revolution, and nine percent of the fuel are for nothing.
 
 Try the first maneuver yourself. Start the scenario, speed up the time until `TtB` is below 100
-seconds, go back to normal time, press `'`, and wait for the yellow word. Then hold the main
-engine, and watch `RInc`.
+seconds, go back to normal time, press `'`, and wait for the yellow word. Then hold the main engine,
+and watch `RInc`.
 
 ## How we know
 
@@ -603,9 +614,9 @@ still be there.
 1. Satellites for television stand still over the equator, 35,793 kilometers high. What do the two
    burns from an orbit of 300 kilometers cost, and how long does the flight take? *Hint:
    `Hohmann::new`.*
-2. Show that a small push $\Delta v$ on a circle with radius $r$ and speed $v$ moves the
-   opposite side by about $4r\thinspace \Delta v/v$. What is this for one meter per second, around the Earth
-   and around the Moon? *Hint: how does $a$ change when $v$ changes a little?*
+2. Show that a small push $\Delta v$ on a circle with radius $r$ and speed $v$ moves the opposite
+   side by about $4r\thinspace \Delta v/v$. What is this for one meter per second, around the Earth and
+   around the Moon? *Hint: how does $a$ change when $v$ changes a little?*
 3. At what angle does turning the plane cost as much as leaving the Earth from the same orbit? By
    how much is the pilot's way, always at a right angle, more expensive than the sudden push, for 1,
    28 and 90 degrees?

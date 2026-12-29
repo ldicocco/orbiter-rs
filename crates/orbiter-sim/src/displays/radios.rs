@@ -75,7 +75,10 @@ impl Instrument for RadiosMode {
     fn draw(&self, cockpit: Cockpit) -> Sketch {
         let receivers = cockpit.receivers().iter().map(|&channel| {
             let signal = cockpit.signal(channel);
-            (channel, signal.map(|s| (s.name(cockpit), s.strength)))
+            (
+                channel,
+                signal.map(|s| (s.sender.name(cockpit), s.strength)),
+            )
         });
         let transponder = cockpit.world.get::<Transponder>(cockpit.ship);
         let receivers: Vec<_> = receivers.collect();

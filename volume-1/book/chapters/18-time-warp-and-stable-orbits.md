@@ -274,15 +274,15 @@ for (k = 1; k < 13; k++) {
 	}
 ```
 
-Stage 1 needs one number of the table, stage 2 needs two, and stage `k` needs `k` of them. The
-loop stops one earlier. It looks like the translation of a program in Fortran, where arrays begin
-with 1 and a loop includes its last number. There, `KK = K-1` and `DO J = 1, KK` is right. In C++,
-the last number of every row is never read.
+Stage 1 needs one number of the table, stage 2 needs two, and stage `k` needs `k` of them. The loop
+stops one earlier. It looks like the translation of a program in Fortran, where arrays begin with 1
+and a loop includes its last number. There, `KK = K-1` and `DO J = 1, KK` is right. In C++, the last
+number of every row is never read.
 
 This mistake is hard to see, because the results are only a little wrong. One experiment makes it
-visible. If a ship is pushed by a constant acceleration $a$ for a time $t$, it is
-$\frac{1}{2}at^2$ ahead of the ellipse. Any Runge–Kutta method does that exactly. We asked the
-original's own code, in our oracle (Chapter 4), to push a ship:
+visible. If a ship is pushed by a constant acceleration $a$ for a time $t$, it is $\frac{1}{2}at^2$
+ahead of the ellipse. Any Runge–Kutta method does that exactly. We asked the original's own code, in
+our oracle (Chapter 4), to push a ship:
 
 ```rust
 #[test]
@@ -420,9 +420,9 @@ work at all. The clock jumps as in Chapter 3. And the ships?
 ```rust
 /// Moves the world to a date, forward or back.
 ///
-/// The bodies are where their theories say. A ship moves along its ellipse, if this ellipse
-/// does not touch the ground. If it does, or if the ship has landed, it stays at the same
-/// place above the ground.
+/// The bodies are where their theories say. A ship moves along its ellipse, if this
+/// ellipse does not touch the ground. If it does, or if the ship has landed, it stays
+/// at the same place above the ground.
 /// C++: `PlanetarySystem::Timejump`, with the choice that the original's scenario editor
 /// suggests.
 ///
@@ -468,13 +468,17 @@ pub fn jump_to(world: &mut World, date: f64) {
         let state = State::from(StateVector::from(*state) + course.0);
         world.entity_mut(ship).insert((course, state));
     }
+    world.resource_mut::<Collisions>().forget();
+    look_around(world);
 }
 ```
 
 A ship in an orbit moves along its ellipse. A ship whose ellipse touches the ground cannot do that,
 because it would have crashed long before. It might stand on a runway, or it is just climbing. The
 original's editor suggests to leave it above the same place of the planet, and we do that. The turn
-of the planet between the two dates does it.
+of the planet between the two dates does it. The last two lines belong to Volume 3: ships that were
+far apart before the jump cannot have bumped into each other on the way, and the air around a ship
+is another one now.
 
 A jump is not a flight. It forgets all that disturbs, and for a low orbit around the Earth the plane
 is wrong by five degrees for every day of the jump. For a ship on its way to Mars, or for planets,

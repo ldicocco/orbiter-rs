@@ -1,7 +1,7 @@
 # Outline of Volume 3 · Air and Ground
 
-The scope of every chapter. The sketches in `src/` have the details; this page is for seeing
-the volume as a whole, and for deciding where something belongs.
+The scope of every chapter. The texts are in `src/`; this page is for seeing the volume as a whole,
+and for deciding where something belongs.
 
 **The reader can afterward** compute the air at any altitude, turn a shape and an angle into
 forces, plan a launch and an entry, read a planet's tiles and heights, explain how a sky gets
@@ -9,7 +9,7 @@ its color, and judge how exact each of these is.
 
 **The program can afterward** take off from a runway, fly to orbit and to the Moon, land on
 wheels or on legs, collide, find a base by radio, and show all this with terrain, atmosphere,
-clouds, shadows and exhaust. This is milestone M4 (`ROADMAP.md`).
+clouds, shadows and exhaust. This is milestone M4 (`ROADMAP.md`), and it is reached.
 
 | Chapter | Physics | Program | Original |
 |---|---|---|---|
@@ -32,11 +32,11 @@ clouds, shadows and exhaust. This is milestone M4 (`ROADMAP.md`).
 | 17 Capstone: From Cape Canaveral to Brighton Beach | landing without air | the whole flight in one run, error budget | scenarios |
 
 The appendices are complete: A formulas, B tables of the atmospheres, C file formats of tiles,
-archives, elevations, labels and bases.
+archives, elevations, labels and bases, D answers to the exercises.
 
-**License.** The planned renderer (Chapters 9, 14, 15 and 16) rests on published methods and on
-the interfaces and parameters in `Src/Orbiter`. The source of the D3D9 client has another
-license and is not used.
+**License.** The renderer (Chapters 9, 14, 15 and 16) rests on published methods and on the
+interfaces and parameters in `Src/Orbiter`. The source of the D3D9 client has another license
+and is not used.
 
 **Order.** Chapters 1 to 6 need only Volume 2. Chapters 7 and 8 come before 9 and 10, and 12
 before 13. Chapter 14 can be written any time after Volume 1, Chapter 21.

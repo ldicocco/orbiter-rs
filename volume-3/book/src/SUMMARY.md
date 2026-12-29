@@ -39,3 +39,4 @@
 - [The Formulas of Atmospheric Flight](app-a-the-formulas-of-atmospheric-flight.md)
 - [Tables of the Atmospheres](app-b-tables-of-the-atmospheres.md)
 - [Tiles and Trees: File Formats](app-c-tiles-and-trees-file-formats.md)
+- [Answers to the Exercises](app-d-answers-to-the-exercises.md)

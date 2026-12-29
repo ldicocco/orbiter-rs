@@ -39,9 +39,9 @@ $$
 
 The vector points along the axis about which the force wants to turn the ship, with the signs of
 Chapter 1. Test it with the figure: the force points forward, along $z$, and the engine is to the
-right, at positive $x$. So $\mathbf{M}$ points along $\mathbf{z}\times\mathbf{x}=\mathbf{y}$, and
-a positive turn about $y$ brings the nose to the left. That is right, because the right engine
-pushes the right side forward.
+right, at positive $x$. So $\mathbf{M}$ points along $\mathbf{z}\times\mathbf{x}=\mathbf{y}$, and a
+positive turn about $y$ brings the nose to the left. That is right, because the right engine pushes
+the right side forward.
 
 ## Three moments of inertia
 
@@ -61,8 +61,8 @@ The distance depends on the axis, and so a ship has not one moment of inertia bu
 axis. It could be worse. Every body, however crooked, has three axes at right angles to each other
 for which the matter is simple: about them, torque and turn point in the same direction. They are
 the **principal axes**, and their three moments say everything about all others. The original
-assumes that they are the ship's own $x$, $y$ and $z$. For something that is symmetric from
-left to right, this is nearly true.
+assumes that they are the ship's own $x$, $y$ and $z$. For something that is symmetric from left to
+right, this is nearly true.
 
 Another convention helps. A ship burns fuel, and all its moments shrink with its mass. The original
 stores the moments *per kilogram*, as $\mathbf{J} = \mathbf{I}/m$, in square meters. You can read
@@ -125,8 +125,8 @@ pitch.
 ## Tumbling
 
 "A clean turn goes on forever" is true, and it does not help, because nothing is clean. Let the
-Delta-glider pitch with $w$ about $x$, and give it a tiny yaw and a tiny bank. Then $\dot w_x$
-is a product of two tiny numbers, and $w_x$ stays $w$. For the other two, Euler's equations say
+Delta-glider pitch with $w$ about $x$, and give it a tiny yaw and a tiny bank. Then $\dot w_x$ is a
+product of two tiny numbers, and $w_x$ stays $w$. For the other two, Euler's equations say
 
 $$
 \dot w_y = \frac{J_x - J_z}{J_y}\thinspace  w\thinspace  w_z, \qquad \dot w_z = \frac{J_y - J_x}{J_z}\thinspace  w\thinspace  w_y.
@@ -254,8 +254,9 @@ to put the factors into the right order. The Earth's torque is just as short:
 /// The torque per kilogram with which a planet turns the ship, and the loss of spin
 /// that goes with it. `planet` is the way to its center, along the ship's axes.
 /// C++: `RigidBody::GetTorque`.
-// DIVERGES: the original limits the loss for the sake of its integrators, in two places
-// and in two ways, one of which mixes up seconds and their inverse. No ship reaches it.
+// DIVERGES: the original limits the loss for the sake of its integrators, in two
+// places and in two ways, one of which mixes up seconds and their inverse. No ship
+// reaches it.
 pub fn tide(&self, planet: DVec3, mu: f64, spin: DVec3) -> DVec3 {
     let down = planet.normalize();
     let strength = 3.0 * mu / planet.length().powi(3);
@@ -361,10 +362,12 @@ impl Kicked for Turning {
 That makes all eleven. This is what the traits were for.
 
 A step of a whole ship looks like this. A `Craft` is the body, the push and torque of its engines,
-and the switch for the Earth's torque:
+and the switch for the Earth's torque. The fourth part, the `load`, is what the air and the ground
+do to a ship. In this volume there is none:
 
 ```rust
-/// The flight and the turn of a ship at the end of the step. C++: `RigidBody::Update`.
+/// The flight and the turn of a ship at the end of the step. C++:
+/// `RigidBody::Update`.
 pub fn after_with(
     self,
     turning: Turning,
@@ -401,21 +404,28 @@ pub fn after_with(
         let begin = f64::from(number) * part;
         let rate = |time, (course, turning): (StateVector, Turning)| {
             let attitude = turning.attitude.normalize();
-            let pull =
-                field.acceleration(self.center, begin + time, course.position);
+            let time = begin + time;
+            let pull = field.acceleration(self.center, time, course.position);
             let planet = attitude.inverse() * -course.position;
             let tide = match tides {
                 true => craft.body.tide(planet, mu, turning.spin),
                 false => DVec3::ZERO,
             };
+            let aligned = Turning {
+                attitude,
+                ..turning
+            };
+            let [push, torque] = craft.pushed(time, course, aligned);
             let fall = Rate {
                 velocity: course.velocity,
-                acceleration: pull + attitude * craft.push,
+                acceleration: pull + attitude * push,
             };
-            (fall, craft.body.rate(turning, craft.torque + tide))
+            (fall, craft.body.rate(turning, torque + tide))
         };
-        let (course, turning) = method.step(state, part, rate);
-        (course, turning.normalized())
+        match craft.load {
+            Some(load) => follow(load, state, [begin, part], method, rate),
+            None => step_of(method, state, part, rate),
+        }
     });
     (Self { state, ..self }, turning)
 }
@@ -440,9 +450,12 @@ pub(crate) struct Turner {
     pub(crate) rigid: &'static Rigid,
     pub(crate) mass: &'static Mass,
     pub(crate) push: &'static Push,
+    pub(crate) winged: Winged,
+    pub(crate) shod: Shod,
 }
 
-/// A ship that flies by itself: it is not docked to another one, and no other one carries it.
+/// A ship that flies by itself: it is not docked to another one, and no other one
+/// carries it.
 type Alone = (
     With<Ship>,
     Without<Landed>,
@@ -457,27 +470,58 @@ fn fly(
     tides: Res<Tides>,
     mut voyage: Voyage,
     mut ships: Query<Turner, Alone>,
+    mut commands: Commands,
 ) {
     for mut ship in &mut ships {
-        if let Some(flight) = voyage.begin(&mut ship.traveler) {
+        // Only a ship without feet ends its flight when its center reaches the ground.
+        let flight = if ship.shod.feet.is_some() {
+            voyage.flight_of(&ship.traveler)
+        } else {
+            voyage.begin(&mut ship.traveler)
+        };
+        if let Some(flight) = flight {
             let mass = mean_mass(ship.mass.0, ship.push.burned);
+            let field = voyage.field();
+            let member = Member {
+                frame: Frame::default(),
+                mass,
+                body: ship.rigid.0,
+            };
+            let passage = voyage.passage(&flight, ship.push.force.length() / mass);
+            let outside = passage
+                .map(|passage| passage.outside(&ship.winged, &ship.shod, &member))
+                .filter(|outside| !outside.is_empty());
             let craft = Craft {
                 body: ship.rigid.0,
                 push: ship.push.force / mass,
                 torque: ship.push.torque / mass,
                 tides: tides.0,
+                load: outside.as_ref().map(|outside| outside as &dyn Load),
             };
             let turning = ship.attitude.0;
-            let field = voyage.field();
             let (flight, turning) =
                 flight.after_with(turning, &craft, field, integration.0);
             ship.next.0 = turning;
             let flight = flight.from_strongest(field);
+            if let Some(contact) = voyage.buried(&flight) {
+                let mu = field.bodies[flight.center].mu;
+                let stand = passage.zip(ship.shod.feet);
+                let (landed, standing) = crash(&contact, stand, [mass, mu]);
+                if let Some(standing) = standing {
+                    commands.entity(ship.traveler.ship).insert(standing);
+                }
+                voyage.stop(&mut ship.traveler, &contact, landed);
+                continue;
+            }
             voyage.end(&mut ship.traveler, flight);
         }
     }
 }
 ```
+
+Three pieces of this system are for Volume 3: `Winged` are the wings of the ship, `Shod` are its
+feet, and `outside` is everything that touches them. For a ship in empty space, `outside` is `None`,
+and `buried` finds nothing.
 
 `Voyage` contains what this system shares with `fall`, its brother for points. Every system in the
 phase `Forces` may add something to `Push`, and at the end of the step it is set back to zero.
@@ -596,8 +640,8 @@ fn plan(step: f64, turn: f64) -> Option<Plan> {
 }
 
 impl RigidBody {
-    /// The turn of a ship that is left alone, after some time. If it turns more than fifty
-    /// times in between, it stays as it is.
+    /// The turn of a ship that is left alone, after some time. If it turns more than
+    /// fifty times in between, it stays as it is.
     pub fn spun(&self, turning: Turning, time: f64) -> Turning {
         let Some(Plan { method, substeps }) = plan(time, turning.spin.length() * time)
         else {
@@ -719,7 +763,8 @@ fn a_ship_that_turns_while_it_pushes_goes_in_a_circle() {
         let speed = end.state.velocity.length();
         assert!(speed < 1e-4, "{step} s: {speed:e}");
         let away = end.state.position - away.state.position;
-        // The first half of the turn pushes it to the left, and the second only stops it.
+        // The first half of the turn pushes it to the left, and the second only
+        // stops it.
         let expected = -DVec3::X * 5.0 / spin.y * 10.0;
         assert!(away.distance(expected) < 1e-4, "{step} s: {away}");
     }
@@ -764,6 +809,6 @@ fn a_ship_that_turns_while_it_pushes_goes_in_a_circle() {
 4. Between the planets, a ship tumbles with 10 degrees per second, at a time warp of 10,000 and 60
    frames per second. How large are the parts of a step in the original, and how many parts do we
    need? *Hint:* the original makes at most ten.
-5. Why does LDEF not hang exactly vertical in the end? Compute the angle. *Hint:* its damper brakes
-   *every* turn, as seen from the stars. But a satellite that always points to the Earth turns once
-   per revolution.
+5. Why does LDEF not hang exactly vertical in the end? Compute the angle. *Hint:* its damper brakes *every*
+   turn, as seen from the stars. But a satellite that always points to the Earth turns once per
+   revolution.

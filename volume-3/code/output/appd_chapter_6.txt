@@ -1,0 +1,16 @@
+Exercise 1
+  30.3 + 1.9 = 32.2 MJ, 12.4 kg of water
+Exercise 3
+  11.1 g
+   100 kg/m²: hardest at 0.0019 kg/m³
+   350 kg/m²: hardest at 0.0066 kg/m³
+  1500 kg/m²: hardest at 0.0284 kg/m³
+Exercise 4
+  a nose of 3 m       345 kW/m², 1.00 times
+  a nose of 0.3 m    1091 kW/m², 3.16 times
+  twice the density   488 kW/m², 1.41 times
+  half the speed       43 kW/m², 0.12 times
+Exercise 5
+   -60°:  2511 km beside the path, ends 91 km before the runway
+   -30°:  5188 km beside the path, ends 90 km before the runway
+     0°:  7893 km beside the path, ends 2892 km before the runway

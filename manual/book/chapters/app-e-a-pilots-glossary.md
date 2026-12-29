@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > **Status.** The words hold for every simulator of space flight. The instruments that they describe
-> work today, except for the Surface, HSI, Map and VOR/VTOL MFDs, which are planned for M4.
+> all work today.
 
 The first part explains the abbreviations on the instruments, ordered by instrument. The second part
 explains the words of this manual from A to Z, in the sense in which a pilot needs them. The exact
@@ -94,14 +94,14 @@ The instruments shorten large numbers with a letter: `6.731M` are 6,731,000 mete
 
 **Airbrake.** A flap that makes drag. On the Delta-glider `B` and `Ctrl`+`B`.
 
-**Altitude.** Height above the mean radius of the planet, or above the ground; look which of the two an
-instrument shows.
+**Altitude.** Height above the mean radius of the planet, or above the ground; look which of the two
+an instrument shows.
 
-**Angle of attack.** The angle between the nose and the direction in which the ship really flies. More angle
-means more lift, up to the stall.
+**Angle of attack.** The angle between the nose and the direction in which the ship really flies.
+More angle means more lift, up to the stall.
 
-**Apoapsis.** The highest point of an orbit, and the slowest. Around the Earth also *apogee*, around the Sun
-*aphelion*.
+**Apoapsis.** The highest point of an orbit, and the slowest. Around the Earth also *apogee*, around
+the Sun *aphelion*.
 
 **Attitude.** How the ship is turned in space. It says nothing about where it flies.
 
@@ -117,8 +117,8 @@ means more lift, up to the stall.
 
 **Closing velocity.** How fast you approach a target.
 
-**Delta-v.** The change of speed that a maneuver needs, or that the remaining fuel allows. The currency of
-space flight.
+**Delta-v.** The change of speed that a maneuver needs, or that the remaining fuel allows. The
+currency of space flight.
 
 **Deorbit burn.** The braking burn that lowers the orbit into the air or to the ground.
 
@@ -126,15 +126,15 @@ space flight.
 
 **Drag.** The force of the air against the flight.
 
-**Dynamic pressure.** How hard the air pushes; it grows with density and with the square of the speed. The
-wings live on it and break by it.
+**Dynamic pressure.** How hard the air pushes; it grows with density and with the square of the
+speed. The wings live on it and break by it.
 
 **Ecliptic.** The plane of the Earth's orbit. The planets stay near it.
 
 **Entry.** The flight from space into the air.
 
-**Exhaust speed.** The speed with which an engine throws out its gas. The higher, the less fuel. Often given
-as *specific impulse* in seconds: the exhaust speed divided by 9.81.
+**Exhaust speed.** The speed with which an engine throws out its gas. The higher, the less fuel.
+Often given as *specific impulse* in seconds: the exhaust speed divided by 9.81.
 
 **Flare.** Raising the nose just before the touchdown, so that the wheels meet the runway softly.
 
@@ -142,8 +142,8 @@ as *specific impulse* in seconds: the exhaust speed divided by 9.81.
 
 **Free return.** A path around the Moon that leads back to the Earth without another burn.
 
-**Geostationary orbit.** The circle above the equator, 35,786 kilometers high, on which a satellite stands
-still in the sky.
+**Geostationary orbit.** The circle above the equator, 35,786 kilometers high, on which a satellite
+stands still in the sky.
 
 **Glide slope.** The inclined line in the air that leads to the runway.
 
@@ -159,15 +159,15 @@ still in the sky.
 
 **HSI.** Horizontal Situation Indicator: a compass with a needle for the course to a beacon.
 
-**IDS.** Instrument Docking System: the radio of a docking port, range about 20 kilometers. An invention of the
-simulator.
+**IDS.** Instrument Docking System: the radio of a docking port, range about 20 kilometers. An
+invention of the simulator.
 
 **ILS.** Instrument Landing System: two radio beams that mark the line and the slope to a runway.
 
 **Inclination.** The angle between the plane of an orbit and the equator, or another plane.
 
-**Injection.** A burn into a new path, for example to the Moon (*translunar injection*, TLI) or into the orbit
-around it (*lunar orbit insertion*, LOI).
+**Injection.** A burn into a new path, for example to the Moon (*translunar injection*, TLI) or into
+the orbit around it (*lunar orbit insertion*, LOI).
 
 **Launch azimuth.** The direction in which you launch in order to reach the wanted plane.
 
@@ -177,7 +177,8 @@ around it (*lunar orbit insertion*, LOI).
 
 **Lift.** The force of the air at a right angle to the flight.
 
-**LIN and ROT.** The two modes of the thrusters: shift the ship, or turn it. `Numpad /` changes between them.
+**LIN and ROT.** The two modes of the thrusters: shift the ship, or turn it. `Numpad /` changes
+between them.
 
 **Mach number.** Speed divided by the speed of sound.
 
@@ -185,23 +186,25 @@ around it (*lunar orbit insertion*, LOI).
 
 **MFD.** Multifunction display: a screen with buttons that shows one of several instruments.
 
-**MJD.** Modified Julian Date: the days since 17 November 1858, with a fraction for the time. Scenarios use it.
+**MJD.** Modified Julian Date: the days since 17 November 1858, with a fraction for the time.
+Scenarios use it.
 
-**Node.** One of the two points where an orbit crosses a plane. At the ascending node you go north. Planes are
-turned at nodes.
+**Node.** One of the two points where an orbit crosses a plane. At the ascending node you go north.
+Planes are turned at nodes.
 
 **Normal, antinormal.** The two directions at a right angle to the plane of the orbit. `;` and `'`.
 
 **Orbit.** Falling around a body without hitting it.
 
-**PAPI.** Precision Approach Path Indicator: four lights, white or red, that show whether you are too high.
+**PAPI.** Precision Approach Path Indicator: four lights, white or red, that show whether you are
+too high.
 
 **Parking orbit.** A low orbit in which you wait for the next burn.
 
 **Payload.** What a ship carries besides itself and its fuel.
 
-**Periapsis.** The lowest point of an orbit, and the fastest. Around the Earth also *perigee*, around the Sun
-*perihelion*, around the Moon *perilune*.
+**Periapsis.** The lowest point of an orbit, and the fastest. Around the Earth also *perigee*,
+around the Sun *perihelion*, around the Moon *perilune*.
 
 **Period.** The time for one turn.
 
@@ -219,7 +222,8 @@ turned at nodes.
 
 **Rendezvous.** Meeting another ship: same place, same time, same speed.
 
-**Retrograde.** Backward along the orbit. `]`. A *retrograde orbit* runs against the rotation of the planet.
+**Retrograde.** Backward along the orbit. `]`. A *retrograde orbit* runs against the rotation of the
+planet.
 
 **Retro engine.** An engine that pushes backward and brakes without turning the ship.
 
@@ -229,15 +233,15 @@ turned at nodes.
 
 **Skid, skip.** To bounce off the air during a flat entry.
 
-**Sphere of influence.** The region around a moon or planet in which it is sensible to refer the orbit to it. For
-the Moon about 66,000 kilometers.
+**Sphere of influence.** The region around a moon or planet in which it is sensible to refer the
+orbit to it. For the Moon about 66,000 kilometers.
 
 **Stall.** Too much angle of attack: the lift breaks away.
 
 **Station keeping.** Staying at rest beside another ship.
 
-**Surface.** A flap at the wing or tail that steers in the air (elevator, aileron, rudder). The original calls them *AF*,
-aerodynamic flight controls.
+**Surface.** A flap at the wing or tail that steers in the air (elevator, aileron, rudder). The
+original calls them *AF*, aerodynamic flight controls.
 
 **Terminator.** The line between day and night.
 
@@ -245,11 +249,11 @@ aerodynamic flight controls.
 
 **Time warp.** Letting the simulated time run faster: `T` and `R`.
 
-**Transponder (XPDR).** The radio of a ship or station that makes it visible to instruments, range about 1,000
-kilometers.
+**Transponder (XPDR).** The radio of a ship or station that makes it visible to instruments, range
+about 1,000 kilometers.
 
-**Trim.** A permanent small deflection of the elevator, so that you need not pull all the time. `Insert` and
-`Delete`.
+**Trim.** A permanent small deflection of the elevator, so that you need not pull all the time.
+`Insert` and `Delete`.
 
 **UT, UTC.** The time of Greenwich, without summer time.
 

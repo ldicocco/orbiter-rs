@@ -33,8 +33,8 @@ fixes one ship on the other completely. It is also the reason why Beregovoy coul
 without a $\mathbf{u}$ would not have cared.
 
 So where is the center of the other ship then, and how is it turned? In Volume 1 we had a tool for
-such questions, the `Frame`: a set of axes with a place and a rotation. A port is one. Its $z$
-axis is $\mathbf{d}$, its $y$ axis is $\mathbf{u}$, and $x$ points to the right.
+such questions, the `Frame`: a set of axes with a place and a rotation. A port is one. Its $z$ axis
+is $\mathbf{d}$, its $y$ axis is $\mathbf{u}$, and $x$ points to the right.
 
 Now go from the center of the own ship to the center of the other one, in three steps. The first
 frame leads to the own port. There, turn around by half a circle about the up direction, because the
@@ -76,9 +76,9 @@ velocity and the spin of its ship.)
 {{#include ../../../crates/orbiter-core/src/docking.rs:approach}}
 ```
 
-`path.x.atan2(path.z)` is the angle to the right of the $z$ axis, and the arcsine of `path.y` is
-the angle above the plane of $x$ and $z$. If the nose turns to the right by the first angle and
-then up by the second one, it looks along the path.
+`path.x.atan2(path.z)` is the angle to the right of the $z$ axis, and the arcsine of `path.y` is the
+angle above the plane of $x$ and $z$. If the nose turns to the right by the first angle and then up
+by the second one, it looks along the path.
 
 > [!NOTE]
 > **Different from the original.** The original writes down where the other port is, as seen from
@@ -101,9 +101,9 @@ $$
 \frac{R}{4}\left(\log_{10} s + 1\right),
 $$
 
-where $R$ is the radius of the outer circle. The button `SCL` makes everything ten times finer.
-For velocities the same circles stand for 0.1, 1, 10 and 100 meters per second, and for the angles
-they are an ordinary scale up to 20 degrees.
+where $R$ is the radius of the outer circle. The button `SCL` makes everything ten times finer. For
+velocities the same circles stand for 0.1, 1, 10 and 100 meters per second, and for the angles they
+are an ordinary scale up to 20 degrees.
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/mfd/docking.rs:aim}}
@@ -132,8 +132,8 @@ The colors help. The cross is green in a cone around the path, and red outside o
 
 ## How fast?
 
-A ship of mass $m$ whose thrusters push with the force $F$ brakes with $a = F/m$. To stop within
-the distance $s$ it may have at most the speed
+A ship of mass $m$ whose thrusters push with the force $F$ brakes with $a = F/m$. To stop within the
+distance $s$ it may have at most the speed
 
 $$
 v = \sqrt{2 a s}.
@@ -178,8 +178,8 @@ pilot sees through the window.
 
 ## Gates in the sky
 
-The head-up display has a third mode for the same task. Press `H` until it says `DOCK`. Behind
-this word it names the signal that leads the way, as the Docking MFD does.
+The head-up display has a third mode for the same task. Press `H` until it says `DOCK`. Behind this
+word it names the signal that leads the way, as the Docking MFD does.
 
 ![The docking mode of the head-up display. The gates lead to the port, 50 meters apart. A square marks the station, and the circle with the cross marks the direction in which the ship flies relative to it.](../images/ch14-gates.svg)
 
@@ -295,16 +295,18 @@ one type for the answer, and both use it:
 {{#include ../../../crates/orbiter-sim/src/docking.rs:guide}}
 ```
 
-`Guide` is an enum, and each kind has the data that it needs: a receiver has a number, a choice has
-a ship or a port, and a look out of the window needs nothing. The original has an integer for the
-kind, and beside it variables for all kinds, of which most are not valid at any time. When you press
-the button `HUD`, the program copies one small value from one instrument to the other.
+A `Sender` is a port with a beam, the transponder of a ship, or a station on the ground, which is of
+no use here. `Guide` is an enum, and each kind has the data that it needs: a receiver has a number,
+a choice has a ship or a port, and a look out of the window needs nothing. The original has an
+integer for the kind, and beside it variables for all kinds, of which most are not valid at any
+time. When you press the button `HUD`, the program copies one small value from one instrument to the
+other.
 
 > [!NOTE]
 > **Different from the original.** The button `TGT` of the original asks for the name of a ship and
 > the number of a port. Here it shows a list of ships, and takes the free port that is nearest at
-> this moment. The original also throws dice when a signal is close to the limit of its range. We
-> do not, because a flight must have the same result each time.
+> this moment. The original also throws dice when a signal is close to the limit of its range. We do
+> not, because a flight must have the same result each time.
 
 ## At work
 
@@ -354,9 +356,9 @@ Now it is your turn:
 cargo run --release -- --scenario volume-2/code/scenarios/near-the-station.scn
 ```
 
-The key `/` on the number pad switches the small thrusters between turning and moving, and the
-panel on the right side of the window says what they do. Do not hurry. If you lose the overview,
-brake until `CVEL` is zero, and start again from the top of the recipe.
+The key `/` on the number pad switches the small thrusters between turning and moving, and the panel
+on the right side of the window says what they do. Do not hurry. If you lose the overview, brake
+until `CVEL` is zero, and start again from the top of the recipe.
 
 ## How we know
 
@@ -390,13 +392,13 @@ thrusters and the strict rules. If one sign were wrong, it would fly away from t
 ## What it leaves out
 
 - Whoever misses the port flies through the station. The original knows no collisions between ships,
-  and neither do we, so far.
+  and in this volume neither do we. Volume 3, Chapter 11 changes that.
 - Real ports are springs and dampers. They catch, swing, pull the ships together and close a dozen
   hooks, which takes minutes. Here all this is one moment.
 - The exhaust of the thrusters pushes the station. Real ships brake with thrusters that point to the
   side in the last meters, to protect the solar panels.
-- Ports that can be closed. The Delta-glider of the original has to open its nose cone first. Here
-  it only looks as if this mattered.
+- Ports that can be closed. The port of the Delta-glider is under its nose cone. The display of the
+  original warns the pilot of a closed cone, but neither program asks for it when the ports meet.
 
 ## Summary
 

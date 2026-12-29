@@ -152,10 +152,10 @@ pub fn burn_time(thrust: f64, exhaust_speed: f64, before: f64, change: f64) -> f
 }
 ```
 
-The function `exp_m1` computes $e^x - 1$. For small $x$ the first digits of $e^x$ and 1 cancel,
-and a simple subtraction would lose them. The original's MFD for aligning planes uses the
-approximation $t = m_0\thinspace \Delta v/F$. With a Delta-glider and 90 meters per second, both differ by
-less than a hundredth of a second:
+The function `exp_m1` computes $e^x - 1$. For small $x$ the first digits of $e^x$ and 1 cancel, and
+a simple subtraction would lose them. The original's MFD for aligning planes uses the approximation
+$t = m_0\thinspace \Delta v/F$. With a Delta-glider and 90 meters per second, both differ by less than a
+hundredth of a second:
 
 ```text
 Delta-glider, 90 m/s more
@@ -204,8 +204,8 @@ mistakes work against each other, and because it depends on chance how much of t
 gift.
 
 The column "ours" is zero everywhere. Did we make the steps shorter? No. We asked the rocket
-equation. Within one step, the thrust is constant and the mass falls evenly from $m$ to $m - b$.
-The step takes the time $t = b\thinspace v_e/F$, and we know the exact gain. So we look for the constant mass
+equation. Within one step, the thrust is constant and the mass falls evenly from $m$ to $m - b$. The
+step takes the time $t = b\thinspace v_e/F$, and we know the exact gain. So we look for the constant mass
 $\bar m$ that gives the same:
 
 $$
@@ -270,8 +270,8 @@ On Mars, the air is so thin that nobody would notice. The authors of ships give 
 speed for a pressure at which it was measured, and the original computes $k$ from the two. The
 Shuttle's main engines have 453 seconds in space and 363 at sea level: they lose a fifth, too.
 
-Our ships do not feel any air yet, so the system `burn` asks for the force at the pressure zero.
-Volume 3 will hand in the right number.
+In this volume all ships fly in empty space, and the system `burn` asks for the force at the
+pressure zero. The air of Volume 3 hands in the right number.
 
 ## Which ships are possible?
 
@@ -390,7 +390,6 @@ fn one_long_step_is_as_good_as_many_short_ones() {
    that? *Hint:* the thrust is equal to the weight. Compare the $\Delta v$ with gravity times one
    minute.
 5. Show that the error of the original's way of counting in one step is about $\frac{a\thinspace b}{2m}\thinspace t$,
-   with the acceleration $a$ at the beginning of a step of the length $t$. How large is the sum
-   of these errors for the whole tank of a ShuttlePB with steps of one second? Compare with the
-   table. *Hint:* expand the logarithm to the second term. In the sum, $ab/m$ is the change of the
-   acceleration.
+   with the acceleration $a$ at the beginning of a step of the length $t$. How large is the sum of
+   these errors for the whole tank of a ShuttlePB with steps of one second? Compare with the table. *Hint:*
+   expand the logarithm to the second term. In the sum, $ab/m$ is the change of the acceleration.

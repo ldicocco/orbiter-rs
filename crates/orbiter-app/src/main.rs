@@ -63,11 +63,11 @@ fn main() -> AppExit {
     match orrery::load(&orbiter, &options) {
         Ok(loaded) => {
             app.insert_resource(keymap);
-            app.insert_resource(Pictures(orbiter)).add_plugins((
-                ViewPlugin,
-                camera::plugin,
-                panel::plugin,
-            ));
+            app.insert_resource(Pictures(orbiter))
+                .add_plugins((ViewPlugin, camera::plugin));
+            if !options.bare {
+                app.add_plugins(panel::plugin);
+            }
             orrery::open(app.world_mut(), loaded, &options);
             app.run()
         }

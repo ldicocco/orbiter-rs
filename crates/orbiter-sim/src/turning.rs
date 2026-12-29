@@ -1,7 +1,7 @@
 //! Ships that point somewhere, turn, and push.
 //!
 //! Port of: Src/Orbiter/Rigidbody.cpp, Src/Orbiter/Vessel.cpp
-//! Not ported: contact with the ground (Volume 3)
+//!
 
 use bevy::ecs::query::QueryData;
 use bevy::prelude::*;
@@ -11,22 +11,23 @@ use orbiter_core::config::Mistake;
 use orbiter_core::engine::mean_mass;
 use orbiter_core::frames::{Frame, Place, attitude};
 use orbiter_core::glam::{DQuat, DVec3};
-use orbiter_core::rigid::{Craft, RigidBody, Turning};
+use orbiter_core::rigid::{Craft, Load, RigidBody, Turning};
 use orbiter_core::scenario::Notes;
-use orbiter_core::system::Spin;
 
+use crate::air::{Nearby, Winged};
 use crate::attachments::AttachedTo;
 use crate::celestials::{Mass, Orbits, Rotation};
 use crate::composites::{Company, FliesWith};
+use crate::feet::{Feet, Shod};
 use crate::ground::Landed;
-use crate::ships::{Integration, Ship, Traveler, Voyage};
+use crate::ships::{Contact, Integration, Passage, Ship, Traveler, Voyage};
 use crate::{Clock, SimStep, StepPhase};
 
 // ANCHOR: attitude
 /// How a ship points and turns, as everybody may read it during a step.
 /// C++: `StateVectors::Q`, `omega` of `S0`.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
-#[require(NextAttitude, Rigid, Mass(1000.0), Push)]
+#[require(NextAttitude, Rigid, Mass(1000.0), Push, Nearby)]
 pub struct Attitude(pub Turning);
 
 /// The same at the end of the step, written by the system that moves the ship.
@@ -49,8 +50,9 @@ impl Default for Rigid {
     }
 }
 
-/// The sum of all pushes on a ship during a step, along its own axes. Systems in the phase
-/// [`StepPhase::Forces`] add to it, and it is empty at the beginning of each step.
+/// The sum of all pushes on a ship during a step, along its own axes. Systems in the
+/// phase [`StepPhase::Forces`] add to it, and it is empty at the beginning of each
+/// step.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
 pub struct Push {
     /// The force, in newtons. C++: `Flin_add`.
@@ -77,9 +79,12 @@ pub(crate) struct Turner {
     pub(crate) rigid: &'static Rigid,
     pub(crate) mass: &'static Mass,
     pub(crate) push: &'static Push,
+    pub(crate) winged: Winged,
+    pub(crate) shod: Shod,
 }
 
-/// A ship that flies by itself: it is not docked to another one, and no other one carries it.
+/// A ship that flies by itself: it is not docked to another one, and no other one
+/// carries it.
 type Alone = (
     With<Ship>,
     Without<Landed>,
@@ -94,27 +99,72 @@ fn fly(
     tides: Res<Tides>,
     mut voyage: Voyage,
     mut ships: Query<Turner, Alone>,
+    mut commands: Commands,
 ) {
     for mut ship in &mut ships {
-        if let Some(flight) = voyage.begin(&mut ship.traveler) {
+        // Only a ship without feet ends its flight when its center reaches the ground.
+        let flight = if ship.shod.feet.is_some() {
+            voyage.flight_of(&ship.traveler)
+        } else {
+            voyage.begin(&mut ship.traveler)
+        };
+        if let Some(flight) = flight {
             let mass = mean_mass(ship.mass.0, ship.push.burned);
+            let field = voyage.field();
+            let member = Member {
+                frame: Frame::default(),
+                mass,
+                body: ship.rigid.0,
+            };
+            let passage = voyage.passage(&flight, ship.push.force.length() / mass);
+            let outside = passage
+                .map(|passage| passage.outside(&ship.winged, &ship.shod, &member))
+                .filter(|outside| !outside.is_empty());
             let craft = Craft {
                 body: ship.rigid.0,
                 push: ship.push.force / mass,
                 torque: ship.push.torque / mass,
                 tides: tides.0,
+                load: outside.as_ref().map(|outside| outside as &dyn Load),
             };
             let turning = ship.attitude.0;
-            let field = voyage.field();
             let (flight, turning) =
                 flight.after_with(turning, &craft, field, integration.0);
             ship.next.0 = turning;
             let flight = flight.from_strongest(field);
+            if let Some(contact) = voyage.buried(&flight) {
+                let mu = field.bodies[flight.center].mu;
+                let stand = passage.zip(ship.shod.feet);
+                let (landed, standing) = crash(&contact, stand, [mass, mu]);
+                if let Some(standing) = standing {
+                    commands.entity(ship.traveler.ship).insert(standing);
+                }
+                voyage.stop(&mut ship.traveler, &contact, landed);
+                continue;
+            }
             voyage.end(&mut ship.traveler, flight);
         }
     }
 }
 // ANCHOR_END: fly
+
+/// How a ship stands that has hit the ground too hard for any spring: it stays there. The
+/// last two numbers are its mass, and that of the body as `mu`.
+fn crash(
+    contact: &Contact,
+    stand: Option<(Passage, &Feet)>,
+    [mass, mu]: [f64; 2],
+) -> (Landed, Option<Standing>) {
+    let Contact { state, spin, .. } = contact;
+    let landed = Landed::touching(*state, spin, contact.radius, contact.date);
+    let Some((passage, feet)) = stand else {
+        return (landed, None);
+    };
+    let gravity = mu / passage.body.radius.powi(2);
+    let (better, standing) = landed.on_feet(feet, mass, gravity, &passage.body);
+    // A scenario has to say how high it is.
+    (Landed::held(better.place, better.ground), Some(standing))
+}
 
 impl TurnerReadOnlyItem<'_, '_> {
     /// The ship as a part of a composite.
@@ -128,13 +178,13 @@ impl TurnerReadOnlyItem<'_, '_> {
 }
 
 /// The push of a step is gone when the step is over.
-fn forget_pushes(mut pushes: Query<&mut Push>) {
+pub(crate) fn forget_pushes(mut pushes: Query<&mut Push>) {
     for mut push in &mut pushes {
         push.set_if_neq(Push::default());
     }
 }
 
-fn publish(mut ships: Query<(&mut Attitude, &NextAttitude)>) {
+pub(crate) fn publish(mut ships: Query<(&mut Attitude, &NextAttitude)>) {
     for (mut attitude, next) in &mut ships {
         attitude.set_if_neq(Attitude(next.0));
     }
@@ -168,15 +218,6 @@ impl Landed {
     }
 }
 
-/// How a ship turns that stands on a body and points to `standing` in the axes of the body.
-pub fn carried(standing: DQuat, spin: &Spin, date: f64) -> Turning {
-    Turning {
-        attitude: spin.attitude_at(date) * standing,
-        // The ground turns once a day, and the ship with it.
-        spin: standing.inverse() * DVec3::Y * spin.rate(),
-    }
-}
-
 /// Turns the ships on the ground with it.
 // DIVERGES: in the original a ship on the ground has no spin, although it turns.
 fn carry(
@@ -188,7 +229,7 @@ fn carry(
         if let Ok(Rotation(spin)) = bodies.get(orbits.0) {
             let standing =
                 standing.map_or_else(|| landed.level(), |standing| standing.0);
-            next.0 = carried(standing, spin, clock.next_date());
+            next.0 = Turning::carried(standing, spin, clock.next_date());
         }
     }
 }
@@ -222,6 +263,8 @@ impl Pointing {
     }
 
     /// Writes into the notes what has changed. C++: `Vessel::WriteDefault`.
+    // DIVERGES: the original leaves out a spin of less than 0.006 degrees per second.
+    // Thin air turns a ship more slowly than that, and a saved world should be the same.
     pub fn write(self, notes: &mut Notes) {
         /// Angles that are nearer than this are the same, in radians.
         const SAME: f64 = 1e-12;
@@ -237,7 +280,7 @@ impl Pointing {
         {
             notes.set("AROT", text(angles(attitude)));
         }
-        if self.spin.length() < 1e-4 {
+        if self.spin == DVec3::ZERO {
             notes.remove("VROT");
         } else if (old.spin - self.spin).length() > SAME {
             notes.set("VROT", text(self.spin));
@@ -252,7 +295,7 @@ pub fn point(world: &mut World, ship: Entity, pointing: Pointing) {
         let body = world.get::<Orbits>(ship)?.0;
         let Rotation(spin) = *world.get(body)?;
         let standing = pointing.attitude.unwrap_or_else(|| landed.level());
-        Some((standing, carried(standing, &spin, date)))
+        Some((standing, Turning::carried(standing, &spin, date)))
     });
     let mut ship = world.entity_mut(ship);
     match ground {

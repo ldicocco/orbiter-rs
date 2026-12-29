@@ -20,27 +20,29 @@
 <text x="542.00" y="269.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">100</text>
 <polyline points="64.00,254.00 542.00,254.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="58.00" y="257.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">0</text>
-<polyline points="64.00,214.67 542.00,214.67" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58.00" y="218.46" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">4</text>
-<polyline points="64.00,175.33 542.00,175.33" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58.00" y="179.12" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">8</text>
-<polyline points="64.00,136.00 542.00,136.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58.00" y="139.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">12</text>
-<polyline points="64.00,96.67 542.00,96.67" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58.00" y="100.47" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">16</text>
-<polyline points="64.00,57.33 542.00,57.33" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58.00" y="61.12" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">20</text>
+<polyline points="64.00,220.29 542.00,220.29" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="224.08" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">4</text>
+<polyline points="64.00,186.57 542.00,186.57" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="190.36" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">8</text>
+<polyline points="64.00,152.86 542.00,152.86" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="156.66" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">12</text>
+<polyline points="64.00,119.14 542.00,119.14" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="122.94" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">16</text>
+<polyline points="64.00,85.43 542.00,85.43" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="89.23" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">20</text>
+<polyline points="64.00,51.71 542.00,51.71" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.00" y="55.51" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">24</text>
 <polyline points="64.00,18.00 542.00,18.00" fill="none" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="58.00" y="21.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">24</text>
+<text x="58.00" y="21.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">28</text>
 <polyline points="64.00,254.00 542.00,254.00 542.00,18.00 64.00,18.00 64.00,254.00" fill="none" stroke="#334155" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="303.00" y="290.12" text-anchor="middle" font-size="12.5" fill="#334155" xml:space="preserve">PeA after the burn (km)</text>
 <text x="14.00" y="140.12" text-anchor="middle" font-size="12.5" fill="#334155" transform="rotate(-90.00 14.00 136.00)" xml:space="preserve">from the burn to the runway (1,000 km)</text>
-<polyline points="64.00,150.81 69.98,150.29 75.95,149.76 81.93,149.22 87.90,148.67 93.88,148.12 99.85,147.56 105.83,146.99 111.80,146.41 117.78,145.83 123.75,145.23 129.73,144.63 135.70,144.02 141.68,143.39 147.65,142.76 153.63,142.12 159.60,141.46 165.58,140.80 171.55,140.12 177.53,139.43 183.50,138.73 189.48,138.02 195.45,137.30 201.43,136.56 207.40,135.81 213.38,135.04 219.35,134.26 225.33,133.46 231.30,132.65 237.28,131.82 243.25,130.98 249.23,130.12 255.20,129.24 261.18,128.34 267.15,127.42 273.13,126.48 279.10,125.52 285.08,124.54 291.05,123.54 297.03,122.51 303.00,121.45 308.98,120.37 314.95,119.26 320.93,118.13 326.90,116.96 332.88,115.76 338.85,114.53 344.83,113.26 350.80,111.96 356.78,110.61 362.75,109.23 368.73,107.80 374.70,106.33 380.68,104.80 386.65,103.23 392.63,101.60 398.60,99.90 404.58,98.15 410.55,96.33 416.53,94.43 422.50,92.45 428.48,90.39 434.45,88.23 440.43,85.97 446.40,83.61 452.38,81.11 458.35,78.49 464.33,75.72 470.30,72.78 476.28,69.66 482.25,66.33 488.23,62.71 494.20,57.56 500.18,48.70" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="64.00,187.15 69.98,186.81 75.95,186.46 81.93,186.11 87.90,185.75 93.88,185.38 99.85,185.01 105.83,184.64 111.80,184.26 117.78,183.87 123.75,183.48 129.73,183.08 135.70,182.68 141.68,182.27 147.65,181.85 153.63,181.43 159.60,181.00 165.58,180.56 171.55,180.12 177.53,179.66 183.50,179.20 189.48,178.74 195.45,178.26 201.43,177.77 207.40,177.28 213.38,176.78 219.35,176.26 225.33,175.74 231.30,175.21 237.28,174.67 243.25,174.11 249.23,173.55 255.20,172.97 261.18,172.39 267.15,171.79 273.13,171.17 279.10,170.55 285.08,169.91 291.05,169.25 297.03,168.59 303.00,167.90 308.98,167.20 314.95,166.48 320.93,165.75 326.90,165.00 332.88,164.22 338.85,163.43 344.83,162.62 350.80,161.78 356.78,160.93 362.75,160.04 368.73,159.14 374.70,158.20 380.68,157.24 386.65,156.25 392.63,155.23 398.60,154.17 404.58,153.08 410.55,151.95 416.53,150.78 422.50,149.57 428.48,148.31 434.45,147.01 440.43,145.65 446.40,144.23 452.38,142.76 458.35,141.22 464.33,139.61 470.30,137.91 476.28,136.14 482.25,134.26 488.23,132.29 494.20,130.19 500.18,127.96" fill="none" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="470.30" cy="72.78" r="3.20" fill="#c2410c"/>
-<text x="462.30" y="64.58" text-anchor="end" font-size="11.5" fill="#c2410c" xml:space="preserve">this chapter: 40 km, 79 m/s</text>
-<text x="183.50" y="120.89" text-anchor="end" font-size="11.5" fill="#c2410c" xml:space="preserve">to the runway</text>
-<text x="183.50" y="200.96" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">to the air, 120 km high</text>
-<polygon points="512.13,254.00 542.00,254.00 542.00,18.00 512.13,18.00" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="0.8" stroke-linejoin="round"/>
-<text x="527.06" y="139.79" text-anchor="middle" font-size="11.5" fill="#334155" transform="rotate(-90.00 527.06 136.00)" xml:space="preserve">the ship skips off the air</text>
+<polyline points="64.00,134.23 87.90,132.20 111.80,130.05 135.70,127.77 159.60,125.29 183.50,122.67 207.40,119.81 231.30,116.73 255.20,113.35 279.10,109.71 303.00,105.61 326.90,101.11 350.80,95.96 374.70,90.08 398.60,83.16 422.50,74.89 446.40,64.44 470.30,50.19 494.20,26.85" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="64.00,196.70 69.98,196.41 75.95,196.11 81.93,195.80 87.90,195.50 93.88,195.19 99.85,194.87 105.83,194.55 111.80,194.22 117.78,193.89 123.75,193.56 129.73,193.22 135.70,192.87 141.68,192.52 147.65,192.16 153.63,191.80 159.60,191.43 165.58,191.05 171.55,190.67 177.53,190.28 183.50,189.89 189.48,189.49 195.45,189.08 201.43,188.66 207.40,188.24 213.38,187.81 219.35,187.37 225.33,186.92 231.30,186.47 237.28,186.00 243.25,185.53 249.23,185.04 255.20,184.55 261.18,184.05 267.15,183.53 273.13,183.01 279.10,182.47 285.08,181.92 291.05,181.36 297.03,180.79 303.00,180.20 308.98,179.60 314.95,178.99 320.93,178.36 326.90,177.71 332.88,177.05 338.85,176.37 344.83,175.67 350.80,174.96 356.78,174.22 362.75,173.47 368.73,172.69 374.70,171.89 380.68,171.06 386.65,170.21 392.63,169.34 398.60,168.43 404.58,167.49 410.55,166.53 416.53,165.52 422.50,164.49 428.48,163.41 434.45,162.29 440.43,161.13 446.40,159.91 452.38,158.65 458.35,157.33 464.33,155.95 470.30,154.50 476.28,152.97 482.25,151.37 488.23,149.67 494.20,147.88 500.18,145.97" fill="none" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="470.30" cy="50.19" r="3.20" fill="#c2410c"/>
+<text x="462.30" y="41.98" text-anchor="end" font-size="11.5" fill="#c2410c" xml:space="preserve">this chapter: 40 km, 78 m/s</text>
+<text x="183.50" y="113.31" text-anchor="end" font-size="11.5" fill="#c2410c" xml:space="preserve">to the runway</text>
+<text x="183.50" y="210.79" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">to the air, 120 km high</text>
+<polygon points="506.15,254.00 542.00,254.00 542.00,18.00 506.15,18.00" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="524.08" y="139.79" text-anchor="middle" font-size="11.5" fill="#334155" transform="rotate(-90.00 524.08 136.00)" xml:space="preserve">the ship skips off the air</text>
 </svg>

@@ -1,7 +1,7 @@
 //! Docked ships that move as one body.
 //!
 //! Port of: Src/Orbiter/SuperVessel.cpp, Src/Orbiter/Psys.cpp
-//! Not ported: contact with the ground (Volume 3)
+//!
 
 use std::collections::VecDeque;
 use std::iter::once;
@@ -16,6 +16,7 @@ use orbiter_core::frames::Frame;
 use orbiter_core::glam::DVec3;
 use orbiter_core::gravity::StateVector;
 use orbiter_core::rigid::{Craft, RigidBody, Turning};
+use orbiter_core::surroundings::Formation;
 
 use crate::celestials::{Mass, Orbits};
 use crate::displays::Cockpit;
@@ -42,6 +43,13 @@ pub struct FliesWith {
 #[derive(Component, Debug)]
 #[relationship_target(relationship = FliesWith)]
 pub struct Company(Vec<Entity>);
+
+impl Company {
+    /// The ships.
+    pub fn iter(&self) -> impl Iterator<Item = Entity> {
+        self.0.iter().copied()
+    }
+}
 
 /// The ship that moves the composite to which a ship belongs. A ship alone leads itself.
 pub fn lead_of(world: &World, ship: Entity) -> Entity {
@@ -106,7 +114,7 @@ fn partners(world: &World, ship: Entity) -> Vec<(Entity, Frame)> {
 
 // ANCHOR: whole
 /// The ships of a lead, with their axes in those of the lead.
-fn frames(world: &World, lead: Entity) -> Vec<(Entity, Frame)> {
+pub(crate) fn frames(world: &World, lead: Entity) -> Vec<(Entity, Frame)> {
     let frame = |ship| world.get::<FliesWith>(ship).map(|ride| ride.frame);
     let ships = company_of(world, lead).into_iter();
     ships
@@ -115,7 +123,7 @@ fn frames(world: &World, lead: Entity) -> Vec<(Entity, Frame)> {
 }
 
 /// Ships as one body, with those of them that have a mass.
-fn whole(world: &World, ships: &[(Entity, Frame)]) -> Composite {
+pub(crate) fn whole(world: &World, ships: &[(Entity, Frame)]) -> Composite {
     let members = ships.iter().filter_map(|&(ship, frame)| {
         Some(Member {
             frame,
@@ -150,8 +158,8 @@ pub(crate) fn motions(
 // ANCHOR: start
 /// Lets a lead and its company fly on with the momentum that they had together. The lead
 /// keeps its attitude. C++: the constructor of `SuperVessel`, `Add` and `Merge`.
-// DIVERGES: a composite that gets one ship more, or another composite, keeps its velocity in
-// the original, and the momentum of the newcomer disappears.
+// DIVERGES: a composite that gets one ship more, or another composite, keeps its
+// velocity in the original, and the momentum of the newcomer disappears.
 pub(crate) fn start(world: &mut World, lead: Entity, center: Orbits, sum: &Together) {
     let Some(&Attitude(Turning { attitude, .. })) = world.get(lead) else {
         return;
@@ -181,7 +189,14 @@ pub(crate) fn settle(world: &mut World, lead: Entity) {
     stand_beside(world, lead, &ships[1..]);
 }
 
-/// Lets ships stand on the ground with their axes in those of one that stands there already.
+/// Lets everybody stand who is docked to a lead that stands on the ground.
+pub(crate) fn stand_with(world: &mut World, lead: Entity) {
+    let ships = frames(world, lead);
+    stand_beside(world, lead, &ships[1..]);
+}
+
+/// Lets ships stand on the ground with their axes in those of one that stands there
+/// already.
 pub(crate) fn stand_beside(world: &mut World, host: Entity, ships: &[(Entity, Frame)]) {
     let Some(landed) = world.get::<Landed>(host).cloned() else {
         return;
@@ -268,8 +283,53 @@ fn fly_together(
         };
         let (state, turning) = whole.from_first((flight.state, first.attitude.0));
         let flight = Flight { state, ..flight };
-        if let Some(contact) = voyage.contact(&flight) {
-            // Where the center comes down, everybody stops, as if the ground were soft.
+
+        // ANCHOR: axes
+        // The equations of the turn are easy only about the principal axes.
+        let mass = mean_mass(whole.mass, push.burned);
+        let field = voyage.field();
+        let exposed = frames
+            .iter()
+            .zip(&members)
+            .filter_map(|(&(ship, _), member)| {
+                let ship = ships.get(ship).ok()?;
+                Some((member, ship))
+            });
+        let exposed: Vec<_> = exposed.collect();
+        let passage = voyage.passage(&flight, push.force.length() / mass);
+        let outside = exposed.iter().filter_map(|(member, ship)| {
+            Some((
+                **member,
+                passage.as_ref()?.outside(&ship.winged, &ship.shod, member),
+            ))
+        });
+        let formation = Formation {
+            whole,
+            ships: outside.collect(),
+        };
+        let axes = whole.principal;
+        let along = axes.inverse();
+        let craft = Craft {
+            body: whole.body,
+            push: along * push.force / mass,
+            torque: along * push.torque / mass,
+            tides: tides.0,
+            load: (!formation.is_empty()).then_some(&formation),
+        };
+        let turning = Turning {
+            attitude: turning.attitude * axes,
+            spin: along * turning.spin,
+        };
+        let (flight, turning) =
+            flight.after_with(turning, &craft, field, integration.0);
+        let flight = flight.from_strongest(field);
+        let turning = Turning {
+            attitude: turning.attitude * along,
+            spin: axes * turning.spin,
+        };
+        // ANCHOR_END: axes
+        if let Some(contact) = voyage.buried(&flight) {
+            // They have hit the ground too hard for any spring, and stay where they are.
             let ground = contact.spin.attitude_at(contact.date).inverse();
             for (ship, frame) in frames {
                 let (state, turning) = whole.ship((contact.state, turning), &frame);
@@ -282,31 +342,6 @@ fn fly_together(
             }
             continue;
         }
-
-        // ANCHOR: axes
-        // The equations of the turn are easy only about the principal axes.
-        let mass = mean_mass(whole.mass, push.burned);
-        let axes = whole.principal;
-        let along = axes.inverse();
-        let craft = Craft {
-            body: whole.body,
-            push: along * push.force / mass,
-            torque: along * push.torque / mass,
-            tides: tides.0,
-        };
-        let turning = Turning {
-            attitude: turning.attitude * axes,
-            spin: along * turning.spin,
-        };
-        let field = voyage.field();
-        let (flight, turning) =
-            flight.after_with(turning, &craft, field, integration.0);
-        let flight = flight.from_strongest(field);
-        let turning = Turning {
-            attitude: turning.attitude * along,
-            spin: axes * turning.spin,
-        };
-        // ANCHOR_END: axes
         for (ship, frame) in frames {
             if let Ok(mut ship) = ships.get_mut(ship) {
                 let (state, turning) = whole.ship((flight.state, turning), &frame);
@@ -437,7 +472,8 @@ mod tests {
             pilot.hold(Control::Fire(Group::Main), 1.0);
             advance(app.world_mut(), 0.01);
         }
-        // The orbit bends the path of all three ships, and only the engine makes a difference.
+        // The orbit bends the path of all three ships, and only the engine makes a
+        // difference.
         let free = seen(&app, alone, planet).velocity;
         let start = circle(MU, 7e6).velocity;
         let after = sum(&app, &ships, planet).center.velocity;

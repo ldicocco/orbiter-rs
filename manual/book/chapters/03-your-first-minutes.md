@@ -1,8 +1,8 @@
 # Chapter 3 · Your First Minutes
 
 > [!NOTE]
-> **Status.** This chapter works today, except for two things in the first flight: there is only one of
-> the three cockpits, and the program cannot save yet.
+> **Status.** This chapter works today, except for two things in the first flight: there is only one
+> of the three cockpits, and the program cannot save yet.
 
 ## A look around the solar system
 
@@ -10,8 +10,9 @@ Start the program as in Chapter 2, with `cargo run --release` in its folder. A w
 
 ![A screenshot of the program: the Earth in sunlight, with the Moon, Mars and Jupiter as names in the sky behind it.](../images/screens/ch03-solar-system.png)
 
-The large ball is the Earth, as it is lit by the Sun at this moment. The planets around it stand
-where they really are.
+The large ball is the Earth, as it is lit by the Sun at this moment. In the picture it has the real
+maps of Chapter 2; without them its continents are painted in a few colors. The planets around it
+stand where they really are.
 
 - **Upper left:** what the camera looks at, how it follows, its field of view, and its distance.
 - **Upper right:** the date and the time in Greenwich, and the seconds since the start.
@@ -64,18 +65,17 @@ If you have skipped the third step of Chapter 2, the program looks like this:
 
 ![A screenshot of the program without the original's files: the Earth in sunlight with its thin shell of air, and the Moon as a small gray dot at the upper left.](../images/screens/ch03-first-light.png)
 
-You can drag and scroll, and that is all. But this picture has something that the other one does not
-have yet: air. The bright rim is the atmosphere, 100 kilometers high, and if the Earth were an
-apple, it would be the skin.
+You can drag and scroll, and that is all. But nothing hides the air here. The bright rim is the
+atmosphere, 100 kilometers high, and if the Earth were an apple, it would be the skin.
 
 ### Why everything is so small and so far
 
 ![Earth and Moon at their true sizes and distance, with the camera's first place.](../images/ch03-true-scale.svg)
 
 Pictures in books put the Moon right next to the Earth, because otherwise the page would be empty.
-It *is* empty. Sixty Earth radii of nothing lie between the two. This emptiness is the
-reason for much of what follows in this manual. You cannot steer by eye toward something that is a
-dot, so there are instruments, and you do not want to wait for days, so there is time warp.
+It *is* empty. Sixty Earth radii of nothing lie between the two. This emptiness is the reason for
+much of what follows in this manual. You cannot steer by eye toward something that is a dot, so
+there are instruments, and you do not want to wait for days, so there is time warp.
 
 ## Your first flight
 
@@ -90,8 +90,8 @@ are its nine digits, and the key `/` beside the right `Shift` is `Numpad /` (Cha
 cargo run --release -- --scenario "Delta-glider/Docked at ISS"
 ```
 
-You sit in a Delta-glider that is docked to the International Space Station. Both fly around the Earth
-at 7.7 kilometers per second, and yet nothing seems to move.
+You sit in a Delta-glider that is docked to the International Space Station. Both fly around the
+Earth at 7.7 kilometers per second, and yet nothing seems to move.
 
 ![A screenshot of the first second: the station fills the window, the left display says DOCKED, and the right one shows the orbit.](../images/screens/ch03-docked.png)
 
@@ -99,40 +99,43 @@ at 7.7 kilometers per second, and yet nothing seems to move.
 `F1` and you are outside. The right button now moves the camera around the ship, and the wheel
 changes the distance. `F1` again brings you back to your seat (Chapter 6).
 
-**3. Look at the instruments.** Green lines and numbers lie over the view ahead: the head-up display. In the lower corners are two screens, and above the right one a box says how high and how fast you are, and what your engines do. With `F8` you will change to a cockpit with switches one day. Today there is only this one (Chapter 7).
+**3. Look at the instruments.** Green lines and numbers lie over the view ahead: the head-up
+display. In the lower corners are two screens, and above the right one a box says how high and how
+fast you are, and what your engines do. With `F8` you will change to a cockpit with switches one
+day. Today there is only this one (Chapter 7).
 
 **4. Make time run.** Press `T`: time runs ten times faster, and once more, a hundred times. The
-Earth rolls by under you, and night falls. A revolution takes 92 minutes, now less than one. Press `R`
-twice to return to normal (Chapter 5).
+Earth rolls by under you, and night falls. A revolution takes 92 minutes, now less than one. Press
+`R` twice to return to normal (Chapter 5).
 
 **5. Undock.** Press `Ctrl`+`D`. Springs push the two apart at 20 centimeters per second. Watch
 patiently from outside. Nothing holds you now.
 
-**6. Move back.** Press `Numpad /`, until the box with your ship says `Thrusters move`. Now the small
-thrusters move the ship instead of turning it. Hold `Numpad 9` for three seconds. You drift
+**6. Move back.** Press `Numpad /`, until the box with your ship says `Thrusters move`. Now the
+small thrusters move the ship instead of turning it. Hold `Numpad 9` for three seconds. You drift
 backward, and you go on drifting after you let go of the key.
 
-**7. Turn.** Press `Numpad /` again, for `Thrusters turn`. Touch `Numpad 1` for a moment. The nose begins to
-turn to the left, and it does not stop.
+**7. Turn.** Press `Numpad /` again, for `Thrusters turn`. Touch `Numpad 1` for a moment. The nose
+begins to turn to the left, and it does not stop.
 
 **8. Stop turning.** Press `Numpad 5`. The first autopilot fires thrusters against the rotation and
-switches itself off when the ship is still. Remember this key. It is the one that you will need
-most often.
+switches itself off when the ship is still. Remember this key. It is the one that you will need most
+often.
 
 **9. Let the ship aim.** Press the key `[`. The ship turns until its nose points in the direction in
 which it flies, and stays like that all the way around the Earth (Chapter 11). Press the key again
 to switch the autopilot off.
 
-**10. Leave.** Close the window, and the flight is over. Later, `Ctrl`+`S` will save the moment for the
-next time. That is planned for milestone M5.
+**10. Leave.** Close the window, and the flight is over. Later, `Ctrl`+`S` will save the moment for
+the next time. That is planned for milestone M5.
 
 ![Ten keys that get you through the first flights; Num stands for the numeric keypad.](../images/ch03-ten-keys.svg)
 
 ### What you have just learned
 
 You have undocked from a station, moved and turned a ship, and seen the two facts that make space
-different: **motion goes on by itself**, and **turning the nose does not change the path**. In step 7
-the ship turned away from the station, but it went on drifting in the old direction, sideways.
+different: **motion goes on by itself**, and **turning the nose does not change the path**. In step
+7 the ship turned away from the station, but it went on drifting in the old direction, sideways.
 
 If you waited long enough after step 6, you also saw something odd. The station did not stay where
 it should. It wandered off in a curve. You had not made a mistake. Two ships that fly on slightly

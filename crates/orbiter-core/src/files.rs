@@ -34,8 +34,8 @@ impl Installation {
             })
     }
 
-    /// The names of the files in a folder that end with `.extension`, sorted. A folder that
-    /// does not exist has none.
+    /// The names of the files in a folder that end with `.extension`, sorted. A folder
+    /// that does not exist has none.
     pub fn names(&self, folder: &str, extension: &str) -> Vec<String> {
         let entries = self.find(folder).and_then(|path| {
             fs::read_dir(&path).map_err(|error| FileError {
@@ -51,6 +51,21 @@ impl Installation {
                 name.rsplit_once('.')
                     .is_some_and(|(_, end)| end.eq_ignore_ascii_case(extension))
             })
+            .collect();
+        names.sort();
+        names
+    }
+
+    /// The names of the folders in a folder, sorted.
+    pub fn folders(&self, folder: &str) -> Vec<String> {
+        let entries = self
+            .find(folder)
+            .ok()
+            .and_then(|path| fs::read_dir(path).ok());
+        let folders = entries.into_iter().flatten().flatten();
+        let mut names: Vec<_> = folders
+            .filter(|entry| entry.path().is_dir())
+            .filter_map(|entry| entry.file_name().into_string().ok())
             .collect();
         names.sort();
         names

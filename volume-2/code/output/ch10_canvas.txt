@@ -16,5 +16,5 @@ main engine on
 buttons
 Function(0)  Fuel | 11 %
 Menu         Fuel | Unit | kg / percent | [LShift-U]
-Select       MODES | Orbit | Docking | Align Planes | Sync Orbit | Transfer | COM/NAV | Fuel
+Select       MODES | Orbit | Surface | Map | HSI | VOR/VTOL | Docking | Align Planes | Sync Orbit | Transfer | COM/NAV | Fuel
 Power        

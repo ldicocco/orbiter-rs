@@ -259,7 +259,9 @@ behind the two dashes goes to the simulator. These options work today:
 | `--hud <mode>` | ... with the head-up display for `orbit`, `surface` or `docking` |
 | `--strict-docking` | ports catch only what comes slowly and straight (Chapter 17) |
 | `--fov <degrees>` | the field of view, from 10 to 90 |
+| `--exposure <steps>` | open the camera more, or less with a minus; every step doubles the brightness |
 | `--planetarium` | show the lines and names in the sky |
+| `--bare` | show no panels, names and orbits, for pictures of the landscape |
 | `--keys` | print the keys as they can stand in the file `keymap.cfg` (Chapter 10) |
 | `--help`, `-h` | list the options |
 

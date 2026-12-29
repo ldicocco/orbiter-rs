@@ -285,13 +285,14 @@ fn stumpff(z: f64) -> [f64; 2] {
 The way out of a planet is a small type in the module `maneuvers`, next to `Hohmann` and `Leap`:
 
 ```rust
-/// A burn forward that leaves a body for good, or the same burn backward that catches a ship.
+/// A burn forward that leaves a body for good, or the same burn backward that catches a
+/// ship.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Escape {
     /// The change of speed, in m/s.
     pub burn: f64,
-    /// The angle from the place of the burn to the direction in which the ship finally flies,
-    /// seen from the center.
+    /// The angle from the place of the burn to the direction in which the ship finally
+    /// flies, seen from the center.
     pub angle: f64,
 }
 

@@ -22,9 +22,9 @@ use crate::plot::{Axis, Plot};
 use crate::shapes;
 
 /// By how much of a turn the station is ahead when the ship arrives in its orbit.
-pub const LEAD: f64 = 80.5 / 360.0;
+pub const LEAD: f64 = 58.2 / 360.0;
 /// The mass of the ship after the climb, in kilograms.
-pub const MASS: f64 = 19_224.0;
+pub const MASS: f64 = 18_676.0;
 /// The number of loops that the chapter chooses.
 pub const LOOPS: u32 = 3;
 
@@ -89,7 +89,7 @@ pub fn phasing() -> Canvas {
         Color::Frame,
     );
     c.turn(v(0.0, 0.0), 4.2, [0.0, LEAD * TAU], Color::Paper);
-    c.label(unit(0.7) * 2.8, "80.5° ahead", Anchor::Center, Color::Paper);
+    c.label(unit(0.7) * 2.8, "58.2° ahead", Anchor::Center, Color::Paper);
     let far = v(-chase.shape.apoapsis() / unit_length, 0.0);
     c.dot(far, Color::Orbit);
     let high = (chase.shape.apoapsis() - earth().radius) / 1e3;
@@ -122,7 +122,7 @@ pub fn phasing() -> Canvas {
 pub fn waiting() -> Canvas {
     let mut p = Plot::sized(
         Axis::linear("time until the meeting (hours)", [0.0, 24.0], 2.0),
-        Axis::linear("first burn (m/s)", [0.0, 1200.0], 200.0),
+        Axis::linear("first burn (m/s)", [0.0, 1400.0], 200.0),
         v(560.0, 300.0),
     );
     let ways = (1..=14).map(|loops| chase(loops, 1.0 - LEAD));
@@ -208,7 +208,7 @@ pub fn sync() -> Canvas {
     remark(
         [36.0, 5.5],
         248.0,
-        &["these two times agree:", "both arrive after 20,470 s"],
+        &["these two times agree:", "both arrive after 20,810 s"],
     );
     remark(
         [18.6, 8.6],
@@ -425,4 +425,39 @@ pub fn events() -> Canvas {
         ("+ 5 min", &["10 km: line up", "with the dock"], Kind::Coast),
         ("+ 20 min", &["contact below", "0.1 m/s"], Kind::Contact),
     ])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::flight::quoted;
+    use super::*;
+
+    #[test]
+    fn the_table_of_chapter_23() {
+        for (loops, burn, highest, minutes) in [
+            (1, 1_193.0, 7_111.0, 169.0),
+            (2, 765.0, 3_908.0, 260.0),
+            (3, 564.0, 2_772.0, 352.0),
+            (4, 447.0, 2_189.0, 444.0),
+            (5, 371.0, 1_834.0, 535.0),
+        ] {
+            let way = chase(loops, 1.0 - LEAD);
+            let high = (way.shape.apoapsis() - earth().radius) / 1e3;
+            quoted("first burn", way.burn, burn, 0.5);
+            quoted("highest point", high, highest, 0.5);
+            quoted("until the meeting", way.wait / 60.0, minutes, 0.5);
+        }
+        let way = chase(LOOPS, 1.0 - LEAD);
+        quoted(
+            "length of the burn",
+            glider::burn(MASS, way.burn),
+            33.0,
+            0.5,
+        );
+        quoted("fuel", 2.0 * glider::fuel(MASS, way.burn), 520.0, 5.0);
+        let slowing = glider::THRUST / MASS;
+        let brake = way.burn * way.burn / 2.0 / slowing;
+        quoted("way of the brakes", brake / 1e3, 9.3, 0.1);
+        quoted("along the orbit", LEAD * TAU * TARGET / 1e6, 6.8, 0.05);
+    }
 }

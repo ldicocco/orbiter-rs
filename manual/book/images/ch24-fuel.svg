@@ -30,21 +30,21 @@
 <polygon points="356.92,109.00 368.51,109.00 368.51,95.00 356.92,95.00" fill="#c2410c" fill-opacity="1"/>
 <text x="374.51" y="105.63" text-anchor="start" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">379 kg</text>
 <text x="132.00" y="126.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">landing</text>
-<polygon points="368.51,130.00 395.90,130.00 395.90,116.00 368.51,116.00" fill="#c2410c" fill-opacity="1"/>
-<text x="401.90" y="126.63" text-anchor="start" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">895 kg</text>
+<polygon points="368.51,130.00 396.88,130.00 396.88,116.00 368.51,116.00" fill="#c2410c" fill-opacity="1"/>
+<text x="402.88" y="126.63" text-anchor="start" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">927 kg</text>
 <text x="132.00" y="147.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">start from the Moon</text>
-<polygon points="395.90,151.00 418.69,151.00 418.69,137.00 395.90,137.00" fill="#c2410c" fill-opacity="1"/>
-<text x="424.69" y="147.63" text-anchor="start" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">745 kg</text>
+<polygon points="396.88,151.00 419.39,151.00 419.39,137.00 396.88,137.00" fill="#c2410c" fill-opacity="1"/>
+<text x="425.39" y="147.63" text-anchor="start" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">735 kg</text>
 <text x="132.00" y="168.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">homeward</text>
-<polygon points="418.69,172.00 429.05,172.00 429.05,158.00 418.69,158.00" fill="#c2410c" fill-opacity="1"/>
-<text x="412.69" y="168.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">338 kg</text>
+<polygon points="419.39,172.00 430.08,172.00 430.08,158.00 419.39,158.00" fill="#c2410c" fill-opacity="1"/>
+<text x="413.39" y="168.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">350 kg</text>
 <text x="132.00" y="189.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">into orbit here</text>
-<polygon points="429.05,193.00 464.50,193.00 464.50,179.00 429.05,179.00" fill="#c2410c" fill-opacity="1"/>
-<text x="423.05" y="189.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">1159 kg</text>
+<polygon points="430.08,193.00 465.46,193.00 465.46,179.00 430.08,179.00" fill="#c2410c" fill-opacity="1"/>
+<text x="424.08" y="189.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">1156 kg</text>
 <text x="132.00" y="210.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">out of orbit</text>
-<polygon points="464.50,214.00 465.52,214.00 465.52,200.00 464.50,200.00" fill="#c2410c" fill-opacity="1"/>
-<text x="458.50" y="210.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">33 kg</text>
+<polygon points="465.46,214.00 466.48,214.00 466.48,200.00 465.46,200.00" fill="#c2410c" fill-opacity="1"/>
+<text x="459.46" y="210.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">33 kg</text>
 <text x="132.00" y="231.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#15803d" xml:space="preserve">left over</text>
-<polygon points="465.52,235.00 534.74,235.00 534.74,221.00 465.52,221.00" fill="#15803d" fill-opacity="1"/>
-<text x="459.52" y="231.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#15803d" xml:space="preserve">2262 kg</text>
+<polygon points="466.48,235.00 534.74,235.00 534.74,221.00 466.48,221.00" fill="#15803d" fill-opacity="1"/>
+<text x="460.48" y="231.63" text-anchor="end" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#15803d" xml:space="preserve">2231 kg</text>
 </svg>

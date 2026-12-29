@@ -1,0 +1,27 @@
+Exercise 1
+  glider on Moon: nose 0.4 cm, main 1.8 cm
+  glider on Earth: nose 2.2 cm, main 10.9 cm
+  glider on Jupiter: nose 5.5 cm, main 27.6 cm
+  ShuttlePB on Moon: nose 4.3 cm, main 2.9 cm
+  ShuttlePB on Earth: nose 26.3 cm, main 17.5 cm
+  ShuttlePB on Jupiter: nose 66.4 cm, main 44.3 cm
+Exercise 2
+  μ = 3: main wheels 0.54 of the weight, 15.9 m/s², 314 m
+  μ = 0.8: main wheels 0.77 of the weight, 6.0 m/s², 829 m
+Exercise 3
+  glider with brakes: 9.3°
+  glider without brakes: 0.6°
+  ShuttlePB: 3.1°
+Exercise 4
+  the center has to rise by 1.81 m, which takes 6.0 m/s
+   5.0 m/s sideways: leans over by 1.7°, and lies at 0.0°
+  10.0 m/s sideways: leans over by 3.6°, and lies at 0.0°
+  15.0 m/s sideways: leans over by 22.0°, and lies at 0.0°
+  20.0 m/s sideways: leans over by 33.2°, and lies at 0.0°
+  30.0 m/s sideways: leans over by 180.0°, and lies at 180.0°
+  40.0 m/s sideways: leans over by 180.0°, and lies at 180.0°
+  50.0 m/s sideways: leans over by 179.7°, and lies at 0.0°
+Exercise 5
+  the law of the chapter: 11.37 m
+  with a memory: 0.0045 m
+  with a memory and μ = 0.2: 1035 m

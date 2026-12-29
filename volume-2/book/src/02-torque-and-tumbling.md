@@ -39,9 +39,9 @@ $$
 
 The vector points along the axis about which the force wants to turn the ship, with the signs of
 Chapter 1. Test it with the figure: the force points forward, along $z$, and the engine is to the
-right, at positive $x$. So $\mathbf{M}$ points along $\mathbf{z}\times\mathbf{x}=\mathbf{y}$, and
-a positive turn about $y$ brings the nose to the left. That is right, because the right engine
-pushes the right side forward.
+right, at positive $x$. So $\mathbf{M}$ points along $\mathbf{z}\times\mathbf{x}=\mathbf{y}$, and a
+positive turn about $y$ brings the nose to the left. That is right, because the right engine pushes
+the right side forward.
 
 ## Three moments of inertia
 
@@ -61,8 +61,8 @@ The distance depends on the axis, and so a ship has not one moment of inertia bu
 axis. It could be worse. Every body, however crooked, has three axes at right angles to each other
 for which the matter is simple: about them, torque and turn point in the same direction. They are
 the **principal axes**, and their three moments say everything about all others. The original
-assumes that they are the ship's own $x$, $y$ and $z$. For something that is symmetric from
-left to right, this is nearly true.
+assumes that they are the ship's own $x$, $y$ and $z$. For something that is symmetric from left to
+right, this is nearly true.
 
 Another convention helps. A ship burns fuel, and all its moments shrink with its mass. The original
 stores the moments *per kilogram*, as $\mathbf{J} = \mathbf{I}/m$, in square meters. You can read
@@ -125,8 +125,8 @@ pitch.
 ## Tumbling
 
 "A clean turn goes on forever" is true, and it does not help, because nothing is clean. Let the
-Delta-glider pitch with $w$ about $x$, and give it a tiny yaw and a tiny bank. Then $\dot w_x$
-is a product of two tiny numbers, and $w_x$ stays $w$. For the other two, Euler's equations say
+Delta-glider pitch with $w$ about $x$, and give it a tiny yaw and a tiny bank. Then $\dot w_x$ is a
+product of two tiny numbers, and $w_x$ stays $w$. For the other two, Euler's equations say
 
 $$
 \dot w_y = \frac{J_x - J_z}{J_y}\, w\, w_z, \qquad \dot w_z = \frac{J_y - J_x}{J_z}\, w\, w_y.
@@ -263,7 +263,8 @@ with a constant spin, and then the torque changes the spin.
 That makes all eleven. This is what the traits were for.
 
 A step of a whole ship looks like this. A `Craft` is the body, the push and torque of its engines,
-and the switch for the Earth's torque:
+and the switch for the Earth's torque. The fourth part, the `load`, is what the air and the ground
+do to a ship. In this volume there is none:
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/rigid.rs:craft_step}}
@@ -280,6 +281,10 @@ as `State` and `NextState`, then `Rigid` with the body, and `Push`:
 ```rust
 {{#include ../../../crates/orbiter-sim/src/turning.rs:fly}}
 ```
+
+Three pieces of this system are for Volume 3: `Winged` are the wings of the ship, `Shod` are its
+feet, and `outside` is everything that touches them. For a ship in empty space, `outside` is `None`,
+and `buried` finds nothing.
 
 `Voyage` contains what this system shares with `fall`, its brother for points. Every system in the
 phase `Forces` may add something to `Push`, and at the end of the step it is set back to zero.
@@ -416,6 +421,6 @@ it stands still again, but somewhere else, and we can compute by hand where:
 4. Between the planets, a ship tumbles with 10 degrees per second, at a time warp of 10,000 and 60
    frames per second. How large are the parts of a step in the original, and how many parts do we
    need? *Hint:* the original makes at most ten.
-5. Why does LDEF not hang exactly vertical in the end? Compute the angle. *Hint:* its damper brakes
-   *every* turn, as seen from the stars. But a satellite that always points to the Earth turns once
-   per revolution.
+5. Why does LDEF not hang exactly vertical in the end? Compute the angle. *Hint:* its damper brakes *every*
+   turn, as seen from the stars. But a satellite that always points to the Earth turns once per
+   revolution.

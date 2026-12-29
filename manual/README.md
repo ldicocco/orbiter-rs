@@ -5,8 +5,8 @@ instrument, five missions from the runway to the Moon and back, and the ships an
 programming.
 
 The manual is ahead of the program. Each chapter begins with a **Status** note that says what works
-today. At the moment, you can fly two ships in space: around the Earth, to a station, and to the
-Moon; [Chapter 3](book/chapters/03-your-first-minutes.md) shows how to begin.
+today. At the moment, you can fly two ships: from a runway into orbit, to a station, to the Moon, and back
+through the air to a landing; [Chapter 3](book/chapters/03-your-first-minutes.md) shows how to begin.
 
 ## Contents
 

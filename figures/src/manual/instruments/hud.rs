@@ -287,6 +287,9 @@ pub fn surface() -> Canvas {
         level: Level::of_horizon(horizon, horizon.horizon().rotation.inverse()),
         altitude: a.altitude,
         velocity: a.true_airspeed * flight.yzx(),
+        height: a.altitude,
+        has_air: true,
+        base: Some(bearing.to_radians()),
     };
     let glass = instruments::glass(view.camera(DVec3::ZERO, Vec3Swizzles::yzx));
     show_glass(&mut c, &hud::surface(&glass, ship, "Earth"));

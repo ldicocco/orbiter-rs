@@ -12,13 +12,13 @@
 <polyline points="280.00,128.00 391.00,128.00" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="391.00,128.00 502.00,128.00" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="58.00" cy="36.00" r="6.00" fill="#15803d"/>
-<text x="58.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">− 60 min</text>
+<text x="58.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">− 61 min</text>
 <text x="58.00" y="57.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">undock from Mir,</text>
 <text x="58.00" y="71.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">close the nose cone</text>
 <circle cx="169.00" cy="36.00" r="6.00" fill="#c2410c"/>
 <text x="169.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#c2410c" xml:space="preserve">0:00</text>
 <text x="169.00" y="57.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">backward:</text>
-<text x="169.00" y="71.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">79 m/s, 3.5 s</text>
+<text x="169.00" y="71.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">78 m/s, 3.4 s</text>
 <circle cx="280.00" cy="36.00" r="6.00" fill="#1d4ed8"/>
 <text x="280.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">5 min</text>
 <text x="280.00" y="57.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">nose forward,</text>
@@ -26,29 +26,29 @@
 <circle cx="391.00" cy="36.00" r="6.00" fill="#1d4ed8"/>
 <text x="391.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">28 min</text>
 <text x="391.00" y="57.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">120 km high,</text>
-<text x="391.00" y="71.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">6,600 km to go</text>
+<text x="391.00" y="71.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">12,400 km to go</text>
 <circle cx="502.00" cy="36.00" r="6.00" fill="#1d4ed8"/>
 <text x="502.00" y="21.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">33 min</text>
-<text x="502.00" y="57.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">83 km: begin</text>
-<text x="502.00" y="71.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">to bank</text>
+<text x="502.00" y="57.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">81 km: bank</text>
+<text x="502.00" y="71.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">to the left</text>
 <circle cx="58.00" cy="128.00" r="6.00" fill="#1d4ed8"/>
-<text x="58.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">45 min</text>
-<text x="58.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">41 km: greatest load,</text>
-<text x="58.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">350 km to go</text>
+<text x="58.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">46 min</text>
+<text x="58.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">5.8 km/s: nose</text>
+<text x="58.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">down to 11°</text>
 <circle cx="169.00" cy="128.00" r="6.00" fill="#1d4ed8"/>
-<text x="169.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">47 min</text>
-<text x="169.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">35 km, Mach 3:</text>
+<text x="169.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">70 min</text>
+<text x="169.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">750 m/s, 34 km:</text>
 <text x="169.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">glide</text>
 <circle cx="280.00" cy="128.00" r="6.00" fill="#1d4ed8"/>
-<text x="280.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">53 min</text>
+<text x="280.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">74 min</text>
 <text x="280.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10 km: ILS and</text>
-<text x="280.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">HSI, airbrakes</text>
+<text x="280.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">HSI</text>
 <circle cx="391.00" cy="128.00" r="6.00" fill="#1d4ed8"/>
-<text x="391.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">56 min</text>
-<text x="391.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">on the slope,</text>
+<text x="391.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#1d4ed8" xml:space="preserve">78 min</text>
+<text x="391.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">on the axis,</text>
 <text x="391.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">gear down</text>
 <circle cx="502.00" cy="128.00" r="6.00" fill="#15803d"/>
-<text x="502.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">58 min</text>
+<text x="502.00" y="113.63" text-anchor="middle" font-size="11" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#15803d" xml:space="preserve">80 min</text>
 <text x="502.00" y="149.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">touchdown,</text>
 <text x="502.00" y="163.29" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">wheel brakes</text>
 </svg>

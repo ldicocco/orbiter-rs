@@ -271,6 +271,16 @@ impl Canvas {
         ));
     }
 
+    /// A disc that one can look through, without an outline.
+    pub fn haze(&mut self, center: DVec2, radius: f64, color: Color, opacity: f64) {
+        let Point(x, y) = self.place(center);
+        self.write(format_args!(
+            r#"<circle cx="{x:.2}" cy="{y:.2}" r="{:.2}" fill="{}" fill-opacity="{opacity:.3}"/>"#,
+            radius * self.scale,
+            color.hex()
+        ));
+    }
+
     /// The outline of a circle.
     pub fn circle(&mut self, center: DVec2, radius: f64, color: Color) {
         let Point(x, y) = self.place(center);

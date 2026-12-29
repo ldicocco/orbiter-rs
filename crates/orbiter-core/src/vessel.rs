@@ -1,19 +1,22 @@
 //! What a ship is made of, before it flies: the description of a class of ships.
 //!
 //! Port of: Src/Orbiter/Vessel.cpp
-//! Not ported: wings, wheels and brakes (Volume 3); flames, lights and sounds (Volume 4);
-//!   the collision hull
+//! Not ported: lights and sounds (Volume 4)
 //!
-//! Many ships are only a file in the folder `Config`. Others have a module, a program that
-//! describes them. The modules that this port knows are in [`ships`](crate::ships).
+//! Many ships are only a file in the folder `Config`. Others have a module, a program
+//! that describes them. The modules that this port knows are in
+//! [`ships`](crate::ships).
 
 use std::fmt;
 
 use glam::DVec3;
 
+use crate::aerodynamics::Airframe;
 use crate::animation::Animations;
 use crate::config::{Config, Item, Line, Mistake};
+use crate::contact::{Foot, Gear};
 use crate::engine::Engine;
+use crate::exhaust::{Flame, Jet};
 use crate::files::{FileError, Installation};
 use crate::rigid::RigidBody;
 use crate::ships;
@@ -45,6 +48,18 @@ pub struct Design {
     pub meshes: Vec<(String, DVec3)>,
     /// What moves on them.
     pub animations: Animations,
+    /// Which of them the pilot can start.
+    pub switches: Vec<Switch>,
+    /// The fire behind its engines.
+    pub flames: Vec<Flame>,
+    /// The puffs behind them.
+    pub jets: Vec<Jet>,
+    /// What the air can touch.
+    pub airframe: Airframe,
+    /// What the ground can touch.
+    pub gear: Gear,
+    /// The same while the landing gear is not all the way down.
+    pub belly: Option<Gear>,
     /// The eye of the pilot. C++: `campos`.
     pub camera: DVec3,
     /// Whether a pilot can sit in it. C++: `enablefocus`.
@@ -71,6 +86,12 @@ impl Default for Design {
             attachments: Vec::new(),
             meshes: Vec::new(),
             animations: Animations::default(),
+            switches: Vec::new(),
+            flames: Vec::new(),
+            jets: Vec::new(),
+            airframe: Airframe::default(),
+            gear: Gear::default(),
+            belly: None,
             camera: DVec3::ZERO,
             has_pilot: true,
             transponder: None,
@@ -90,6 +111,32 @@ impl Design {
     }
 }
 // ANCHOR_END: design
+
+// ANCHOR: switch
+/// Something on a ship that a pilot can open and close.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Device {
+    /// The landing gear.
+    Gear,
+    /// The cone in front of a docking port.
+    NoseCone,
+    /// Flaps that only brake.
+    AirBrake,
+}
+
+/// How a device moves. C++: `AnimState2`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Switch {
+    /// The device.
+    pub device: Device,
+    /// Its animation, as an index.
+    pub animation: usize,
+    /// The part of its way that it covers in a second.
+    pub speed: f64,
+    /// Where it can rest, from the closed to the open state.
+    pub rests: Vec<f64>,
+}
+// ANCHOR_END: switch
 
 // ANCHOR: propulsion
 /// A tank. C++: `TankSpec`.
@@ -288,6 +335,31 @@ impl Design {
         set(&mut self.damping, "GravityGradientDamping")?;
         self.inertia = vector("Inertia")?.or(self.inertia);
         self.camera = vector("CameraOffset")?.unwrap_or(self.camera);
+        let frame = &mut self.airframe;
+        frame.cross_sections = vector("CrossSections")?.unwrap_or(frame.cross_sections);
+        // One file has a single number here. The original ignores it without a word.
+        if let Some(line) = config.get("RotResistance")
+            && let Ok(drag) = line.numbers::<3>()
+        {
+            frame.turning_drag = drag.into();
+        }
+        if let Some(coefficients) = config.get("CW") {
+            // The second number is for a flow from behind. The original reads it, too,
+            // and never uses it.
+            let mut given = coefficients.all_numbers();
+            let ahead = given.next().unwrap_or(0.1);
+            let mut across = given.skip(1);
+            let [side, up] = [(); 2].map(|()| across.next().unwrap_or(0.3));
+            frame.blunt = Some(DVec3::new(side, up, ahead));
+        }
+        if let Some([nose, left, right]) = config
+            .get("TouchdownPoints")
+            .map(|feet| feet.numbers::<9>())
+            .transpose()?
+            .map(|all| [0, 3, 6].map(|first| DVec3::from_slice(&all[first..])))
+        {
+            self.gear = Gear::new([nose, left, right].map(Foot::usual), &[]);
+        }
         if let Some(focus) = config.get("EnableFocus") {
             self.has_pilot = focus.flag()?;
         }
@@ -330,6 +402,7 @@ impl Design {
         if let Some(thrust) = config.number("MaxAttitudeThrust")? {
             self.add_small_thrusters(thrust, exhaust_speed);
         }
+        self.light(config)?;
 
         if let (Some(place), Some(direction), Some(up)) =
             (vector("DockRef")?, vector("DockDir")?, vector("DockRot")?)
@@ -352,6 +425,70 @@ impl Design {
             .extend(attachments.iter().filter_map(attachment));
         Ok(())
     }
+
+    // ANCHOR: light
+    /// Gives flames to the engines, at the places that a file names.
+    fn light(&mut self, config: &Config) -> Result<(), Mistake> {
+        use Group::*;
+        let mut add = |key: &str, engines: &[(Group, usize)], size: [f64; 2]| {
+            let [length, width] = size;
+            let Some(place) = config.numbers::<3>(key)? else {
+                return Ok(false);
+            };
+            for (group, member) in engines {
+                let mut groups = self.groups.iter();
+                let group = groups.find(|(kind, _)| kind == group);
+                let Some(&thruster) = group.and_then(|(_, all)| all.get(*member))
+                else {
+                    continue;
+                };
+                self.flames.push(Flame {
+                    thruster,
+                    place: place.into(),
+                    direction: -self.thrusters[thruster].engine.direction,
+                    length,
+                    width,
+                    flicker: 0.0,
+                });
+            }
+            Ok(true)
+        };
+        for (key, group, size) in [
+            ("MEngineRef", Main, [16.0, 1.0]),
+            ("REngineRef", Retro, [8.0, 0.5]),
+            ("HEngineRef", Hover, [12.0, 1.0]),
+        ] {
+            let mut number = 1;
+            while add(&format!("{key}{number}"), &[(group, 0)], size)? {
+                number += 1;
+            }
+        }
+        const SMALL: [f64; 2] = [3.0, 0.39];
+        for (key, engines) in [
+            ("AttRefX00", &[(PitchUp, 0), (Up, 0)][..]),
+            ("AttRefX01", &[(PitchUp, 1), (Down, 0)]),
+            ("AttRefX10", &[(PitchDown, 0), (Down, 0)]),
+            ("AttRefX11", &[(PitchDown, 1), (Up, 0)]),
+            ("AttRefY01", &[(YawLeft, 0), (Left, 0)]),
+            ("AttRefY00", &[(YawLeft, 1), (Right, 0)]),
+            ("AttRefY11", &[(YawRight, 0), (Right, 0)]),
+            ("AttRefY10", &[(YawRight, 1), (Left, 0)]),
+            ("AttRefZ00", &[(BankRight, 0)]),
+            ("AttRefZ01", &[(BankRight, 1)]),
+            ("AttRefZ11", &[(BankLeft, 0)]),
+            ("AttRefZ10", &[(BankLeft, 1)]),
+        ] {
+            add(key, engines, SMALL)?;
+        }
+        for (key, group) in [("LongAttRef0", Back), ("LongAttRef1", Forward)] {
+            let mut number = 0;
+            while add(&format!("{key}{number}"), &[(group, 0)], SMALL)? {
+                number += 1;
+            }
+        }
+        Ok(())
+    }
+    // ANCHOR_END: light
 
     /// Adds engines that work together and draw from the first tank.
     pub(crate) fn add_group(
@@ -379,8 +516,8 @@ impl Design {
     }
 
     // ANCHOR: small
-    /// Six thrusters that move the ship and six pairs that turn it, at the distance of its
-    /// size. C++: `Vessel::CreateDefaultAttitudeSet`.
+    /// Six thrusters that move the ship and six pairs that turn it, at the distance of
+    /// its size. C++: `Vessel::CreateDefaultAttitudeSet`.
     fn add_small_thrusters(&mut self, thrust: f64, exhaust_speed: f64) {
         use DVec3 as V;
         for (group, direction) in [
@@ -486,6 +623,22 @@ mod tests {
         let nothing = design("");
         assert_eq!(nothing, Design::default());
         assert_eq!(nothing.body().inertia, DVec3::new(20.0, 20.0, 10.0));
+    }
+
+    #[test]
+    fn a_file_says_where_the_flames_are() {
+        let ship = design(
+            "MaxFuel = 10\nMaxMainThrust = 1000\nMaxAttitudeThrust = 10\n\
+             MEngineRef1 = -1 0 -5\nMEngineRef2 = 1 0 -5\nREngineRef1 = 0 0 5\n\
+             AttRefX00 = 0 -2 6.5\nAttRefX11 = 0 -2 -6\nLongAttRef00 = 0 0 9",
+        );
+        // There is no retro engine for a flame. Two small nozzles have two tasks each.
+        assert_eq!(ship.flames.len(), 2 + 2 + 2 + 1);
+        assert_eq!(ship.flames[0].direction, -DVec3::Z);
+        for flame in &ship.flames {
+            let Engine { direction, .. } = ship.thrusters[flame.thruster].engine;
+            assert_eq!(flame.direction, -direction);
+        }
     }
 
     // ANCHOR: test_file

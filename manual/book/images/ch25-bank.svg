@@ -22,18 +22,18 @@
 <polygon points="280.00,78.00 276.20,88.00 283.80,88.00" fill="#c2410c"/>
 <text x="280.00" y="183.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">half of it points up:</text>
 <text x="280.00" y="198.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the sink rate stays</text>
-<text x="465.00" y="16.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">bank 83°</text>
-<polyline points="459.64,76.33 470.36,163.67" fill="none" stroke="#334155" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="465.00" y="16.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">bank 80°</text>
+<polyline points="457.36,76.67 472.64,163.33" fill="none" stroke="#334155" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="465.00" cy="120.00" r="8.50" fill="#334155"/>
-<polyline points="463.42,107.10 479.89,101.80" fill="none" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="466.58,132.90 483.85,134.06" fill="none" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="465.00,120.00 542.42,110.49" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="548.37,109.76 537.99,107.21 538.91,114.75" fill="#1d4ed8"/>
-<polyline points="548.37,109.76 465.00,109.76" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="465.00,120.00 465.00,115.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<polygon points="465.00,109.00 461.20,119.00 468.80,119.00" fill="#c2410c"/>
-<text x="465.00" y="183.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">almost nothing points up:</text>
-<text x="465.00" y="198.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">you sink into denser air</text>
+<polyline points="462.74,107.20 478.92,101.04" fill="none" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="467.26,132.80 484.56,133.05" fill="none" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="465.00,120.00 541.82,106.46" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="547.72,105.41 537.22,103.41 538.54,110.89" fill="#1d4ed8"/>
+<polyline points="547.72,105.41 465.00,105.41" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="465.00,120.00 465.00,111.41" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="465.00,105.41 461.20,115.41 468.80,115.41" fill="#c2410c"/>
+<text x="465.00" y="183.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">a sixth of it points up:</text>
+<text x="465.00" y="198.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">you do not climb again</text>
 <text x="107.00" y="58.62" text-anchor="start" font-size="14" fill="#1d4ed8" xml:space="preserve">lift</text>
 <text x="286.00" y="69.80" text-anchor="end" font-size="11.5" fill="#c2410c" xml:space="preserve">what holds you up</text>
 </svg>

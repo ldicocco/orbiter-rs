@@ -9,6 +9,7 @@ use orbiter_core::files::{Installation, TextFile};
 use orbiter_core::gravity::StateVector;
 use orbiter_core::ships::{delta_glider, shuttle_pb};
 use orbiter_core::vessel::{Design, Group};
+use orbiter_sim::collisions::Collisions;
 use orbiter_sim::loading::Loaded;
 use orbiter_sim::{SimulationPlugin, State, advance};
 
@@ -54,7 +55,9 @@ fn fly(orbiter: &Installation, step: f64) -> Result<f64, Failure> {
         text: FLIGHT.to_owned(),
     };
     let mut app = App::new();
-    app.add_plugins(SimulationPlugin { start: MJD_J2000 });
+    // Both begin at the same place, and must not feel each other.
+    app.add_plugins(SimulationPlugin { start: MJD_J2000 })
+        .insert_resource(Collisions::none());
     Loaded::from_file(orbiter, file)?.spawn(app.world_mut(), MJD_J2000);
     // The tank lasts for 1250 seconds.
     for _ in 0..(1300.0 / step) as u32 {

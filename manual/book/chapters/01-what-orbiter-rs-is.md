@@ -1,10 +1,12 @@
 # Chapter 1 · What Orbiter-rs Is
 
 > [!NOTE]
-> **Status.** Milestone M3 is reached. Today you can fly two ships in space, the Delta-glider and the
-> ShuttlePB, with autopilots, a head-up display and six instruments, dock at the Space Station, and go
-> to the Moon and to Mars. Around you is the solar system as it is on any date. Air, runways and
-> landings are planned for M4. This chapter describes the whole plan.
+> **Status.** Milestone M4 is reached. Today you can fly two ships, the Delta-glider and the
+> ShuttlePB, with autopilots, a head-up display and all the standard instruments. You can take off
+> from a runway, reach orbit, dock at the Space Station, go to the Moon and to Mars, and come back
+> through the air to a landing. Around you is the solar system as it is on any date, with real
+> mountains, clouds and city lights if you have the large maps (Chapter 2). The launchpad, saving,
+> sound, joysticks and more ships are planned for M5. This chapter describes the whole plan.
 
 Orbiter-rs is a space flight simulator for one person at a computer. It puts you into the seat of a
 spacecraft somewhere in the solar system and leaves you there. What happens next is decided by the
@@ -106,7 +108,7 @@ the differences.
 
 The program grows in five steps.
 
-![The five milestones of the simulator, with what a pilot gets from each of them; the third one is reached.](../images/ch01-milestones.svg)
+![The five milestones of the simulator, with what a pilot gets from each of them; the fourth one is reached.](../images/ch01-milestones.svg)
 
 | Milestone | For you as a pilot | In this manual |
 |---|---|---|

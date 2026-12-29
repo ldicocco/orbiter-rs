@@ -1,0 +1,37 @@
+Exercise 1: with real engines
+  40.0 km/s:    1.5 times,     17 t
+   4.4 km/s:   40.8 times,    449 t
+   3.0 km/s:  230.5 times,   2536 t
+
+Exercise 2: falling while braking
+  98 s: 3890 m and 1397 m, 106 m/s and 29 m/s
+  127 s: 6532 m and 2346 m, 137 m/s and 37 m/s
+
+Exercise 3: lower and later
+  the highest ground on the last 500 km: -1054 m, the pad: -2565 m
+  15 km, 38 %: 1959 m/s, at the gate 502 m high
+  10 km, 45 %: 1911 m/s, at the gate 501 m high
+   5 km, 55 %: 1856 m/s, at the gate 501 m high
+   3 km, 65 %: 1823 m/s, at the gate 501 m high
+   0 km, 90 %: 1764 m/s, at the gate 501 m high
+
+Exercise 4: mornings
+  Tue Jan 19 03:00:37 2027   Sat Jan 16 00:19:14 2027   Sat Jan 16 03:27:54 2027
+  Wed Feb 17 16:04:44 2027   Sun Feb 14 03:14:09 2027   Mon Feb 15 00:43:09 2027
+  Fri Mar 19 04:28:13 2027   Mon Mar 15 22:58:09 2027   Tue Mar 16 06:33:47 2027
+  Sat Apr 17 16:20:44 2027   Wed Apr 14 07:40:31 2027   Wed Apr 14 21:06:55 2027
+  Mon May 17 03:56:30 2027   Thu May 13 19:16:11 2027   Fri May 14 10:13:48 2027
+  Tue Jun 15 15:31:00 2027   Sat Jun 12 11:13:13 2027   Sat Jun 12 17:28:46 2027
+
+Exercise 5: a second
+  0.0678° on the orbit, 432 km at the Moon, which is 365206 km away
+  the ship: 622 m/s outward, 197 m/s forward, the Moon: 1075 m/s
+  the Earth turns by 0.0042°, so 406 km, seen at 35°: 235 km
+
+Exercise 6: the way back
+  up to the orbit               1880 m/s   748 kg
+  away from the Moon             914 m/s   351 kg
+  corrections                     40 m/s    15 kg
+  into an orbit of the Earth    3151 m/s  1150 kg
+  out of it again                100 m/s    35 kg
+  2992 kg of fuel left

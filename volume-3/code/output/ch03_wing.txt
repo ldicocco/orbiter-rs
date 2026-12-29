@@ -1,0 +1,31 @@
+the wing of the Delta-glider at Mach 0.3
+  angle     lift     drag   lift/drag   moment
+   -10°   -0.114    0.031        -3.7   0.0068
+    -2°    0.000    0.015         0.0   0.0039
+     0°    0.082    0.017         4.8   0.0027
+     3°    0.206    0.029         7.1   0.0010
+     6°    0.329    0.052         6.3  -0.0008
+    10°    0.494    0.101         4.9  -0.0031
+    15°    0.700    0.190         3.7  -0.0060
+    20°    1.000    0.365         2.7  -0.0080
+    25°    0.800    0.280         2.9  -0.0100
+    40°    0.457    0.244         1.9  -0.0057
+    60°    0.000    0.315         0.0   0.0000
+
+slowest flight of 15 tonnes
+  Earth    51.7 m/s =  186 km/h, in air of 1.225 kg/m³
+  Mars    249.2 m/s =  897 km/h, in air of 0.020 kg/m³
+  Venus     6.7 m/s =   24 km/h, in air of 65.000 kg/m³
+  Titan     8.6 m/s =   31 km/h, in air of 6.131 kg/m³
+
+a whole Delta-glider at 200 m/s, 5 km high
+              lift, kN   drag, kN   torque, kN m
+  0 degrees      109.2       25.9          -14.6
+  6 degrees      436.7       72.6         -138.9
+  gear down      436.7       84.4         -150.6
+  elevator up    401.6       93.2           96.6
+
+a flight from 5 km, after 30 s without engines
+  with wings     745 m down,   5629 m ahead,  194 m/s
+  gear down     1045 m down,   5581 m ahead,  199 m/s
+  without       4387 m down,   6004 m ahead,  355 m/s

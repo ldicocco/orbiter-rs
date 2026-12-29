@@ -1,8 +1,7 @@
 # Chapter 13 · The Head-Up Display
 
 > [!NOTE]
-> **Status.** All three modes work today. In the surface mode the speed in air, the height above
-> hills and the mark for a base come with M4. The number boxes stay in view when you turn your head.
+> **Status.** All three modes work today. The number boxes stay in view when you turn your head.
 > Pictures with numbers in circles are drawings, the others are screenshots.
 
 The head-up display, or **HUD**, writes flight data on the glass in front of you, so that you
@@ -112,8 +111,8 @@ something went wrong. Nothing did: up and down have no meaning here.
 | | What you see | What it means |
 |---|---|---|
 | 1 | SRFCE EARTH | the mode and the body whose surface is meant |
-| 2 | GS 152.0 | *ground speed*: the speed over the ground, in m/s |
-| 3 | 982.0 ALT | the *altitude* above the mean radius of the body, in m |
+| 2 | TAS 152.0 | *true airspeed*: the speed through the air, in m/s |
+| 3 | 982.0 ALT R | the height above the ground under you, in m |
 | 4 | tape at the top | the compass: 000 is north, 090 east, 180 south, 270 west; a tick for each degree. The needle in the middle is your heading, here 336° |
 | 5 | long line | the horizontal plane |
 | 6 | bars with numbers | the angle above the horizontal, a bar every 10°; bars below it have gaps |
@@ -129,11 +128,14 @@ edge is where the planet ends.
 
 The tape covers 30° to each side.
 
-Three things come with M4. In air the left box will show the *true airspeed*, TAS, which counts for
-the wings. Below 10 km an R beside the right box will say that the number is the height above the
-ground under you, hills included. And a small triangle at the tape will show the direction of the
-base that you have chosen in the Map MFD (Chapter 16); when the base is more than 30° to the side,
-the triangle stands at the end of the tape and points left or right.
+Two of the words change with the place. In air the left box shows TAS, which counts for the wings;
+without air it shows GS, the *ground speed*. The right box says ALT R while you are less than 10 km
+above the ground, hills included. Higher up it says ALT, and the number is the *altitude* above the
+mean radius of the body.
+
+If you have chosen a base in the Map MFD (Chapter 16), a small triangle under the tape shows its
+direction. In the drawing it is a little to the left of the needle. When the base is more than 30° to
+the side, the triangle stands at the end of the tape and points left or right.
 
 The velocity mark appears as soon as you move faster than 1 m/s. It is the best landing aid
 you have: **the ship will touch the ground where this mark is**, if nothing changes. In the

@@ -44,16 +44,20 @@ our habit. This is on purpose, and we will see the reason when we write them bac
 {{#include ../../../crates/orbiter-core/src/scenario.rs:spot}}
 ```
 
-A base needs one more file. `Config/Moon/Base/Brighton.cfg` has the name of the base and its
-location. Every body has a folder with such files, or it names other folders in a list:
+A base needs one more file. `Config/Moon/Base/Brighton.cfg` has the name of the base, its location,
+and a list of its buildings and pads. Every body has a folder with such files, or it names other
+folders in a list. Some of them count only for a while: a base of 1969 looks different in 1981.
 
 ```rust
-{{#include ../../../crates/orbiter-core/src/ground.rs:base}}
+{{#include ../../../crates/orbiter-core/src/base.rs:files}}
 ```
 
-The pads are objects in the same file. They come when we build the base, in Volume 3. Until then,
-all ships of a base stand on top of each other in its center. Nobody has complained, because nobody
-can see them yet.
+`Base::read` is the subject of (Volume 3, Chapter 12). Here we need only one answer from it: where
+is the pad with this number?
+
+```rust
+{{#include ../../../crates/orbiter-core/src/base.rs:berth}}
+```
 
 ## Two steps
 
@@ -65,7 +69,8 @@ that does not exist, eight others are already flying. We do it in two steps:
 The first one reads everything and touches no world. Its result is a value of the type `Loaded`. If
 you have one, then every file was there and every ship has a place. (An `Outfit` is what a ship gets
 besides its place, such as fuel. The pilot's instruments also come from the file. All of this is for
-Volume 2, and you can read over it here.)
+Volume 2, and you can read over it here. So are the bases, except for the places of their pads, and
+`atlases`, the maps for an instrument. They wait for Volume 3.)
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/loading.rs:loaded}}
@@ -79,9 +84,10 @@ to ask the partner of a partner:
 {{#include ../../../crates/orbiter-sim/src/loading.rs:start}}
 ```
 
-`host` goes through the ships like a wave: first the ship itself, then all its partners, then
-theirs. The check `old != new` keeps two docked ships from asking each other forever. This is called
-a **breadth-first search**.
+`berth` is the place of a pad, or the center of the base if the scenario names none. `host` goes
+through the ships like a wave: first the ship itself, then all its partners, then theirs. The check
+`old != new` keeps two docked ships from asking each other forever. This is called a **breadth-first
+search**.
 
 Whatever goes wrong here has a name:
 
@@ -91,7 +97,8 @@ Whatever goes wrong here has a name:
 
 The second step fills the world, and nothing can go wrong any more. It uses what we have,
 `spawn_system` from Chapter 16 and `launch` from Chapter 17. `Focus` is the ship of the pilot, and
-`connect` belongs to the outfit:
+`connect` belongs to the outfit. `settle`, `chart` and `look_around` prepare the bases, the maps and
+the air of Volume 3:
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/loading.rs:spawn}}
@@ -109,6 +116,8 @@ component remembers:
 ```rust
 {{#include ../../../crates/orbiter-sim/src/ground.rs:landed}}
 ```
+
+The ground has a height, which is zero everywhere in this volume.
 
 `state_at` is Chapter 13. The attitude of the body turns the place into the axes of space, and the
 rotation gives the speed. Then the system that moves the ships on the ground is short:
@@ -293,14 +302,14 @@ And four broken files:
 
 - **Docking.** Docked ships are two entities that fall side by side, at the same place. In Volume 2
   they become one body, and get the right distance.
-- **Pads, hills and legs.** All ground is a smooth ball, and a base is a point. Volume 3 changes
-  that.
+- **Hills, legs and buildings.** In this volume all ground is a smooth ball, a ship is a point, and
+  a pad is only a place. Volume 3 changes that.
 - **How a ship is turned.** Behind `AROT` and `VROT` stand an attitude and a spin. They are the
   first thing in Volume 2.
 - **The other blocks.** Focus and camera come with the picture in Chapter 23. The instruments wait
   for Volume 2. Their lines are safe until then.
-- **Bases for certain times.** A folder with bases can be marked with a period, so that the launch
-  pads of 1969 are there only in 1969. We ignore this.
+- **Bases for certain stories.** A folder with bases can also be marked with the word `CONTEXT`. It
+  counts only for scenarios that say the same word. We ignore these folders.
 
 ## Summary
 

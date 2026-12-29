@@ -242,9 +242,9 @@ station before anybody has repaired something. Exercise 3 has a table with mista
 and it shows a rule: *too high costs time, too low costs fuel*. A bit too low is not bad, because
 the ship still comes closer. This is why the net is larger below than above.
 
-The third flight has no mistake by the pilot. It is the world that is different. In Volume 1,
-Chapter 15, the bulge of the Earth turned the planes of orbits by some degrees per day. The
-simulator leaves it off at first, as the original does. Now we switch it on:
+The third flight has no mistake by the pilot. It is the world that is different. In
+Volume 1, Chapter 15, the bulge of the Earth turned the planes of orbits by some degrees per day.
+The simulator leaves it off at first, as the original does. Now we switch it on:
 
 ```rust
 {{#include ../../code/examples/ch19_mission.rs:flights}}
@@ -316,7 +316,7 @@ is right, you have to ask each part.
 ## What it leaves out
 
 - **The air.** At 200 kilometers there is still enough of it to bring a ship down within days. Real
-  ships do not wait there for long. In the simulator, the air comes in Volume 3.
+  ships do not wait there for long. The test flies without air. Volume 3 brings it.
 - **The way up.** A real mission begins on the ground, and the launch is timed so that the station's
   plane is above the launch site and the phase is right. Then there is little to turn, and little to
   wait for. Even the bulge has its place in such a plan: while the ship waits in the lower orbit, it

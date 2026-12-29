@@ -70,10 +70,10 @@ when the corners go around clockwise, and Bevy sees it when they go around count
 ![The same triangle in both programs. Exchanging two corners makes its front the front again.](../images/ch06-winding.svg)
 
 It is tempting to think that the mirror from Volume 1, Chapter 20 takes care of this. There we
-change the sign of every $z$, and a mirror turns clockwise into counterclockwise. But look again.
-We do not hold a mirror to the world. The original counts $z$ into the screen and Bevy counts it
-out of the screen, so the same point gets another *number*. The ship stays where it is, and so does
-its picture. A triangle that was clockwise on the screen of the original is clockwise on ours. Bevy
+change the sign of every $z$, and a mirror turns clockwise into counterclockwise. But look again. We
+do not hold a mirror to the world. The original counts $z$ into the screen and Bevy counts it out of
+the screen, so the same point gets another *number*. The ship stays where it is, and so does its
+picture. A triangle that was clockwise on the screen of the original is clockwise on ours. Bevy
 would show us the back of every ship from the inside.
 
 So two corners of every triangle have to change their places:
@@ -84,7 +84,7 @@ So two corners of every triangle have to change their places:
 /// Both worlds show the same triangle at the same place. But Direct3D sees the front of a
 /// triangle whose corners are clockwise, and Bevy the front of one whose corners are
 /// counterclockwise: so two of the corners change their places.
-fn mesh(group: &MeshGroup) -> Mesh {
+pub(crate) fn mesh(group: &MeshGroup) -> Mesh {
     let corners = || group.corners.iter();
     let triangles = group.triangles.iter().flat_map(|&[a, b, c]| [a, c, b]);
     Mesh::new(
@@ -114,12 +114,12 @@ fn mesh(group: &MeshGroup) -> Mesh {
 ```
 
 If you want to check such an argument, take one triangle and compute. The corners $(0,0,0)$,
-$(0,1,0)$ and $(1,0,0)$ are clockwise for somebody who looks along $+z$, with $x$ to the right
-and $y$ up. The cross product of the two edges is $(0,1,0) \times (1,0,0) = (0,0,-1)$, and it
-points back to the viewer: in the original's axes, the cross product of a clockwise triangle points
-out of its front. In Bevy, the direction to the viewer is $+z$, but the cross product of the three
-places, computed from the new numbers, is still $(0,0,-1)$. It points away from the viewer. After
-the exchange it has the other sign.
+$(0,1,0)$ and $(1,0,0)$ are clockwise for somebody who looks along $+z$, with $x$ to the right and
+$y$ up. The cross product of the two edges is $(0,1,0) \times (1,0,0) = (0,0,-1)$, and it points
+back to the viewer: in the original's axes, the cross product of a clockwise triangle points out of
+its front. In Bevy, the direction to the viewer is $+z$, but the cross product of the three places,
+computed from the new numbers, is still $(0,0,-1)$. It points away from the viewer. After the
+exchange it has the other sign.
 
 ## Normals
 
@@ -200,7 +200,10 @@ similar as two formulas with one number each can be.
 
 ```rust
 /// An old material as one of Bevy's.
-fn material(paint: Option<&Paint>, picture: Option<&Texture>) -> StandardMaterial {
+pub(crate) fn material(
+    paint: Option<&Paint>,
+    picture: Option<&Texture>,
+) -> StandardMaterial {
     let color = |[red, green, blue, opacity]: [f64; 4]| {
         let parts = [red, green, blue, opacity].map(|part| part.clamp(0.0, 1.0) as f32);
         Color::srgba(parts[0], parts[1], parts[2], parts[3])
@@ -244,9 +247,9 @@ made the meshes looked at the result, and that is how they wanted it.
 
 ![The elevator of the ShuttlePB is an animation with a state between 0 and 1. In the middle the flaps are level.](../images/ch06-flaps.svg)
 
-A flap goes up and down, a door opens, a wheel comes out. In Orbiter all of these are an
-**animation**. It has one number, its *state*, between 0 and 1. A program that wants to move
-something changes this number, and does not have to know what happens in the picture.
+A flap goes up and down, a door opens, a wheel comes out. In Orbiter all of these are an **animation**.
+It has one number, its *state*, between 0 and 1. A program that wants to move something changes this
+number, and does not have to know what happens in the picture.
 
 What does happen is written in a list of movements. Each of them says: while the state goes from
 here to there, turn these groups about this axis by this angle. Instead of turning, a movement can
@@ -328,8 +331,6 @@ has to program this sequence: it is in the numbers.
 /// those that the original's tool `meshc` finds for their labels in the mesh file.
 /// C++: `GearControl::GearControl`, `NoseconeCtrl::NoseconeCtrl`.
 fn gear_and_nose() -> Animations {
-    const GEAR: usize = 0;
-    const NOSE: usize = 1;
     let turn =
         |animation, during, groups: &[usize], hinge, axis: DVec3, degrees: f64| {
             MovingPart {
@@ -524,9 +525,9 @@ it, because the same function writes a `0` in place of the name of every picture
 The reader leaves out empty groups. That is dangerous, because the modules refer to groups by their
 numbers. No mesh of the original has an empty group, so it does no harm there. We keep them.
 
-Drawing is not the business of the simulator. Orbiter hands meshes, textures and animations to a
-*graphics client*, a plugin that somebody else may write. We have the same border in another place,
-between `orbiter-sim` and `orbiter-view`.
+Drawing is not the business of the simulator. Orbiter hands meshes, textures and animations to a *graphics
+client*, a plugin that somebody else may write. We have the same border in another place, between
+`orbiter-sim` and `orbiter-view`.
 
 ## In Rust
 
@@ -681,14 +682,21 @@ fn run(clock: Res<Clock>, mut ships: Query<&mut AnimationStates>) {
         }
         for progress in &mut states.0 {
             let state = progress.state + progress.speed * seconds;
-            progress.state = state.clamp(0.0, 1.0);
+            progress.state = match progress.goal {
+                Some(goal) if progress.speed > 0.0 => state.min(goal),
+                Some(goal) => state.max(goal),
+                None => state.clamp(0.0, 1.0),
+            };
             if state != progress.state {
                 progress.speed = 0.0;
+                progress.goal = None;
             }
         }
     }
 }
 ```
+
+(With a `goal`, an animation stops on its way. The air brakes of Volume 3 do that.)
 
 `orbiter-view` does the rest. A ship with the component `Shape` asks for its meshes by name, and a
 task reads the files in the background. When they are there, the ship gets one child entity for
@@ -725,13 +733,23 @@ fn order(
     }
 }
 
+/// What is needed to give a thing to the graphics card.
+#[derive(SystemParam)]
+pub(crate) struct Supplies<'w> {
+    pub(crate) meshes: ResMut<'w, Assets<Mesh>>,
+    pub(crate) images: ResMut<'w, Assets<Image>>,
+    pub(crate) materials: ResMut<'w, Assets<Coat>>,
+    pub(crate) airs: Res<'w, Airs>,
+}
+
 /// Gives what has been read to the graphics card.
-fn finish(
-    mut workshop: ResMut<Workshop>,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut images: ResMut<Assets<Image>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-) {
+fn finish(mut workshop: ResMut<Workshop>, supplies: Supplies) {
+    let Supplies {
+        mut meshes,
+        mut images,
+        mut materials,
+        airs,
+    } = supplies;
     for work in workshop.0.values_mut() {
         let Work::Reading(reading) = work else {
             continue;
@@ -741,17 +759,7 @@ fn finish(
         };
         let textures: Vec<_> = pictures
             .iter()
-            .map(|picture| {
-                let picture = picture.as_ref()?;
-                let mut image = globes::image(picture);
-                if let ImageSampler::Descriptor(sampler) = &mut image.sampler {
-                    sampler.address_mode_v = ImageAddressMode::Repeat;
-                }
-                Some(Texture {
-                    image: images.add(image),
-                    opacity: opacity(picture),
-                })
-            })
+            .map(|picture| Some(Texture::new(picture.as_ref()?, &mut images)))
             .collect();
         let parts = model.groups.iter().map(|group| {
             let paint = group.material.and_then(|index| model.materials.get(index));
@@ -760,7 +768,7 @@ fn finish(
                 .and_then(|index| textures.get(index)?.as_ref());
             (
                 meshes.add(mesh(group)),
-                materials.add(material(paint, texture)),
+                materials.add(airs.before(material(paint, texture))),
             )
         });
         *work = Work::Done(parts.collect());
@@ -801,6 +809,9 @@ fn dress(
     }
 }
 ```
+
+`Coat` is Bevy's material with a small addition for ships in air, which `airs.before` prepares
+(Volume 3, Chapter 14).
 
 A Delta-glider becomes 122 entities. That sounds like a lot, but ten Delta-gliders share the same
 triangles and the same materials, because the workshop keeps every mesh only once. Bevy notices this
@@ -856,9 +867,6 @@ moons cover:
 struct Sunlight;
 
 fn hang_lamp(mut commands: Commands) {
-    // Nothing else gives light in space. (The original has a setting for a little more,
-    // `AmbientLevel`, with 2 of 255 as its default.)
-    commands.insert_resource(GlobalAmbientLight::NONE);
     let shadows = CascadeShadowConfigBuilder {
         minimum_distance: 1.0,
         first_cascade_far_bound: 30.0,
@@ -875,12 +883,14 @@ fn hang_lamp(mut commands: Commands) {
     ));
 }
 
-/// Lets the Sun shine as it does at the place of the camera, from where the ships that we can
-/// see are not far away.
+/// Lets the Sun shine as it does at the place of the camera, from where the ships that
+/// we can see are not far away.
 fn shine(
     eye: Res<Eye>,
     bodies: Query<(&State, &Radius, Has<Orbits>), With<Celestial>>,
+    daylights: Daylights,
     lamp: Single<(&mut DirectionalLight, &mut Transform), With<Sunlight>>,
+    mut sky: ResMut<GlobalAmbientLight>,
 ) {
     let ball = |state: &State, radius: &Radius| Ball {
         position: state.position,
@@ -894,16 +904,32 @@ fn shine(
     let left: f64 = others
         .map(|(state, radius, _)| 1.0 - sun.covered_by(ball(state, radius), eye.0))
         .product();
+    let to_sun = (sun.position - eye.0).normalize_or(DVec3::X);
+    let daylight = daylights.at(eye.0, to_sun);
+    let strength = illuminance(sun.position.distance(eye.0));
+
     let (mut light, mut transform) = lamp.into_inner();
-    light.illuminance = (illuminance(sun.position.distance(eye.0)) * left) as f32;
-    let away = frame::direction((eye.0 - sun.position).normalize_or(DVec3::X));
+    light.illuminance = (strength * left) as f32;
+    light.color = color(daylight.ray);
+    let away = frame::direction(-to_sun);
     transform.look_to(away, away.any_orthonormal_vector());
+    // Without air there is no other light. (The original has a setting for a little
+    // more, `AmbientLevel`, with 2 of 255 as its default.) In air, the sky shines from
+    // above, and the ground sends back a part of what falls on it.
+    let ground = 0.12 * (daylight.sky + daylight.ray * left * 0.5);
+    sky.brightness = (strength / PI) as f32;
+    sky.color = color((daylight.sky + ground) / 2.0);
+}
+
+fn color(light: DVec3) -> Color {
+    let [red, green, blue] = light.as_vec3().to_array();
+    Color::linear_rgb(red, green, blue)
 }
 ```
 
-There is no other light. The side of a ship that faces away from the Sun is black, as in photographs
-from the Moon, where there is no air to scatter the light. In a low orbit this is not the whole
-truth, as you will see in Exercise 4.
+In space there is no other light, because the `sky` in the last lines is black there. The side of a
+ship that faces away from the Sun is black, too, as in photographs from the Moon, where there is no
+air to scatter the light. In a low orbit this is not the whole truth, as you will see in Exercise 4.
 
 ## At work
 
@@ -926,7 +952,7 @@ Atlantis/AtlantisCockpit         3       4752        5        0    100.0
 Atlantis/AtlantisVC            383      42082       15        0     99.8
 Carina                          15       2276        1        0    100.0
 DG/deltaglider                 122      11893       10        0     99.9
-DG/deltaglidercockpit          141      10828       19        1    100.0
+DG/deltaglidercockpit          141      10828       19        0    100.0
 Dragonfly/Dragonfly            141       4784        6        0    100.0
 ISS                            151       3644        3        0     99.9
 Mir                             11       8128        8        0    100.0
@@ -939,9 +965,9 @@ Wheel                           12        788        1        0    100.0
 not a mesh: Hyperion.msh, line 1: ``: the file ends too early
 ```
 
-One file is empty, and it is empty in the original, too. A picture is missing in the cockpit of the
-Delta-glider: it exists, but in a format that `Picture::dds` cannot read. We will need it for the
-panels in Volume 4.
+One file is empty, and it is empty in the original, too. No picture is missing. One of them, in the
+cockpit of the Delta-glider, is of a third kind, DXT5, which `Picture::dds` learned for the clouds of
+Volume 3, Chapter 15.
 
 The last part of the program follows the lowest corner of two wheels while the gear comes out:
 
@@ -1041,23 +1067,22 @@ fn the_flaps_of_the_shuttle_pb() {
 
 ## What it leaves out
 
-- Pictures in formats other than DXT1, DXT3 and BMP. Only cockpits and panels have them.
+- Pictures in formats other than DXT1, DXT3, DXT5 and BMP.
 - Normal maps, night maps and other additions for newer graphics clients. We only read what is in
   the mesh file.
 - Most of the moving parts of the Delta-glider, and all of the ships whose modules we have not
   ported. Those ships are in the simulator, and you can see them, but nothing on them moves (Volume
   4).
-- The flaps of the ShuttlePB do not move in flight yet, because in space they do nothing. They get
-  their work in Volume 3.
-- Flames. An engine burns, but you do not see it (Volume 3, Chapter 16).
+- Flaps and rudders do nothing in space. They get their work in Volume 3.
+- Flames, and the light and the shadows of the air (Volume 3, Chapters 14 to 16).
 - The light of the planets. A planet below a ship is a large, bright lamp.
 
 ## Summary
 
 - A mesh file is a list of groups with corners and triangles, then the materials and the names of
   the textures. Its rules are simple, and its exceptions are found by reading all files.
-- The order of the corners says which side of a triangle is the front. Changing the sign of $z$
-  does not mirror the picture, so for Bevy two corners have to change their places.
+- The order of the corners says which side of a triangle is the front. Changing the sign of $z$ does
+  not mirror the picture, so for Bevy two corners have to change their places.
 - A missing normal is the mean of the triangles around a corner, weighted with their angles.
 - The exponent of an old material becomes a roughness. The bright spots are similar, not equal.
 - An animation is one number between 0 and 1. The place of every part follows from this number
@@ -1074,9 +1099,9 @@ fn the_flaps_of_the_shuttle_pb() {
    round. What do you have to change to make its edges sharp? *Hint:* how many corners does a cube
    have?
 
-3. A robot arm has three joints that turn about the $z$ axis, with parts of 4, 3 and 1 meters
-   behind them. When all angles are 0, it points along $x$. Build it as `Animations` and find out
-   where its end is when the angles are 90, $-90$ and $-90$ degrees. Then check the result on paper.
+3. A robot arm has three joints that turn about the $z$ axis, with parts of 4, 3 and 1 meters behind
+   them. When all angles are 0, it points along $x$. Build it as `Animations` and find out where its
+   end is when the angles are 90, $-90$ and $-90$ degrees. Then check the result on paper.
    *Hint:* the joints must turn both ways, so where is the middle?
 
 4. The Earth reflects about 30 % of the sunlight. A ship is 400 kilometers above the middle of its

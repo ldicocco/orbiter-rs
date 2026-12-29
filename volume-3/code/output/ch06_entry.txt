@@ -1,0 +1,69 @@
+a capsule without lift comes from the Moon with 11 km/s
+  angle    load    distance   seconds
+   5.2°   2.3 g     2735 km      280  and out of the air
+   5.3°   3.0 g     3371 km      373  and out of the air
+   5.4°   7.8 g     2891 km      467
+   5.6°   6.8 g     1937 km      341
+     6°  10.4 g     1448 km      274
+   6.5°  16.1 g     1182 km      237
+     7°  21.0 g     1024 km      215
+   7.5°  25.4 g      914 km      199
+     8°  29.7 g      830 km      187
+  lift/drag    0: from 5.3° to 6.1° with 12 g at most
+  lift/drag 0.15: from 5.0° to 6.9° with 12 g at most
+  lift/drag  0.3: from 4.9° to 7.5° with 12 g at most
+
+the same capsule comes from a low orbit with 7.8 km/s
+  angle    load   formula   speed at this moment   km/s    heat    in all
+     1°   8.4 g     2.8 g                40 %         3.2  1077 kW   180 MJ
+     2°   9.1 g     5.6 g                45 %         3.5  1278 kW   147 MJ
+     3°  10.7 g     8.4 g                50 %         3.9  1484 kW   126 MJ
+     5°  15.5 g    14.0 g                55 %         4.3  1871 kW   101 MJ
+    10°  30.1 g    27.9 g                58 %         4.5  2689 kW    73 MJ
+    20°  60.3 g    55.0 g                60 %         4.7  3880 kW    52 MJ
+    40° 115.2 g   103.3 g                60 %         4.7  5467 kW    38 MJ
+a glider with its nose at 25 degrees
+     1°   1.2 g     2.8 g                47 %         3.6   591 kW   404 MJ
+
+how far a Delta-glider comes from 120 km with 7.4 km/s over the ground
+   0° of bank   17039 km
+  15° of bank   16566 km
+  30° of bank   15043 km
+  45° of bank   12652 km
+  60° of bank    9610 km
+  75° of bank    6242 km
+
+what turns its nose up, at Mach 18 and 1 kPa, with the elevator all the way up
+  5°: +11.6 kN m  10°: +3.2 kN m  15°: -5.6 kN m  20°: -17.3 kN m  25°: -14.0 kN m
+  30°: -12.0 kN m  35°: -10.2 kN m  40°: -8.8 kN m  45°: -7.9 kN m  50°: -7.5 kN m
+
+from an orbit at 370 km to the runway in Florida
+  in the air 15686 km before the goal, with 7577 m/s and 1.4° downward
+  time   altitude      speed     load   attack   bank   on average   to go
+   0 s   128.8 km   7577 m/s   0.00 g    174°    +1°         50°   15686 km
+ 180 s    97.2 km   7614 m/s   0.01 g     40°    +0°         51°   14564 km
+ 360 s    75.4 km   7567 m/s   0.21 g     40°    -5°         50°   13359 km
+ 540 s    75.9 km   7379 m/s   0.18 g     40°   -81°         49°   12125 km
+ 720 s    74.5 km   7205 m/s   0.21 g     40°   -67°         49°   10884 km
+ 900 s    72.0 km   6979 m/s   0.28 g     40°   -61°         48°    9655 km
+1080 s    69.0 km   6669 m/s   0.40 g     40°   -57°         48°    8455 km
+1260 s    65.6 km   6236 m/s   0.55 g     40°   -55°         48°    7309 km
+1440 s    62.4 km   5711 m/s   0.74 g     11°   -53°         47°    6248 km
+1620 s    61.4 km   5377 m/s   0.75 g     11°   -31°         46°    5281 km
+1800 s    59.5 km   5023 m/s   0.83 g     11°   +47°         47°    4381 km
+1980 s    57.3 km   4622 m/s   0.92 g     11°   +48°         48°    3524 km
+2160 s    55.2 km   4180 m/s   0.96 g     11°   -51°         48°    2754 km
+2340 s    51.9 km   3703 m/s   1.11 g     11°   -47°         48°    2060 km
+2520 s    48.9 km   3171 m/s   1.17 g     11°   +46°         47°    1458 km
+2700 s    45.2 km   2595 m/s   1.27 g     11°   -56°         49°     949 km
+2880 s    41.0 km   1982 m/s   1.34 g     11°   +53°         49°     547 km
+3060 s    35.0 km   1346 m/s   1.51 g     11°   -50°         50°     253 km
+3219 s    26.3 km    750 m/s   1.82 g     11°   +36°          0°      91 km
+  9 turns, 2.0 g and 10 kPa at most
+  heat at the nose: 518 kW/m² at most, 998 MJ/m² in all
+
+other orbits
+  starts at   turns   largest load    ½ϱv²   ends at     before the runway
+      -180°      10          2.6 g   13 kPa   24.1 km           86 km
+      -120°      10          3.0 g   15 kPa   23.3 km           83 km
+       120°       8          2.0 g   10 kPa   25.6 km           88 km

@@ -1,0 +1,38 @@
+the Earth in five models, at noon on the equator: K and kg/m³
+     km   exponential   standard 1976            2006            J71G        repaired
+      0         1.29e0  288.1   1.23e0  288.2   1.23e0  288.1   1.22e0  288.1   1.22e0
+      5        6.91e-1  255.7  7.36e-1  255.7  7.36e-1  255.7  7.36e-1  255.7  7.36e-1
+   11.5        3.06e-1  216.7  3.37e-1  216.7  3.37e-1  213.5  3.37e-1  216.7  3.37e-1
+     20        1.05e-1  216.7  8.89e-2  216.7  8.89e-2  216.7  8.89e-2  216.7  8.89e-2
+     50        2.46e-3  270.6  1.03e-3  282.7  1.08e-3  270.6  1.03e-3  270.6  1.03e-3
+     80        5.72e-5  198.6  1.85e-5  165.7  2.12e-5  198.6  1.84e-5  198.6  1.84e-5
+    100        4.67e-6               –  199.5  3.73e-7  194.0  5.55e-7  194.0  5.74e-7
+    200       1.69e-11               –  225.7 1.64e-13  953.1 3.02e-10  953.1 3.19e-10
+    400       2.20e-22               –               – 1125.6 4.92e-12 1125.6 5.52e-12
+   1000       4.88e-55               –               – 1137.1 4.50e-15 1137.1 4.85e-15
+
+the Earth of the original near 12 km
+     11 km  216.77 K instead of 216.77 K
+  11.99 km  210.36 K instead of 216.65 K
+     12 km  216.65 K instead of 216.65 K
+     13 km  216.65 K instead of 216.65 K
+
+density at 400 km over the equator, in 10⁻¹² kg/m³
+  hour        0     4     8    12    16    20
+  original     2.21  2.11  2.86  4.92  5.01  3.25
+  repaired     2.48  2.36  3.20  5.52  5.63  3.64
+  at 90° east  2.55  4.35  6.02  4.67  2.88  2.36
+  month     Jan   Apr   Jul   Oct
+  original  4.92  4.92  4.92  4.92
+  repaired  5.52  7.25  4.71  6.99
+
+days until a station like the ISS falls
+  solar flux   from 420 km   400 km   350 km   300 km   250 km   200 km
+          70        2130.8   1398.9    471.3    133.3     30.3      4.6
+         140         972.8    671.4    252.1     82.8     22.2      4.0
+         250         337.5    248.4    109.0     42.9     13.9      3.0
+
+Carina at 250 km over the equator, in the simulator
+  without air       0.0 m
+  with air       -586.6 m
+  the formula    -582.2 m

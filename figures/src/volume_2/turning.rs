@@ -373,6 +373,7 @@ pub fn gravity_gradient() -> Canvas {
         push: DVec3::ZERO,
         torque: DVec3::ZERO,
         tides: true,
+        load: None,
     };
     let earth = Field {
         step,

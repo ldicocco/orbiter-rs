@@ -11,8 +11,15 @@ publish.workspace = true
 [lib]
 path = "lib.rs"
 
-[dev-dependencies]
+[dependencies]
+bevy.workspace = true
 orbiter-core.workspace = true
+orbiter-sim.workspace = true
+volume-2 = { path = "../../volume-2/code" }
+
+# Only the examples need these.
+[dev-dependencies]
+orbiter-golden.workspace = true
 
 [lints]
 workspace = true

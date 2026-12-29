@@ -1,0 +1,37 @@
+1. in the middle of an eclipse
+   in front of the Sun    its size   light that is left
+   the Moon, near           1.067           0.0 %
+   the Moon, far away       0.933          12.9 %
+   Phobos, from Mars        0.608          63.1 %
+2. the shadow of a wing of 18 m
+   altitude    soft edge   black part
+        2 m      0.02 m       18.0 m
+       20 m      0.19 m       17.8 m
+      200 m      1.86 m       16.1 m
+     1000 m      9.30 m        8.7 m
+     2000 m     18.60 m        0.0 m
+3. from the day into the night
+    altitude    the edge   the night   all around
+      200 km      7.8 s    37.2 min      1.5 h
+      400 km      8.2 s    36.0 min      1.5 h
+    20200 km     63.8 s    55.4 min     12.0 h
+    35786 km    127.5 s    69.3 min     23.9 h
+   378000 km   3510.3 s   208.6 min    658.8 h
+4. the wind of the clouds at the equator
+   Earth  once around in  23.1 days,   20.0 m/s
+   Venus  once around in   4.0 days,  111.0 m/s
+   Triton once around in   5.7 days,   17.5 m/s
+5. how long a piece of Saturn's rings is in the dark, in minutes
+    radii   once around   Sun at 0°     15°   26.7°
+    1.278        5.8 h          99      96      88
+    1.600        8.1 h         104      97      78
+    2.000       11.3 h         113      99      53
+    2.200       13.0 h         117      99      19
+    2.407       14.9 h         122      97       0
+6. clouds at the edge of the Earth, and the light in the shadow
+   their top      in the middle       at 2300 km
+        0 km     9.4 magnitudes   8.9 magnitudes
+        2 km     9.6 magnitudes   8.9 magnitudes
+        3 km    10.1 magnitudes   9.0 magnitudes
+        4 km            nothing   9.1 magnitudes
+        6 km            nothing   9.5 magnitudes

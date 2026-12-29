@@ -21,14 +21,15 @@ use crate::celestials::{Mass, Orbits};
 use crate::composites::{company_of, lead_of, motions, regroup, start};
 use crate::displays::Cockpit;
 use crate::ground::Landed;
+use crate::radio::Sender;
 use crate::ships::Course;
 use crate::turning::Attitude;
 use crate::vessels::{DockingPort, PartOf, Parts};
 use crate::{Clock, SimStep, State, StepPhase};
 
 // ANCHOR: docked
-/// The port to which a port is docked. Both ports always have this component, and each one
-/// names the other. C++: `PortSpec::mate`, `matedock`.
+/// The port to which a port is docked. Both ports always have this component, and each
+/// one names the other. C++: `PortSpec::mate`, `matedock`.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DockedTo(pub Entity);
 
@@ -81,7 +82,8 @@ impl Cockpit<'_> {
         self.world.get::<PartOf>(port).map(|part| part.0)
     }
 
-    /// Where a port is and how it moves, relative to the body around which this ship flies.
+    /// Where a port is and how it moves, relative to the body around which this ship
+    /// flies.
     fn site(self, port: Entity) -> Option<Site> {
         let center = self.center(self.ship)?;
         let ship = self.ship_of(port)?;
@@ -110,7 +112,8 @@ impl Cockpit<'_> {
         })
     }
 
-    /// The free port of another ship that is nearest to a port of this one, and its distance.
+    /// The free port of another ship that is nearest to a port of this one, and its
+    /// distance.
     /// C++: `Vessel::closedock`.
     pub fn nearest_port(
         self,
@@ -171,15 +174,17 @@ impl Guide {
         let (port, source) = match self {
             Self::Receiver(_) => {
                 let (_, channel) = self.receiver(cockpit)?;
-                let signal = cockpit.signal(channel)?;
-                let source = match signal.port {
-                    Some(_) => Source::Beam,
-                    None => Source::Transponder,
+                let sender = cockpit.signal(channel)?.sender;
+                let (ship, port, source) = match sender {
+                    Sender::Port { ship, port } => (ship, Some(port), Source::Beam),
+                    Sender::Transponder(ship) => (ship, None, Source::Transponder),
+                    // Nobody can dock on the ground.
+                    Sender::Station { .. } => return None,
                 };
                 return Some(Goal {
-                    ship: signal.ship,
-                    port: signal.port,
-                    name: signal.name(cockpit),
+                    ship,
+                    port,
+                    name: sender.name(cockpit),
                     source,
                 });
             }
@@ -240,7 +245,7 @@ struct Free {
 
 /// Looks at all free ports after every step, and docks those that have met.
 /// C++: `Vessel::PostUpdate`.
-fn catch(world: &World, mut commands: Commands) {
+pub(crate) fn catch(world: &World, mut commands: Commands) {
     /// So long a port does not catch anything after it has let go, in seconds.
     const PAUSE: f64 = 1.0;
     let clock = world.resource::<Clock>();
@@ -288,8 +293,8 @@ fn catch(world: &World, mut commands: Commands) {
 // ANCHOR_END: catch
 
 // ANCHOR: dock
-/// Connects two free ports of two ships that do not belong together yet. The ships move into
-/// their places, and from then on they fly as one. C++: `Vessel::Dock`,
+/// Connects two free ports of two ships that do not belong together yet. The ships move
+/// into their places, and from then on they fly as one. C++: `Vessel::Dock`,
 /// `PlanetarySystem::DockVessels`.
 pub fn dock(world: &mut World, own: Entity, other: Entity) {
     let ships = [own, other].map(|port| world.get::<PartOf>(port).map(|part| part.0));
@@ -448,8 +453,8 @@ impl Connection {
         }
     }
 
-    /// Connects a ship of a new world with the partners that its scenario names. Where they
-    /// are is still what the file says.
+    /// Connects a ship of a new world with the partners that its scenario names. Where
+    /// they are is still what the file says.
     pub fn restore(
         world: &mut World,
         ship: Entity,
@@ -500,9 +505,9 @@ pub(crate) mod tests {
     use crate::ships::tests::{MU, circle, seen, world};
     use crate::vessels::equip;
 
-    /// Puts a ship before the port of another one, so that both ports look at each other.
-    /// `error` is how far it is away from its place, and `velocity` how it moves. Both are
-    /// in the axes of the other ship.
+    /// Puts a ship before the port of another one, so that both ports look at each
+    /// other. `error` is how far it is away from its place, and `velocity` how it
+    /// moves. Both are in the axes of the other ship.
     pub(crate) fn before(
         app: &mut App,
         design: &Design,
@@ -566,7 +571,8 @@ pub(crate) mod tests {
                 time += step;
                 assert!(time < 40.0, "{time}");
             }
-            // It moves sideways, too, and is nearest a little before the ten seconds are over.
+            // It moves sideways, too, and is nearest a little before the ten seconds
+            // are over.
             assert!((9.84..40.0).contains(&time), "{time}");
             // The heavier ship leads, and the lighter one is where it belongs.
             let world = app.world();

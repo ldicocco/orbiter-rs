@@ -25,7 +25,8 @@ optional. A ship *may* have tanks. It *may* have engines, and if it has some, th
 fifty of them. A station has docking ports and no engine. The empty tank has nothing at all.
 
 So there is a short list of facts that every ship needs, and several lists of parts, which may be
-empty. We call the whole description a **design**:
+empty. We call the whole description a **design**. Four of its lists belong to the next volume: the
+flames and puffs of the engines, and what the air and the ground can touch:
 
 ```rust
 /// The description of a class of ships. All places and directions are in the axes of the
@@ -54,6 +55,18 @@ pub struct Design {
     pub meshes: Vec<(String, DVec3)>,
     /// What moves on them.
     pub animations: Animations,
+    /// Which of them the pilot can start.
+    pub switches: Vec<Switch>,
+    /// The fire behind its engines.
+    pub flames: Vec<Flame>,
+    /// The puffs behind them.
+    pub jets: Vec<Jet>,
+    /// What the air can touch.
+    pub airframe: Airframe,
+    /// What the ground can touch.
+    pub gear: Gear,
+    /// The same while the landing gear is not all the way down.
+    pub belly: Option<Gear>,
     /// The eye of the pilot. C++: `campos`.
     pub camera: DVec3,
     /// Whether a pilot can sit in it. C++: `enablefocus`.
@@ -80,6 +93,12 @@ impl Default for Design {
             attachments: Vec::new(),
             meshes: Vec::new(),
             animations: Animations::default(),
+            switches: Vec::new(),
+            flames: Vec::new(),
+            jets: Vec::new(),
+            airframe: Airframe::default(),
+            gear: Gear::default(),
+            belly: None,
             camera: DVec3::ZERO,
             has_pilot: true,
             transponder: None,
@@ -107,9 +126,9 @@ hundred function calls.
 
 The `Default` is worth a look. An author who forgets a line gets a ship that is 10 meters large and
 has a mass of 1000 kilograms. If the moments of inertia are missing, the size has to do: twice the
-size about the two long axes, and once the size about $z$. The unit is wrong, because meters are
-not square meters, so this is no more than a guess. We take over the numbers, because old add-ons
-rely on them.
+size about the two long axes, and once the size about $z$. The unit is wrong, because meters are not
+square meters, so this is no more than a guess. We take over the numbers, because old add-ons rely
+on them.
 
 ## Tanks and engines
 
@@ -299,8 +318,8 @@ where its thrusters are. One line about the thrust is enough, and the simulator 
 itself:
 
 ```rust
-/// Six thrusters that move the ship and six pairs that turn it, at the distance of its
-/// size. C++: `Vessel::CreateDefaultAttitudeSet`.
+/// Six thrusters that move the ship and six pairs that turn it, at the distance of
+/// its size. C++: `Vessel::CreateDefaultAttitudeSet`.
 fn add_small_thrusters(&mut self, thrust: f64, exhaust_speed: f64) {
     use DVec3 as V;
     for (group, direction) in [
@@ -468,16 +487,20 @@ pub fn shuttle_pb() -> Design {
         }],
         meshes: vec![("ShuttlePB".to_owned(), DVec3::ZERO)],
         animations: flaps(),
+        flames: pb_flames(main, hover),
+        jets: pb_jets(main, hover),
+        airframe: pb_airframe(),
+        gear: pb_gear(),
         camera: v(0.0, 0.8, 0.0),
         ..Design::default()
     }
 }
 ```
 
-This is the complete ShuttlePB, except for its wings, which have to wait for the air in Volume 3.
-The closures `engine` and `small` save us from repeating what all its engines share. The indices are
-those of the original, and they must not change: old scenarios store the levels of the engines by
-their number.
+This is the complete ShuttlePB. The four functions `pb_flames`, `pb_jets`, `pb_airframe` and
+`pb_gear` describe its fire, its wings and its feet. They have to wait for Volume 3. The closures
+`engine` and `small` save us from repeating what all its engines share. The indices are those of the
+original, and they must not change: old scenarios store the levels of the engines by their number.
 
 A mistake in such a table is hard to see. If one thruster of "nose up" pushed to the wrong side, the
 ship would still fly, and only feel a little odd. So we let a test compare the groups with their
@@ -505,7 +528,8 @@ fn every_group_does_what_its_name_says() {
         ] {
             let (pushed, turned) = push(&design, group);
             for (is, wanted) in [(pushed, force), (turned, torque)] {
-                // Engines that balance leave a rounding error, which has no direction.
+                // Engines that balance leave a rounding error, which has no
+                // direction.
                 let balanced = is.length() < 1e-9 * 1e5;
                 let is = if balanced {
                     DVec3::ZERO
@@ -647,10 +671,22 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
         animations: design.animations.clone(),
     };
     let states = AnimationStates::from(&design.animations);
+    let switches = Switches(design.switches.clone());
+    let wings = Wings(design.airframe.clone());
+    let feet = Feet::new(design.gear.clone(), design.belly.clone());
     let mut entity = world.entity_mut(ship);
     entity
         .despawn_related::<Parts>()
-        .insert((hull, mass, Rigid(design.body()), shape, states))
+        .insert((
+            hull,
+            mass,
+            Rigid(design.body()),
+            shape,
+            states,
+            switches,
+            wings,
+            feet,
+        ))
         .insert_if_new(Attitude::default());
     if design.has_pilot {
         entity.insert_if_new(Pilot::default());
@@ -691,6 +727,16 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
             part.id()
         })
         .collect();
+    let engine = |index: usize| thrusters.get(index).copied();
+    let flames = design.flames.iter();
+    let flames = flames.filter_map(|flame| Some((engine(flame.thruster)?, *flame)));
+    let jets = design.jets.iter();
+    let jets = jets.filter_map(|jet| Some((engine(jet.thruster)?, *jet)));
+    let fire = Fire {
+        flames: flames.collect(),
+        jets: jets.collect(),
+    };
+    world.entity_mut(ship).insert(fire);
     for (kind, members) in &design.groups {
         let members = members.iter().filter_map(|&member| thrusters.get(member));
         let group = ThrusterGroup {
@@ -715,7 +761,8 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
 ```
 
 You need not understand every line yet. Some of the parts belong to later chapters: `Pilot` to
-Chapter 5, `Shape` and `AnimationStates` to Chapter 6, and the radios to Chapter 14.
+Chapter 5, `Shape` and `AnimationStates` to Chapter 6, and the radios to Chapter 14. `Wings`, `Feet`
+and `Fire` belong to Volume 3.
 
 The order of the loops matters. The tanks come first, so that the thrusters can refer to them, and
 the thrusters come before the groups. Bevy keeps the parts in the order in which they were added, so
@@ -829,16 +876,17 @@ for all engines in the world:
 
 ```rust
 /// Lets all engines work for the duration of the step. C++: `Vessel::UpdateThrustForces`.
-// DIVERGES: the original grants the thrust of a whole step to an engine whose tank becomes
-// empty during the step, and divides by the mass at the beginning of the step.
+// DIVERGES: the original grants the thrust of a whole step to an engine whose tank
+// becomes empty during the step, and divides by the mass at the beginning of the step.
 fn burn(
     clock: Res<Clock>,
     unlimited: Res<UnlimitedFuel>,
-    mut ships: Query<(&Parts, &mut Push)>,
+    mut ships: Query<(&Parts, Option<&Nearby>, &mut Push)>,
     mut engines: Query<(&Thruster, &mut Throttle, Option<&FedBy>)>,
     mut tanks: Query<&mut Tank>,
 ) {
-    for (parts, mut push) in &mut ships {
+    for (parts, nearby, mut push) in &mut ships {
+        let pressure = nearby.map_or(0.0, Nearby::pressure);
         for part in parts.iter() {
             let Ok((Thruster(engine), mut throttle, tank)) = engines.get_mut(part)
             else {
@@ -854,7 +902,7 @@ fn burn(
                 *throttle = Throttle::default();
                 continue;
             };
-            let mut force = engine.force(throttle.level, 0.0);
+            let mut force = engine.force(throttle.level, pressure);
             if !unlimited.0 {
                 let wanted =
                     engine.flow(throttle.level) / tank.efficiency * clock.step();
@@ -872,7 +920,7 @@ fn burn(
 }
 
 /// Weighs all ships at the end of the step. C++: `Vessel::UpdateMass`.
-fn weigh(mut ships: Query<(&Hull, &Parts, &mut Mass)>, tanks: Query<&Tank>) {
+pub(crate) fn weigh(mut ships: Query<(&Hull, &Parts, &mut Mass)>, tanks: Query<&Tank>) {
     for (hull, parts, mut mass) in &mut ships {
         let tanks = parts.iter().filter_map(|part| tanks.get(part).ok());
         let contents: f64 = tanks.map(|tank| tank.contents).sum();
@@ -882,9 +930,9 @@ fn weigh(mut ships: Query<(&Hull, &Parts, &mut Mass)>, tanks: Query<&Tank>) {
 ```
 
 For every engine, the system adds the force and the torque to the `Push` of Chapter 2, where they
-wait for the integrator. It takes the propellant out of the tank, and notes how much it was. In
-Volume 3 the air will add its own part to the same push. In the original the two sums are called
-`Flin_add` and `Amom_add`.
+wait for the integrator. It takes the propellant out of the tank, and notes how much it was. In the
+original the two sums are called `Flin_add` and `Amom_add`. (`Nearby` is the air around the ship. In
+empty space its pressure is zero.)
 
 After that the ships move, and at the very end `weigh` puts them on the scales.
 

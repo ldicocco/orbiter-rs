@@ -1,0 +1,31 @@
+how a ship stands on the Earth
+               mass  height  nose  main   swing  damping
+PB, empty     500 kg  1.415 m 10.5   7.0 cm 11.0/s     0.27
+PB, full     1250 kg  1.287 m 26.3  17.5 cm  6.9/s     0.17
+DG, empty   11000 kg  2.525 m  1.0   4.9 cm 16.5/s     0.83
+DG, full    24500 kg  2.469 m  2.2  10.9 cm 11.1/s     0.55
+
+a full glider comes down on the runway without lift
+sink rate   deepest   largest load   quiet after
+  0.5 m/s    1.7 cm        1.2 g        0.47 s
+  1.0 m/s    3.5 cm        1.9 g        0.43 s
+  2.0 m/s    8.3 cm        3.1 g        0.71 s
+  4.0 m/s   18.8 cm        5.6 g        1.04 s
+  8.0 m/s   40.2 cm       10.5 g        1.10 s
+
+rolling out on the runway, from 100 m/s
+brakes      way    until 1 m/s   at rest for good
+   0.0   2559 m        54.7 s          62.6 s
+   0.1   1276 m        26.2 s          32.5 s
+   0.5    500 m        10.1 s          15.8 s
+   1.0    329 m         6.7 s          12.6 s
+
+taking off: the pilot pulls at 150 m/s
+ 24500 kg: in the air after 2809 m, with 207 m/s
+ 18050 kg: in the air after 1544 m, with 187 m/s
+ 12890 kg: in the air after  863 m, with 170 m/s
+
+two minutes on a slope of the Moon
+ShuttlePB   brakes 0: a slope of 16.3°, 69.5 m, at the end 0.671 m/s, landed: false
+DeltaGlider brakes 0: a slope of 16.3°, 372.2 m, at the end 5.048 m/s, landed: false
+DeltaGlider brakes 1: a slope of 16.3°, 11.4 m, at the end 0.099 m/s, landed: false

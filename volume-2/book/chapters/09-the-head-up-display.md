@@ -55,8 +55,8 @@ pub struct Viewfinder {
 }
 
 impl Viewfinder {
-    /// Where a point is in the picture, in pixels from the upper left corner, or `None` if it
-    /// is behind the camera. C++: `Camera::Direction2Viewport`.
+    /// Where a point is in the picture, in pixels from the upper left corner, or `None`
+    /// if it is behind the camera. C++: `Camera::Direction2Viewport`.
     pub fn point(&self, point: DVec3) -> Option<[f64; 2]> {
         self.direction(point - self.view.position)
     }
@@ -194,7 +194,8 @@ fn mark(&self, sketch: &mut Sketch, direction: DVec3, marker: Marker) -> bool {
     true
 }
 
-/// An arrow around the center that says to which side one has to turn for a direction.
+/// An arrow around the center that says to which side one has to turn for a
+/// direction.
 /// C++: `HUD::OffscreenDirMarker`.
 fn point_to(&self, sketch: &mut Sketch, direction: DVec3, name: &str) {
     let seen = self.finder.view.attitude.inverse() * direction;
@@ -240,8 +241,8 @@ rest:
 
 ```rust
 /// Bars every ten degrees above and below a plane. C++: `HUD::DrawLadderBar`.
-// DIVERGES: the bars of the original have equal distances, and here every bar is where
-// its direction is.
+// DIVERGES: the bars of the original have equal distances, and here every bar is
+// where its direction is.
 fn ladder(&self, sketch: &mut Sketch, level: Level) {
     let [azimuth, pitch] = level.angles(self.nose);
     let reach = (self.reach() / self.depth()).atan();
@@ -326,7 +327,8 @@ pub enum Mark {
 pub struct Words {
     /// The words themselves, in one row.
     pub text: String,
-    /// The left end of the row, its middle or its right end, at half the height of a capital.
+    /// The left end of the row, its middle or its right end, at half the height of a
+    /// capital.
     pub at: DVec2,
     /// Which of the three.
     pub align: Align,
@@ -390,7 +392,7 @@ a point of it:
 ```
 
 The `4` is one line: from (3, 2) up to (3, 8), then down to (0, 4) at the left, and to (4, 4) at
-the right. The whole alphabet of 95 letters needs less than a hundred lines, and any width of the
+the right. The whole alphabet of 96 letters needs less than a hundred lines, and any width of the
 pen and any size will do.
 
 **Painting.** The program has one short function that puts a drawing over the scene. For every point
@@ -439,7 +441,8 @@ pub struct Head {
 }
 
 impl Head {
-    /// How far a head can turn to the left and to the right, in radians. C++: `camdp_left`.
+    /// How far a head can turn to the left and to the right, in radians. C++:
+    /// `camdp_left`.
     const TURN: f64 = 0.8 * PI;
     /// How far it can look up and down.
     const NOD: f64 = 0.8 * FRAC_PI_2;
@@ -453,7 +456,8 @@ impl Head {
         };
     }
 
-    /// The view out of a ship, for a pilot whose eyes are at `seat` while they look ahead.
+    /// The view out of a ship, for a pilot whose eyes are at `seat` while they look
+    /// ahead.
     /// C++: `Camera::SetCockpitDir`.
     pub fn view(&self, ship: &Target, seat: DVec3) -> View {
         /// The eyes, as seen from the joint of the neck, in meters.
@@ -574,13 +578,14 @@ $\cos c = \cos a \cos b$:
 ```rust
 #[test]
 fn prograde_is_where_the_ship_flies() {
-    // The nose is 7 degrees too far to the right and 6 degrees too high: so the marker is
-    // on the left and low.
+    // The nose is 7 degrees too far to the right and 6 degrees too high: so the
+    // marker is on the left and low.
     let glass = glass([7.0, 6.0, 0.0]);
     let place = glass.place(circle().velocity).expect("it is in front");
     let depth = 360.0 / 25_f64.to_radians().tan();
     let seen = (place - DVec2::new(640.0, 360.0)) / depth;
-    // Toward the marker from the nose, by the rule for right-angled triangles on a ball.
+    // Toward the marker from the nose, by the rule for right-angled triangles on a
+    // ball.
     let away = 7_f64.to_radians().cos() * 6_f64.to_radians().cos();
     assert!((seen.length().atan() - away.acos()).abs() < 1e-12);
     assert!(seen.x < 0.0 && seen.y > 0.0, "{seen}");

@@ -1,16 +1,19 @@
 //! Ships with parts: tanks, thrusters, docking ports and what else belongs to them.
 //!
 //! Port of: Src/Orbiter/Vessel.cpp
-//! Not ported: wings and wheels (Volume 3); lights and flames (Volume 4)
+//! Not ported: lights (Volume 4)
 
 use bevy::prelude::*;
 use orbiter_core::engine::Engine;
+use orbiter_core::exhaust::{Flame, Jet};
 use orbiter_core::glam::DVec3;
 use orbiter_core::radio::Channel;
 use orbiter_core::vessel::{self, Design, Group};
 
-use crate::animations::{AnimationStates, Shape};
+use crate::air::Wings;
+use crate::animations::{AnimationStates, Shape, Switches};
 use crate::celestials::Mass;
+use crate::feet::Feet;
 use crate::pilot::Pilot;
 use crate::radio::{Beacon, Receivers, Transponder};
 use crate::turning::{Attitude, Rigid};
@@ -95,6 +98,15 @@ pub struct DockingPort(pub vessel::Port);
 pub struct Attachment(pub vessel::Attachment);
 // ANCHOR_END: tank
 
+/// The fire and the smoke behind the engines of a ship, each with its engine.
+#[derive(Component, Clone, Debug, Default, PartialEq)]
+pub struct Fire {
+    /// The flames.
+    pub flames: Vec<(Entity, Flame)>,
+    /// The puffs.
+    pub jets: Vec<(Entity, Jet)>,
+}
+
 // ANCHOR: equip
 /// Gives a ship everything that its design has, with full tanks. Parts that it had before
 /// disappear.
@@ -111,10 +123,22 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
         animations: design.animations.clone(),
     };
     let states = AnimationStates::from(&design.animations);
+    let switches = Switches(design.switches.clone());
+    let wings = Wings(design.airframe.clone());
+    let feet = Feet::new(design.gear.clone(), design.belly.clone());
     let mut entity = world.entity_mut(ship);
     entity
         .despawn_related::<Parts>()
-        .insert((hull, mass, Rigid(design.body()), shape, states))
+        .insert((
+            hull,
+            mass,
+            Rigid(design.body()),
+            shape,
+            states,
+            switches,
+            wings,
+            feet,
+        ))
         .insert_if_new(Attitude::default());
     if design.has_pilot {
         entity.insert_if_new(Pilot::default());
@@ -155,6 +179,16 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
             part.id()
         })
         .collect();
+    let engine = |index: usize| thrusters.get(index).copied();
+    let flames = design.flames.iter();
+    let flames = flames.filter_map(|flame| Some((engine(flame.thruster)?, *flame)));
+    let jets = design.jets.iter();
+    let jets = jets.filter_map(|jet| Some((engine(jet.thruster)?, *jet)));
+    let fire = Fire {
+        flames: flames.collect(),
+        jets: jets.collect(),
+    };
+    world.entity_mut(ship).insert(fire);
     for (kind, members) in &design.groups {
         let members = members.iter().filter_map(|&member| thrusters.get(member));
         let group = ThrusterGroup {

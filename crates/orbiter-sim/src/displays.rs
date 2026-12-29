@@ -1,5 +1,5 @@
-//! The multifunction displays of the cockpit: which mode each one shows, what its buttons do,
-//! and when it is drawn again.
+//! The multifunction displays of the cockpit: which mode each one shows, what its
+//! buttons do, and when it is drawn again.
 //!
 //! Port of: Src/Orbiter/Mfd.cpp, Src/Orbiter/Pane.cpp
 //! Not ported: names typed on the keyboard; more than twelve functions in a mode; displays in
@@ -9,10 +9,14 @@
 
 pub mod align;
 pub mod docking;
+pub mod hsi;
+pub mod map;
 pub mod orbit;
 pub mod radios;
+pub mod surface;
 pub mod sync;
 pub mod transfer;
+pub mod vtol;
 
 use std::array;
 
@@ -25,6 +29,7 @@ use orbiter_core::scenario::Notes;
 use orbiter_core::sketch::{Align, Sketch};
 use orbiter_core::vessel::Group;
 
+use crate::bases::SurfaceBase;
 use crate::celestials::{Mass, Orbits, Radius, Sky};
 use crate::pilot::Focus;
 use crate::ships::Ship;
@@ -111,8 +116,8 @@ impl<'w> Cockpit<'w> {
         self.nearest_first(ships.filter(|ship| *ship != self.ship))
     }
 
-    /// Everything that moves around a body, except the ship itself, beginning with the nearest
-    /// one.
+    /// Everything that moves around a body, except the ship itself, beginning with the
+    /// nearest one.
     pub fn around(self, center: Entity) -> Vec<Entity> {
         let mut things = self.ships();
         things.extend(self.bodies());
@@ -156,8 +161,8 @@ pub trait Instrument: Send + Sync {
     /// Draws the screen.
     fn draw(&self, cockpit: Cockpit) -> Sketch;
 
-    /// Looks at the world before every picture. A mode that shows how something changes has to
-    /// remember what it saw the last time.
+    /// Looks at the world before every picture. A mode that shows how something changes
+    /// has to remember what it saw the last time.
     fn observe(&mut self, _cockpit: Cockpit) {}
 
     /// Does what a button says.
@@ -166,8 +171,14 @@ pub trait Instrument: Send + Sync {
     /// The pilot has chosen something from the list that `press` returned for this key.
     fn choose(&mut self, _key: char, _choice: Entity) {}
 
-    /// Reads the settings from a scenario. The function finds a body or a ship by its name.
+    /// Reads the settings from a scenario. The function finds a body or a ship by its
+    /// name.
     fn read(&mut self, _notes: &Notes, _find: &dyn Fn(&str) -> Option<Entity>) {}
+
+    /// Where the pilot wants to fly. If it is a base, the head-up display marks it.
+    fn destination(&self) -> Option<Entity> {
+        None
+    }
 
     /// How long a picture is good for, in seconds of the simulation. C++: `instrDT`.
     fn interval(&self) -> f64 {
@@ -257,8 +268,8 @@ impl Side {
     pub const BOTH: [Self; 2] = [Self::Left, Self::Right];
 }
 
-/// All displays. They belong to the pilot and not to a ship: whoever changes to another ship
-/// finds the same settings there.
+/// All displays. They belong to the pilot and not to a ship: whoever changes to another
+/// ship finds the same settings there.
 #[derive(Resource)]
 pub struct Displays {
     mfds: [Mfd; 2],
@@ -292,6 +303,15 @@ impl Displays {
     /// Everything off, and all settings as at the beginning.
     pub fn restart(&mut self) {
         self.mfds = array::from_fn(|_| Mfd::new(&self.makers));
+    }
+
+    /// The base that the pilot has chosen in some mode, even if this is not on the
+    /// screen now.
+    /// C++: `Vessel::landtgt`.
+    pub fn destination<'w>(&self, world: &'w World) -> Option<&'w SurfaceBase> {
+        let modes = self.mfds.iter().flat_map(|mfd| &mfd.modes);
+        let mut goals = modes.filter_map(|mode| mode.destination());
+        goals.find_map(|goal| world.get::<SurfaceBase>(goal))
     }
 
     /// One of the displays.
@@ -334,7 +354,7 @@ impl Mfd {
     pub fn open(&mut self, notes: &Notes, find: &dyn Fn(&str) -> Option<Entity>) {
         let kind = notes.get("TYPE").unwrap_or_default();
         let mut kinds = self.modes.iter().map(|mode| mode.about().kind);
-        // Some modes do not exist yet.
+        // An add-on of the original may have a mode that we do not know.
         if let Some(number) = kinds.position(|other| other.eq_ignore_ascii_case(kind)) {
             self.is_on = true;
             self.mode = number;
@@ -563,11 +583,14 @@ impl List {
 pub(crate) fn plugin(app: &mut App) {
     let mut displays = Displays::default();
     displays.offer::<orbit::OrbitMode>();
+    displays.offer::<surface::SurfaceMode>();
+    displays.offer::<map::MapMode>();
+    displays.offer::<hsi::HsiMode>();
+    displays.offer::<vtol::VtolMode>();
     displays.offer::<docking::DockingMode>();
     displays.offer::<align::AlignMode>();
     displays.offer::<sync::SyncMode>();
     displays.offer::<transfer::TransferMode>();
-
     displays.offer::<radios::RadiosMode>();
     app.insert_resource(displays);
 }
@@ -674,8 +697,8 @@ mod tests {
         };
         // Two seconds with 64 frames in each.
         assert_eq!(pictures(1.0, 1.0 / 64.0, 128), 4);
-        // Now ten seconds pass in each of them: not 20 pictures in a second, but the first
-        // frame after a tenth of a second.
+        // Now ten seconds pass in each of them: not 20 pictures in a second, but the
+        // first frame after a tenth of a second.
         assert_eq!(pictures(10.0, 1.0 / 64.0, 128), 128 / 7 + 1);
         assert_eq!(title(world, Side::Right), None);
     }

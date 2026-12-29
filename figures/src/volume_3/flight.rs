@@ -1,16 +1,19 @@
 //! Chapters 3 to 6 and Appendix A: moving through the air.
 
-use std::f64::consts::{E, FRAC_PI_2, PI, SQRT_2};
+use std::f64::consts::{FRAC_PI_2, PI, SQRT_2};
 use std::sync::LazyLock;
 
 use orbiter_core::glam::DVec2;
 
-use super::atmosphere::US_STANDARD_1976;
-use super::motion::{Flight, GRAVITY, RADIUS, density, gravity};
-use super::wing::{AREA, CHORD, delta_glider, wave_drag};
+use super::entry::{capsule, glider, hardest, heat};
+use super::path::{Flight, GRAVITY, RADIUS, density, gravity};
+use super::rocket::{Climb, Rocket};
+use super::wing::{WING, delta_glider};
 use crate::canvas::{Anchor, Canvas, Color, Text, rectangle, steps, unit, v};
 use crate::plot::{Axis, Plot};
 use crate::shapes::{heading, ship_side};
+use orbiter_core::aerodynamics::wave_drag;
+use orbiter_core::atmosphere::US_STANDARD_1976;
 
 const LEFT: fn(Color) -> (Anchor, Color) = |color| (Anchor::Left, color);
 const RIGHT: fn(Color) -> (Anchor, Color) = |color| (Anchor::Right, color);
@@ -197,8 +200,8 @@ pub fn surfaces() -> Canvas {
 fn moment(angle: f64, elevator: f64) -> f64 {
     let wing = delta_glider(angle, 0.0);
     let [wing_arm, elevator_arm] = [0.3, 7.2];
-    let elevator_lift = -elevator * 1.4 * 1.7 / AREA;
-    wing.moment - (wing.lift * wing_arm + elevator_lift * elevator_arm) / CHORD
+    let elevator_lift = -elevator * 1.4 * 1.7 / WING.area;
+    wing.moment - (wing.lift * wing_arm + elevator_lift * elevator_arm) / WING.chord
 }
 
 pub fn trim() -> Canvas {
@@ -239,12 +242,13 @@ pub fn phugoid() -> Canvas {
     );
     let mass = 13_000.0;
     let wing = delta_glider(6f64.to_radians(), 0.0);
-    let push =
-        |now: &Flight| v(-wing.drag, wing.lift) * now.dynamic_pressure() * AREA / mass;
+    let push = |now: &Flight| {
+        v(-wing.drag, wing.lift) * now.dynamic_pressure() * WING.area / mass
+    };
     let glide = (wing.drag / wing.lift).atan();
     let altitude = 5_000.0;
     let steady = (2.0 * mass * GRAVITY * glide.cos()
-        / (density(altitude) * wing.lift * AREA))
+        / (density(altitude) * wing.lift * WING.area))
         .sqrt();
     let glides = [(1.0, -glide, Color::Frame), (1.35, 0.0, Color::Orbit)];
     for (faster, angle, color) in glides {
@@ -284,111 +288,9 @@ pub fn phugoid() -> Canvas {
     plot.finish()
 }
 
-/// A rocket with two stages on its way to an orbit at 200 kilometers.
-#[derive(Clone, Copy, Debug)]
-struct Climb {
-    time: f64,
-    altitude: f64,
-    distance: f64,
-    /// Along the ground and upward.
-    velocity: DVec2,
-    mass: f64,
-    second_stage: bool,
-    /// What gravity, the air and steering have cost, in meters per second.
-    gravity_loss: f64,
-    drag_loss: f64,
-    steering_loss: f64,
-}
-
-/// Mass, propellant, thrust and specific impulse of the stages.
-const FIRST: [f64; 4] = [300e3, 200e3, 4.0e6, 300.0];
-const SECOND: [f64; 4] = [85e3, 72e3, 700e3, 345.0];
-const TARGET: f64 = 200e3;
-
-impl Climb {
-    fn stage(&self) -> [f64; 4] {
-        if self.second_stage { SECOND } else { FIRST }
-    }
-
-    fn circular_speed(&self) -> f64 {
-        (gravity(self.altitude) * (RADIUS + self.altitude)).sqrt()
-    }
-
-    /// The direction in which the engine pushes.
-    fn direction(&self) -> DVec2 {
-        if !self.second_stage {
-            return match self.time {
-                t if t < 12.0 => DVec2::Y,
-                // Lean over a little, then let gravity bend the path.
-                t if t < 24.0 => unit(FRAC_PI_2 - 2f64.to_radians()),
-                _ => self.velocity.normalize(),
-            };
-        }
-        // Reach the altitude with no vertical speed when the orbital speed is reached.
-        let push = SECOND[2] / self.mass;
-        let left = ((self.circular_speed() - self.velocity.x) / push / 1.2).max(25.0);
-        let climb = 6.0 * (TARGET - self.altitude) / (left * left)
-            - 4.0 * self.velocity.y / left;
-        let radius = RADIUS + self.altitude;
-        let up = climb + gravity(self.altitude) - self.velocity.x.powi(2) / radius;
-        let sine = (up / push).clamp(-0.4, 0.7);
-        v((1.0 - sine * sine).sqrt(), sine)
-    }
-
-    fn step(self, step: f64) -> Self {
-        let [_, _, thrust, impulse] = self.stage();
-        let radius = RADIUS + self.altitude;
-        let speed = self.velocity.length();
-        let along = self.velocity.normalize_or(DVec2::Y);
-        let push = self.direction() * thrust / self.mass;
-        // A drag coefficient of 0.4 and a diameter of 4 meters.
-        let drag =
-            0.5 * density(self.altitude) * speed * speed * 0.4 * 12.6 / self.mass;
-        let weight = gravity(self.altitude);
-        let DVec2 { x, y } = self.velocity;
-        let curve = v(-x * y / radius, x * x / radius);
-        let rate = push - along * drag - DVec2::Y * weight + curve;
-        Self {
-            time: self.time + step,
-            altitude: self.altitude + y * step,
-            distance: self.distance + x * RADIUS / radius * step,
-            velocity: self.velocity + rate * step,
-            mass: self.mass - thrust / (impulse * GRAVITY) * step,
-            gravity_loss: self.gravity_loss + weight * along.y * step,
-            drag_loss: self.drag_loss + drag * step,
-            steering_loss: self.steering_loss
-                + (push.length() - push.dot(along)) * step,
-            ..self
-        }
-    }
-}
-
-/// The whole climb, ten steps per second.
-static CLIMB: LazyLock<Vec<Climb>> = LazyLock::new(|| {
-    let start = Climb {
-        time: 0.0,
-        altitude: 0.0,
-        distance: 0.0,
-        velocity: v(0.0, 0.0),
-        mass: FIRST[0],
-        second_stage: false,
-        gravity_loss: 0.0,
-        drag_loss: 0.0,
-        steering_loss: 0.0,
-    };
-    std::iter::successors(Some(start), |now| {
-        let next = now.step(0.1);
-        let empty = !now.second_stage && next.mass <= FIRST[0] - FIRST[1];
-        let next = Climb {
-            mass: if empty { SECOND[0] } else { next.mass },
-            second_stage: now.second_stage || empty,
-            ..next
-        };
-        let going = next.velocity.x < next.circular_speed();
-        (going && next.mass > SECOND[0] - SECOND[1]).then_some(next)
-    })
-    .collect()
-});
+/// The whole climb of the rocket of Chapter 5, ten steps per second.
+static CLIMB: LazyLock<Vec<Climb>> =
+    LazyLock::new(|| Rocket::default().launch(0.1).collect());
 
 pub fn ascent() -> Canvas {
     let mut plot = Plot::new(
@@ -548,11 +450,6 @@ pub fn azimuth() -> Canvas {
     plot.finish()
 }
 
-/// A capsule with a mass of 350 kilograms per square meter of drag area and some lift.
-fn capsule(lift_over_drag: f64) -> impl Fn(&Flight) -> DVec2 {
-    move |now| v(-1.0, lift_over_drag) * now.dynamic_pressure() / 350.0
-}
-
 pub fn corridor() -> Canvas {
     let mut plot = Plot::new(
         Axis::linear("distance over the ground, in km", [0.0, 4000.0], 1000.0),
@@ -610,9 +507,7 @@ pub fn deceleration() -> Canvas {
             let text = format!("{degrees:.0}°: {:.1}", at[0]);
             plot.label(at, v(7.0, 0.0), &text, LEFT(color));
         }
-        // Allen and Eggers: straight path, exponential air.
-        let peak =
-            speed * speed * degrees.to_radians().sin() / (2.0 * E * 7_100.0) / GRAVITY;
+        let peak = hardest(speed, degrees, 7_100.0);
         plot.dashed([(peak, 0.0), (peak, 12.0)], color);
         plot.label([peak, 3.0], v(4.0, 0.0), "formula", LEFT(color));
     }
@@ -629,18 +524,8 @@ pub(super) fn falling_capsule() -> Vec<Flight> {
 
 /// A glider that holds its nose high and leans just enough not to climb.
 pub(super) fn gliding_entry() -> Vec<Flight> {
-    let wing = delta_glider(25f64.to_radians(), 20.0);
-    let push = |now: &Flight| {
-        let force = now.dynamic_pressure() * AREA / 12_000.0;
-        let climb = now.speed * now.angle.sin();
-        let needed = gravity(now.altitude)
-            - now.speed.powi(2) / (RADIUS + now.altitude)
-            - (climb + 40.0) * 0.03;
-        let lift = force * wing.lift;
-        v(-force * wing.drag, needed.clamp(-lift, lift))
-    };
     Flight::entry(7_800.0, 1.0)
-        .fly(0.5, push)
+        .fly(0.5, glider())
         .take_while(|now| now.altitude > 20_000.0 && now.time < 2400.0)
         .collect()
 }
@@ -650,10 +535,8 @@ pub fn heating() -> Canvas {
         Axis::linear("time since the edge of the air, in s", [0.0, 2400.0], 400.0),
         Axis::linear("heating at the nose, in kW/m²", [0.0, 1000.0], 200.0),
     );
-    // Sutton and Graves for the air of the Earth, with the radius of the nose.
-    let heat = |now: &Flight, nose: f64| {
-        1.7415e-4 * (density(now.altitude) / nose).sqrt() * now.speed.powi(3) / 1e3
-    };
+    let heat =
+        |now: &Flight, nose: f64| heat(density(now.altitude), now.speed, nose) / 1e3;
     let cases = [
         (
             falling_capsule(),
@@ -770,7 +653,7 @@ pub fn regimes() -> Canvas {
     // Where the Delta-glider's wing can just carry it: the slowest flight with lift alone.
     let lift = delta_glider(20f64.to_radians(), 0.0).lift;
     let slowest = |km: f64| {
-        let force = 0.5 * density(km * 1e3) * AREA * lift / 15_000.0;
+        let force = 0.5 * density(km * 1e3) * WING.area * lift / 15_000.0;
         let round = (RADIUS + km * 1e3).recip();
         (gravity(km * 1e3) / (force + round)).sqrt()
     };

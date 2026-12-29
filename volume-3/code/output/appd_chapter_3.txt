@@ -1,0 +1,16 @@
+Exercise 1
+  473 Pa, 5.7 N
+Exercise 2
+  Delta-glider    71 km
+  Shuttle         45 km
+  airliner       180 km
+Exercise 3
+     0 km    103 m/s at 2.9°, sinks 14 m/s
+     5 km    133 m/s at 2.9°, sinks 19 m/s
+    10 km    177 m/s at 2.9°, sinks 25 m/s
+Exercise 5
+  38 at 2.6°
+Exercise 6
+  30°: 1.2 times the weight, 56 m/s
+  60°: 2.0 times the weight, 73 m/s
+  75°: 3.9 times the weight, 102 m/s

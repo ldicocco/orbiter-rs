@@ -1,15 +1,14 @@
 //! Chapter 17: the last hundred meters to a docking port, and the way down to a pad.
 
-use std::f64::consts::{FRAC_PI_2, PI};
+use std::f64::consts::PI;
 
 use orbiter_core::docking::Approach;
 use orbiter_core::glam::{DVec2, DVec3};
-use orbiter_core::mfd::docking;
+use orbiter_core::mfd::{docking, vtol};
 use orbiter_core::radio::Channel;
+use orbiter_core::stations::Fix;
 
-use super::glass::{
-    self, CH, CW, GREEN, GREY, Glass, WHITE, YELLOW, callout, cell, four, good_or_bad,
-};
+use super::glass::{self, CH, GREEN, GREY, WHITE, YELLOW, callout, cell};
 use crate::canvas::{Anchor, Canvas, Color, rectangle, steps, unit, v};
 use crate::instruments::SCREEN;
 use crate::shapes::{heading, ship_side};
@@ -37,93 +36,28 @@ const DOCKING: Docking = Docking {
     roll: 6.0,
 };
 
-/// The dial of both instruments and the two bars next to it.
+/// Where the dial of the Docking MFD and the two bars next to it are.
 struct Dials {
     center: DVec2,
-    radius: f64,
     bottom: f64,
-    height: f64,
-    width: f64,
     /// The left edges of the bars.
     bars: [f64; 2],
-    /// On which side of a bar its numbers are.
-    numbers: Anchor,
 }
 
 impl Dials {
-    fn new(below: f64, bar: f64, numbers: Anchor) -> Self {
+    fn new(below: f64) -> Self {
         let radius = SCREEN / 3.0 - SCREEN / 40.0;
         let width = radius / 8.0;
         let center = v(SCREEN / 3.0, SCREEN - SCREEN / 3.0 - below);
         Self {
             center,
-            radius,
             bottom: center.y + radius,
-            height: bar,
-            width,
             bars: [
                 SCREEN * 9.0 / 12.0 - width * 1.5,
                 SCREEN * 11.0 / 12.0 - width,
             ],
-            numbers,
         }
     }
-
-    /// A direction from the center, right and up, with a length as a share of the radius.
-    fn at(&self, toward: DVec2, share: f64) -> DVec2 {
-        let on_dial = toward.normalize_or_zero() * share * self.radius;
-        self.center + v(on_dial.x, -on_dial.y)
-    }
-
-    fn rings(&self, g: &mut Glass) {
-        for ring in 1..=4 {
-            let radius = self.radius * f64::from(ring) / 4.0;
-            g.circle(self.center, radius, GREY, 0.7);
-        }
-        let across = [v(self.radius, 0.0), v(0.0, self.radius)];
-        for arm in across {
-            g.thin(self.center - arm, self.center + arm, GREY);
-        }
-    }
-
-    /// A bar filled up to a share of its height, with a scale of five numbers.
-    fn bar(&self, g: &mut Glass, left: f64, share: f64, color: Color, first: i32) {
-        let y = |share: f64| self.bottom - self.height * share.clamp(0.0, 1.0);
-        let right = left + self.width;
-        g.area(
-            rectangle(v(left, y(share)), v(right, self.bottom)),
-            color,
-            1.0,
-        );
-        g.frame(v(left, y(1.0)), v(right, self.bottom), WHITE);
-        for (step, exponent) in (0..=4).map(f64::from).zip(first..) {
-            let at = y(step / 4.0);
-            let (from, to, number) = match self.numbers {
-                Anchor::Left => (left, right + 1.6, right + 3.0),
-                _ => (left - 1.6, right, left - 3.0),
-            };
-            g.thin(v(from, at), v(to, at), WHITE);
-            g.small(v(number, at), &exponent.to_string(), self.numbers, GREEN);
-        }
-    }
-
-    fn arrow(&self, g: &mut Glass, toward: DVec2, share: f64) {
-        let tip = self.at(toward, share);
-        let ahead = (tip - self.center).normalize();
-        let back = tip - ahead * CH;
-        let side = ahead.perp() * CH * 0.3;
-        g.stroke(
-            [self.center, tip, back + side, back - side, tip],
-            YELLOW,
-            1.2,
-            "",
-        );
-    }
-}
-
-/// Where a length is on a dial or bar whose four steps are powers of ten.
-fn share(value: f64, first: f64) -> f64 {
-    ((value.abs().log10() - first) / 4.0).clamp(0.0, 1.0)
 }
 
 pub const DOCKING_BUTTONS: [&str; 6] = ["DCK", "NAV", "VIS", "TGT", "SCL", "HUD"];
@@ -152,7 +86,7 @@ pub fn docking() -> Canvas {
         is_fine: false,
     });
     glass::live(&DOCKING_BUTTONS, &screen, |g| {
-        let dials = Dials::new(2.0 * CH, SCREEN - 7.5 * CH, Anchor::Right);
+        let dials = Dials::new(2.0 * CH);
         let [distance, closing] = dials.bars;
         for (mark, at) in [
             (1, cell(20.5, 1.0)),
@@ -299,65 +233,32 @@ fn funnel(altitude: f64) -> f64 {
 
 pub fn vtol() -> Canvas {
     let d = &DESCENT;
-    let labels = ["NAV", "", "", "", "", "", "", "", "", "", "", ""];
-    glass::screen(labels, |g| {
-        let dials = Dials::new(CH, SCREEN - 6.0 * CH, Anchor::Left);
-        let clockwise = |degrees: f64| unit(FRAC_PI_2 - degrees.to_radians());
-        g.title("VOR/VTOL");
-        g.text(v(SCREEN - 15.0 * CW, 0.0), "NAV1 132.20MHz", GREEN);
-        g.text(v(CW / 2.0, CH), "VTOL Pad-01 Brighton Beach", GREEN);
-        let text = format!("DIST{}  DIR {:03.0}°", four(d.distance), d.direction);
-        g.text(v(CW / 2.0, 2.0 * CH), &text, GREEN);
-        g.text(
-            v(CW / 2.0, 3.0 * CH),
-            &format!("HSPD{}", four(d.speed)),
-            YELLOW,
-        );
-
-        dials.rings(g);
-        for ring in 1..=4 {
-            let y = dials.radius * f64::from(ring) / 4.0;
-            let up = dials.center + v(3.0, 5.0 - y);
-            g.small(up, &ring.to_string(), Anchor::Left, WHITE);
-            let down = dials.center + v(3.0, y - 5.0);
-            g.small(down, &(ring - 1).to_string(), Anchor::Left, YELLOW);
-        }
-        let cone = funnel(d.altitude);
-        let color = good_or_bad(d.distance < cone);
-        g.circle(dials.center, share(cone, 0.0) * dials.radius, color, 1.2);
-        dials.arrow(g, clockwise(d.drift), share(d.speed, -1.0));
-        let pad = dials.at(clockwise(d.direction), share(d.distance, 0.0));
-        g.line(dials.center, pad, GREEN);
-        g.line(pad - v(CH, 0.0), pad + v(CH, 0.0), GREEN);
-        g.line(pad - v(0.0, CH), pad + v(0.0, CH), GREEN);
-
-        let [altitude, sinking] = dials.bars;
-        dials.bar(g, altitude, share(d.altitude, 0.0), GREEN, 0);
-        let safe = d.sinking <= d.altitude / 10.0;
-        let color = if safe { YELLOW } else { Color::Red };
-        dials.bar(g, sinking, share(d.sinking, -1.0), color, -1);
-        for (left, name, value) in [
-            (altitude, "ALT", four(d.altitude)),
-            (sinking, "VSPD", four(d.sinking)),
+    let (east, north) = d.drift.to_radians().sin_cos();
+    let facts = vtol::Facts {
+        receiver: Some((1, Channel::nearest(132.2))),
+        goal: Some(vtol::Goal {
+            name: "VTOL Pad-01 Brighton Beach",
+            fix: Fix {
+                distance: d.distance,
+                bearing: d.direction.to_radians(),
+            },
+            is_pad: true,
+        }),
+        height: d.altitude,
+        heading: 0.0,
+        velocity: DVec3::new(d.speed * east, -d.sinking, d.speed * north),
+    };
+    glass::live(&["NAV"], &vtol::draw(&facts), |g| {
+        for (number, at) in [
+            (1, cell(27.8, 1.0)),
+            (2, cell(21.8, 2.0)),
+            (3, v(118.0, 105.0)),
+            (4, v(128.0, 137.0)),
+            (5, v(50.0, 192.0)),
+            (6, v(183.0, 180.0)),
+            (7, v(217.0, 180.0)),
         ] {
-            let middle = left + dials.width / 2.0;
-            let mut write = |text: &str, row: f64| {
-                let half = text.len() as f64 / 2.0;
-                g.text(v(middle - half * CW, row * CH), text, GREEN);
-            };
-            write(name, 2.0);
-            write(value.trim(), 3.0);
-        }
-        for (mark, at) in [
-            (1, v(27.8 * CW, 1.5 * CH)),
-            (2, v(21.8 * CW, 2.5 * CH)),
-            (3, pad + v(15.0, -9.0)),
-            (4, dials.center + v(33.0, -15.0)),
-            (5, dials.at(unit(PI * 1.25), 0.62)),
-            (6, v(altitude - 9.0, dials.bottom - 50.0)),
-            (7, v(sinking - 9.0, dials.bottom - 50.0)),
-        ] {
-            g.mark(mark, at);
+            g.mark(number, at);
         }
     })
 }

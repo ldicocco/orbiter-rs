@@ -4,15 +4,23 @@ mod air;
 mod flight;
 mod ground;
 mod light;
-mod motion;
 
 // The volume's own functions, so that the figures show what its programs compute.
 #[allow(dead_code)]
-#[path = "../../../volume-3/code/atmosphere.rs"]
-mod atmosphere;
+#[path = "../../../volume-3/code/entry.rs"]
+mod entry;
 #[allow(dead_code)]
-#[path = "../../../volume-3/code/tiles.rs"]
-mod tiles;
+#[path = "../../../volume-3/code/high_air.rs"]
+mod high_air;
+#[allow(dead_code)]
+#[path = "../../../volume-3/code/landing.rs"]
+mod landing;
+#[allow(dead_code)]
+#[path = "../../../volume-3/code/path.rs"]
+mod path;
+#[allow(dead_code)]
+#[path = "../../../volume-3/code/rocket.rs"]
+mod rocket;
 #[allow(dead_code)]
 #[path = "../../../volume-3/code/wing.rs"]
 mod wing;
@@ -59,16 +67,23 @@ pub const FIGURES: &[Figure] = &[
     ("ch11-approach", ground::closest_approach),
     ("ch12-canaveral", ground::canaveral),
     ("ch12-curvature", ground::curvature),
+    ("ch12-shapes", ground::building_shapes),
+    ("ch12-train", ground::train_ride),
     ("ch13-ils", ground::instrument_landing),
     ("ch13-papi", ground::papi),
     ("ch13-approach", ground::two_approaches),
     ("ch13-great-circle", ground::great_circle),
+    ("ch13-way", ground::way_home),
+    ("ch13-energy", ground::energy_home),
     ("ch14-rayleigh", light::rayleigh),
     ("ch14-phase", light::phase),
     ("ch14-path", light::path),
     ("ch14-sunset", light::sunset),
+    ("ch14-march", light::march),
     ("ch15-umbra", light::umbra),
     ("ch15-overlap", light::overlap),
+    ("ch15-red", light::red),
+    ("ch15-layer", light::layer),
     ("ch15-rings", light::rings),
     ("ch16-exhaust", light::exhaust),
     ("ch16-opacity", light::opacity),

@@ -1,74 +1,13 @@
-//! The ground under a ship: where a surface base is, and when a falling ship arrives.
+//! When a falling ship without wheels arrives at the ground.
 //!
-//! Port of: Src/Orbiter/Planet.cpp, Src/Orbiter/Base.cpp
-//! Not ported: everything of a base but its place, and ground that is not flat (Volume 3)
+//! New: the original has no such moment. Ships with wheels are the business of
+//!   [`contact`](crate::contact)
 
 use glam::DVec3;
 
-use crate::config::{Config, Item};
 use crate::elements::Orbit;
-use crate::files::{FileError, Installation};
 use crate::flight::{Field, Flight};
 use crate::gravity::StateVector;
-
-// ANCHOR: base
-/// The longitude and the latitude of a surface base, in degrees.
-///
-/// The file of the body has them in a list, or it names folders with a file for each base.
-/// Without such a list, the folder is `Config/<Body>/Base`. C++: `Planet::ScanBases`.
-// DIVERGES: the original skips folders that belong to another time or another context.
-pub fn base_location(
-    installation: &Installation,
-    body: &str,
-    base: &str,
-) -> Result<Option<[f64; 2]>, FileError> {
-    let file = installation.read(&format!("Config/{body}.cfg"))?;
-    let config = Config::parse(&file.text);
-    let list = config.list("SURFBASE");
-    let lines = || list.into_iter().flatten().copied();
-
-    let places = lines().filter_map(|line| {
-        let (name, value) = line.text.split_once(':')?;
-        let key = name.trim();
-        Some(Item { line, key, value })
-    });
-    if let Some(place) = places.into_iter().find(|place| place.is(base)) {
-        return place
-            .numbers()
-            .map(Some)
-            .map_err(|mistake| file.wrong(mistake));
-    }
-
-    let folders = lines()
-        .map(|line| line.entry())
-        .filter(|entry| entry.is("DIR"));
-    let mut folders: Vec<_> = folders
-        .map(|entry| folder(entry.value).to_owned())
-        .collect();
-    if list.is_none() {
-        folders.push(format!("{body}/Base"));
-    }
-    for folder in folders {
-        for name in installation.names(&format!("Config/{folder}"), "cfg") {
-            let file = installation.read(&format!("Config/{folder}/{name}"))?;
-            let config = Config::parse(&file.text);
-            let name = config.get("Name").map(|item| item.value);
-            if name.is_some_and(|name| name.eq_ignore_ascii_case(base)) {
-                let place = config.numbers("Location");
-                return place.map_err(|mistake| file.wrong(mistake));
-            }
-        }
-    }
-    Ok(None)
-}
-
-/// The folder in `Earth\1969Base PERIOD - 40222`.
-fn folder(value: &str) -> &str {
-    let options = ["PERIOD", "CONTEXT"];
-    let end = options.iter().filter_map(|word| value.find(word)).min();
-    end.map_or(value, |end| &value[..end]).trim()
-}
-// ANCHOR_END: base
 
 // ANCHOR: touchdown
 /// The seconds until a falling ship reaches the surface of a ball, and its state in this

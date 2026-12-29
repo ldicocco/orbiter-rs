@@ -2,12 +2,19 @@
 
 use std::f64::consts::{FRAC_PI_2, PI};
 
+use orbiter_core::atmosphere::Atmosphere;
 use orbiter_core::bodies::find;
-use orbiter_core::glam::DVec2;
+use orbiter_core::constants::DAY;
+use orbiter_core::exhaust::{Plasma, friction};
+use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::maneuvers::Leap;
+use orbiter_core::skylight::{self, Gas, Mixture, Sight, WAVELENGTHS};
 
+use super::entry::capsule;
 use super::flight::{falling_capsule, gliding_entry};
-use super::motion::{Flight, RADIUS, density};
-use crate::canvas::{Anchor, Canvas, Color, ring, steps, unit, v};
+use super::landing::{Gate, Model, Moment};
+use super::path::{Flight, RADIUS, density};
+use crate::canvas::{Anchor, Canvas, Color, steps, unit, v};
 use crate::orbit::{Ellipse, Projection};
 use crate::plot::{Axis, Plot};
 use crate::shapes::{planet, ship, sun};
@@ -15,27 +22,25 @@ use crate::shapes::{planet, ship, sun};
 const LEFT: fn(Color) -> (Anchor, Color) = |color| (Anchor::Left, color);
 const RIGHT: fn(Color) -> (Anchor, Color) = |color| (Anchor::Right, color);
 
-/// Rayleigh scattering of the air on the ground, per meter, at a wavelength in nanometers.
-/// The value at 680 nanometers is the one that Hillaire uses.
-fn rayleigh_coefficient(wavelength: f64) -> f64 {
-    5.802e-6 * (680.0 / wavelength).powi(4)
+/// The air of the Earth as the simulator draws it.
+fn earth() -> Mixture {
+    let air = Atmosphere::by_name("EarthAtmJ71G").expect("a model of the original");
+    Mixture::of("Earth", &air, RADIUS, 9.82).expect("air that can be seen")
 }
 
-/// Red, green and blue: wavelength, absorption by ozone per meter, and the color.
-const LIGHTS: [(f64, f64, Color); 3] = [
-    (680.0, 0.650e-6, Color::Red),
-    (550.0, 1.881e-6, Color::Frame),
-    (440.0, 0.085e-6, Color::Orbit),
-];
+/// The colors of red, green and blue light in the figures.
+const LIGHTS: [Color; 3] = [Color::Red, Color::Frame, Color::Orbit];
 
 pub fn rayleigh() -> Canvas {
     let mut plot = Plot::new(
         Axis::linear("wavelength, in nm", [400.0, 760.0], 40.0),
         Axis::linear("scattered per 100 km of air on the ground", [0.0, 5.0], 1.0),
     );
-    let along = |wavelength: f64| rayleigh_coefficient(wavelength) * 1e5;
+    let gas = earth().parts[0].scattering.x / Gas::Air.cross_section(WAVELENGTHS[0]);
+    let along = |wavelength: f64| gas * Gas::Air.cross_section(wavelength / 1e3) * 1e5;
     plot.function(along, Color::Neutral);
-    for (wavelength, _, color) in LIGHTS {
+    for (wavelength, color) in WAVELENGTHS.into_iter().zip(LIGHTS) {
+        let wavelength = 1e3 * wavelength;
         let value = along(wavelength);
         plot.dashed([(wavelength, 0.0), (wavelength, value)], color);
         plot.dot(wavelength, value, color);
@@ -60,16 +65,12 @@ pub fn phase() -> Canvas {
         ),
         Axis::log("light, compared with even scattering", [-2, 2]),
     );
-    let molecules = |cosine: f64| 0.75 * (1.0 + cosine * cosine);
-    // Cornette and Shanks, with g = 0.8 for haze.
-    let g = 0.8f64;
-    let haze = |cosine: f64| {
-        1.5 * (1.0 - g * g) * (1.0 + cosine * cosine)
-            / ((2.0 + g * g) * (1.0 + g * g - 2.0 * g * cosine).powf(1.5))
+    let even = |forward: f64, degrees: f64| {
+        4.0 * PI * skylight::phase(DVec3::splat(forward), degrees.to_radians().cos()).x
     };
     plot.dashed([(0.0, 1.0), (180.0, 1.0)], Color::Neutral);
-    plot.function(|angle| molecules(angle.to_radians().cos()), Color::Orbit);
-    plot.function(|angle| haze(angle.to_radians().cos()), Color::Motion);
+    plot.function(|angle| even(0.0, angle), Color::Orbit);
+    plot.function(|angle| even(0.8, angle), Color::Motion);
     plot.label(
         [104.0, 1.0],
         v(0.0, 18.0),
@@ -114,26 +115,38 @@ pub fn path() -> Canvas {
     c
 }
 
-/// The part of the light that arrives on the ground from the Sun at an elevation.
-fn transmittance(elevation: f64, wavelength: f64, ozone: f64) -> f64 {
-    const STEP: f64 = 250.0;
-    let sine = elevation.sin();
-    // The altitude after a distance along a straight ray from the ground.
-    let altitude = |along: f64| {
-        (RADIUS * RADIUS + along * along + 2.0 * RADIUS * along * sine).sqrt() - RADIUS
+/// How the picture of the sky is made: a line of sight in steps, and at each of them a look at
+/// the Sun.
+pub fn march() -> Canvas {
+    let mut c = Canvas::new(v(-1.45, 4.25), v(6.0, 2.3), 78.0);
+    let [ground, top] = [4.6, 5.5];
+    let arc = |radius: f64| steps(2.1, 0.5, 60).map(move |angle| unit(angle) * radius);
+    let corners = |radius: f64| arc(radius).chain([v(5.4, 3.0), v(-2.8, 3.0)]);
+    c.fill(corners(top), Color::Planet, 0.2);
+    c.fill(corners(ground), Color::Ground, 1.0);
+    let eye = unit(1.69) * ground;
+    let direction = unit(0.16);
+    let to_sun = unit(1.1);
+    // The way from a place to the top of the air.
+    let to_top = |place: DVec2, direction: DVec2| {
+        let middle = place.dot(direction);
+        (middle * middle + top * top - place.length_squared()).sqrt() - middle
     };
-    let depth: f64 = (0..)
-        .map(|i| altitude((f64::from(i) + 0.5) * STEP))
-        .take_while(|h| *h < 100e3)
-        .map(|h| {
-            let layer = (1.0 - (h - 25e3).abs() / 15e3).max(0.0);
-            (rayleigh_coefficient(wavelength) * (-h / 8e3).exp()
-                + 8.396e-6 * (-h / 1.2e3).exp()
-                + ozone * layer)
-                * STEP
-        })
-        .sum();
-    (-depth).exp()
+    let edge = eye + direction * to_top(eye, direction);
+    c.arrow(edge, eye, Color::Motion);
+    const STEPS: u32 = 7;
+    for step in 0..STEPS {
+        let part = (f64::from(step) + 0.5) / f64::from(STEPS);
+        let place = eye.lerp(edge, part * part);
+        let sun = place + to_sun * to_top(place, to_sun);
+        c.dashed(sun, place, Color::Sun);
+        c.dot(place, Color::Motion);
+    }
+    c.dot(eye, Color::Neutral);
+    c.label(eye - v(0.12, 0.0), "eye", Anchor::Right, Color::Neutral);
+    c.note(v(1.15, 5.68), "from the Sun", Anchor::Center, Color::Sun);
+    c.note(edge + v(0.1, 0.0), "space", Anchor::Left, Color::Neutral);
+    c
 }
 
 pub fn sunset() -> Canvas {
@@ -141,23 +154,33 @@ pub fn sunset() -> Canvas {
         Axis::linear("elevation of the Sun, in degrees", [0.0, 60.0], 10.0),
         Axis::linear("part of the light that arrives", [0.0, 1.0], 0.2),
     );
-    for (row, (wavelength, ozone, color)) in (0..).map(f64::from).zip(LIGHTS) {
-        let arriving =
-            |degrees: f64| transmittance(degrees.to_radians(), wavelength, ozone);
-        plot.function(arriving, color);
-        let name = match color {
-            Color::Red => "red",
-            Color::Frame => "green",
-            _ => "blue",
+    let earth = earth();
+    let arriving = |degrees: f64| {
+        let sight = Sight {
+            altitude: 0.0,
+            up: degrees.to_radians().sin(),
         };
+        let way = sight.crossings(earth.top, earth.radius);
+        earth
+            .left(sight, way.map_or(0.0, |[_, way]| way))
+            .to_array()
+    };
+    let names = ["red", "green", "blue"];
+    for (index, (name, color)) in names.into_iter().zip(LIGHTS).enumerate() {
+        plot.function(|degrees| arriving(degrees)[index], color);
         // On the horizon, rounded to two digits.
-        let parts = arriving(0.0).recip();
+        let parts = arriving(0.0)[index].recip();
         let unit = 10f64.powf(parts.log10().floor() - 1.0);
         let text = format!(
             "{name}: one part in {:.0} on the horizon",
             (parts / unit).round() * unit
         );
-        plot.label([25.0, 0.34 - 0.08 * row], DVec2::ZERO, &text, LEFT(color));
+        plot.label(
+            [25.0, 0.34 - 0.08 * index as f64],
+            DVec2::ZERO,
+            &text,
+            LEFT(color),
+        );
     }
     plot.finish()
 }
@@ -262,6 +285,102 @@ pub fn overlap() -> Canvas {
     plot.finish()
 }
 
+/// Why an eclipsed Moon is red: the air of the Earth bends light into the shadow.
+pub fn red() -> Canvas {
+    let mut c = Canvas::new(v(-2.6, -1.35), v(10.2, 2.7), 60.0);
+    const AIR: f64 = 0.24;
+    let moon = v(6.7, 0.12);
+    // The shadow of the Earth without its air.
+    let narrow = |x: f64| 1.0 - 0.045 * x;
+    c.fill(
+        [
+            v(0.0, 1.0),
+            v(7.6, narrow(7.6)),
+            v(7.6, -narrow(7.6)),
+            v(0.0, -1.0),
+        ],
+        Color::Neutral,
+        0.28,
+    );
+    let air = steps(0.0, 2.0 * PI, 120).map(|angle| unit(angle) * (1.0 + AIR));
+    c.fill(air, Color::Planet, 0.3);
+    // The lower a ray passes, the more it is bent, and the redder it is.
+    for (height, color) in [
+        (0.03, Color::Red),
+        (0.08, Color::Red),
+        (0.14, Color::Motion),
+        (0.21, Color::Sun),
+    ] {
+        for side in [1.0, -1.0] {
+            let bend = 0.24 * (-height / 0.09_f64).exp();
+            let passes = v(0.0, side * (1.0 + height));
+            let end = passes + v(1.0, -side * bend.tan()) * 7.6;
+            c.stroke([v(-2.6, passes.y), passes, end], color, 1.3, "");
+        }
+    }
+    planet(&mut c, DVec2::ZERO, 1.0, PI);
+    c.disc(moon, 0.27, Color::Red);
+    c.label(v(0.0, 0.0), "Earth", Anchor::Center, Color::Paper);
+    c.label(moon + v(0.0, 0.49), "Moon", Anchor::Center, Color::Neutral);
+    c.label(v(2.7, 0.0), "umbra", Anchor::Center, Color::Neutral);
+    c.label(v(-2.5, 0.0), "sunlight", Anchor::Left, Color::Sun);
+    c
+}
+
+/// One layer of clouds, and the two lines that ask for it.
+pub fn layer() -> Canvas {
+    let mut c = Canvas::new(v(-2.75, 4.1), v(6.3, 2.35), 74.0);
+    let [ground, clouds] = [4.6, 5.25];
+    let arc = |radius: f64, from: f64, to: f64| {
+        steps(from, to, 60).map(move |angle| unit(angle) * radius)
+    };
+    let corners = arc(ground, 2.3, 0.7).chain([v(3.7, 3.0), v(-3.0, 3.0)]);
+    c.fill(corners, Color::Ground, 1.0);
+    c.stroke(arc(clouds, 2.3, 0.7), Color::Faint, 1.0, "4 3");
+    for [from, to] in [[1.93, 1.72], [1.42, 1.17]] {
+        c.stroke(arc(clouds, from, to), Color::Neutral, 6.0, "");
+    }
+    // The way from a place to the layer.
+    let to_layer = |place: DVec2, direction: DVec2| {
+        let along = place.dot(direction);
+        let below = clouds * clouds - place.length_squared();
+        place + direction * below / (along + (along * along + below).sqrt())
+    };
+    let shaded = unit(1.66) * ground;
+    let to_sun = unit(0.86);
+    let crossing = to_layer(shaded, to_sun);
+    c.stroke([shaded, crossing], Color::Motion, 1.6, "");
+    c.dashed(crossing, crossing + to_sun * 0.8, Color::Sun);
+    sun(&mut c, crossing + to_sun * 0.95, 0.1);
+    c.dot(shaded, Color::Motion);
+    c.dot(crossing, Color::Motion);
+    c.label(
+        shaded - v(0.0, 0.22),
+        "in the shadow",
+        Anchor::Center,
+        Color::Neutral,
+    );
+
+    let eye = v(-2.2, 6.1);
+    let sight = (unit(1.86) * clouds - eye).normalize();
+    let seen = {
+        let along = -eye.dot(sight);
+        let above = eye.length_squared() - clouds * clouds;
+        eye + sight * above / (along + (along * along - above).sqrt())
+    };
+    c.stroke([eye, seen], Color::Orbit, 1.6, "");
+    c.dot(eye, Color::Orbit);
+    c.dot(seen, Color::Orbit);
+    c.label(eye + v(0.12, 0.05), "eye", Anchor::Left, Color::Orbit);
+    c.note(
+        unit(1.22) * (clouds + 0.14),
+        "clouds",
+        Anchor::Left,
+        Color::Neutral,
+    );
+    c
+}
+
 pub fn rings() -> Canvas {
     let mut c = Canvas::new(v(-2.6, -1.35), v(5.2, 2.7), 86.0);
     let [viewed_from, elevation] = [-0.5, 24f64.to_radians()];
@@ -358,39 +477,44 @@ pub fn rings() -> Canvas {
     c
 }
 
+/// The contrail of the Delta-glider: 8 meters, 3 seconds, 4 m/s of growth; 150 m/s backward
+/// out of a ship that flies with 200 m/s. Above with four puffs per second, below with a
+/// hundred.
 pub fn exhaust() -> Canvas {
-    let mut c = Canvas::new(v(-560.0, -84.0), v(656.0, 170.0), 0.7);
-    // The contrail of the Delta-glider: 8 meters, 4 per second, 3 seconds, 4 m/s of growth;
-    // 150 m/s backward out of a ship that flies with 200 m/s.
-    let [flight, backward, slowdown] = [200.0, 150.0, 2.0];
-    let life = 3.0;
-    for i in (0..12).rev() {
-        let age = f64::from(i) * 0.25;
-        let forward = flight - backward;
-        let drift = forward * (1.0 - f64::exp(-slowdown * age)) / slowdown;
-        // A fixed list of small sideways speeds stands for the random ones.
-        let sideways = [
-            0.3, -0.7, 0.9, -0.2, 0.5, -0.9, 0.1, 0.8, -0.5, 0.6, -0.4, 0.2,
-        ];
-        let aside = 14.0 * sideways[i as usize] * (1.0 - f64::exp(-slowdown * age));
-        let at = v(-10.0 + drift - flight * age, aside);
-        let radius = f64::midpoint(8.0, 8.0 + 8.0 * age);
-        c.fill(ring(at, radius), Color::Neutral, 0.5 * (1.0 - age / life));
-        if i % 4 == 0 && i > 0 {
-            let text = format!("{age:.0} s");
-            c.note(at - v(0.0, 48.0), &text, Anchor::Center, Color::Neutral);
+    let mut c = Canvas::new(v(-560.0, -124.0), v(656.0, 264.0), 0.7);
+    let [flight, backward, slowdown, life] = [200.0, 150.0, 2.0, 3.0];
+    let mut trail = |height: f64, count: u32, dark: f64| {
+        for i in (0..count).rev() {
+            let age = life * f64::from(i) / f64::from(count);
+            let slowed = 1.0 - f64::exp(-slowdown * age);
+            let drift = (flight - backward) * slowed / slowdown;
+            // A fixed list of small sideways speeds stands for the random ones.
+            let sideways = [
+                0.3, -0.7, 0.9, -0.2, 0.5, -0.9, 0.1, 0.8, -0.5, 0.6, -0.4, 0.2, -0.6,
+            ];
+            let aside = 10.0 * sideways[i as usize % sideways.len()] * slowed;
+            let at = v(-10.0 + drift - flight * age, height + aside);
+            let radius = 4.0 + 2.0 * age;
+            c.haze(at, radius, Color::Neutral, dark * (1.0 - age / life));
         }
+        let bow = v(6.0, height);
+        ship(&mut c, bow, 0.0, 20.0, Color::Orbit);
+        c.arrow(bow + v(16.0, 0.0), bow + v(64.0, 0.0), Color::Motion);
+        c.label(bow + v(70.0, 14.0), "𝑣", Anchor::Center, Color::Motion);
+    };
+    trail(48.0, 12, 0.5);
+    trail(-78.0, 300, 0.2);
+    for (height, text) in [
+        (100.0, "four puffs per second, as in the original"),
+        (-38.0, "a hundred per second"),
+    ] {
+        c.note(v(-200.0, height), text, Anchor::Center, Color::Neutral);
     }
-    ship(&mut c, v(6.0, 0.0), 0.0, 20.0, Color::Orbit);
-    c.arrow(v(22.0, 0.0), v(70.0, 0.0), Color::Motion);
-    c.label(v(76.0, 14.0), "𝑣", Anchor::Center, Color::Motion);
-    c.dimension(v(-530.0, 54.0), v(-430.0, 54.0), "100 m", Color::Neutral);
-    c.note(
-        v(-200.0, 54.0),
-        "older puffs are larger and fainter",
-        Anchor::Center,
-        Color::Neutral,
-    );
+    for age in 1..=2 {
+        let at = v(-10.0 - 178.0 - 198.0 * (f64::from(age) - 1.0), 8.0);
+        c.note(at, &format!("{age} s"), Anchor::Center, Color::Neutral);
+    }
+    c.dimension(v(-530.0, 116.0), v(-430.0, 116.0), "100 m", Color::Neutral);
     c
 }
 
@@ -411,13 +535,13 @@ pub fn opacity() -> Canvas {
     plot.label(
         [30.0, logarithmic(30.0)],
         v(8.0, 8.0),
-        "ATM_PLOG",
+        "logarithmic",
         LEFT(Color::Orbit),
     );
     plot.label(
         [10.0, linear(10.0)],
         v(8.0, 8.0),
-        "ATM_PLIN",
+        "linear",
         LEFT(Color::Motion),
     );
     plot.finish()
@@ -426,21 +550,28 @@ pub fn opacity() -> Canvas {
 pub fn plasma() -> Canvas {
     let mut plot = Plot::new(
         Axis::linear("altitude, in km", [20.0, 120.0], 20.0),
-        Axis::log("½ϱ𝑣³, in W/m²", [3, 10]),
+        Axis::log("½ϱ𝑣³, in W/m²", [4, 9]),
     );
-    let power = |now: &Flight| now.dynamic_pressure() * now.speed;
+    let power = |now: &Flight| friction(density(now.altitude), now.speed);
+    let from_the_moon = Flight::entry(11e3, 5.6)
+        .fly(0.5, capsule(0.0))
+        .take_while(|now| now.altitude > 20e3)
+        .collect();
     let cases = [
-        (falling_capsule(), Color::Motion, "a capsule", [36.0, 5e8]),
-        (gliding_entry(), Color::Orbit, "a glider", [57.0, 7e6]),
+        (from_the_moon, Color::Other, "from the Moon", [79.0, 3e7]),
+        (falling_capsule(), Color::Motion, "a capsule", [33.0, 1.6e7]),
+        (gliding_entry(), Color::Orbit, "a glider", [52.0, 5e6]),
     ];
     for (path, color, name, label) in cases {
         let points = path.iter().map(|now| (now.altitude / 1e3, power(now)));
         plot.curve(points, color);
         plot.label(label, DVec2::ZERO, name, LEFT(color));
     }
+    let limit = Plasma::default().limit;
     for (limit, text) in [
-        (6e7, "flames, limit of the original"),
-        (2e8, "glowing trail begins"),
+        (2e8, "the original: a glowing trail"),
+        (limit, "the original: flames"),
+        (limit / 60.0, "here the glow begins"),
     ] {
         plot.dashed([(20.0, limit), (120.0, limit)], Color::Sun);
         plot.label([119.0, limit], v(0.0, 8.0), text, RIGHT(Color::Sun));
@@ -451,34 +582,41 @@ pub fn plasma() -> Canvas {
 pub fn journey() -> Canvas {
     let [earth, moon] = ["Earth", "Moon"].map(|name| find(name).expect("a body"));
     let distance = moon.orbit.expect("an orbit").semi_major_axis;
-    let unit_length = distance;
     let mut c = Canvas::new(v(-0.13, -0.28), v(1.29, 0.57), 365.0);
-    let way = Ellipse::between((earth.radius + 200e3) / unit_length, 1.0);
-    // The apoapsis, where the Moon will be, is to the right.
-    let place = |p: DVec2| -p;
-    let half: Vec<_> = steps(0.0, PI, 200)
-        .map(|angle| place(way.at_eccentric(angle)))
-        .collect();
-    c.curve(half, Color::Orbit);
-    let a = way.a * unit_length;
-    let half_period = PI * (a.powi(3) / earth.mu()).sqrt() / 86_400.0;
-    for day in (1..).map(f64::from).take_while(|day| *day < half_period) {
-        let at = place(way.at_mean(PI * day / half_period));
+    // The way of the program: from 200 kilometers in a little less than three days.
+    const DAYS: f64 = 2.9;
+    let low = earth.radius + 200e3;
+    let leap = Leap::new(earth.mu(), low, distance, DAYS * DAY);
+    let axis = 1.0 / (2.0 / low - leap.speed.powi(2) / earth.mu());
+    let way = Ellipse {
+        a: axis / distance,
+        e: 1.0 - low / axis,
+    };
+    // The Moon is to the right when the ship arrives.
+    let place = |p: DVec2| p.rotate(unit(-leap.angle));
+    c.curve(
+        steps(0.0, leap.angle, 400).map(|angle| place(way.at_true(angle))),
+        Color::Orbit,
+    );
+    // The mean anomaly grows by so much in a day.
+    let turn = DAY * (earth.mu() / axis.powi(3)).sqrt();
+    for day in (1..).map(f64::from).take_while(|day| *day < DAYS) {
+        let at = place(way.at_mean(turn * day));
         c.dot(at, Color::Orbit);
         let text = format!("day {day:.0}");
         c.note(at - v(0.02, 0.042), &text, Anchor::Center, Color::Orbit);
     }
     c.arc(DVec2::ZERO, 1.0, [-0.25, 0.25], Color::Faint);
-    planet(&mut c, DVec2::ZERO, earth.radius / unit_length, 0.8);
-    planet(&mut c, v(1.0, 0.0), moon.radius / unit_length, 0.8);
+    planet(&mut c, DVec2::ZERO, earth.radius / distance, 0.8);
+    planet(&mut c, v(1.0, 0.0), moon.radius / distance, 0.8);
     let texts = [
         (v(-0.1, 0.24), "1  runway"),
         (v(-0.1, 0.19), "2  through the air"),
         (v(-0.1, 0.14), "3  parking orbit"),
-        (v(-0.1, 0.09), "4  injection: 3.1 km/s"),
-        (v(0.56, 0.19), "5  capture: 0.8 km/s"),
-        (v(0.56, 0.14), "6  descent and approach"),
-        (v(0.56, 0.09), "7  Brighton Beach"),
+        (v(-0.1, 0.09), "4  injection: 3.2 km/s"),
+        (v(0.56, 0.19), "5  capture: 0.9 km/s"),
+        (v(0.56, 0.14), "6  descent: 2.2 km/s"),
+        (v(0.56, 0.09), "7  landing pad"),
     ];
     for (at, text) in texts {
         c.label(at, text, Anchor::Left, Color::Neutral);
@@ -490,50 +628,36 @@ pub fn journey() -> Canvas {
 
 pub fn descent() -> Canvas {
     let mut plot = Plot::new(
-        Axis::linear("speed downward, in m/s", [0.0, 300.0], 50.0),
-        Axis::linear("altitude, in km", [0.0, 10.0], 2.0),
+        Axis::linear("way to the pad, in km", [0.0, 220.0], 20.0),
+        Axis::linear("height above the pad, in km", [0.0, 20.0], 5.0),
     );
-    let gravity = find("Moon").expect("a body").surface_gravity();
-    // The hover engines of a Delta-glider with 15 tonnes.
-    let full = 1.4e5 / 15e3 - gravity;
-    let half = 0.7e5 / 15e3 - gravity;
-    let start = 10_000.0;
-    for (net, color, name, row) in [
-        (full, Color::Motion, "full thrust", 0.5),
-        (half, Color::Frame, "half thrust", 1.2),
+    // A Delta-glider with 17.2 tonnes, as in the log book of the program.
+    let moon = Model {
+        gravity: find("Moon").expect("a body").surface_gravity(),
+        radius: 1735.6e3,
+        engines: [3.2e5, 1.825e5, 5e3].map(|thrust| thrust / 17_189.0),
+    };
+    let gate = Gate::default();
+    for (share, color, row) in [
+        (0.9, Color::Red, 9.0),
+        (0.5, Color::Frame, 7.2),
+        (0.38, Color::Orbit, 5.4),
     ] {
-        let speed = |altitude: f64| (2.0 * net * altitude).sqrt();
-        plot.dashed(
-            steps(0.0, 100.0, 200)
-                .map(|root| root * root)
-                .map(|h| (speed(h), h / 1e3)),
-            color,
-        );
-        // Falling from rest meets braking where the energies agree.
-        let meet = start * gravity / (net + gravity);
-        plot.dot(speed(meet), meet / 1e3, color);
+        let path = moon.brake(gate, 17.4e3, share);
+        let point = |(way, _): &Moment| (way.distance / 1e3, way.height / 1e3);
+        plot.curve(path.iter().map(point), color);
+        let (Some(first), Some(last)) = (path.first(), path.last()) else {
+            continue;
+        };
+        let [start, end] = [first, last].map(point);
+        plot.dot(start.0, start.1, color);
+        plot.dot(end.0, end.1, color);
         let text = format!(
-            "{name}: brake at {:.1} km, {:.0} m/s",
-            meet / 1e3,
-            speed(meet)
+            "{:.0} % of the thrust: at the end it sinks with {:.0} m/s",
+            100.0 * share,
+            -last.1.y
         );
-        plot.label([175.0, row], DVec2::ZERO, &text, LEFT(color));
+        plot.label([92.0, row], DVec2::ZERO, &text, LEFT(color));
     }
-    let fall = |altitude: f64| (2.0 * gravity * (start - altitude)).sqrt();
-    let lowest = start * gravity / (full + gravity);
-    plot.curve(
-        steps(start, lowest, 200).map(|h| (fall(h), h / 1e3)),
-        Color::Orbit,
-    );
-    plot.curve(
-        steps(lowest, 0.0, 200).map(|h| ((2.0 * full * h).sqrt(), h / 1e3)),
-        Color::Orbit,
-    );
-    plot.label(
-        [fall(8000.0), 8.0],
-        v(8.0, 6.0),
-        "free fall",
-        LEFT(Color::Orbit),
-    );
     plot.finish()
 }

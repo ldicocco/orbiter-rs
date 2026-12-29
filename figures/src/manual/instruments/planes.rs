@@ -41,9 +41,12 @@ pub fn align() -> Canvas {
         mass: MASS,
         thrust: THRUST,
         target: Some(("ISS", states[1].into())),
+        phase: align::Phase::Orbit,
+        is_auto: true,
+        pole: DVec3::Y,
     };
     let screen = align::draw(&facts, align::Plan::new(&facts, None).as_ref());
-    glass::live(&["REF", "AR", "TGT"], &screen, |g| {
+    glass::live(&["REF", "AR", "TGT", "MOD"], &screen, |g| {
         let radius = SCREEN * 0.25;
         let center = v(SCREEN - radius - 2.0 * CELL.x, SCREEN * 0.55);
         let plane = Plane::of(&ship);
@@ -244,23 +247,24 @@ pub fn launch() -> Canvas {
     };
     visible(circle.collect(), Color::Paper, 1.6);
     visible(orbit.collect(), Color::Sun, 2.2);
-    // Where the site's circle meets the plane: sin(east) = tan(latitude) / tan(i).
+    // Where the site's circle meets the plane: sin(east) = tan(latitude) / tan(i). The site
+    // comes from above the plane where the orbit climbs: for the site this is the descending node.
     let east = (latitude.tan() / inclination.tan()).asin();
     let site = view.place(sphere(east - 1.1, latitude));
-    let [ascending, descending] =
+    let [descending, ascending] =
         [east, PI - east].map(|at| view.place(sphere(at, latitude)));
-    c.dot(ascending, Color::Motion);
+    c.dot(descending, Color::Motion);
     c.note(
-        ascending + v(0.34, 0.1),
-        "AN: first launch window",
+        descending + v(0.44, 0.1),
+        "DN: launch northeast",
         Anchor::Left,
         Color::Motion,
     );
-    c.stroke(ring(descending, c.pt(3.0)), Color::Motion, 1.2, "");
-    c.note(v(-1.45, 1.35), "DN (behind):", Anchor::Right, Color::Motion);
+    c.stroke(ring(ascending, c.pt(3.0)), Color::Motion, 1.2, "");
+    c.note(v(-1.45, 1.35), "AN (behind):", Anchor::Right, Color::Motion);
     c.note(
         v(-1.45, 1.08),
-        "second window",
+        "launch southeast",
         Anchor::Right,
         Color::Motion,
     );

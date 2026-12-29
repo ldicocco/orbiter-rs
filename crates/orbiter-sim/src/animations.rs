@@ -1,4 +1,5 @@
-//! What a ship looks like, and the parts of it that move by themselves once they have begun.
+//! What a ship looks like, and the parts of it that move by themselves once they have
+//! begun.
 //!
 //! Port of: Src/Vessel/Common/Instrument.cpp
 //! Not ported: the switches in the cockpit that start them (Volume 4)
@@ -11,6 +12,7 @@ use orbiter_core::animation::Animations;
 use orbiter_core::config::Mistake;
 use orbiter_core::glam::DVec3;
 use orbiter_core::scenario::Notes;
+use orbiter_core::vessel::{Device, Switch};
 
 use crate::{Clock, SimStep, StepPhase};
 
@@ -24,8 +26,8 @@ pub struct Shape {
     pub animations: Animations,
 }
 
-/// How far the animations of a [`Shape`] are. A program that wants to move something changes
-/// only these numbers, and the picture follows.
+/// How far the animations of a [`Shape`] are. A program that wants to move something
+/// changes only these numbers, and the picture follows.
 #[derive(Component, Clone, Debug, Default, PartialEq)]
 pub struct AnimationStates(pub Vec<Progress>);
 
@@ -36,6 +38,8 @@ pub struct Progress {
     pub state: f64,
     /// How much it changes in a second.
     pub speed: f64,
+    /// Where it stops, if that is not one of its ends.
+    pub goal: Option<f64>,
 }
 // ANCHOR_END: shape
 
@@ -43,7 +47,7 @@ impl From<&Animations> for AnimationStates {
     fn from(animations: &Animations) -> Self {
         let begin = animations.list.iter().map(|animation| Progress {
             state: animation.start,
-            speed: 0.0,
+            ..default()
         });
         Self(begin.collect())
     }
@@ -59,19 +63,81 @@ fn run(clock: Res<Clock>, mut ships: Query<&mut AnimationStates>) {
         }
         for progress in &mut states.0 {
             let state = progress.state + progress.speed * seconds;
-            progress.state = state.clamp(0.0, 1.0);
+            progress.state = match progress.goal {
+                Some(goal) if progress.speed > 0.0 => state.min(goal),
+                Some(goal) => state.max(goal),
+                None => state.clamp(0.0, 1.0),
+            };
             if state != progress.state {
                 progress.speed = 0.0;
+                progress.goal = None;
             }
         }
     }
 }
 // ANCHOR_END: run
 
+// ANCHOR: switches
+/// What the pilot can open and close.
+#[derive(Component, Clone, Debug, Default, PartialEq)]
+pub struct Switches(pub Vec<Switch>);
+
+/// What a pilot does with a switch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Turn {
+    /// To the next rest in the direction of the open state.
+    Open,
+    /// To the next rest in the direction of the closed state.
+    Close,
+    /// Close what is open or opening, and open what is not. C++:
+    /// `GearControl::RevertGear`.
+    Other,
+}
+
+impl Progress {
+    /// Starts a device. A second command before it arrives sends it further.
+    fn start(&mut self, switch: &Switch, turn: Turn) {
+        let ahead = |from: f64| switch.rests.iter().find(|&&rest| rest > from);
+        let behind = |from: f64| switch.rests.iter().rfind(|&&rest| rest < from);
+        // Where it is going at the moment.
+        let bound = match self.goal {
+            Some(goal) => goal,
+            None if self.speed > 0.0 => ahead(self.state).copied().unwrap_or(1.0),
+            None if self.speed < 0.0 => behind(self.state).copied().unwrap_or(0.0),
+            None => self.state,
+        };
+        let goal = match turn {
+            Turn::Open => ahead(bound),
+            Turn::Close => behind(bound),
+            Turn::Other if bound > 0.5 => switch.rests.first(),
+            Turn::Other => switch.rests.last(),
+        };
+        if let Some(&goal) = goal {
+            self.goal = Some(goal);
+            self.speed = switch.speed * (goal - self.state).signum();
+        }
+    }
+}
+
+/// Opens or closes a device of a ship. A ship without this device does nothing.
+pub fn operate(world: &mut World, ship: Entity, device: Device, turn: Turn) {
+    let switches = world.get::<Switches>(ship);
+    let switch = switches.and_then(|Switches(all)| {
+        all.iter().find(|switch| switch.device == device).cloned()
+    });
+    if let Some(switch) = switch
+        && let Some(mut states) = world.get_mut::<AnimationStates>(ship)
+        && let Some(progress) = states.0.get_mut(switch.animation)
+    {
+        progress.start(&switch, turn);
+    }
+}
+// ANCHOR_END: switches
+
 // ANCHOR: notes
 impl AnimationStates {
-    /// The states that a scenario gives, such as `GEAR 1 0`. What it does not mention begins
-    /// as the design says. C++: `AnimState2::ParseScenarioLine`.
+    /// The states that a scenario gives, such as `GEAR 1 0`. What it does not mention
+    /// begins as the design says. C++: `AnimState2::ParseScenarioLine`.
     pub fn read(animations: &Animations, notes: &Notes) -> Result<Self, Mistake> {
         let mut states = Self::from(animations);
         for (progress, animation) in states.0.iter_mut().zip(&animations.list) {
@@ -92,14 +158,15 @@ impl AnimationStates {
         Ok(states)
     }
 
-    /// Writes them as they are now. An animation that is as in the design is not mentioned.
+    /// Writes them as they are now. An animation that is as in the design is not
+    /// mentioned.
     /// C++: `AnimState2::SaveState`.
     pub fn write(&self, animations: &Animations, notes: &mut Notes) {
         let design = Self::from(animations);
         let states = self.0.iter().zip(&design.0);
         for ((progress, usual), animation) in states.zip(&animations.list) {
             let Some(word) = animation.word else { continue };
-            let Progress { state, speed } = progress;
+            let Progress { state, speed, .. } = progress;
             if progress == usual {
                 notes.remove(word);
             } else {
@@ -143,7 +210,7 @@ mod tests {
         advance(app.world_mut(), 3.0);
         let arrived = Progress {
             state: 1.0,
-            speed: 0.0,
+            ..default()
         };
         assert_eq!(gear(&app), arrived);
 
@@ -153,4 +220,29 @@ mod tests {
         assert_eq!(notes.get("NOSECONE"), None);
     }
     // ANCHOR_END: test_gear
+
+    // ANCHOR: test_brake
+    #[test]
+    fn the_air_brake_rests_in_the_middle() {
+        let mut app = App::new();
+        app.add_plugins(SimulationPlugin { start: 60_000.0 });
+        let world = app.world_mut();
+        let ship = world.spawn_empty().id();
+        crate::vessels::equip(world, ship, &delta_glider(false));
+        let mut wait = |orders: &[Turn], seconds| {
+            for &turn in orders {
+                operate(world, ship, Device::AirBrake, turn);
+            }
+            advance(world, seconds);
+            world.get::<AnimationStates>(ship).unwrap().0[2].state
+        };
+        assert!((wait(&[Turn::Open], 1.0) - 0.3).abs() < 1e-12);
+        assert_eq!(wait(&[], 1.0), 0.5);
+        assert_eq!(wait(&[Turn::Open], 5.0), 1.0);
+        // Two commands at once go all the way.
+        assert_eq!(wait(&[Turn::Close, Turn::Close], 5.0), 0.0);
+        assert_eq!(wait(&[Turn::Close], 5.0), 0.0);
+        assert_eq!(wait(&[Turn::Other], 5.0), 1.0);
+    }
+    // ANCHOR_END: test_brake
 }

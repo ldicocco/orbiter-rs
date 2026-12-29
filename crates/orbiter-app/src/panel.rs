@@ -11,13 +11,16 @@ use bevy::ecs::system::SystemParam;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, Button, ScrollArea};
+use orbiter_core::aerodynamics::AirControl;
 use orbiter_core::camera::TrackMode;
 use orbiter_core::constants::GRAVITATIONAL_CONSTANT;
 use orbiter_core::dates::{Date, tt_to_utc};
 use orbiter_core::elements::Orbit;
 use orbiter_core::gravity::StateVector;
 use orbiter_core::units::Distance;
-use orbiter_core::vessel::Group;
+use orbiter_core::vessel::{Device, Group};
+use orbiter_sim::air::Rudders;
+use orbiter_sim::animations::{AnimationStates, Switches};
 use orbiter_sim::autopilots::Autopilot;
 use orbiter_sim::celestials::{Celestial, Mass, Orbits, Radius};
 use orbiter_sim::ground::Landed;
@@ -246,6 +249,7 @@ struct Flown {
     parts: &'static Parts,
     small: &'static SmallThrusters,
     autopilot: &'static Autopilot,
+    devices: Devices,
     landed: Has<Landed>,
 }
 
@@ -278,12 +282,13 @@ fn write_ship(
         let programs = ship.autopilot.programs().map(|program| program.to_string());
         Some(format!(
             "{} ({center})\nAlt {:>7}  Vel {:>7}\n{path}\n\
-             Main {:>5.0}%  Fuel {:>5.0}%\nThrusters {}\nAutopilot {}",
+             Main {:>5.0}%  Fuel {:>5.0}%\n{}Thrusters {}\nAutopilot {}",
             ship.name,
             height(state.position.length()),
             Distance(state.velocity.length()).to_string(),
             100.0 * gauges.main_engine(ship.parts),
             100.0 * gauges.fuel(ship.parts),
+            ship.devices.rows(),
             ship.small,
             programs.collect::<Vec<_>>().join(", "),
         ))
@@ -300,6 +305,44 @@ fn write_ship(
     text.set_if_neq(Text(news.unwrap_or_default()));
 }
 // ANCHOR_END: ship
+
+/// What a pilot has to know about a ship before it lands.
+#[derive(QueryData)]
+struct Devices {
+    switches: Option<&'static Switches>,
+    states: Option<&'static AnimationStates>,
+    rudders: Option<&'static Rudders>,
+}
+
+impl DevicesItem<'_, '_> {
+    /// How far a device is open, from 0 to 1. `None` if the ship does not have it.
+    fn state(&self, device: Device) -> Option<f64> {
+        let Switches(all) = self.switches?;
+        let switch = all.iter().find(|switch| switch.device == device)?;
+        self.states?.states().get(switch.animation).copied()
+    }
+
+    /// The rows about those devices that the ship has.
+    fn rows(&self) -> String {
+        let gear = self.state(Device::Gear).map(|state| {
+            let place = match state {
+                ..=0.0 => "up",
+                1.0.. => "down",
+                _ => "moves",
+            };
+            format!("Gear {place:>6}")
+        });
+        let brake = self.state(Device::AirBrake);
+        let brake = brake.map(|state| format!("Brake {:>4.0}%", 100.0 * state));
+        let trim = self.rudders.map(|rudders| {
+            let trim = rudders.set.level(AirControl::ElevatorTrim);
+            format!("Trim {:>+5.0}%", 100.0 * trim)
+        });
+        let entries: Vec<_> = [gear, brake, trim].into_iter().flatten().collect();
+        let rows = entries.chunks(2).map(|row| row.join("  ") + "\n");
+        rows.collect()
+    }
+}
 
 /// In the cockpit the lower corners belong to the displays, and the list of bodies would hide
 /// what is in front of the window.

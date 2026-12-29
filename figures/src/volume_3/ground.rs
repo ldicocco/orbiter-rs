@@ -4,14 +4,20 @@ use std::f64::consts::{FRAC_PI_2, PI};
 
 use orbiter_core::glam::{DVec2, DVec3};
 
-use super::motion::{GRAVITY, RADIUS, runge_kutta};
-use super::tiles::Tile;
+use super::path::{GRAVITY, RADIUS, runge_kutta};
 use crate::canvas::{
     Anchor, Canvas, Color, Font, Text, rectangle, ring, steps, unit, v,
 };
 use crate::orbit::Projection;
 use crate::plot::{Axis, Plot};
 use crate::shapes::{heading, ship, ship_side};
+use orbiter_core::base::shapes::Land;
+use orbiter_core::base::{Base, Object};
+use orbiter_core::contact::Touch;
+use orbiter_core::cover::{Supply, Viewer};
+use orbiter_core::frames::Place;
+use orbiter_core::ships::delta_glider;
+use orbiter_core::tiles::Tile;
 
 const LEFT: fn(Color) -> (Anchor, Color) = |color| (Anchor::Left, color);
 const RIGHT: fn(Color) -> (Anchor, Color) = |color| (Anchor::Right, color);
@@ -74,44 +80,39 @@ pub fn levels() -> Canvas {
 }
 
 pub fn refinement() -> Canvas {
-    let mut c = Canvas::new(v(-182.0, -108.0), v(364.0, 200.0), 1.3);
-    let altitude = 400e3;
-    // The distance from the eye to the nearest point of a tile, in meters.
-    let distance = |tile: Tile| {
-        let [low, high] = corners(tile);
-        let nearest = CANAVERAL.clamp(low, high);
-        let ground = on_sphere(nearest).angle_between(on_sphere(CANAVERAL)) * RADIUS;
-        ground.hypot(altitude)
+    // From the Pacific to the Atlantic, in degrees.
+    let [low, high] = [v(-118.0, 2.0), v(-44.0, 56.0)];
+    let mut c = Canvas::new(low - v(1.0, 5.0), high - low + v(2.0, 6.0), 6.2);
+    // The same window as in the example `ch07_tiles`.
+    let pixel = 2.0 * 25f64.to_radians().tan() / 1080.0;
+    let place = Place {
+        longitude: CANAVERAL.x.to_radians(),
+        latitude: CANAVERAL.y.to_radians(),
+        radius: RADIUS + 400e3,
     };
-    let mut waiting: Vec<_> = (0..2)
-        .map(|column| Tile {
-            level: 4,
-            row: 0,
-            column,
-        })
-        .collect();
-    let mut leaves = Vec::new();
-    while let Some(tile) = waiting.pop() {
-        let size = Tile::size(tile.level).to_radians() * RADIUS;
-        if size > 0.8 * distance(tile) && tile.level < 12 {
-            waiting.extend(tile.children());
-        } else {
-            leaves.push(tile);
-        }
-    }
+    let viewer = Viewer {
+        eye: place.into(),
+        ground: RADIUS,
+        highest: 9e3,
+        coarseness: 512.0 * pixel,
+    };
+    let leaves = viewer.cover(|_| Supply::Ready);
     let finest = leaves.iter().map(|tile| tile.level).max().unwrap_or(4);
+    c.fill(rectangle(low, high), Color::Planet, 0.12);
     for tile in &leaves {
         let [low, high] = corners(*tile);
         let near = f64::from(tile.level - 4) / f64::from(finest - 4);
-        c.fill(rectangle(low, high), Color::Orbit, 0.04 + 0.4 * near * near);
+        c.fill(rectangle(low, high), Color::Orbit, 0.08 + 0.4 * near * near);
     }
     c.dot(CANAVERAL, Color::Motion);
+    let coarsest = leaves.iter().map(|tile| tile.level).min().unwrap_or(4);
     let text = format!(
-        "{} tiles of levels 5 to {finest}, instead of {} of level {finest}",
+        "{} tiles of levels {coarsest} to {finest}, instead of {} of level {finest}",
         leaves.len(),
         1u32 << (2 * (finest - 4) + 1)
     );
-    c.note(v(0.0, -100.0), &text, Anchor::Center, Color::Neutral);
+    let below = v((low.x + high.x) / 2.0, low.y - 3.0);
+    c.note(below, &text, Anchor::Center, Color::Neutral);
     c
 }
 
@@ -528,26 +529,30 @@ pub fn gear() -> Canvas {
 pub fn bounce() -> Canvas {
     let mut plot = Plot::new(
         Axis::linear("time, in s", [0.0, 1.2], 0.2),
-        Axis::linear("height of the wheels, in cm", [-25.0, 15.0], 10.0),
+        Axis::linear("height of the wheels, in cm", [-20.0, 10.0], 5.0),
     );
-    // Three legs of the Delta-glider under 20 tonnes.
-    let [mass, stiffness, damping] = [20e3, 3e6, 3e5];
+    // The three legs of the Delta-glider with full tanks. It stays level here.
+    const MASS: f64 = 24_500.0;
+    let gear = delta_glider(false).gear;
     let rate = |[height, speed]: [f64; 2]| {
-        let push = if height < 0.0 {
-            (-stiffness * height - damping * speed).max(0.0)
-        } else {
-            0.0
+        let touch = Touch {
+            up: DVec3::Y,
+            velocity: DVec3::Y * speed,
+            spin: DVec3::ZERO,
+            brakes: [0.0; 2],
         };
-        [speed, push / mass - GRAVITY]
+        let [push, _] = gear.load(&touch, &[-height; 3], MASS);
+        [speed, push.y / MASS - GRAVITY]
     };
-    let rest = -mass * GRAVITY / stiffness * 100.0;
+    let stiffness: f64 = gear.legs().iter().map(|foot| foot.stiffness).sum();
+    let rest = -MASS * GRAVITY / stiffness * 100.0;
     plot.dashed([(0.0, 0.0), (1.2, 0.0)], Color::Neutral);
     plot.dashed([(0.0, rest), (1.2, rest)], Color::Neutral);
     let step = 1e-3;
     for (speed, color, row) in [
-        (0.5, Color::Frame, 11.0),
-        (1.5, Color::Orbit, 8.0),
-        (3.0, Color::Motion, 5.0),
+        (0.5, Color::Frame, 7.6),
+        (1.5, Color::Orbit, 5.2),
+        (3.0, Color::Motion, 2.8),
     ] {
         let path: Vec<_> = std::iter::successors(Some([0.0, -speed]), |state| {
             Some(runge_kutta(*state, step, rate))
@@ -577,20 +582,20 @@ pub fn bounce() -> Canvas {
 pub fn friction() -> Canvas {
     let mut plot = Plot::sized(
         Axis::linear("speed over the ground, in m/s", [0.0, 20.0], 5.0),
-        Axis::linear("friction over normal force", [0.0, 2.0], 0.5),
+        Axis::linear("friction over normal force", [0.0, 3.5], 0.5),
         v(560.0, 250.0),
     );
     let part = |speed: f64| (0.1 * speed).sqrt().min(1.0);
     for (limit, color, text) in [
-        (1.6, Color::Motion, "sideways, or with brakes"),
-        (0.1, Color::Orbit, "rolling"),
+        (3.0, Color::Motion, "sideways, or with brakes"),
+        (0.2, Color::Orbit, "rolling"),
     ] {
         plot.dashed([(0.0, limit), (20.0, limit)], Color::Neutral);
         plot.function(|speed| limit * part(speed), color);
         plot.label([12.0, limit], v(0.0, 11.0), text, LEFT(color));
     }
     plot.label(
-        [0.3, 1.6],
+        [0.3, 3.0],
         v(0.0, 11.0),
         "Coulomb's law, at any speed",
         LEFT(Color::Neutral),
@@ -646,7 +651,7 @@ pub fn minkowski() -> Canvas {
         c.area(b.map(|p| p + place + shift), Color::Frame);
         c.label(place + v(-0.3, -0.1), "𝐴", Anchor::Center, Color::Orbit);
         c.label(
-            place + shift + v(0.1, 0.0),
+            place + shift + v(0.35, 0.1),
             "𝐵",
             Anchor::Center,
             Color::Frame,
@@ -654,10 +659,10 @@ pub fn minkowski() -> Canvas {
         let origin = v(11.0, y);
         let differences = b
             .iter()
-            .flat_map(|b| a.iter().map(move |a| *b + shift - *a));
+            .flat_map(|b| a.iter().map(move |a| *a - *b - shift));
         let corners = hull(differences.collect());
         c.area(corners.iter().map(|p| *p * 0.6 + origin), Color::Other);
-        c.dashed(origin - v(2.6, 0.0), origin + v(3.4, 0.0), Color::Faint);
+        c.dashed(origin - v(3.4, 0.0), origin + v(2.6, 0.0), Color::Faint);
         c.dashed(origin - v(0.0, 1.8), origin + v(0.0, 2.2), Color::Faint);
         if let Some(nearest) = nearest_to_origin(&corners) {
             c.arrow(origin, origin + nearest * 0.6, Color::Motion);
@@ -665,8 +670,8 @@ pub fn minkowski() -> Canvas {
         c.dot(origin, Color::Neutral);
         let middle = corners.iter().sum::<DVec2>() / corners.len() as f64 * 0.8;
         c.label(
-            origin + middle + v(0.15, 0.1),
-            "𝐵 − 𝐴",
+            origin + middle + v(-0.05, -0.4),
+            "𝐴 − 𝐵",
             Anchor::Center,
             Color::Other,
         );
@@ -833,6 +838,92 @@ pub fn curvature() -> Canvas {
     plot.finish()
 }
 
+/// The buildings of the language, from the triangles that the program draws.
+pub fn building_shapes() -> Canvas {
+    const NAMES: [&str; 5] = ["BLOCK", "HANGAR", "HANGAR2", "HANGAR3", "TANK"];
+    const GAP: f64 = 44.0;
+    let sizes = ["30 16 24", "26 18 34", "26 18 30", "30 16 24", "14 18 14"];
+    let mut c = Canvas::new(v(-24.0, -16.0), v(4.0 * GAP + 46.0, 46.0), 2.6);
+    let (sin, cos) = 0.55_f64.sin_cos();
+    let (tilt_sin, tilt_cos) = 0.42_f64.sin_cos();
+    // The horizontal axis, the vertical one, and the depth.
+    let seen = |p: DVec3| {
+        let depth = p.z * cos - p.x * sin;
+        DVec3::new(
+            p.x * cos + p.z * sin,
+            p.y * tilt_cos + depth * tilt_sin,
+            depth * tilt_cos - p.y * tilt_sin,
+        )
+    };
+    let sun = DVec3::new(-0.35, 0.75, -0.55).normalize();
+    for (index, (name, size)) in NAMES.into_iter().zip(sizes).enumerate() {
+        let turn = if name == "HANGAR3" { 180 } else { 0 };
+        let text = format!(
+            "Name = One\nLocation = 0 0\nBEGIN_OBJECTLIST\n\
+             {name}\nSCALE {size}\nROT {turn}\nEND\nEND_OBJECTLIST"
+        );
+        let base = Base::read(&text).expect("a base");
+        let land = Land::new(&base, RADIUS, &|_| 0.0);
+        let parts = base.objects.iter().flat_map(|object| object.parts(&land));
+        let mut faces: Vec<_> = parts
+            .flat_map(|part| {
+                let corner = |index: u16| part.corners[usize::from(index)].place;
+                let faces = part.triangles.iter().map(|face| face.map(corner));
+                faces.collect::<Vec<_>>()
+            })
+            .map(|[a, b, d]| ([a, b, d], (b - a).cross(d - a).normalize_or_zero()))
+            .filter(|(face, _)| {
+                // Its front has the corners clockwise.
+                let [a, b, d] = face.map(|corner| seen(corner).truncate());
+                (b - a).perp_dot(d - a) < -1e-9
+            })
+            .collect();
+        let depth = |face: &[DVec3; 3]| face.map(|p| seen(p).z).iter().sum::<f64>();
+        faces.sort_by(|(a, _), (b, _)| depth(b).total_cmp(&depth(a)));
+        let middle = v(index as f64 * GAP, 0.0);
+        let place = |p: DVec3| middle + seen(p).truncate();
+        for (face, normal) in &faces {
+            let light = 0.6 - 0.55 * normal.dot(sun).max(0.0);
+            c.fill(face.map(place), Color::Paper, 1.0);
+            c.fill(face.map(place), Color::Neutral, light);
+        }
+        c.label(middle + v(0.0, -14.0), name, Anchor::Center, Color::Neutral);
+    }
+    c
+}
+
+/// Where the two cabins of Brighton Beach are.
+pub fn train_ride() -> Canvas {
+    let text = "Name = One\nLocation = 0 0\nBEGIN_OBJECTLIST\nTRAIN2\n\
+                END1 -77.9423 0 -45\nEND2 -1169.1 0 -675\nHEIGHT 12\nMAXSPEED 50\n\
+                SLOWZONE 200\nEND\nEND_OBJECTLIST";
+    let base = Base::read(text).expect("a base");
+    let Some(Object::Train(train)) = base.objects.first() else {
+        unreachable!("the text has a train");
+    };
+    let length = train.ends[0].distance(train.ends[1]);
+    let mut plot = Plot::sized(
+        Axis::linear("time, in s", [0.0, 120.0], 20.0),
+        Axis::linear("distance from the first end, in m", [0.0, 1400.0], 200.0),
+        v(560.0, 270.0),
+    );
+    plot.function(|time| train.distance(length, time), Color::Motion);
+    plot.function(|time| length - train.distance(length, time), Color::Orbit);
+    plot.label(
+        [28.0, 650.0],
+        v(18.0, -8.0),
+        "first cabin",
+        LEFT(Color::Motion),
+    );
+    plot.label(
+        [12.0, 1150.0],
+        v(14.0, 12.0),
+        "second cabin",
+        LEFT(Color::Orbit),
+    );
+    plot.finish()
+}
+
 pub fn instrument_landing() -> Canvas {
     let mut c = Canvas::points(470.0, 250.0);
     // From above.
@@ -934,7 +1025,7 @@ pub fn two_approaches() -> Canvas {
     let flat = |x: f64| slope(1.5) * (x + 0.7);
     let meet = (slope(20.0) * 2.0 + slope(1.5) * 0.7) / (slope(20.0) - slope(1.5));
     // A parabola that touches both lines.
-    let half = 0.9;
+    let half = 0.7;
     let glider = |x: f64| match x - meet {
         d if d < -half => flat(x),
         d if d > half => steep(x),
@@ -965,6 +1056,107 @@ pub fn two_approaches() -> Canvas {
         "flare",
         RIGHT(Color::Orbit),
     );
+    plot.finish()
+}
+
+/// A moment of the flight that `ch13_approach` prints.
+struct Moment {
+    time: f64,
+    ahead: f64,
+    aside: f64,
+    height: f64,
+    speed: f64,
+}
+
+/// The first flight of `ch13_approach`, until its wheels touch the ground.
+fn flight_home() -> Vec<Moment> {
+    const TABLE: &str = include_str!("../../../volume-3/code/output/ch13_approach.txt");
+    let flight = TABLE.lines().skip(2).take_while(|line| *line != "  Roll");
+    let moments = flight.filter_map(|line| {
+        let numbers: Vec<f64> = line
+            .split_whitespace()
+            .filter_map(|word| word.parse().ok())
+            .collect();
+        let &[time, ahead, aside, height, speed, ..] = numbers.as_slice() else {
+            return None;
+        };
+        Some(Moment {
+            time,
+            ahead,
+            aside: aside / 1e3,
+            height: height / 1e3,
+            speed,
+        })
+    });
+    moments.collect()
+}
+
+/// The way to the runway from above. The runway points upward.
+pub fn way_home() -> Canvas {
+    const GATE: f64 = 14.0;
+    const CURVE: f64 = 5.5;
+    let mut plot = Plot::sized(
+        Axis::linear("beside the axis, in km", [-10.0, 90.0], 10.0),
+        Axis::linear("along the axis, in km", [-30.0, 45.0], 15.0),
+        v(400.0, 300.0),
+    );
+    // The plan: to the curve, around it, and along the axis.
+    let flight = flight_home();
+    let start = &flight[0];
+    let middle = v(CURVE, -GATE);
+    let from = v(start.aside, -start.ahead);
+    let away = middle - from;
+    let far = away.length();
+    let course = away.to_angle() + (CURVE / far).asin();
+    let touch = from + unit(course) * (far * far - CURVE * CURVE).sqrt();
+    let first = (touch - middle).to_angle();
+    let curve =
+        steps(first, PI - 2.0 * PI, 60).map(|angle| middle + unit(angle) * CURVE);
+    let plan = [from].into_iter().chain(curve).chain([DVec2::ZERO]);
+    plot.dashed(plan.map(|at| (at.x, at.y)), Color::Neutral);
+    plot.curve([(0.0, 0.0), (0.0, 5.13)], Color::Motion);
+    for moment in flight.iter().filter(|moment| moment.time % 30.0 == 0.0) {
+        plot.dot(moment.aside, -moment.ahead, Color::Orbit);
+        if moment.time % 60.0 == 0.0 {
+            // Where there is room for it.
+            let (offset, anchor) = match moment.aside {
+                ..5.0 => (v(-8.0, 0.0), Anchor::Right),
+                5.0..80.0 => (v(8.0, -8.0), Anchor::Left),
+                _ => (v(-8.0, 6.0), Anchor::Right),
+            };
+            plot.label(
+                [moment.aside, -moment.ahead],
+                offset,
+                &format!("{:.0} km", moment.height),
+                (anchor, Color::Orbit),
+            );
+        }
+    }
+    plot.label([0.0, 5.1], v(6.0, 8.0), "runway", LEFT(Color::Motion));
+    plot.finish()
+}
+
+/// Its height and its energy.
+pub fn energy_home() -> Canvas {
+    let mut plot = Plot::new(
+        Axis::linear("time, in s", [0.0, 420.0], 60.0),
+        Axis::linear("km", [0.0, 60.0], 10.0),
+    );
+    let flight = flight_home();
+    let motion = |moment: &Moment| moment.speed.powi(2) / (2.0 * GRAVITY) / 1e3;
+    let energy = flight
+        .iter()
+        .map(|moment| (moment.time, moment.height + motion(moment)));
+    plot.curve(energy, Color::Motion);
+    let heights = flight.iter().map(|moment| (moment.time, moment.height));
+    plot.curve(heights, Color::Orbit);
+    plot.label(
+        [90.0, 33.0],
+        v(4.0, 8.0),
+        "energy as a height",
+        LEFT(Color::Motion),
+    );
+    plot.label([90.0, 18.0], v(0.0, -10.0), "height", RIGHT(Color::Orbit));
     plot.finish()
 }
 

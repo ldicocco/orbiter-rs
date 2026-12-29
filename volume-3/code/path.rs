@@ -1,8 +1,8 @@
-//! Flights through the air for the figures, integrated numerically.
+//! Simple flights through the air: a ship as a point above an Earth that does not turn.
 
 use orbiter_core::glam::DVec2;
 
-use super::atmosphere::US_STANDARD_1976;
+use orbiter_core::atmosphere::US_STANDARD_1976;
 
 /// Gravity on the ground, in meters per second squared.
 pub const GRAVITY: f64 = 9.806_65;
@@ -41,12 +41,15 @@ pub fn density(altitude: f64) -> f64 {
 /// A ship as a point above an Earth that does not turn.
 #[derive(Clone, Copy, Debug)]
 pub struct Flight {
+    /// In seconds.
     pub time: f64,
+    /// In meters.
     pub altitude: f64,
-    /// Along the ground.
+    /// Along the ground, in meters.
     pub distance: f64,
+    /// In m/s.
     pub speed: f64,
-    /// Of the path above the horizon.
+    /// The angle of the path above the horizon, in radians.
     pub angle: f64,
 }
 
@@ -62,6 +65,7 @@ impl Flight {
         }
     }
 
+    /// ½ϱv², in pascals.
     pub fn dynamic_pressure(&self) -> f64 {
         0.5 * density(self.altitude) * self.speed * self.speed
     }

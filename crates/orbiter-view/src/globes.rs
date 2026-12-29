@@ -2,12 +2,13 @@
 //!
 //! New: in the original this is the work of the graphics client.
 //!
-//! The balls have their true size. The Sun lights each of them from its own direction and
-//! with its own strength, which no lamp of Bevy does: a lamp that shines everywhere has one
-//! direction.
+//! The balls have their true size. The Sun lights each of them from its own direction
+//! and with its own strength, which no lamp of Bevy does: a lamp that shines everywhere
+//! has one direction.
 
 use bevy::asset::{RenderAssetUsages, embedded_asset};
 use bevy::ecs::query::QueryData;
+use bevy::ecs::system::SystemParam;
 use bevy::image::{
     ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor,
 };
@@ -16,6 +17,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{
     AsBindGroup, Extent3d, ShaderType, TextureDimension, TextureFormat,
 };
+use bevy::render::storage::ShaderBuffer;
 use bevy::shader::ShaderRef;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
 use orbiter_core::files::Installation;
@@ -23,16 +25,20 @@ use orbiter_core::frames::Place;
 use orbiter_core::glam::DVec3;
 use orbiter_core::looks::{Looks, Rings};
 use orbiter_core::pictures::Picture;
+use orbiter_core::skylight::{Eclipse, Sky};
 use orbiter_core::sunlight::{Ball, illuminance};
 use orbiter_sim::celestials::{Celestial, Orbits, Radius, Rotation};
 use orbiter_sim::{Clock, State};
 
+use crate::air::{Airs, Skies};
 use crate::frame;
 
 // ANCHOR: material
-/// How many balls can cast a shadow on another one at the same time. Jupiter has four large
-/// moons.
+/// How many balls can cast a shadow on another one at the same time. Jupiter has four
+/// large moons.
 const SHADES: usize = 4;
+/// The number of colors between the middle and the edge of a shadow.
+const EMBERS: usize = 16;
 
 /// The surface of a globe or of rings.
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
@@ -42,26 +48,60 @@ pub struct GlobeMaterial {
     #[texture(1)]
     #[sampler(2)]
     map: Handle<Image>,
+    /// The rings around a planet, for their shadow on it.
+    #[texture(3)]
+    #[sampler(4)]
+    bands: Handle<Image>,
+    #[storage(100, read_only)]
+    airs: Handle<ShaderBuffer>,
+    #[texture(101, dimension = "2d_array")]
+    rays: Handle<Image>,
+    #[texture(102, dimension = "2d_array")]
+    #[sampler(103)]
+    glows: Handle<Image>,
     alpha_mode: AlphaMode,
 }
 
-/// Everything about the light on one body. Lengths are in its radii, seen from its center.
+/// Everything about the light on one body. Lengths are in its radii, seen from its
+/// center.
 #[derive(ShaderType, Clone, Copy, Debug, Default)]
-struct Light {
+pub(crate) struct Light {
     /// The place of the Sun, and its radius.
-    sun: Vec4,
+    pub(crate) sun: Vec4,
     /// The places and radii of the balls that cast a shadow. A radius of 0 is no ball.
-    shades: [Vec4; SHADES],
+    pub(crate) shades: [Vec4; SHADES],
     /// The color, which is multiplied with that of the map.
     color: Vec3,
     /// The light on a surface that faces the Sun, in lux.
-    illuminance: f32,
+    pub(crate) illuminance: f32,
     /// The axis of rings.
     axis: Vec3,
     /// The light that the body sends out itself, in candela per square meter.
     glow: f32,
     /// The outer and the inner edge of rings. For a globe both are 1.
     edges: Vec2,
+    /// The outer and the inner edge of the rings around a globe, or 0 if there are none.
+    rings: Vec2,
+    /// The light that the air of the first of the `shades` bends into its shadow, from
+    /// the middle of the shadow to its edge.
+    embers: [Vec4; EMBERS],
+    /// The number of the body in [`Skies`], or −1 if it has no air.
+    pub(crate) air: i32,
+}
+
+impl GlobeMaterial {
+    fn new(light: Light, map: Handle<Image>, airs: &Airs) -> Self {
+        let Airs { airs, rays, glows } = airs.clone();
+        Self {
+            light,
+            bands: map.clone(),
+            map,
+            airs,
+            rays,
+            glows,
+            alpha_mode: AlphaMode::Opaque,
+        }
+    }
 }
 
 impl Material for GlobeMaterial {
@@ -85,8 +125,9 @@ impl Material for GlobeMaterial {
 // ANCHOR_END: material
 
 // ANCHOR: mesh
-/// A ball with the radius 1, in the frame of the scene. Its picture goes around it as on a
-/// globe, from 180 degrees west to 180 degrees east and from the north pole to the south.
+/// A ball with the radius 1, in the frame of the scene. Its picture goes around it as
+/// on a globe, from 180 degrees west to 180 degrees east and from the north pole to the
+/// south.
 fn ball(columns: u32, rows: u32) -> Mesh {
     let part = |index: u32, count: u32| f64::from(index) / f64::from(count);
     let corners =
@@ -199,9 +240,9 @@ pub struct Pictures(pub Installation);
 
 /// What all globes share.
 #[derive(Resource)]
-struct Shapes {
-    ball: Handle<Mesh>,
-    white: Handle<Image>,
+pub(crate) struct Shapes {
+    pub(crate) ball: Handle<Mesh>,
+    pub(crate) white: Handle<Image>,
 }
 
 impl FromWorld for Shapes {
@@ -229,18 +270,17 @@ fn dress(
     bodies: Query<(Entity, &Name), Added<Celestial>>,
     pictures: Option<Res<Pictures>>,
     shapes: Res<Shapes>,
+    airs: Res<Airs>,
     mut materials: ResMut<Assets<GlobeMaterial>>,
 ) {
     for (entity, name) in &bodies {
-        let material = materials.add(GlobeMaterial {
-            light: Light {
-                color: Vec3::ONE,
-                edges: Vec2::ONE,
-                ..default()
-            },
-            map: shapes.white.clone(),
-            alpha_mode: AlphaMode::Opaque,
-        });
+        let light = Light {
+            color: Vec3::ONE,
+            edges: Vec2::ONE,
+            ..default()
+        };
+        let material = GlobeMaterial::new(light, shapes.white.clone(), &airs);
+        let material = materials.add(material);
         commands
             .entity(entity)
             .insert((Mesh3d(shapes.ball.clone()), MeshMaterial3d(material)));
@@ -264,6 +304,7 @@ fn wear(
     mut materials: ResMut<Assets<GlobeMaterial>>,
     mut images: ResMut<Assets<Image>>,
     mut meshes: ResMut<Assets<Mesh>>,
+    airs: Res<Airs>,
 ) {
     for (entity, mut reading, material) in &mut bodies {
         let Some(looks) = block_on(poll_once(&mut reading.0)) else {
@@ -285,17 +326,25 @@ fn wear(
                 height: rings.bands.len(),
                 pixels: rings.bands.clone(),
             };
+            let edges = Vec2::new(rings.outer as f32, rings.inner as f32);
+            let bands = images.add(image(&bands));
+            if let Some(mut material) = materials.get_mut(material) {
+                material.light.rings = edges;
+                material.bands = bands.clone();
+            }
+            let light = Light {
+                color: Vec3::ONE,
+                edges,
+                ..default()
+            };
             let material = GlobeMaterial {
-                light: Light {
-                    color: Vec3::ONE,
-                    edges: Vec2::new(rings.outer as f32, rings.inner as f32),
-                    ..default()
-                },
-                map: images.add(image(&bands)),
                 alpha_mode: AlphaMode::Blend,
+                ..GlobeMaterial::new(light, bands, &airs)
             };
             commands.entity(entity).with_child((
                 RingsOf(entity),
+                // Even if tiles are drawn instead of the ball.
+                Visibility::Visible,
                 Mesh3d(meshes.add(disk(&rings, 512))),
                 MeshMaterial3d(materials.add(material)),
             ));
@@ -324,7 +373,7 @@ const SUN_LUMINANCE: f32 = 1.9e9;
 
 /// A body in the light.
 #[derive(QueryData)]
-struct Lit {
+pub(crate) struct Lit {
     entity: Entity,
     state: &'static State,
     radius: &'static Radius,
@@ -341,53 +390,120 @@ impl LitItem<'_, '_> {
     }
 }
 
-/// Computes the light on every surface.
-fn shine(
-    clock: Res<Clock>,
-    bodies: Query<Lit, With<Celestial>>,
-    surfaces: Query<(Entity, &MeshMaterial3d<GlobeMaterial>, Option<&RingsOf>)>,
-    mut materials: ResMut<Assets<GlobeMaterial>>,
-) {
-    // Only the star goes around nothing.
-    let Some(star) = bodies.iter().find(|body| !body.in_orbit) else {
-        return;
-    };
-    let sun = star.ball();
-    let others = bodies.iter().filter(|body| body.in_orbit);
-    let balls: Vec<_> = others.map(|body| (body.entity, body.ball())).collect();
+/// The Sun and everything that can stand in its light.
+#[derive(SystemParam)]
+pub(crate) struct Sunlight<'w, 's> {
+    clock: Res<'w, Clock>,
+    skies: Res<'w, Skies>,
+    bodies: Query<'w, 's, Lit, With<Celestial>>,
+}
 
-    for (surface, material, rings) in &surfaces {
-        let Ok(body) = bodies.get(rings.map_or(surface, |rings| rings.0)) else {
-            continue;
-        };
-        let Some(mut material) = materials.get_mut(material) else {
-            continue;
-        };
+impl Sunlight<'_, '_> {
+    /// The direction to the Sun.
+    pub(crate) fn direction(&self, from: DVec3) -> Option<DVec3> {
+        let star = self.bodies.iter().find(|body| !body.in_orbit)?;
+        (star.state.position - from).try_normalize()
+    }
+
+    /// The light of the Sun at a place in empty space, in lux.
+    pub(crate) fn strength(&self, place: DVec3) -> Option<f64> {
+        let star = self.bodies.iter().find(|body| !body.in_orbit)?;
+        Some(illuminance(star.state.position.distance(place)))
+    }
+
+    /// The light on a body, or on the rings around it. What the light does not change
+    /// comes from `surface`.
+    pub(crate) fn on(
+        &self,
+        body: Entity,
+        rings: bool,
+        surface: Light,
+    ) -> Option<Light> {
+        let body = self.bodies.get(body).ok()?;
+        // Only the star goes around nothing.
+        let star = self.bodies.iter().find(|body| !body.in_orbit)?;
         if body.entity == star.entity {
-            material.light.glow = SUN_LUMINANCE;
-            continue;
+            return Some(Light {
+                glow: SUN_LUMINANCE,
+                air: -1,
+                ..surface
+            });
         }
-        let wall = body.ball();
+        let [wall, sun] = [body.ball(), star.ball()];
         // Relative to the body, in its radii.
         let seen = |ball: Ball| {
             let place = frame::direction((ball.position - wall.position) / wall.radius);
             place.extend((ball.radius / wall.radius) as f32)
         };
-        // Its rings are in the shadow of the body itself.
-        let shades = balls.iter().filter(|(other, ball)| {
-            if *other == body.entity {
-                rings.is_some()
+        let others = self.bodies.iter().filter(|other| other.in_orbit);
+        let shades = others.filter(|other| {
+            // Its rings are in the shadow of the body itself.
+            if other.entity == body.entity {
+                rings
             } else {
-                ball.shades(wall, sun)
+                other.ball().shades(wall, sun)
             }
         });
-        let mut shades = shades.map(|(_, ball)| seen(*ball));
-        let light = &mut material.light;
-        light.shades = std::array::from_fn(|_| shades.next().unwrap_or(Vec4::ZERO));
-        light.sun = seen(sun);
-        light.illuminance = illuminance(sun.position.distance(wall.position)) as f32;
-        light.axis =
-            frame::direction(body.rotation.0.attitude_at(clock.date()) * DVec3::Y);
+        let mut shades: Vec<_> = shades.collect();
+        // A planet with air comes first, because it sends light into its shadow.
+        shades.sort_by_key(|shade| self.skies.index(shade.entity) < 0);
+        let embers = shades.first().filter(|shade| shade.entity != body.entity);
+        let embers = embers.and_then(|shade| {
+            Some(glimmer(
+                self.skies.of(shade.entity)?,
+                shade.ball(),
+                wall,
+                sun,
+            ))
+        });
+        let mut shades = shades.iter().map(|shade| seen(shade.ball()));
+        let attitude = body.rotation.0.attitude_at(self.clock.date());
+        Some(Light {
+            shades: std::array::from_fn(|_| shades.next().unwrap_or(Vec4::ZERO)),
+            embers: embers.unwrap_or_default(),
+            sun: seen(sun),
+            illuminance: illuminance(sun.position.distance(wall.position)) as f32,
+            axis: frame::direction(attitude * DVec3::Y),
+            air: if rings {
+                -1
+            } else {
+                self.skies.index(body.entity)
+            },
+            ..surface
+        })
+    }
+}
+
+/// The light in the shadow of a planet with air, from the middle to the edge.
+fn glimmer(sky: &Sky, planet: Ball, wall: Ball, sun: Ball) -> [Vec4; EMBERS] {
+    let eclipse = Eclipse {
+        distance: planet.position.distance(wall.position),
+        sun: sun.angular_radius(wall.position),
+        apart: 0.0,
+    };
+    let edge = planet.angular_radius(wall.position) + eclipse.sun;
+    std::array::from_fn(|index| {
+        let apart = edge * index as f64 / (EMBERS - 1) as f64;
+        sky.ember(Eclipse { apart, ..eclipse })
+            .as_vec3()
+            .extend(0.0)
+    })
+}
+
+/// Computes the light on every surface.
+fn shine(
+    sunlight: Sunlight,
+    surfaces: Query<(Entity, &MeshMaterial3d<GlobeMaterial>, Option<&RingsOf>)>,
+    mut materials: ResMut<Assets<GlobeMaterial>>,
+) {
+    for (surface, material, rings) in &surfaces {
+        let body = rings.map_or(surface, |rings| rings.0);
+        let Some(mut material) = materials.get_mut(material) else {
+            continue;
+        };
+        if let Some(light) = sunlight.on(body, rings.is_some(), material.light) {
+            material.light = light;
+        }
     }
 }
 // ANCHOR_END: shine

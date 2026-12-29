@@ -25,9 +25,9 @@ longitude and latitude. The third is the distance.
 
 ![An external camera has two angles and a distance around its target.](../images/ch22-camera.svg)
 
-We follow the original and store the direction in which the camera *looks*, not the one in which it
-*stands*. Let $\vec d$ be this direction with the length 1, let $\vec p$ be the center of the target
-and $R$ its radius. A camera at the distance of $D$ radii is at
+We follow the original and store the direction in which the camera *looks*, not the one in which it *stands*.
+Let $\vec d$ be this direction with the length 1, let $\vec p$ be the center of the target and $R$
+its radius. A camera at the distance of $D$ radii is at
 
 $$
 \vec c = \vec p - D R\thinspace  \vec d
@@ -45,8 +45,8 @@ The two angles are the azimuth, around the vertical, and the elevation, above th
 pub struct Heading {
     /// The angle from the z axis toward the negative x axis, in radians.
     pub azimuth: f64,
-    /// The angle above the plane of x and z, in radians. Beyond a right angle the camera is
-    /// upside down.
+    /// The angle above the plane of x and z, in radians. Beyond a right angle the
+    /// camera is upside down.
     pub elevation: f64,
 }
 
@@ -195,8 +195,8 @@ ground over which the camera hangs. Compare the lines:
 All five modes end in one formula. Some of them only have to find their direction first:
 
 ```rust
-/// The view at this moment. `other` is the place of the second body for the modes that
-/// need one. C++: `Camera::Update`.
+/// The view at this moment. `other` is the place of the second body for the modes
+/// that need one. C++: `Camera::Update`.
 pub fn follow(&mut self, target: &Target, other: Option<DVec3>) -> View {
     let to_other =
         other.and_then(|other| (other - target.position).try_normalize());
@@ -209,10 +209,11 @@ pub fn follow(&mut self, target: &Target, other: Option<DVec3>) -> View {
     if let Some(direction) = direction {
         self.direction = direction;
         let heading = Heading::toward(self.frame(target).inverse() * direction);
-        // When the axis of the target turns over the line of sight, the picture would jump
-        // from upright to upside down. The camera keeps the side that was up.
-        // DIVERGES: the original looks for a jump of the azimuth, which a turn of the
-        // target by a right angle between two frames makes, too.
+        // When the axis of the target turns over the line of sight, the picture
+        // would jump from upright to upside down. The camera keeps the side that
+        // was up.
+        // DIVERGES: the original looks for a jump of the azimuth, which a turn of
+        // the target by a right angle between two frames makes, too.
         let up = self.frame(target) * heading.rotation() * DVec3::Y;
         let turns_over = self.mode == TrackMode::AbsoluteDirection;
         self.heading = if turns_over && up.dot(self.up) < 0.0 {
@@ -241,7 +242,10 @@ answer, the picture would flip by 180 degrees at this moment. So the camera reme
 the last picture, and takes the answer that is closer to it.
 
 > [!NOTE]
-> The original solves this in another way: it looks for a sudden jump of the azimuth. That works as long as the target turns only a little between two frames. When you jump forward by six hours, the Earth turns by a right angle at once, and this looks like such a jump. With our first version, which had the rule of the original, the camera in the table above hung upside down.
+> The original solves this in another way: it looks for a sudden jump of the azimuth. That works as
+> long as the target turns only a little between two frames. When you jump forward by six hours, the
+> Earth turns by a right angle at once, and this looks like such a jump. With our first version,
+> which had the rule of the original, the camera in the table above hung upside down.
 
 Changing the mode must not move the camera. So `set_mode` first asks for the direction in which the
 camera looks, and then computes the angles that have the same direction in the new frame. You press
@@ -254,13 +258,14 @@ latitude and a height give the place. The frame is the horizon of Chapter 13, so
 angles are a direction over the ground.
 
 ```rust
-/// The view from a place on `planet` to the target. C++: `GroundObserver::GlobalPos`,
+/// The view from a place on `planet` to the target. The ground there is `elevation`
+/// meters above the mean radius. C++: `GroundObserver::GlobalPos`,
 /// `GroundObserver::SetDirection`.
-pub fn view(&self, planet: &Target, target: DVec3) -> View {
+pub fn view(&self, planet: &Target, elevation: f64, target: DVec3) -> View {
     let place = Place {
         longitude: self.longitude,
         latitude: self.latitude,
-        radius: planet.radius + self.altitude,
+        radius: planet.radius + elevation + self.altitude,
     };
     let horizon = place.horizon();
     let position = planet.position + planet.attitude * horizon.origin;
@@ -276,9 +281,10 @@ pub fn view(&self, planet: &Target, target: DVec3) -> View {
 }
 ```
 
-Without a heading of its own, the observer looks at the target and follows it. This is how one films
-a rocket. It also makes an instrument out of the camera. Put it in front of the Brandenburg Gate,
-let it follow the Moon, and ask how high it looks:
+`elevation` is the height of the ground at this place, and zero until Volume 3. Without a heading of
+its own, the observer looks at the target and follows it. This is how one films a rocket. It also
+makes an instrument out of the camera. Put it in front of the Brandenburg Gate, let it follow the
+Moon, and ask how high it looks:
 
 ```text
 The Moon from Berlin
@@ -385,8 +391,8 @@ pub struct Stop {
 
 /// What the camera sees on the way from one body to another, after the part `time` of the
 /// journey, from 0 to 1.
-// DIVERGES: the original moves the camera in meters and turns it at once. Between ships that
-// looks the same. Between planets the camera would arrive within one frame.
+// DIVERGES: the original moves the camera in meters and turns it at once. Between ships
+// that looks the same. Between planets the camera would arrive within one frame.
 pub fn journey(from: &Stop, to: &Stop, time: f64) -> View {
     let time = time.clamp(0.0, 1.0);
     let smooth = time * time * (3.0 - 2.0 * time);
@@ -408,8 +414,8 @@ pub fn journey(from: &Stop, to: &Stop, time: f64) -> View {
 }
 ```
 
-From $q$ follows the place between the two ends, with one division. The result looks like a
-flight. The Earth shrinks, for a moment there are only stars, and then Jupiter grows:
+From $q$ follows the place between the two ends, with one division. The result looks like a flight.
+The Earth shrinks, for a moment there are only stars, and then Jupiter grows:
 
 ![The distance from the Earth and from Jupiter during the journey. Dashed: how a journey evenly in meters would end.](../images/ch22-journey.svg)
 
@@ -590,15 +596,15 @@ a fiftieth *with every frame*. On a slow computer it takes longer to get moving.
 time here, too:
 
 ```rust
-/// How fast the camera turns while an arrow key is held: the part of the full speed, to the
-/// right and up.
+/// How fast the camera turns while an arrow key is held: the part of the full speed, to
+/// the right and up.
 #[derive(Default)]
 struct Pace([f64; 2]);
 
 impl Pace {
     /// Gets faster, or slower, over most of a second.
-    // DIVERGES: the original changes the speed by a fiftieth with every frame, so its camera
-    // depends on how fast the computer is.
+    // DIVERGES: the original changes the speed by a fiftieth with every frame, so its
+    // camera depends on how fast the computer is.
     fn approach(&mut self, goal: [f64; 2], seconds: f64) -> [f64; 2] {
         let most = seconds / 0.8;
         for (pace, goal) in self.0.iter_mut().zip(goal) {

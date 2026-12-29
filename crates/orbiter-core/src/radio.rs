@@ -1,7 +1,8 @@
 //! Radio channels, and who can be heard how well.
 //!
 //! Port of: Src/Orbiter/Nav.cpp, Src/Orbiter/Vessel.cpp
-//! Not ported: the transmitters of surface bases (Volume 3)
+//!
+//! The transmitters on the ground are in [`stations`](crate::stations).
 
 use std::fmt;
 
@@ -26,6 +27,13 @@ impl Channel {
         self.0
     }
 
+    /// The channel that is nearest to a frequency in megahertz. C++: `Nav::SetFreq`.
+    pub fn nearest(frequency: f64) -> Self {
+        let number = (frequency - 108.0) * f64::from(Self::PER_MEGAHERTZ);
+        // `as` ends at the limits of the type.
+        Self((number.round() as u32).min(Self::COUNT - 1))
+    }
+
     /// The frequency, in megahertz.
     pub fn frequency(self) -> f64 {
         108.0 + f64::from(self.0) / f64::from(Self::PER_MEGAHERTZ)
@@ -39,8 +47,8 @@ impl Channel {
         Self(u32::try_from(number).unwrap_or_default())
     }
 
-    /// The channel so many steps higher within the same megahertz, as if there were a knob
-    /// for the digits behind the point. C++: `Instrument_Comms::SwitchFreq`.
+    /// The channel so many steps higher within the same megahertz, as if there were a
+    /// knob for the digits behind the point. C++: `Instrument_Comms::SwitchFreq`.
     pub fn stepped_fine(self, steps: i32) -> Self {
         let whole = self.0 / Self::PER_MEGAHERTZ * Self::PER_MEGAHERTZ;
         let part = i64::from(self.0 - whole) + i64::from(steps);
@@ -62,6 +70,8 @@ impl fmt::Display for Channel {
 pub const TRANSPONDER_RANGE: f64 = 1000e3;
 /// The range of the radio beam of a port, if nobody says otherwise. C++: `Nav_IDS`.
 pub const BEACON_RANGE: f64 = 20e3;
+/// The range of the transmitters at landing pads and runways. C++: `Nav_VTOL`, `Nav_ILS`.
+pub const GROUND_RANGE: f64 = 30e3;
 
 /// How strong a transmitter is at a distance. From 1 on a receiver hears it.
 /// C++: `Nav::FieldStrength`.
@@ -95,6 +105,9 @@ mod tests {
         assert_eq!(Channel::default().stepped_fine(-1).to_string(), "108.95");
         assert_eq!(iss.stepped_fine(12).to_string(), "137.00");
         assert_eq!(iss.stepped(-20).to_string(), "136.40");
+        assert_eq!(Channel::nearest(137.4), iss);
+        assert_eq!(Channel::nearest(0.0), Channel::default());
+        assert_eq!(Channel::nearest(1e3), last);
     }
 
     #[test]

@@ -1,0 +1,16 @@
+Exercise 1
+  sailplane    11 s
+  airliner    113 s
+Exercise 2
+  elevator 252 kN m, both ailerons 113 kN m
+Exercise 3
+  clean       3195 m, 206 m/s, -44 m/s upward
+  air brakes  1148 m, 191 m/s, -91 m/s upward
+Exercise 4
+  2.5 s
+Exercise 5
+  40.0 kN m, the same at 2334 Pa
+    200 m/s:  18.3 km
+   1000 m/s:  39.0 km
+   3000 m/s:  55.8 km
+   7500 m/s:  70.0 km

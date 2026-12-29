@@ -1,0 +1,37 @@
+The tiles at -80.7067°, 28.6321°:
+level     row  column   width x height, km   layers
+    4       0       0  17567.56 x 20015.12   Surf Mask Elev Cloud
+    5       0       1   8783.78 x 10007.56   Surf Mask Elev Cloud
+    6       1       2   4391.89 x  5003.78   Surf Mask Elev Cloud
+    7       2       4   2195.95 x  2501.89   Surf Mask Elev Cloud
+    8       5       8   1097.97 x  1250.94   Surf Mask Elev Cloud
+    9      10      17    548.99 x   625.47   Surf Mask Elev Cloud
+   10      21      35    274.49 x   312.74   Surf Mask Elev
+   11      43      70    137.25 x   156.37   Surf Mask Elev
+   12      87     141     68.62 x    78.18   Surf Mask Elev
+   13     174     282     34.31 x    39.09   Surf Mask Elev
+   14     349     564     17.16 x    19.55   Surf Mask Elev
+   15     698    1129      8.58 x     9.77   Surf Mask Elev
+   16    1396    2259      4.29 x     4.89   Surf Mask Elev
+   17    2792    4518      2.14 x     2.44   Surf Mask Elev
+   18    5585    9037      1.07 x     1.22   Surf Mask
+   19   11171   18075      0.54 x     0.61   Surf Mask
+
+The number of tiles in some archives, level by level from 1:
+Earth Surf: 7114 = 1 + 1 + 1 + 2 + 8 + 32 + 128 + 217 + 868 + 3472 + 41 + 102 + 265 + 8 + 27 + 29 + 105 + 383 + 1424
+Earth Mask: 7114 = 1 + 1 + 1 + 2 + 8 + 32 + 128 + 217 + 868 + 3472 + 41 + 102 + 265 + 8 + 27 + 29 + 105 + 383 + 1424
+Earth Elev: 6201 = 0 + 0 + 0 + 2 + 8 + 32 + 119 + 384 + 1204 + 3971 + 42 + 104 + 265 + 8 + 27 + 9 + 26
+Earth Cloud: 2733 = 1 + 1 + 1 + 2 + 8 + 32 + 128 + 512 + 2048
+Moon Surf: 2743 = 1 + 1 + 1 + 2 + 8 + 32 + 128 + 512 + 2048 + 2 + 8
+Mars Surf: 3533 = 1 + 1 + 1 + 2 + 8 + 32 + 128 + 512 + 2048 + 160 + 640
+
+On the way down from space:
+   height   tiles  finest   tiles that exist  finest
+ 36000 km       7       5                  7       5
+  2000 km     112       9                106       9
+   400 km     212      11                178      11
+    50 km     378      14                141      14
+    10 km     531      17                173      17
+     1 km     778      20                319      19
+   0.1 km     887      21                321      19
+ 0.002 km     873      21                317      19

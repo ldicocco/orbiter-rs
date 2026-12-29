@@ -50,9 +50,11 @@ A fifth book, the *User Manual*, is for people who only want to fly.
 ## How the book is made
 
 This is a book in progress. This volume is complete. At its end stands a program that shows the
-solar system on any day, with an eclipse where the almanac says. Of the later volumes, the chapters
-that are planned but not written yet are **sketches**: they say what the chapter will explain, with
-its central formulas and figures. The appendices came first, because everything leans on them.
+solar system on any day, with an eclipse where the almanac says. The pictures of the program show it
+as it was at that point; today's program has more ships, more keys and more light. Of the later
+volumes, the chapters that are planned but not written yet are **sketches**: they say what the
+chapter will explain, with its central formulas and figures. The appendices came first, because
+everything leans on them.
 
 All code in the book is part of the simulator or of the examples, and it is included from files that
 compile. All outputs come from real runs. The figures are drawn by a program with the same physics
