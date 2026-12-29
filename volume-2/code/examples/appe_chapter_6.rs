@@ -98,11 +98,9 @@ fn main() -> Result<(), Failure> {
     ] {
         let changes = arm.changes(&degrees.map(|angle| 0.5 + angle / 360.0));
         let end = changes[2].transform_point3(DVec3::X * 8.0);
-        println!(
-            "joints {degrees:?}: end at {:.2} {:.2}",
-            end.x + 0.0,
-            end.y + 0.0
-        );
+        // Without the last digits, and without a zero that is negative.
+        let end = (end * 1e6).round() / 1e6 + 0.0;
+        println!("joints {degrees:?}: end at {:.2} {:.2}", end.x, end.y);
     }
 
     // 4. The light from the ground below.
