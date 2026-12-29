@@ -11,8 +11,8 @@ Exercise 2: families
   Neptune   3 with 0.000209 of its mass
 
 Exercise 3: a satellite of the Moon
-  Sun, Mercury, Venus, Moon, Phobos, Deimos, Vesta, Io, Europa, Ganymede, Callisto, Mimas
-  Sun, Mercury, Venus, Nereid, Phobos, Deimos, Vesta, Io, Europa, Ganymede, Callisto, Mimas
+  Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Sun, Mercury, Venus, Moon, Phobos, Deimos
+  Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Moon, Sun, Mercury, Venus, Nereid, Phobos
 
 Exercise 4: Halley's comet
   35.0 AU from the center, 1.02 km/s

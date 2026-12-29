@@ -1,10 +1,9 @@
 //! Chapter 14: the MFD itself, its pages and its keys.
 
-use std::array;
-
 use orbiter_core::glam::DVec2;
+use orbiter_core::mfd;
 
-use super::glass::{self, CH, CW, GREEN, GREY, callout};
+use super::glass::{self, CW, GREEN, GREY, callout};
 use crate::canvas::{Anchor, Canvas, Color, Font, Text, v};
 use crate::instruments::SCREEN;
 use crate::shapes::heading;
@@ -23,66 +22,38 @@ const MODES: [(&str, char); 10] = [
     ("COM/NAV", 'C'),
 ];
 
-/// The height of the middle of a button beside the glass, from the top of the glass.
-fn button_row(row: usize) -> f64 {
-    26.0 + 38.0 * row as f64
-}
-
-/// Text at the left or the right edge of the glass, beside a button.
-fn edge(slot: usize, text: &str) -> f64 {
-    if slot < 6 {
-        CW / 2.0
-    } else {
-        SCREEN - CW * (text.chars().count() as f64 + 0.5)
-    }
-}
+/// The modes that the simulator has already, in its order.
+const WORKING: [&str; 6] = [
+    "Orbit",
+    "Docking",
+    "Align Planes",
+    "Sync Orbit",
+    "Transfer",
+    "COM/NAV",
+];
 
 /// The page on which the pilot chooses a mode.
 pub fn selection() -> Canvas {
-    let names: [String; 12] = array::from_fn(|slot| {
-        let name = MODES.get(slot).map_or("", |(name, _)| *name);
-        name.chars().take(3).collect::<String>().to_uppercase()
-    });
-    glass::screen(array::from_fn(|slot| names[slot].as_str()), |g| {
-        g.title("MODE SELECT");
-        for (slot, (name, key)) in MODES.into_iter().enumerate() {
-            let y = button_row(slot % 6) - CH;
-            let key = format!("[LShift-{key}]");
-            g.text(v(edge(slot, name), y), name, GREEN);
-            g.text(v(edge(slot, &key), y + CH), &key, GREY);
-        }
-    })
+    let key = |name: &str| MODES.iter().find(|(other, _)| *other == name);
+    let modes = WORKING.into_iter().filter_map(key);
+    let rows = modes.map(|(name, key)| ([*name, ""], *key));
+    glass::live(&[], &mfd::list("MODES", 'L', rows), |_| ())
 }
 
 /// The page that explains the buttons of the current mode: here of the Orbit MFD.
 pub fn menu() -> Canvas {
-    let buttons = [
-        ("REF", ["Orbit reference", ""], 'R'),
-        ("AR", ["Auto reference", ""], 'A'),
-        ("TGT", ["Select target", ""], 'T'),
-        ("NT", ["Unselect target", ""], 'N'),
-        ("MOD", ["Display mode", ""], 'M'),
-        ("FRM", ["Reference frame", "ECL/EQU"], 'F'),
-        ("PRJ", ["Projection plane", ""], 'P'),
-        ("DST", ["Distance display", "Radius/Altitude"], 'D'),
-        ("HUD", ["Copy data to HUD", ""], 'H'),
+    let rows = [
+        (["Orbit reference", ""], 'R'),
+        (["Auto reference", ""], 'A'),
+        (["Select target", ""], 'T'),
+        (["Unselect target", ""], 'N'),
+        (["Display mode", ""], 'M'),
+        (["Reference frame", "ECL/EQU"], 'F'),
+        (["Projection plane", ""], 'P'),
+        (["Distance display", "Radius/Altitude"], 'D'),
+        (["Copy data to HUD", ""], 'H'),
     ];
-    let label = |slot: usize| buttons.get(slot).map_or("", |(label, ..)| *label);
-    glass::screen(array::from_fn(label), |g| {
-        g.title("MFD MENU");
-        for (slot, (_, lines, key)) in buttons.into_iter().enumerate() {
-            let lines = lines.into_iter().filter(|line| !line.is_empty());
-            let up = if lines.clone().count() == 2 { 1.5 } else { 1.0 };
-            let y = button_row(slot % 6) - up * CH;
-            let key = format!("[LShift-{key}]");
-            let mut at = y;
-            for line in lines {
-                g.text(v(edge(slot, line), at), line, GREEN);
-                at += CH;
-            }
-            g.text(v(edge(slot, &key), at), &key, GREY);
-        }
-    })
+    glass::live(&[], &mfd::list("Orbit", 'L', rows), |_| ())
 }
 
 /// The parts of an MFD.
@@ -96,8 +67,8 @@ pub fn parts() -> Canvas {
         for (text, y, color) in [
             ("the screen of the mode", 0.40, GREEN),
             ("(here the Transfer MFD,", 0.47, GREY),
-            ("whose buttons have", 0.53, GREY),
-            ("a second page)", 0.59, GREY),
+            ("which needs all", 0.53, GREY),
+            ("twelve buttons)", 0.59, GREY),
         ] {
             let x = (SCREEN - text.len() as f64 * CW) / 2.0;
             g.text(v(x, y * SCREEN), text, color);
@@ -155,11 +126,9 @@ pub fn keyboard() -> Canvas {
             key(&mut c, at, 22.0, &letter.to_string(), color);
         }
     }
-    for (at, width, text) in [
-        (v(28.0, 124.0), 22.0, "Esc"),
-        (v(78.0, 124.0), 22.0, "F1"),
-        (v(103.0, 124.0), 22.0, "F2"),
-    ] {
+    for (at, width, text) in
+        [(v(28.0, 124.0), 22.0, "Esc"), (v(78.0, 124.0), 22.0, "F1")]
+    {
         key(&mut c, at, width, text, Color::Motion);
     }
     key(&mut c, v(28.0, 28.0), 54.0, "left Shift", Color::Orbit);
@@ -169,12 +138,10 @@ pub fn keyboard() -> Canvas {
         (v(403.0, 12.0), "the right MFD", Anchor::Right, Color::Orbit),
         (v(39.0, 156.0), "PWR", Anchor::Center, Color::Motion),
         (v(84.0, 156.0), "SEL", Anchor::Center, Color::Motion),
-        (v(114.0, 170.0), "next page", Anchor::Center, Color::Motion),
         (v(8.0, 110.0), "MNU", Anchor::Center, Color::Motion),
     ] {
         c.note(at, text, anchor, color);
     }
-    c.stroke([v(114.0, 163.0), v(114.0, 147.0)], Color::Motion, 0.8, "");
     c.note(
         v(403.0, 156.0),
         "green: the ten modes, after SEL",
@@ -205,8 +172,8 @@ pub fn pages() -> Canvas {
         write(-14.0, lines[1], GREEN);
     };
     page(v(174.0, 54.0), "a mode", ["its screen,", "its buttons"]);
-    page(v(12.0, 54.0), "MODE SELECT", ["the names of", "all modes"]);
-    page(v(336.0, 54.0), "MFD MENU", ["what every", "button does"]);
+    page(v(12.0, 54.0), "MODES", ["the names of", "all modes"]);
+    page(v(336.0, 54.0), "the menu", ["what every", "button does"]);
     for (from, to, text) in [
         (v(170.0, 98.0), v(108.0, 98.0), "SEL"),
         (v(108.0, 72.0), v(170.0, 72.0), "a mode"),
@@ -219,7 +186,7 @@ pub fn pages() -> Canvas {
         c.note(middle, text, Anchor::Center, Color::Motion);
     }
     heading(&mut c, v(220.0, 152.0), "SEL and MNU");
-    let foot = "SEL or MNU again: the next page, and after the last page back";
+    let foot = "the same button again: back to the mode";
     c.note(v(220.0, 26.0), foot, Anchor::Center, Color::Neutral);
     c
 }

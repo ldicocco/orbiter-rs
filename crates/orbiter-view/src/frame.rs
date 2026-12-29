@@ -9,7 +9,7 @@
 //! once: subtract the camera's place, round, and turn the z axis around.
 
 use bevy::prelude::*;
-use orbiter_core::glam::{DQuat, DVec3};
+use orbiter_core::glam::{DAffine3, DQuat, DVec3};
 
 // ANCHOR: frame
 /// The place of `position` as seen from `eye`.
@@ -34,6 +34,19 @@ pub fn rotation(rotation: DQuat) -> Quat {
     DQuat::from_xyzw(-x, -y, z, w).as_quat()
 }
 // ANCHOR_END: frame
+
+// ANCHOR: transform
+/// Where a part of a ship is, against the axes of the ship. A part that grows does so along
+/// these axes.
+pub fn transform(change: DAffine3) -> Transform {
+    let (scale, turn, shift) = change.to_scale_rotation_translation();
+    Transform {
+        translation: direction(shift),
+        rotation: rotation(turn),
+        scale: scale.as_vec3(),
+    }
+}
+// ANCHOR_END: transform
 
 #[cfg(test)]
 mod tests {

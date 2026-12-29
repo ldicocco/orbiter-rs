@@ -9,13 +9,14 @@ code, and the file formats, so that planets and scenarios made for Orbiter can b
 around them is new. It is developed on macOS and tested on Linux; Windows is scheduled
 ([ROADMAP.md](ROADMAP.md)).
 
-![Saturn with its rings, the shadow of the planet on them, and the panels of the program.](volume-1/book/images/screens/ch21-saturn.png)
+![The view from the cockpit of a Delta-glider, on the way to a docking port of the space station.](manual/book/images/screens/ch13-docking.png)
 
 > [!NOTE]
-> **Nothing can be flown yet.** What works is the solar system: a camera flies among the planets and
-> their moons at any date and up to 100,000 times faster than real time, with eclipses where the
-> almanac says. Orbiter's scenarios can be opened, and their ships move along their orbits, but only
-> as marks with names. The next milestone is the first ship that you can fly.
+> **Two ships fly in space.** You can sit in a Delta-glider or a ShuttlePB, with engines,
+> autopilots, a head-up display and six instruments, change your orbit, meet the space station,
+> dock, and go to the Moon. The solar system around you is right at any date, with eclipses
+> where the almanac says. Missing are air, runways, the terrain of the planets, panels, sound, and
+> saving from the program. They come with the next two milestones.
 
 ## The books
 
@@ -27,14 +28,14 @@ who only want to fly.
 | Book | Title | Contents | Read |
 |---|---|---|---|
 | [Volume 1](volume-1/README.md) | Orbits | 23 chapters; 10 appendices | [PDF](volume-1/book/Falling-Around-the-World-Volume-1.pdf) · [chapters](volume-1/README.md#contents) |
-| [Volume 2](volume-2/README.md) | Ships | chapters: 19 as sketches; 4 appendices | [PDF](volume-2/book/Falling-Around-the-World-Volume-2.pdf) · [chapters](volume-2/README.md#contents) |
+| [Volume 2](volume-2/README.md) | Ships | 19 chapters; 5 appendices | [PDF](volume-2/book/Falling-Around-the-World-Volume-2.pdf) · [chapters](volume-2/README.md#contents) |
 | [Volume 3](volume-3/README.md) | Air and Ground | chapters: 17 as sketches; 3 appendices | [PDF](volume-3/book/Falling-Around-the-World-Volume-3.pdf) · [chapters](volume-3/README.md#contents) |
 | [Volume 4](volume-4/README.md) | The Program | chapters: 16 as sketches; 3 appendices | [PDF](volume-4/book/Falling-Around-the-World-Volume-4.pdf) · [chapters](volume-4/README.md#contents) |
 | [User Manual](manual/README.md) | How to Fly the Simulator | 27 chapters; 7 appendices | [PDF](manual/book/Orbiter-rs-User-Manual.pdf) · [chapters](manual/README.md#contents) |
 <!-- volumes:end -->
 
 A chapter marked as a *sketch* is planned, with its ideas, formulas and figures, but not written.
-The appendices are complete, except for the answers to exercises, which grow with the chapters. They
+The appendices are complete, except for the answers to exercises, which come with the chapters. They
 are useful on their own: formulas, tables of planets and delta-v, instruments, file formats.
 
 ## Running it
@@ -61,8 +62,9 @@ cargo run --release -- --look-at Earth --date 2026-08-12T17:30      # the shadow
 cargo run --release -- --scenario "Delta-glider/Docked at ISS"
 ```
 
-Drag to turn, scroll to come closer, click a name to go there, and press `T` to make the time run
-faster. The [User Manual, Chapter 3](manual/book/chapters/03-your-first-minutes.md) shows more.
+Outside, drag to turn, scroll to come closer, click a name to go there, and press `T` to make the
+time run faster. `F1` leads into the cockpit and out of it. The [User Manual, Chapter
+3](manual/book/chapters/03-your-first-minutes.md) shows more.
 
 The same numbers can be had in a terminal. This program prints where everything is at the date of a
 scenario, or at a date such as `2026-12-28`:

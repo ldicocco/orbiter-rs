@@ -34,6 +34,7 @@ cargo test -q -p orbiter-core -p orbiter-golden -p orbiter-sim -p 'volume-*'
 if [ -d data ]; then
     cargo test -q -p orbiter-core --test installation --test catalogue -- --ignored
     cargo test -q -p orbiter-sim --test scenarios -- --ignored
+    cargo test -q -p volume-2 --lib -- --ignored
 fi
 python3 tools/run_examples.py
 if [ "$window" = --window ]; then

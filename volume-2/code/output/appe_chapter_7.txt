@@ -1,0 +1,10 @@
+Exercise 1
+  circular speed 6900.5 m/s
+  to escape: 2858 m/s, 116 s, 9.3 % of the tank
+Exercise 2
+  to sink to 100 km: 457 m/s, 19 s, 1.5 % of the tank
+Exercise 4
+  [0.8, 0.0] m/s: 5.6 m ahead, -41.1 m above
+  [0.8, -0.17] m/s: -3.1 m ahead, 1.1 m above
+Exercise 5
+  20 engines in 14 groups, 12.2 km/s, 16.7 m/s² at the start

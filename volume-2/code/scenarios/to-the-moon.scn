@@ -1,0 +1,46 @@
+BEGIN_DESC
+Volume 2, Chapter 17: a Delta-glider in a low orbit, 265 kilometers high, after a flight from the ground that has used 40 percent of its fuel. The plane of the orbit contains the place where the Moon will be in three days. The burn that leaves the Earth is due a quarter of an hour after the start.
+END_DESC
+
+BEGIN_ENVIRONMENT
+  System Sol
+  Date MJD 61500.25
+END_ENVIRONMENT
+
+BEGIN_FOCUS
+  Ship GL-01
+END_FOCUS
+
+BEGIN_CAMERA
+  TARGET GL-01
+  MODE Cockpit
+  FOV 60.00
+END_CAMERA
+
+BEGIN_HUD
+  TYPE Orbit
+  REF AUTO
+END_HUD
+
+BEGIN_MFD Left
+  TYPE Transfer
+  REF Earth
+  TARGET Moon
+END_MFD
+
+BEGIN_MFD Right
+  TYPE Orbit
+  PROJ Ship
+  REF Earth
+  TARGET Moon
+END_MFD
+
+BEGIN_SHIPS
+GL-01:DeltaGlider
+  STATUS Orbiting Earth
+  ELEMENTS 6636010 0.0005 5.1889 322.6371 60 159.8968 61500.25
+  AROT -174.730 19.930 -86.653
+  VROT -0.06692 0 0
+  PRPLEVEL 0:0.589 1:1
+END
+END_SHIPS

@@ -1,10 +1,9 @@
 # Coming from Orbiter
 
 > [!NOTE]
-> **Status.** This appendix describes the plan. Today the program shows the solar system at any
-> date, with time warp and the camera modes for looking from outside; it opens Orbiter's scenarios
-> and moves their ships along their orbits, but it cannot fly them. Chapter 1 has the current state,
-> and Volume 1, Appendix G says which part of the original went where.
+> **Status.** Everything in the section about flying is true today. Air, runways, panels, sound, the
+> launchpad and extensions are still missing. Chapter 1 has the current state, and Volume 1, Appendix G
+> says which part of the original went where.
 
 You know the original Orbiter, perhaps for twenty years. Then you know most of orbiter-rs as well:
 the same physics, the same instruments, the same scenarios, nearly the same keys. This appendix says
@@ -36,7 +35,7 @@ what stays, what changes, and what you will miss.
 | Launchpad | a Windows dialog | a screen of the program (M5) |
 | Without a ship | not possible | the solar system, with a list of bodies and a bar for the date |
 | Dialogs | Windows dialogs | windows inside the picture |
-| Keyboard | a keyboard with a numeric keypad | also a compact layout, planned for notebooks without a keypad |
+| Keyboard | a keyboard with a numeric keypad | also a compact layout for notebooks: hold the space bar (Chapter 10) |
 | Units and numbers in files | the same | the same |
 
 ### Add-ons
@@ -85,8 +84,7 @@ written down. Seven cases matter for pilots:
   active: if an engine runs at a high warp, the ship gets the right speed, but it is not where this
   speed should have brought it. The port
   has a repaired version, tested but not yet chosen (Volume 1, Chapter 18).
-- **The ground.** The ships of the original stand on springs. As long as ships here have no shape, one
-  that hits the ground simply stays there and turns with the planet.
+- **The ground.** The ships of the original stand on springs. Until M4, a ship that hits the ground here simply stays there and turns with the planet.
 
 The rest is too small to notice in the cockpit. We list it for people who compare digits:
 
@@ -106,16 +104,70 @@ The rest is too small to notice in the cockpit. We list it for people who compar
   the first three at most, and stops at a very small one.
 - During one step, a planet moves along a curve that fits its places and speeds at both ends. The
   original halves the step several times and uses the places only.
-- A saved scenario keeps every line of the file from which the flight began, also comments and
-  settings that nobody understands, and changes only what is different. The original writes a new
+- A saved scenario keeps every line of the file from which the flight began, also comments and settings that nobody understands, and changes only the lines about things that have changed. The original writes a new
   file. Positions are saved with all digits and not in millimeters, so a flight that is saved and
   loaded goes on exactly as it would have.
 - Folders of bases that belong to a certain time or a certain kind of scenario are not told apart yet.
 
-The camera has some differences, too:
+### What is different when you fly
 
-- Outside, the left mouse button turns the view as well as the right one, and the arrow keys work
-  without `Ctrl`, because `Ctrl` with an arrow changes between desktops on a Mac.
+You will notice these in the cockpit:
+
+- **Choosing something.** Where the original opens a small window for a name or a number, the display
+  itself shows a list, with the nearest things first, and you press a digit. You cannot type a name yet
+  (Chapter 14).
+- **Two displays, two memories.** Each display keeps the settings of its own modes. In the original a
+  mode on the right begins with what was set last on the left.
+- **Orbit MFD.** The reference follows the body that pulls most, until you choose one yourself. In
+  the original this needs `AR` first.
+- **Sync Orbit MFD.** The original computes the angle between two orbits from their elements, which is
+  not exact if the planes are different, and one of its angles has a wrong sign. Both are repaired. The
+  list grows in steps of five.
+- **Transfer MFD.** It has 12 buttons instead of 14. `STP` makes the steps twice as long, and after the
+  longest ones it returns to the shortest. The path begins again after each change of the plan, so you
+  need `UPD` only if you want it anew. A new line `Min` says how close it comes to the target. And the
+  path begins when the burn is planned, from the place where the ship will be then. In the original it
+  begins there, but at the present time, and near the Moon this makes a difference of more than a
+  thousand kilometers (Volume 2, Chapter 17).
+- **Docking MFD.** The sideways velocities stay right while the ship turns. `TGT` takes the free port of
+  a ship that is nearest to you.
+- **Docking.** A port catches a ship at every time warp, and it notices each ship in each step. Like the
+  original it does not ask how fast you are. With the option `--strict-docking` it does.
+- **Undocking.** If several ports are in use, `Ctrl`+`D` opens the first one, without a question.
+- **Two ships as one.** When ships dock, their common momentum and rotation stay as they were, however
+  many there are. The heavy ship keeps its place, and the light one moves to it. In the original it is
+  the one that was asked first, so a station can jump.
+- **Autopilots.** They stay calm at a high time warp. When ships are docked, they reckon with the mass
+  of all of them. Kill rotation has a wrong sign in the original, which nobody notices in flight. If *level* is on and you press `Numpad 5`, the ship first stops turning and then levels itself. In the original both happen at once. And the autopilots leave a ship alone that stands on the ground.
+- **Head-up display.** When you turn your head, all of it stays in view, not only the marks for
+  directions. The gates before a port are cut off at the edge of the window and do not disappear. A
+  ship that does not move has no velocity mark.
+- **Cargo.** A load on a turning ship has the velocity of its own place, so it flies off in the right
+  direction when you let it go. A ship that is docked somewhere cannot become a load.
+- **Other ships.** Ships that the port cannot fly yet are there, in their own shape, but nothing on them
+  moves and nobody can sit in them.
+
+And these show only in the digits:
+
+- The mass of a ship is that of the middle of each step while it burns, and an engine stops exactly when
+  its tank is empty. A long burn ends within one meter per second of the original's.
+- The attitude of a turning ship is computed without the small corrections that the original makes in
+  every step. At a high time warp a step is cut into up to 1,000 parts instead of 10.
+- Ships on the ground turn with their planet, and their rotation says so.
+- A docked group of ships has its full moment of inertia. The original keeps three of the six numbers.
+- Radio signals end sharply at their range. In the original dice decide near the limit.
+- A key acts in the picture in which you press it, and not in the next one.
+- In `keymap.cfg`, `LCTRL` and `RCTRL` mean either `Ctrl` key.
+- A scenario also saves which autopilots are working, and empty tanks as empty. The numbers in the line
+  `SIMORBIT` of old scenarios are understood as they were meant (Appendix B).
+- If a file with the shape of a ship has a mistake, the program names the file and the line.
+
+### The camera
+
+It has some differences, too:
+
+- The left mouse button turns the view as well as the right one. The arrow keys work without `Ctrl` outside and without `Alt` in the cockpit, because `Ctrl` with an arrow changes between desktops on a Mac.
+- A scenario that says nothing about the camera begins outside.
 - When you go to another target, the camera flies there and turns on the way. The original turns at
   once and then moves evenly in meters, which would be over in the first instant between planets.
 - With the mode for absolute directions, a jump to another date never turns the picture upside down.
@@ -141,10 +193,8 @@ scenario from the newest original can differ by a few kilometers.
 
 1. **Keep your installation.** orbiter-rs only reads its files, and you can point it to the folder
    of the original for scenarios and textures (Chapter 2).
-2. **Try your favorite scenario.** If a ship is missing, the program is meant to name it and leave
-   it out.
-3. **Check the keys on a notebook.** Without a numeric keypad you need the compact layout or an
-   external keyboard. Chapter 10 has the details.
+2. **Try your favorite scenario.** Today you can fly its Delta-gliders and Shuttle-PBs. Other ships appear if their files are there, and wait for a later version.
+3. **Check the keys on a notebook.** Without a numeric keypad you need the space bar or an external keyboard. Chapter 10 has the details.
 4. **Recordings.** Playing old recordings back is planned for M5 (Chapter 8).
 5. **Report what feels different.** You know how the original behaves, and this knowledge is rare. A
    short scenario and two numbers, the original's and ours, are the best possible report.

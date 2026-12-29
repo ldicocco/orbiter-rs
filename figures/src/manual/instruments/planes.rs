@@ -3,9 +3,11 @@
 use std::f64::consts::{PI, TAU};
 
 use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::gravity::StateVector;
+use orbiter_core::mfd::{CELL, align, sync};
 
-use super::flight::{self, Elements, Plane, State};
-use super::glass::{self, CH, CW, GREEN, GREY, YELLOW, four, number};
+use super::flight::{self, Elements, Plane, State, earth};
+use super::glass::{self, cell};
 use crate::canvas::{Anchor, Canvas, Color, ring, steps, v};
 use crate::instruments::SCREEN;
 use crate::orbit::{Ellipse, Projection};
@@ -27,154 +29,36 @@ pub fn before() -> State {
     state.turned(node, 0.62_f64.to_radians())
 }
 
-/// One of the two lines about a node.
-struct Node {
-    name: &'static str,
-    /// The direction of the burn.
-    burn: &'static str,
-    angle: f64,
-    time: f64,
-    delta_v: f64,
-}
-
-/// The nodes of the ship's orbit with the target's plane, the next one first.
-fn nodes(ship: &Elements, target: &Elements) -> [Node; 2] {
-    let (own, other) = (ship.normal(), target.normal());
-    let relative = own.dot(other).clamp(-1.0, 1.0).acos();
-    let ascending = other.cross(own).normalize();
-    let outward = ship.position().normalize();
-    let to_node = outward
-        .cross(ascending)
-        .dot(own)
-        .atan2(outward.dot(ascending))
-        .rem_euclid(TAU);
-    let node = |name, burn, angle: f64| {
-        let anomaly = ship.true_anomaly + angle;
-        Node {
-            name,
-            burn,
-            angle: angle.to_degrees(),
-            time: ship.time_to(anomaly),
-            delta_v: ship.speed_at(anomaly) * relative,
-        }
-    };
-    let both = [
-        node("AN", "NML-", to_node),
-        node("DN", "NML+", (to_node + PI).rem_euclid(TAU)),
-    ];
-    if both[0].time < both[1].time {
-        both
-    } else {
-        let [first, second] = both;
-        [second, first]
-    }
-}
-
 pub fn align() -> Canvas {
-    let labels = ["REF", "AR", "TGT", "ELS", "MOD", "", "", "", "", "", "", ""];
-    let [ship, target] = [before(), flight::station()].map(Elements::from);
-    glass::screen(labels, |g| {
-        let x = CW / 2.0;
-        g.title("Align plane");
-        for (text, column, row, color) in [
-            ("Ref", 13.5, 0.0, GREY),
-            ("Earth", 17.0, 0.0, GREEN),
-            ("Auto", 0.5, 1.0, GREY),
-            ("Orbit", 5.0, 1.0, GREEN),
-            ("Tgt", 13.5, 1.0, GREY),
-            ("ISS", 17.0, 1.0, GREEN),
-        ] {
-            g.text(v(column * CW, 1.0 + row * CH), text, color);
-        }
-        let mut y = 1.0 + 2.5 * CH;
-        g.text(v(x, y), "Current     Target      Relative", GREEN);
-        y += CH + 1.0;
-        for (from, to) in [(0.0, 11.0), (12.0, 23.0), (24.0, 36.0)] {
-            g.thin(v(x + from * CW, y), v(x + to * CW, y), Color::Frame);
-        }
-        y += 1.0;
-        let relative = ship.normal().angle_between(target.normal()).to_degrees();
-        let angles = |name: &str, own: f64, other: f64| {
-            let [own, other] = [own, other].map(f64::to_degrees);
-            format!("{name} {own:6.2}° {name} {other:6.2}°")
-        };
-        let first = angles("Inc", ship.inclination, target.inclination);
-        let second = angles("LAN", ship.node, target.node);
-        g.text(v(x, y), &format!("{first} RInc {relative:6.2}°"), GREEN);
-        g.text(v(x, y + CH), &format!("{second} R  +0.000°/s"), GREEN);
-        y += 3.0 * CH;
-        g.text(v(x, y), "Node encounter", GREEN);
-        g.text(v(x + 3.0 * CW, y + CH), "dA[°] TtN[s]", GREEN);
-        y += 2.0 * CH + 1.0;
-        for (from, to) in [(3.0, 8.0), (9.0, 15.0)] {
-            g.thin(v(x + from * CW, y), v(x + to * CW, y), Color::Frame);
-        }
-        y += 1.0;
-        let nodes = nodes(&ship, &target);
-        let lines = nodes
-            .iter()
-            .map(|n| format!("{}{:6.1}{}", n.name, n.angle, number(n.time, 3)));
-        g.lines(v(x, y), lines, GREEN);
-
-        y = SCREEN - 4.5 * CH;
-        let thrust = four(THRUST);
-        g.text(v(x, y), &format!("Thrust [{}N]", thrust.trim()), GREEN);
-        g.text(
-            v(x + 4.0 * CW, y + CH),
-            "Dir   dV[m/s]  BT[s]   TtB[s]",
-            GREEN,
-        );
-        y += 2.0 * CH + 1.0;
-        for (from, to) in [(4.0, 8.0), (10.0, 17.0), (19.0, 25.0), (27.0, 33.0)] {
-            g.thin(v(x + from * CW, y), v(x + to * CW, y), Color::Frame);
-        }
-        y += 1.0;
-        for (node, row) in nodes.iter().zip([0.0, 1.0]) {
-            let burn = node.delta_v / (THRUST / MASS);
-            let columns = [
-                (
-                    0.0,
-                    format!("{}  {} {}", node.name, node.burn, four(node.delta_v)),
-                ),
-                (18.0, number(burn, 3)),
-                (26.0, number(node.time - burn / 2.0, 3)),
-            ];
-            for (column, text) in columns {
-                g.text(v(x + column * CW, y + row * CH), &text, GREEN);
-            }
-        }
-
+    let states = [before(), flight::station()];
+    let [ship, target] = states.map(Elements::from);
+    let facts = align::Facts {
+        reference: "Earth",
+        radius: earth().radius,
+        mu: earth().mu(),
+        time: 0.0,
+        ship: states[0].into(),
+        mass: MASS,
+        thrust: THRUST,
+        target: Some(("ISS", states[1].into())),
+    };
+    let screen = align::draw(&facts, align::Plan::new(&facts, None).as_ref());
+    glass::live(&["REF", "AR", "TGT"], &screen, |g| {
         let radius = SCREEN * 0.25;
-        let center = v(SCREEN - radius - 2.0 * CW, SCREEN * 0.55);
+        let center = v(SCREEN - radius - 2.0 * CELL.x, SCREEN * 0.55);
         let plane = Plane::of(&ship);
-        let on_screen = |direction: DVec3, r: f64| {
-            let p = plane.place(direction).normalize() * r;
-            center + v(p.x, -p.y)
+        let toward = |direction: DVec3, share: f64| {
+            center + plane.place(direction).normalize() * v(1.0, -1.0) * radius * share
         };
-        g.circle(center, radius, GREEN, 1.1);
         let ascending = target.normal().cross(ship.normal()).normalize();
-        g.line(
-            on_screen(ascending, radius),
-            on_screen(-ascending, radius),
-            YELLOW,
-        );
-        let mut letter = |direction: DVec3, text: &str, color: Color| {
-            let at = on_screen(direction, radius * 1.13);
-            g.small(at, text, Anchor::Center, color);
-        };
-        letter(ascending, "AN", YELLOW);
-        letter(-ascending, "DN", YELLOW);
-        letter(ship.position(), "P", GREEN);
-        g.line(center, on_screen(ship.position(), radius), GREEN);
         for (mark, at) in [
-            (1, v(23.5 * CW, 7.0)),
-            (2, v(11.6 * CW, 1.6 * CH)),
-            (3, v(38.4 * CW, 4.3 * CH)),
-            (4, v(17.0 * CW, 9.0 * CH)),
-            (5, on_screen(ship.position(), radius * 0.6) + v(-9.0, 4.0)),
-            (6, on_screen(-ascending, radius * 0.6) + v(6.0, -9.0)),
-            (7, v(17.8 * CW, SCREEN - 4.0 * CH)),
-            (8, v(36.5 * CW, SCREEN - 1.4 * CH)),
+            (1, cell(24.0, 0.5)),
+            (2, cell(35.4, 2.5)),
+            (3, cell(17.2, 8.0)),
+            (4, toward(ship.position(), 0.6) + v(-9.0, 4.0)),
+            (5, toward(-ascending, 0.6) + v(6.0, -9.0)),
+            (6, cell(18.0, 15.5)),
+            (7, cell(35.4, 18.5)),
         ] {
             g.mark(mark, at);
         }
@@ -260,117 +144,33 @@ pub fn two_planes() -> Canvas {
     c
 }
 
-/// A window of the ship and the target at the reference axis.
-struct Visits {
-    ship: [f64; 2],
-    target: [f64; 2],
-}
-
-impl Visits {
-    /// Times until the first visit and between visits, at an angle from the ship's
-    /// periapsis.
-    fn at(axis: f64, ship: &Elements, target: &Elements) -> Self {
-        let shift = target.longitude_of_periapsis() - ship.longitude_of_periapsis();
-        Self {
-            ship: [ship.time_to(axis), ship.period()],
-            target: [target.time_to(axis - shift), target.period()],
-        }
-    }
-
-    fn time([first, period]: [f64; 2], visit: i32) -> f64 {
-        first + f64::from(visit) * period
-    }
-
-    /// The pair of visits that are closest in time, and the difference.
-    fn best(&self, rows: i32) -> (i32, i32, f64) {
-        (0..rows)
-            .flat_map(|own| (0..rows).map(move |other| (own, other)))
-            .map(|(own, other)| {
-                let gap = Self::time(self.ship, own) - Self::time(self.target, other);
-                (own, other, gap.abs())
-            })
-            .min_by(|a, b| a.2.total_cmp(&b.2))
-            .expect("there are visits")
-    }
-}
-
-const ROWS: i32 = 5;
-
 pub fn sync() -> Canvas {
-    let labels = ["TGT", "MOD", "LEN", "R-", "R+", "", "", "", "", "", "", ""];
     let states = [flight::ship(), flight::station()];
     let [ship, target] = states.map(Elements::from);
-    glass::screen(labels, |g| {
+    let settings = sync::Settings {
+        axis: sync::Axis::OwnPeriapsis,
+        ..sync::Settings::default()
+    };
+    let [own, other] = states.map(StateVector::from);
+    let screen = sync::draw(&settings, earth().mu(), own, Some(("ISS", other)));
+    glass::live(&["TGT", "MOD", "LEN", "R-", "R+"], &screen, |g| {
         let center = DVec2::splat(SCREEN / 2.0);
-        let size = SCREEN * 4.0 / 9.0;
         let plane = Plane::of(&ship);
-        let scale = size / ship.highest().max(target.highest());
-        let place = |point: DVec3| {
-            let p = plane.place(point) * scale;
-            center + v(p.x, -p.y)
+        let scale = SCREEN * 4.0 / 9.0 / ship.highest().max(target.highest());
+        let toward = |point: DVec3, share: f64| {
+            center + plane.place(point) * v(scale, -scale) * share
         };
-        for (orbit, color) in [(&ship, Color::Frame), (&target, Color::Sun)] {
-            let curve = steps(0.0, TAU, 128).map(|a| place(orbit.position_at(a)));
-            g.stroke(curve, color, 0.8, "");
-            g.stroke([center, place(orbit.position())], color, 0.9, "");
-        }
-        let axis = place(ship.position_at(0.0)) - center;
-        g.line(center, center + axis.normalize() * size, GREEN);
-
-        g.title("Sync Orbit: ISS");
-        let visits = Visits::at(0.0, &ship, &target);
-        let (own, other, gap) = visits.best(ROWS);
-        let ahead = target.true_longitude() - ship.true_longitude();
-        let ahead = (ahead + PI).rem_euclid(TAU) - PI;
-        let apart = states[0].position.distance(states[1].position);
-        let speed = states[0].velocity.distance(states[1].velocity);
-        let x = CW / 2.0;
-        let rows = [
-            (0.0, "Ref: Sh periapsis".to_owned()),
-            (1.0, format!("RAnm{:7.2}°", 0.0)),
-            (2.5, format!("DLng{:7.2}°", ahead.to_degrees())),
-            (3.5, format!("Dist{}", four(apart))),
-            (4.5, format!("RVel{}", four(speed))),
-            (5.5, format!("DTmin{}", four(gap))),
-        ];
-        for (row, text) in rows {
-            g.text(v(x, 1.0 + (1.5 + row) * CH), &text, GREEN);
-        }
-        let relative = ship.normal().angle_between(target.normal()).to_degrees();
-        let bottom = v(x, SCREEN - 1.5 * CH);
-        g.text(bottom, &format!("RInc{relative:7.2}°"), GREEN);
-
-        let left = SCREEN - 16.5 * CW;
-        g.text(v(left, 1.0 + 1.5 * CH), "Ob Sh-ToR Tg-ToR", GREEN);
-        for visit in 0..ROWS {
-            let y = 1.0 + (2.5 + f64::from(visit)) * CH;
-            let color = |best: i32| if visit == best { YELLOW } else { GREEN };
-            g.text(v(left, y), &format!("{visit:2}"), GREEN);
-            let times = [
-                (2.0, Visits::time(visits.ship, visit), color(own)),
-                (9.0, Visits::time(visits.target, visit), color(other)),
-            ];
-            for (column, time, color) in times {
-                g.text(v(left + column * CW, y), &four(time), color);
-            }
-        }
         for (mark, at) in [
-            (1, v(20.0 * CW, 2.0 * CH)),
-            (2, v(14.3 * CW, 3.1 * CH)),
-            (3, v(14.3 * CW, 4.6 * CH)),
-            (4, v(14.3 * CW, 6.1 * CH)),
-            (5, v(14.3 * CW, 7.6 * CH)),
-            (6, v(31.5 * CW, 8.4 * CH)),
-            (7, v(14.3 * CW, SCREEN - CH)),
-            (8, center + axis * 0.5 + v(-12.0, 0.0)),
-            (
-                9,
-                center + (place(ship.position()) - center) * 0.6 + v(12.0, 0.0),
-            ),
-            (
-                10,
-                center + (place(target.position()) - center) * 0.75 + v(-1.0, 14.0),
-            ),
+            (1, cell(18.4, 0.5)),
+            (2, cell(13.6, 2.6)),
+            (3, cell(13.6, 4.0)),
+            (4, cell(13.6, 5.5)),
+            (5, cell(13.6, 7.0)),
+            (6, cell(28.5, 7.8)),
+            (7, cell(13.8, 19.8)),
+            (8, toward(ship.position_at(0.0), 0.5) + v(-12.0, 0.0)),
+            (9, toward(ship.position(), 0.6) + v(12.0, 0.0)),
+            (10, toward(target.position(), 0.75) + v(-1.0, 14.0)),
         ] {
             g.mark(mark, at);
         }

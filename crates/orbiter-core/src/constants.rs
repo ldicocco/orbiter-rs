@@ -29,6 +29,9 @@ pub const MJD_J2000: f64 = 51_544.5;
 pub const DAY: f64 = 86_400.0;
 // ANCHOR_END: constants
 
+/// The gravity that engineers use to turn an exhaust speed into seconds, in m/s².
+pub const STANDARD_GRAVITY: f64 = 9.806_65;
+
 #[cfg(test)]
 mod tests {
     use orbiter_golden::{assert_close, number, section};

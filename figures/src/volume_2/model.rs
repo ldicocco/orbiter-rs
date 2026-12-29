@@ -2,6 +2,8 @@
 
 use std::f64::consts::FRAC_PI_2;
 
+use orbiter_core::animation::Animations;
+use orbiter_core::frames::turn;
 use orbiter_core::glam::{DQuat, DVec2, DVec3};
 
 use crate::canvas::{Canvas, Color};
@@ -63,10 +65,24 @@ pub fn textbook(point: DVec3) -> DVec3 {
 /// A turn in the original's sense: positive about x is nose up, about y nose left, about
 /// z right wing down.
 pub fn turned(axis: DVec3, angle: f64) -> DQuat {
-    DQuat::from_axis_angle(axis, -angle)
+    turn(axis * angle)
 }
 
 impl Model {
+    /// How many triangles it has.
+    pub fn len(&self) -> usize {
+        self.triangles.len()
+    }
+
+    /// Its first and its last point along an axis of the ship.
+    pub fn extent(&self, axis: DVec3) -> [f64; 2] {
+        let corners = self.triangles.iter().flat_map(|triangle| triangle.corners);
+        corners.fold([f64::INFINITY, f64::NEG_INFINITY], |[low, high], corner| {
+            let place = corner.dot(axis);
+            [low.min(place), high.max(place)]
+        })
+    }
+
     pub fn shuttle_pb() -> Self {
         let mut points = Vec::new();
         let mut triangles = Vec::new();
@@ -100,17 +116,16 @@ impl Model {
         Self { triangles }
     }
 
-    /// The model with one group of triangles turned about an axis through `hinge`, and
-    /// marked.
-    pub fn with_turned_group(
-        mut self,
-        group: usize,
-        hinge: DVec3,
-        turn: DQuat,
-    ) -> Self {
-        for triangle in self.triangles.iter_mut().filter(|t| t.group == group) {
-            triangle.corners = triangle.corners.map(|p| hinge + turn * (p - hinge));
-            triangle.marked = true;
+    /// The model with its animations in these states. What has moved is marked.
+    pub fn animated(mut self, animations: &Animations, states: &[f64]) -> Self {
+        let changes = animations.changes(states);
+        for triangle in &mut self.triangles {
+            let group = [0, triangle.group];
+            if animations.groups().any(|moving| moving == group) {
+                let change = animations.of_group(&changes, group);
+                triangle.corners = triangle.corners.map(|p| change.transform_point3(p));
+                triangle.marked = true;
+            }
         }
         self
     }

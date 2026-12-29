@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="292" viewBox="0 0 440 292" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="58.00" y="0.00" width="324.00" height="292.00" rx="4" fill="#334155" stroke="#334155" stroke-width="1.2"/>
+<rect x="92.00" y="10.00" width="256.00" height="256.00" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="1.2"/>
+<rect x="62.00" y="28.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="75.00" y="38.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">TGT</text>
+<rect x="62.00" y="66.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="75.00" y="76.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">MOD</text>
+<rect x="62.00" y="104.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="75.00" y="114.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">LEN</text>
+<rect x="62.00" y="142.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="75.00" y="152.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">R-</text>
+<rect x="62.00" y="180.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="75.00" y="190.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">R+</text>
+<rect x="62.00" y="218.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="352.00" y="28.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="352.00" y="66.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="352.00" y="104.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="352.00" y="142.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="352.00" y="180.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="352.00" y="218.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="119.00" y="271.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="132.00" y="281.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">PWR</text>
+<rect x="207.00" y="271.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="220.00" y="281.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">SEL</text>
+<rect x="295.00" y="271.00" width="26.00" height="16.00" rx="4" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="308.00" y="281.97" text-anchor="middle" font-size="9" font-family="Menlo, DejaVu Sans Mono, monospace" font-weight="bold" fill="#ffffff" xml:space="preserve">MNU</text>
+<text x="95.50" y="19.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">Sync Orbit: ISS</text>
+<text x="95.50" y="37.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">Ref: Sh apoapsis</text>
+<polyline points="333.78,138.00 333.54,130.67 332.82,123.37 331.62,116.14 329.96,108.99 327.83,101.98 325.25,95.11 322.22,88.43 318.76,81.96 314.89,75.74 310.62,69.77 305.96,64.11 300.95,58.75 295.60,53.74 289.93,49.09 283.96,44.81 277.73,40.94 271.27,37.48 264.59,34.46 257.72,31.87 250.70,29.75 243.56,28.08 236.32,26.89 229.02,26.17 221.69,25.93 214.36,26.17 207.06,26.89 199.83,28.08 192.68,29.75 185.66,31.87 178.80,34.46 172.12,37.48 165.65,40.94 159.42,44.81 153.46,49.09 147.79,53.74 142.44,58.75 137.42,64.11 132.77,69.77 128.50,75.74 124.62,81.96 121.17,88.43 118.14,95.11 115.55,101.98 113.43,108.99 111.76,116.14 110.56,123.37 109.85,130.67 109.61,138.00 109.85,145.33 110.56,152.63 111.76,159.86 113.43,167.01 115.55,174.02 118.14,180.89 121.17,187.57 124.62,194.04 128.50,200.26 132.77,206.23 137.42,211.89 142.44,217.25 147.79,222.26 153.46,226.91 159.42,231.19 165.65,235.06 172.12,238.52 178.80,241.54 185.66,244.13 192.68,246.25 199.83,247.92 207.06,249.11 214.36,249.83 221.69,250.07 229.02,249.83 236.32,249.11 243.56,247.92 250.70,246.25 257.72,244.13 264.59,241.54 271.27,238.52 277.73,235.06 283.96,231.19 289.93,226.91 295.60,222.26 300.95,217.25 305.96,211.89 310.62,206.23 314.89,200.26 318.76,194.04 322.22,187.57 325.25,180.89 327.83,174.02 329.96,167.01 331.62,159.86 332.82,152.63 333.54,145.33 333.78,138.00" fill="none" stroke="#15803d" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="220.00,138.00 329.61,107.71" fill="none" stroke="#15803d" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="106.22,138.00 106.47,145.44 107.20,152.85 108.41,160.20 110.10,167.45 112.26,174.57 114.88,181.54 117.96,188.32 121.47,194.89 125.40,201.21 129.73,207.26 134.46,213.02 139.55,218.45 144.98,223.54 150.74,228.27 156.79,232.60 163.11,236.53 169.68,240.04 176.46,243.12 183.43,245.74 190.55,247.90 197.80,249.59 205.15,250.80 212.56,251.53 220.00,251.78 227.44,251.53 234.85,250.80 242.20,249.59 249.45,247.90 256.57,245.74 263.54,243.12 270.32,240.04 276.89,236.53 283.21,232.60 289.26,228.27 295.02,223.54 300.45,218.45 305.54,213.02 310.27,207.26 314.60,201.21 318.53,194.89 322.04,188.32 325.12,181.54 327.74,174.57 329.90,167.45 331.59,160.20 332.80,152.85 333.53,145.44 333.78,138.00 333.53,130.56 332.80,123.15 331.59,115.80 329.90,108.55 327.74,101.43 325.12,94.46 322.04,87.68 318.53,81.11 314.60,74.79 310.27,68.74 305.54,62.98 300.45,57.55 295.02,52.46 289.26,47.73 283.21,43.40 276.89,39.47 270.32,35.96 263.54,32.88 256.57,30.26 249.45,28.10 242.20,26.41 234.85,25.20 227.44,24.47 220.00,24.22 212.56,24.47 205.15,25.20 197.80,26.41 190.55,28.10 183.43,30.26 176.46,32.88 169.68,35.96 163.11,39.47 156.79,43.40 150.74,47.73 144.98,52.46 139.55,57.55 134.46,62.98 129.73,68.74 125.40,74.79 121.47,81.11 117.96,87.68 114.88,94.46 112.26,101.43 110.10,108.55 108.41,115.80 107.20,123.15 106.47,130.56 106.22,138.00" fill="none" stroke="#f59e0b" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="220.00,138.00 284.35,44.17" fill="none" stroke="#f59e0b" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="95.50" y="257.45" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">RInc   0.00°</text>
+<polyline points="220.00,138.00 333.78,138.00" fill="none" stroke="#4ade80" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="95.50" y="49.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">RAnm 180.00°</text>
+<text x="95.50" y="67.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">DLng  40.11°</text>
+<text x="95.50" y="79.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">Dist 4.648M</text>
+<text x="95.50" y="91.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">RVel 5.212k</text>
+<text x="95.50" y="103.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">DTmin 0.00</text>
+<text x="232.50" y="37.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">Ob Sh-ToR Tg-ToR</text>
+<text x="232.50" y="49.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 0</text>
+<text x="246.50" y="49.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 5.190k</text>
+<text x="295.50" y="49.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 4.696k</text>
+<text x="232.50" y="61.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 1</text>
+<text x="246.50" y="61.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 10.62k</text>
+<text x="295.50" y="61.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 10.25k</text>
+<text x="232.50" y="73.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 2</text>
+<text x="246.50" y="73.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 16.05k</text>
+<text x="295.50" y="73.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 15.80k</text>
+<text x="232.50" y="85.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 3</text>
+<text x="246.50" y="85.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 21.48k</text>
+<text x="295.50" y="85.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 21.36k</text>
+<text x="232.50" y="97.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve"> 4</text>
+<text x="246.50" y="97.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#fbbf24" xml:space="preserve"> 26.91k</text>
+<text x="295.50" y="97.85" text-anchor="start" font-size="11.666666666666668" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#fbbf24" xml:space="preserve"> 26.91k</text>
+</svg>

@@ -1,0 +1,46 @@
+BEGIN_DESC
+Volume 2, Chapter 18: a Delta-glider in a low orbit, 400 kilometers high, on the day on which a flight to Mars is cheapest in the window of 2028. The orbit is tilted against the equator as after a launch from Florida to the east, and its plane contains the direction in which the ship has to leave. The burn is due a quarter of an hour after the start.
+END_DESC
+
+BEGIN_ENVIRONMENT
+  System Sol
+  Date MJD 62098.083333
+END_ENVIRONMENT
+
+BEGIN_FOCUS
+  Ship GL-01
+END_FOCUS
+
+BEGIN_CAMERA
+  TARGET GL-01
+  MODE Cockpit
+  FOV 60.00
+END_CAMERA
+
+BEGIN_HUD
+  TYPE Orbit
+  REF AUTO
+END_HUD
+
+BEGIN_MFD Left
+  TYPE Transfer
+  REF Sun
+  SOURCE Earth
+  TARGET Mars
+END_MFD
+
+BEGIN_MFD Right
+  TYPE Orbit
+  PROJ Ship
+  REF Earth
+END_MFD
+
+BEGIN_SHIPS
+GL-01:DeltaGlider
+  STATUS Orbiting Earth
+  ELEMENTS 6771010 0 36.90684 127.57154 127.57154 327.69763 62098.083333
+  AROT -37.663 -22.660 121.049
+  VROT -0.06492 0 0
+  PRPLEVEL 0:0.589 1:1
+END
+END_SHIPS

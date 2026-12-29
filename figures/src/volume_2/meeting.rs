@@ -2,7 +2,15 @@
 
 use std::f64::consts::{FRAC_PI_2, PI};
 
-use orbiter_core::glam::{DMat3, DQuat, DVec2, DVec3};
+use orbiter_core::animation::{Animation, Animations, Motion, MovingPart};
+use orbiter_core::composite::{Composite, Member};
+use orbiter_core::docking::mated;
+use orbiter_core::frames::Frame;
+use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::mfd;
+use orbiter_core::rigid::RigidBody;
+use orbiter_core::ships::{delta_glider, shuttle_pb};
+use orbiter_core::vessel::{Attachment, Group};
 
 use super::model::{FROM_THE_RIGHT, Model, Pose, turned};
 use super::turning::{DELTA_GLIDER, SHUTTLE_PB};
@@ -55,16 +63,68 @@ pub fn ports() -> Canvas {
     c
 }
 
+/// The errors of a ship before a port, from above.
+pub fn errors() -> Canvas {
+    let mut c = Canvas::new(v(-5.2, -4.6), v(18.4, 7.4), 28.0);
+    let turned = -16_f64.to_radians();
+    let ahead = unit(turned);
+    let port = v(0.0, -2.4);
+    let goal = v(10.4, 0.0);
+    c.area(
+        rectangle(goal + v(0.4, -2.0), goal + v(2.4, 2.0)),
+        Color::Frame,
+    );
+    c.area(
+        rectangle(goal + v(0.0, -0.5), goal + v(0.4, 0.5)),
+        Color::Frame,
+    );
+    ship(&mut c, port - ahead * 1.95, turned, 110.0, Color::Orbit);
+    // The path, and the plane of the own port.
+    c.dashed(v(-4.4, 0.0), goal, Color::Frame);
+    let aside = ahead.perp();
+    let on_path = port + aside * (-port.y / aside.y);
+    c.arrow(port, on_path, Color::Motion);
+    c.dashed(port, port + ahead * 6.0, Color::Neutral);
+    // The same direction as that of the path.
+    c.arrow(port, port + v(6.4, 0.0), Color::Frame);
+    c.arc(port, 4.6, [turned, 0.0], Color::Other);
+
+    c.line(port, goal, Color::Neutral);
+    c.dot(port, Color::Neutral);
+    c.dot(goal, Color::Neutral);
+
+    for (at, text, anchor, color) in [
+        (
+            on_path + v(-0.55, -1.0),
+            "offset",
+            Anchor::Right,
+            Color::Motion,
+        ),
+        (v(4.9, -3.15), "aim", Anchor::Left, Color::Other),
+        (
+            v(4.2, 0.4),
+            "path to the port",
+            Anchor::Center,
+            Color::Frame,
+        ),
+        (v(7.2, -1.3), "way", Anchor::Left, Color::Neutral),
+        (goal + v(1.4, 2.4), "station", Anchor::Center, Color::Frame),
+    ] {
+        c.note(at, text, anchor, color);
+    }
+    c
+}
+
 pub fn corridor() -> Canvas {
     // One unit is ten meters; heights and lengths have the same scale.
     let mut c = Canvas::new(v(-4.5, -7.6), v(60.0, 15.2), 7.6);
-    let cone = |distance: f64| 0.0875 * distance + 0.03;
+    let cone = |distance: f64| mfd::docking::corridor(10.0 * distance) / 10.0;
     c.area(
         [
-            v(0.0, 0.03),
+            v(0.0, cone(0.0)),
             v(54.0, cone(54.0)),
             v(54.0, -cone(54.0)),
-            v(0.0, -0.03),
+            v(0.0, -cone(0.0)),
         ],
         Color::Frame,
     );
@@ -111,8 +171,15 @@ pub fn braking() -> Canvas {
         Axis::log("distance, m", [-1, 4]),
         Axis::log("closing speed, m/s", [-2, 2]),
     );
-    // The small thrusters that push backward: 200 N on 1250 kg.
-    let limit = |distance: f64| (2.0 * 200.0 / 1250.0 * distance).sqrt();
+    let ship = delta_glider(false);
+    let back = ship.groups.iter().find(|(group, _)| *group == Group::Back);
+    let thrusters = back.into_iter().flat_map(|(_, members)| members);
+    let thrust: f64 = thrusters
+        .map(|&member| ship.thrusters[member].engine.thrust)
+        .sum();
+    // The main tank is filled to 40 percent, and the small one is full.
+    let mass = ship.empty_mass + 0.4 * ship.tanks[0].capacity + ship.tanks[1].capacity;
+    let limit = |distance: f64| (2.0 * thrust / mass * distance).sqrt();
     let area: Vec<_> = steps(-1.0, 4.0, 60)
         .map(|exponent| 10f64.powf(exponent))
         .filter(|&distance| limit(distance) <= 100.0)
@@ -196,39 +263,35 @@ pub fn six_points() -> Canvas {
     c
 }
 
-/// The inertia of a body per kilogram about a point `offset` meters away from its center.
-fn shifted(j: DMat3, offset: DVec3) -> DMat3 {
-    let outer =
-        DMat3::from_cols(offset * offset.x, offset * offset.y, offset * offset.z);
-    j + DMat3::from_diagonal(DVec3::splat(offset.length_squared())) - outer
-}
-
 pub fn composite_axes() -> Canvas {
     let mut c = Canvas::new(v(-9.5, -7.4), v(29.0, 13.4), 15.6);
     // A ShuttlePB on the nose port of a Delta-glider: its top looks back.
-    let [glider, small] = [24_500.0, 1_250.0];
-    let nose = DVec3::new(0.0, -0.49, 10.076);
-    let top = DVec3::new(0.0, 1.3, -1.0);
-    // The small ship's y axis is the glider's -z, and its -z axis the glider's y.
-    let turn = DMat3::from_cols(DVec3::NEG_X, DVec3::NEG_Z, DVec3::NEG_Y);
-    let place = nose - turn * top;
-    let center = place * small / (glider + small);
-    let total = shifted(DMat3::from_diagonal(DELTA_GLIDER), -center) * glider
-        + shifted(
-            turn * DMat3::from_diagonal(SHUTTLE_PB) * turn.transpose(),
-            place - center,
-        ) * small;
+    let ships = [delta_glider(false), shuttle_pb()];
+    let small = mated(&ships[0].ports[0], &ships[1].ports[0]);
+    let member = |frame, mass, inertia| Member {
+        frame,
+        mass,
+        body: RigidBody {
+            inertia,
+            damping: 0.0,
+        },
+    };
+    let whole = Composite::new(&[
+        member(Frame::default(), 16_760.0, DELTA_GLIDER),
+        member(small, 1_250.0, SHUTTLE_PB),
+    ]);
     ship_side(&mut c, v(0.0, 0.0), 0.0, 270.0, Color::Planet);
     let pose = Pose {
-        at: side(place),
+        at: side(small.origin),
         scale: 1.0,
-        attitude: DQuat::from_mat3(&turn),
+        attitude: small.rotation,
         camera: FROM_THE_RIGHT,
     };
     Model::shuttle_pb().draw(&mut c, &pose, Color::Orbit);
     // The angle between the glider's axes and the principal ones, in the plane y, z.
-    let tilt = 0.5 * (-2.0 * total.y_axis.z).atan2(total.y_axis.y - total.z_axis.z);
-    let middle = side(center);
+    let ahead = whole.principal * DVec3::Z;
+    let tilt = (ahead.y / ahead.z).atan();
+    let middle = side(whole.center);
     for (angle, color) in [(0.0, Color::Neutral), (tilt, Color::Motion)] {
         for (direction, length) in [(unit(angle), 16.5), (unit(angle).perp(), 4.8)] {
             let far = direction * length;
@@ -258,7 +321,7 @@ pub fn composite_axes() -> Canvas {
         ),
         (
             v(-3.4, 5.0),
-            "Delta-glider, 24.5 t".to_owned(),
+            "Delta-glider, 16.8 t".to_owned(),
             Anchor::Center,
             Color::Orbit,
         ),
@@ -288,18 +351,38 @@ pub fn attachment_frames() -> Canvas {
         Color::Neutral,
     );
     // A satellite on the back of the ship, a little turned.
-    let hook = v(1.6, 0.55);
     let tilt = 0.35;
-    let direction = unit(FRAC_PI_2 - tilt);
-    let child = hook + direction * 2.4;
-    let corners =
-        rectangle(v(-1.3, -0.9), v(1.3, 0.9)).map(|p| child + unit(-tilt).rotate(p));
+    let hold = Attachment {
+        to_parent: false,
+        place: DVec3::new(2.8, 0.85, 0.0),
+        direction: unit(FRAC_PI_2 - tilt).extend(0.0),
+        up: unit(-tilt).extend(0.0),
+        name: String::new(),
+        is_loose: false,
+        part: None,
+    };
+    let below = Attachment {
+        to_parent: true,
+        place: DVec3::NEG_Y * 2.4,
+        direction: DVec3::NEG_Y,
+        up: DVec3::X,
+        ..hold.clone()
+    };
+    let frame = hold.frame() * hold.grip(&below, None);
+    let place = |x, y| {
+        let place = frame.origin + frame.rotation * DVec3::new(x, y, 0.0);
+        parent + place.truncate()
+    };
+    let hook = place(0.0, -2.4);
+    let child = place(0.0, 0.0);
+    let corners = rectangle(v(-1.3, -0.9), v(1.3, 0.9)).map(|p| place(p.x, p.y));
     c.area(corners, Color::Orbit);
-    c.line(hook, child - direction * 0.9, Color::Neutral);
-    c.arrow(hook, hook + direction * 1.35, Color::Motion);
-    c.arrow(hook, hook + unit(-tilt) * 1.6, Color::Other);
-    c.arrow(child, child + unit(-tilt) * 1.9, Color::Neutral);
-    c.arrow(child, child + direction * 1.7, Color::Neutral);
+    c.line(hook, place(0.0, -0.9), Color::Neutral);
+    for (vector, color) in [(hold.direction, Color::Motion), (hold.up, Color::Other)] {
+        c.arrow(hook, hook + vector.truncate() * 1.5, color);
+    }
+    c.arrow(child, place(1.9, 0.0), Color::Neutral);
+    c.arrow(child, place(0.0, 1.7), Color::Neutral);
     c.arrow(parent, hook, Color::Frame);
     c.dot(hook, Color::Motion);
     c.dot(child, Color::Neutral);
@@ -325,6 +408,107 @@ pub fn attachment_frames() -> Canvas {
         ),
         (v(0.95, 1.75), "𝐝", Anchor::Right, Color::Motion),
         (v(0.1, -0.55), "𝐚", Anchor::Center, Color::Frame),
+    ] {
+        c.note(at, text, anchor, color);
+    }
+    c
+}
+
+/// A robot arm in three positions, and the triangle from which its joints follow.
+pub fn arm() -> Canvas {
+    let mut c = Canvas::new(v(-4.6, -2.0), v(15.4, 8.4), 28.0);
+    let length = 3.0;
+    let shoulder = DVec3::ZERO;
+    let part = |hinge, parent| MovingPart {
+        animation: usize::from(parent == Some(0)),
+        during: [0.0, 1.0],
+        mesh: 0,
+        groups: Vec::new(),
+        motion: Motion::Turn {
+            hinge,
+            axis: DVec3::NEG_X,
+            angle: PI,
+        },
+        parent,
+    };
+    let joint = Animation {
+        drawn: 0.0,
+        start: 0.0,
+        word: None,
+    };
+    let elbow = shoulder + length * DVec3::Z;
+    let animations = Animations {
+        list: vec![joint; 2],
+        parts: vec![part(shoulder, None), part(elbow, Some(0))],
+    };
+    let hand = Attachment {
+        to_parent: false,
+        place: elbow + length * DVec3::Z,
+        direction: DVec3::Z,
+        up: DVec3::Y,
+        name: String::new(),
+        is_loose: true,
+        part: Some(1),
+    };
+    // Seen from the side, with the nose to the right.
+    let flat = |place: DVec3| v(place.z, place.y);
+    ship_side(&mut c, v(-0.9, -0.72), 0.0, 170.0, Color::Planet);
+    let mut bent = [DVec2::ZERO; 2];
+    for (angles, color) in [
+        ([0.0, 0.0], Color::Faint),
+        ([35.0, 0.0], Color::Faint),
+        ([75.0, 70.0], Color::Orbit),
+    ] {
+        let changes = animations.changes(&angles.map(|angle| angle / 180.0));
+        let knee = flat(changes[0].transform_point3(elbow));
+        let end = hand.moved(&changes);
+        let tip = flat(end.place);
+        let width = if color == Color::Orbit { 4.0 } else { 2.5 };
+        c.stroke([flat(shoulder), knee, tip], color, width, "");
+        c.dot(knee, color);
+        if color == Color::Orbit {
+            bent = [knee, tip];
+            c.arrow(tip, tip + flat(end.direction) * 1.3, Color::Motion);
+            c.arrow(tip, tip + flat(end.up) * 1.3, Color::Other);
+        }
+    }
+    let [knee, tip] = bent;
+    let foot = flat(shoulder);
+    c.dashed(foot, tip, Color::Neutral);
+    c.dashed(knee, knee + (knee - foot) * 0.45, Color::Neutral);
+    c.dot(foot, Color::Neutral);
+    c.dot(tip, Color::Neutral);
+    let angle = |way: DVec2| way.y.atan2(way.x);
+    c.arc(foot, 1.1, [0.0, angle(knee - foot)], Color::Frame);
+    c.arc(
+        knee,
+        0.8,
+        [angle(knee - foot), angle(tip - knee)],
+        Color::Frame,
+    );
+    for (at, text, anchor, color) in [
+        (v(1.2, 0.45), "shoulder", Anchor::Left, Color::Frame),
+        (knee + v(0.45, 0.75), "elbow", Anchor::Left, Color::Frame),
+        (v(6.2, 0.35), "at rest", Anchor::Left, Color::Neutral),
+        (
+            (foot + tip) / 2.0 + v(-0.25, 0.2),
+            "𝑠",
+            Anchor::Right,
+            Color::Neutral,
+        ),
+        (
+            (foot + knee) / 2.0 + v(0.25, 0.0),
+            "𝐿",
+            Anchor::Left,
+            Color::Orbit,
+        ),
+        (
+            (tip + knee) / 2.0 + v(0.0, -0.45),
+            "𝐿",
+            Anchor::Center,
+            Color::Orbit,
+        ),
+        (tip + v(-0.5, 0.95), "hand", Anchor::Right, Color::Motion),
     ] {
         c.note(at, text, anchor, color);
     }

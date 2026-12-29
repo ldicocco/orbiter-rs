@@ -1,0 +1,23 @@
+mesh                        groups  triangles pictures  missing front, %
+Atlantis/Atlantis               59      13923        2        0    100.0
+Atlantis/AtlantisCockpit         3       4752        5        0    100.0
+Atlantis/AtlantisVC            383      42082       15        0     99.8
+Carina                          15       2276        1        0    100.0
+DG/deltaglider                 122      11893       10        0     99.9
+DG/deltaglidercockpit          141      10828       19        1    100.0
+Dragonfly/Dragonfly            141       4784        6        0    100.0
+ISS                            151       3644        3        0     99.9
+Mir                             11       8128        8        0    100.0
+Quadcopter/quadcopter            9        376        0        0    100.0
+ShuttleA/ShuttleA               67       7846        6        0    100.0
+ShuttlePB                        7        160        2        0     98.8
+Wheel                           12        788        1        0    100.0
+
+61 files with 222950 triangles, front 99.0 %
+not a mesh: Hyperion.msh, line 1: ``: the file ends too early
+
+state                       0            0.25             0.5            0.75               1
+nose wheel       0.1 -0.9 7.0    0.1 -0.9 7.0    0.1 -1.6 7.2    0.1 -2.3 7.7    0.1 -2.6 8.6
+left wheel     -2.2 -0.9 -3.1  -2.3 -1.4 -3.1  -2.5 -1.9 -3.1  -2.9 -2.3 -3.1  -3.4 -2.5 -3.1
+
+4 parts move the two flaps of the ShuttlePB

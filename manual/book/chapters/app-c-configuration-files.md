@@ -102,7 +102,7 @@ If the picture stutters, change `PlanetMaxPatchLevel` first, then the shadows, t
 | `VCMfdSize` | 512 | sharpness of the screens in the virtual cockpit: 256, 512 or 1024 |
 | `PanelScale` | 1.0 | size of the 2D panel |
 | `PanelScrollSpeed` | 300 | how fast the arrow keys move it |
-| `HUDColIdx` | 0 | color of the head-up display: 0 green, 1 cobalt, 2 electric blue, 3 gamboge, a warm yellow |
+| `HUDColIdx` | 0 | color of the head-up display: 0 green, 1 red, 2 yellow, 3 blue |
 
 ### Menu and info boxes
 
@@ -255,8 +255,12 @@ behind the two dashes goes to the simulator. These options work today:
 | `--from <name>` | ... from the direction of another body: the mode *target from* |
 | `--distance <radii>` | ... from this distance, in radii of the body, counted from its center |
 | `--direction <a>,<b>` | ... in this direction, two angles in degrees |
+| `--cockpit` | sit in the cockpit of the ship, whatever the scenario says |
+| `--hud <mode>` | ... with the head-up display for `orbit`, `surface` or `docking` |
+| `--strict-docking` | ports catch only what comes slowly and straight (Chapter 17) |
 | `--fov <degrees>` | the field of view, from 10 to 90 |
 | `--planetarium` | show the lines and names in the sky |
+| `--keys` | print the keys as they can stand in the file `keymap.cfg` (Chapter 10) |
 | `--help`, `-h` | list the options |
 
 A value stands behind a space or behind `=`. A name with spaces needs quotation marks. For example,

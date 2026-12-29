@@ -1,0 +1,16 @@
+Exercise 1
+together 0.277 mm/s
+energy 6.25 J, then 0.017 J
+
+Exercise 3
+glider   0.0139 m/s, 0.025 °/s
+shuttle  0.1861 m/s, 4.677 °/s
+momentum 0.0 kg·m²/s
+
+Exercise 4
+main engines -4.56 °/s², small thrusters for nose up 5.51 °/s²
+needed: 83 %
+
+Exercise 5
+missing velocity: 48.2 mm/s
+after one revolution: 803 m

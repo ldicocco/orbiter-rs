@@ -11,7 +11,7 @@ that explain it.
 | M4 | Air and ground | launch from a runway, reach orbit, come back and land, over real terrain | Volume 3 |
 | M5 | Version 1.0 | use cockpits, the launchpad, recordings, sound, plugins and Lua scripts | Volume 4 |
 
-M1 and M2 are reached.
+M1, M2 and M3 are reached.
 
 The user manual describes the whole program from the beginning and marks what works.
 
@@ -43,12 +43,13 @@ Windows DLLs.
 
 ## Now
 
-**M2 is reached, and Volume 1 is complete.** The simulator shows the solar system of the original's
-files at any date, with time warp, light and shadow, stars, orbits, and a camera that goes
-everywhere. It opens Orbiter's scenarios, moves their ships along their orbits, and can save them.
-The shadow of the Moon on 12 August 2026 falls within 20 to 50 kilometers of the path that NASA has
-published (Volume 1, Chapter 23).
+**M3 is reached, and Volumes 1 and 2 are complete.** The ShuttlePB and the Delta-glider fly in
+space, with keyboard, seven autopilots, the head-up display and six modes of the multifunction
+displays: Orbit, Docking, Align Planes, Sync Orbit, Transfer and COM/NAV. Ships dock, carry loads,
+and move as one body when they are connected. A test without a window flies from a low orbit to the
+station and docks (Volume 2, Chapter 19), and another flight goes to the Moon and brakes into an
+orbit around it (Volume 2, Chapter 17).
 
-Next is M3, the first flight. It begins with Volume 2: a ship gets an attitude, engines and tanks
-(Chapters 1 to 4), then keys, autopilots and instruments. The automatic tests still have to run on
-Windows.
+Next is M4, air and ground, with Volume 3: atmospheres, wings and heat, terrain, contact with the
+ground, bases with runways and beacons, and the instruments for them. Joysticks and saving from the
+program are still open, too, and nobody has flown on Windows yet.

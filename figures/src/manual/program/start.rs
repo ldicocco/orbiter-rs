@@ -166,14 +166,14 @@ pub fn milestones() -> Canvas {
         c.dot(v(x, 60.0), Color::Orbit);
         title(&mut c, v(x - 9.0, 151.0), name);
     }
-    // Behind the second milestone.
-    let today = 80.0 + 1.5 * 79.6;
+    // Behind the third milestone.
+    let today = 80.0 + 2.5 * 79.6;
     c.dot(v(today, 60.0), Color::Motion);
     c.arrow(v(today, 30.0), v(today, 54.0), Color::Motion);
     lines(
         &mut c,
         v(today, 21.0),
-        &["today: a camera flies through the solar system"],
+        &["today: two ships fly in space"],
         Anchor::Center,
         Color::Motion,
     );

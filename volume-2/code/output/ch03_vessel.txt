@@ -1,0 +1,48 @@
+LDEF: 2500 kg, 12 m, inertia [11.7, 11.7, 2.85], 18 thrusters in 12 groups
+
+PB-01, 1250 kg
+  tank 1            750 of 750 kg
+  thruster 1          200 N at  1    0     3, up      from tank 1
+  thruster 2          200 N at  1    0     3, down    from tank 1
+  thruster 3          200 N at -1    0     3, up      from tank 1
+  thruster 4          200 N at -1    0     3, down    from tank 1
+  thruster 5          200 N at  1    0    -3, up      from tank 1
+  thruster 6          200 N at  1    0    -3, down    from tank 1
+  thruster 7          200 N at -1    0    -3, up      from tank 1
+  thruster 8          200 N at -1    0    -3, down    from tank 1
+  thruster 9          200 N at  1    0     3, left    from tank 1
+  thruster 10         200 N at -1    0     3, right   from tank 1
+  thruster 11         200 N at  1    0    -3, left    from tank 1
+  thruster 12         200 N at -1    0    -3, right   from tank 1
+  thruster 13         200 N at  0    0    -3, forward from tank 1
+  thruster 14         200 N at  0    0     3, back    from tank 1
+  thruster 15       30000 N at  0    0 -4.35, forward from tank 1
+  thruster 16       15000 N at  0 -1.5     0, up      from tank 1
+  group main        thrusters 15
+  group hover       thrusters 16
+  group nose up     thrusters 1, 3, 6, 8
+  group nose down   thrusters 2, 4, 5, 7
+  group bank left   thrusters 1, 5, 4, 8
+  group bank right  thrusters 2, 6, 3, 7
+  group up          thrusters 1, 5, 3, 7
+  group down        thrusters 2, 6, 4, 8
+  group nose left   thrusters 9, 12
+  group nose right  thrusters 10, 11
+  group left        thrusters 9, 11
+  group right       thrusters 10, 12
+  group forward     thrusters 13
+  group back        thrusters 14
+  port 1            at [0, 1.3, -1], looks up
+
+thrusters                     force, N       torque, N m
+1, 3, 6, 8: nose up          [0, 0, 0]      [2400, 0, 0]
+1, 3, 5, 7: up             [0, 800, 0]         [0, 0, 0]
+1, 3, 6: one has failed    [0, 200, 0]    [1800, 0, 200]
+
+  time  propellant         mass  engines
+ 2 min     678.0 kg    1178.0 kg        1
+ 4 min     606.0 kg    1106.0 kg        1
+ 6 min     534.0 kg    1034.0 kg        1
+ 8 min     462.0 kg     962.0 kg        1
+10 min     390.0 kg     890.0 kg        1
+12 min     374.9 kg     874.9 kg        0

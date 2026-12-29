@@ -1,0 +1,39 @@
+Left alone with 10 degrees per second and a hundredth of it beside:
+                axis  J, m²  doubles in   turns over after
+  ShuttlePB     x      2.3       25.4 s      158.9 s
+  ShuttlePB     y      2.3        never        never
+  ShuttlePB     z      0.8        never        never
+  Delta-glider  x     15.5        7.2 s       52.3 s
+  Delta-glider  y     22.1        never        never
+  Delta-glider  z      7.7        never        never
+  ISS           x    395.0       12.2 s       86.0 s
+  ISS           y    559.0        never        never
+  ISS           z    290.0        never        never
+
+SH-02 from the scenario `The rotation model`:
+  time     w_x     w_y     w_z   energy  momentum and where it points
+   0 s  -125.7   -37.2    48.1   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+   1 s   -32.7   -83.6   126.1   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+   2 s   108.8   -53.8    77.3   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+   3 s   134.7   -22.4    12.8   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+   4 s   130.7   -30.0   -33.6   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+   5 s    67.7   -75.2  -112.6   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+   6 s   -89.6   -65.9   -97.4   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+   7 s  -133.1   -25.8   -23.6   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+   8 s  -133.5   -25.0    21.5   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+   9 s   -93.9   -63.6    93.6   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+  10 s    61.6   -77.1   115.7   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+  11 s   130.0   -31.2    36.2   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+  12 s   134.8   -22.0   -10.9   44.700    37.484  [-0.0123, 0.4474, 0.8942]
+
+An hour of tumbling in parts of this size, with RK8:
+  angle    energy   momentum
+    90°      7e-5       3e-5
+    60°      9e-7       5e-7
+    40°      6e-8       3e-8
+    20°     2e-10      8e-11
+    10°     3e-13      2e-13
+
+LDEF, 10 degrees off the vertical, its largest swing now and after each day:
+  without damping  10.0°  10.0°  10.0°  10.0°  10.0°  10.0°
+  with damping     11.3°   2.9°   1.3°   0.9°   0.9°   0.8°

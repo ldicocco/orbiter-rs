@@ -1,8 +1,8 @@
 # Appendix E · A Pilot's Glossary
 
 > [!NOTE]
-> **Status.** The words hold for every simulator of space flight. The instruments they describe
-> are planned for milestones M3 and M4.
+> **Status.** The words hold for every simulator of space flight. The instruments that they describe
+> work today, except for the Surface, HSI, Map and VOR/VTOL MFDs, which are planned for M4.
 
 The first part explains the abbreviations on the instruments, ordered by instrument. The second part
 explains the words of this manual from A to Z, in the sense in which a pilot needs them. The exact

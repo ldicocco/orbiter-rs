@@ -2,11 +2,10 @@ digraph step {
     rankdir=TB; nodesep=0.25; ranksep=0.28;
     node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#334155", fontname="Helvetica", fontsize=11];
     edge [color="#334155", fontname="Helvetica", fontsize=10];
-    controls [label="keys, sticks and autopilots\nset the levels of the thrusters"];
-    before [label="the ship's module\nmay change anything (clbkPreStep)", fillcolor="#ffedd5"];
-    forces [label="forces of the body, once per step\nthrusters: force, torque, propellant"];
-    integrate [label="integrator, several times per step\ngravity at the new place, plus the forces above"];
-    swap [label="the new state becomes the current one"];
-    after [label="masses, docking, attached ships,\nthe module again (clbkPostStep)", fillcolor="#ffedd5"];
-    controls -> before -> forces -> integrate -> swap -> after;
+    celestials [label="planets and moons move"];
+    command [label="keys, autopilots and modules\nmove levers and hold keys", fillcolor="#ffedd5"];
+    burn [label="engines burn, once per step\nforce, torque, propellant"];
+    fly [label="ships move and turn, in several stages\ngravity at each place, plus the push of the engines"];
+    publish [label="the new state becomes the current one,\nships are weighed, pushes are forgotten"];
+    celestials -> command -> burn -> fly -> publish;
 }

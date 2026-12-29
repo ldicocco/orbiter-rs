@@ -1,9 +1,9 @@
 # The Orbit MFD
 
 > [!NOTE]
-> **Status.** Planned for milestone M3. Today none of it works. The screens in this chapter
-> are drawings of the instrument as it will look, not screenshots; all numbers on them are
-> computed from one flight.
+> **Status.** This instrument works. The simulator's own code has drawn its screens in this chapter,
+> for a flight that they all share. Only the colors, the letters and the numbered marks are
+> different in the program.
 
 The Orbit MFD answers the question "Where will I be if I switch off the engines now?" It draws the
 path that your ship would follow and lists the numbers that describe it. It is the most
@@ -14,11 +14,11 @@ To open it, press `Shift`+`F1` and then `Shift`+`O` (Chapter 14).
 
 ## The screen
 
-The flight in the drawing is a real situation from the original's tutorial for docking with
-the ISS. Your ship is the Delta-glider GL-02, 309 km above the Earth. The target is the space
-station, in the same orbital plane and about 8° behind.
+The flight on this screen is a real situation from the original's tutorial for docking with the ISS.
+Your ship is the Delta-glider GL-02, 309 km above the Earth. The target is the space station, in the
+same orbital plane and about 8° behind.
 
-![A drawing of the Orbit MFD as it will look, not a screenshot: the orbit of the ship in green and of the space station in yellow, with the lists of their numbers.](../images/ch15-orbit.svg)
+![The Orbit MFD: the orbit of the ship in green and of the space station in yellow, with the lists of their numbers.](../images/ch15-orbit.svg)
 
 | | On the screen | Meaning |
 |---|---|---|
@@ -76,26 +76,27 @@ and one of the anomalies. The angles are easier to see than to define:
   because all of them start at the same fixed direction, so that you can compare those of two
   ships.
 
-You can check it with the drawing: 169.03° + 105.97° = 275.00°, and 275.00° + 15.98° = 290.98°.
+You can check it with the first screen: 169.03° + 105.97° = 275.00°, and 275.00° + 15.98° = 290.98°.
 
 **MnA** and **MnL** are the clock's version of TrA and TrL. The mean anomaly grows evenly, by 360°
 in each period, while the ship itself is faster near the periapsis. Volume 1, Chapter 6
 explains why.
 
-**G** tells you how far you can trust all of this. The path is computed as if only the
-reference body pulled. With G close to 1.00 this is right. If the number is red, another body
-pulls more strongly than the one you have chosen. Between the Earth and the Moon this
-happens at 259,000 km: from there on, the *Sun* pulls more than the Earth, and yet you are still on an
-orbit around the Earth, because the Sun pulls at the Earth just as much. So a red G is a
-reason to think, not a reason to panic.
+**G** tells you how far you can trust all of this. The path is computed as if only the reference
+body pulled. With G close to 1.00 this is right. If the number is red, another body pulls more
+strongly than the one you have chosen. Between the Earth and the Moon this happens at 259,000 km:
+from there on, the *Sun* pulls more than the Earth, and yet you are still on an orbit around the
+Earth, because the Sun pulls at the Earth just as much. So a red G is a reason to think, not a
+reason to panic. With the auto reference, the display itself changes to the Sun there. Choose the
+Earth with `REF` before, and it stays.
 
 ## The drawing explained
 
-![The graph of the Orbit MFD alone, as it will look, with an orbit that is less round than most: the marks for the lowest and highest points and for the nodes.](../images/ch15-graph.svg)
+![The graph of the Orbit MFD alone, with an orbit that is less round than most: the marks for the lowest and highest points and for the nodes.](../images/ch15-graph.svg)
 
 | | Mark | Meaning |
 |---|---|---|
-| 1 | grey circle | the surface of the planet |
+| 1 | white circle | the surface of the planet |
 | 2 | closed curve | the orbit: green for your ship, yellow for the target |
 | 3 | line from the center | points to the ship |
 | 4 | end of this line | the ship |
@@ -105,8 +106,8 @@ reason to think, not a reason to panic.
 | 8 | open square | descending node |
 | 9 | dashed line | the line of nodes, in which the orbit cuts the reference plane |
 
-In the projection on your own plane (SHP) the ship always runs **counterclockwise**. If the green curve cuts the grey
-circle, the ship will hit the ground, or it has just left it.
+In the projection on your own plane (SHP) the ship always runs **counterclockwise**. If the green
+curve cuts the white circle, the ship will hit the ground, or it has just left it.
 
 **The projection.** Orbits lie in different planes in space, and a flat screen can only show one
 plane. With `PRJ` you choose which. In your own plane (SHP) your orbit has its true shape, and
@@ -117,36 +118,36 @@ round. The third choice is the reference plane, and is shown as ECL or EQU.
 
 **The frame.** With `FRM` you choose the plane from which Inc and LAN are measured. **EQU**, the
 equator of the planet, is right for flights around a planet: the ISS then has its well-known
-inclination of 51.6°. **ECL**, the plane of the Earth's orbit, is right for flights between
-planets. In the drawing the frame is ECL, and so the same station shows 74.51°. This is not
-another orbit, only another way to measure it.
+inclination of 51.6°. **ECL**, the plane of the Earth's orbit, is right for flights between planets.
+On the first screen the frame is ECL, and so the same station shows 74.51°. This is not another
+orbit, only another way to measure it.
 
 ## The buttons
 
 | Button | Key | What it does |
 |---|---|---|
-| `REF` | `R` | choose the reference body |
-| `AR` | `A` | auto reference: the body that pulls most strongly |
+| `REF` | `R` | choose the reference body, which then stays |
+| `AR` | `A` | auto reference: follow the body that pulls most strongly, as at the beginning |
 | `TGT` | `T` | choose a target; it must go around the same reference body |
 | `NT` | `N` | no target |
 | `MOD` | `M` | show list and drawing, only the list, or only the drawing |
 | `FRM` | `F` | the frame: ECL or EQU |
 | `PRJ` | `P` | the projection: reference plane, SHP or TGT |
 | `DST` | `D` | altitudes (PeA) or distances from the center (PeR) |
-| `HUD` | `H` | switch the HUD to orbit mode with the same reference body |
+| `HUD` | `H` | switch the HUD to orbit mode with the same reference body (Chapter 13) |
 
 ## When the orbit is open
 
 Faster than the escape speed, the path is no longer an ellipse but a *hyperbola*, which never
 comes back.
 
-![A drawing of the Orbit MFD after an escape burn, as it will look: a hyperbola, a negative semi-major axis and N/A where a number has no meaning.](../images/ch15-escape.svg)
+![The Orbit MFD after an escape burn: a hyperbola, a negative semi-major axis and N/A where a number has no meaning.](../images/ch15-escape.svg)
 
 Ecc is now greater than 1, and SMa is negative; both are signs of an open path. There is no
 highest point and no period, so ApA, T and ApT are N/A. PeT is negative, because the lowest point
 lies behind you: this ship passed it 3,087 seconds ago. None of this is an error.
 
-## Reading it: the drawing at the beginning
+## Reading it: the screen at the beginning
 
 The ship flies between 306.8 km and 441.7 km; the station between 357.8 km and 370.0 km. Ecc
 0.0100 and 0.0009 say the same: the station's orbit is almost a circle, yours a little less
@@ -162,9 +163,9 @@ to turn this into a meeting.
 
 ![Two burns in the direction of flight: at the lowest point a burn lifts the highest point, and at the highest point it lifts the lowest one.](../images/ch15-burns.svg)
 
-The rule behind all changes of an orbit: **a burn at one point changes the height of the
-opposite point.** Forward (prograde) lifts it, backward (retrograde) lowers it. To lift the lowest
-point of the drawing's orbit from 306.8 km to 441.7 km:
+The rule behind all changes of an orbit: **a burn at one point changes the height of the opposite
+point.** Forward (prograde) lifts it, backward (retrograde) lowers it. To lift the lowest point of
+the orbit on the first screen from 306.8 km to 441.7 km:
 
 1. Watch ApT. Use time warp until it is about 60 (Chapter 5).
 2. Turn to prograde with `[`, and wait until the ship is steady.

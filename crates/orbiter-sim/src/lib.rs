@@ -2,16 +2,30 @@
 //! schedule moves them all from one instant to the next.
 //!
 //! Port of: Src/Orbiter/Psys.cpp, Src/Orbiter/Body.h
-//! Not ported: supervessels and the forces of ships (Volume 2)
 //!
 //! The crate uses Bevy's ECS without a renderer, so a simulation can run in a test, on a
 //! server or in a terminal.
 
+pub mod animations;
+pub mod attachments;
+pub mod autopilots;
 pub mod celestials;
+pub mod composites;
+pub mod displays;
+pub mod docking;
+pub mod engines;
 pub mod ground;
+pub mod hud;
 pub mod jump;
 pub mod loading;
+mod outfit;
+pub mod pilot;
+pub mod predictions;
+
+pub mod radio;
 pub mod ships;
+pub mod turning;
+pub mod vessels;
 
 use bevy::ecs::schedule::ScheduleLabel;
 use bevy::prelude::*;
@@ -98,7 +112,21 @@ impl Plugin for SimulationPlugin {
             )
             .add_systems(SimStep, publish.in_set(Publish))
             .add_observer(start_with_equal_states)
-            .add_plugins((celestials::plugin, ships::plugin, ground::plugin));
+            .add_plugins((
+                celestials::plugin,
+                ships::plugin,
+                ground::plugin,
+                turning::plugin,
+                engines::plugin,
+                composites::plugin,
+                docking::plugin,
+                attachments::plugin,
+                pilot::plugin,
+                autopilots::plugin,
+                animations::plugin,
+                displays::plugin,
+                hud::plugin,
+            ));
     }
 }
 

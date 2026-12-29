@@ -8,9 +8,13 @@ use std::path::Path;
 use bevy::prelude::*;
 use orbiter_core::camera::{Heading, Tied, TrackMode, Tracker};
 use orbiter_core::dates::{unix_to_utc, utc_to_tt};
+use orbiter_core::docking::Capture;
 use orbiter_core::files::{Installation, TextFile};
 use orbiter_sim::celestials::Celestial;
+use orbiter_sim::docking::DockingRules;
+use orbiter_sim::hud::HeadUp;
 use orbiter_sim::loading::{LoadError, Loaded};
+use orbiter_sim::pilot::Focus;
 use orbiter_sim::ships::Ship;
 use orbiter_sim::{Clock, State};
 use orbiter_view::camera::{Observer, Tie};
@@ -76,6 +80,7 @@ fn find(world: &mut World, name: &str) -> Option<Entity> {
 /// Fills the world, and points the camera as the scenario and the command line say.
 pub(crate) fn open(world: &mut World, loaded: Loaded, options: &Options) {
     let setting = loaded.camera.clone();
+    let display = loaded.display;
     let first_ship = loaded.scenario.ships.first().map(|ship| ship.name.clone());
     loaded.spawn(world, now());
     if let Some(warp) = options.warp {
@@ -83,6 +88,26 @@ pub(crate) fn open(world: &mut World, loaded: Loaded, options: &Options) {
     }
     world.resource_mut::<Paused>().0 = options.paused;
     world.resource_mut::<Shown>().sky = options.planetarium;
+    if let Some(mode) = options.hud.or(display) {
+        world.insert_resource(HeadUp::showing(mode));
+    }
+    if options.strict_docking {
+        world.insert_resource(DockingRules(Capture::Strict));
+    }
+    // DIVERGES: a scenario without a camera begins outside, and not in the cockpit.
+    let is_inside = setting.as_ref().is_some_and(|setting| !setting.external);
+    let looks_elsewhere = options.look_at.is_some() || options.from.is_some();
+    let given = setting.as_ref().filter(|_| !looks_elsewhere);
+    if let Some(aperture) = options.aperture.or(given.map(|given| given.aperture)) {
+        world.resource_mut::<Observer>().aperture = aperture;
+    }
+    let ship = world.resource::<Focus>().0;
+    if let Some(ship) =
+        ship.filter(|_| options.cockpit || is_inside && !looks_elsewhere)
+    {
+        world.resource_mut::<Observer>().sit_down(ship);
+        return;
+    }
 
     let mut find = |name: &str| {
         let entity = find(world, name);
@@ -142,9 +167,6 @@ pub(crate) fn open(world: &mut World, loaded: Loaded, options: &Options) {
     let mut observer = world.resource_mut::<Observer>();
     observer.jump_to(target);
     observer.tie = tie;
-    if let Some(aperture) = options.aperture {
-        observer.aperture = aperture;
-    }
 }
 
 fn track(mode: TrackMode, other: Option<Entity>) -> Option<Tie> {

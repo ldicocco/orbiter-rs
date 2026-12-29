@@ -1,9 +1,8 @@
 # All Keys
 
 > [!NOTE]
-> **Status.** These keys work today: `T`, `R` and `Ctrl`+`P` for time, `F9` for the lines in the
-> sky, and all keys for the camera outside. The others are those of Orbiter and arrive with the
-> functions that they belong to: ships and instruments in milestone M3, air in M4, dialogs in M5.
+> **Status.** Most of these keys work today. The section "What does not work yet" at the end lists
+> the others. They are those of Orbiter and arrive with the functions that they belong to.
 
 These are the normal settings. Most of them can be changed, as Chapter 10 explains. The names in the right column
 are the ones to use in the file `keymap.cfg`. Where there is a dash, the key is fixed.
@@ -258,8 +257,8 @@ macOS keeps some combinations for itself, and the simulator never sees them:
 To free them, open *System Settings*, *Keyboard*, *Keyboard Shortcuts*, and switch off the ones that you do not need, under *Mission
 Control* and *Keyboard*. The menu bar of the simulator (`F4`) reaches all dialogs as well.
 
-For orbiter-rs, two things are planned to make life easier on a Mac: the usual shortcuts with `Cmd` in addition to those
-with `Ctrl`, such as `Cmd`+`Q` to quit, and the compact layout for keyboards without a keypad.
+If your keyboard has no keypad, use the compact layout with the space bar (Chapter 10). It is
+planned that the usual shortcuts with `Cmd` work in addition to those with `Ctrl`.
 
 ## Names of the keys
 
@@ -274,3 +273,18 @@ For `keymap.cfg`. Names of letters, digits and function keys are the obvious one
 | Held keys | `SHIFT`, `CTRL`, `ALT`; one side only: `LSHIFT`, `RSHIFT`, `LCTRL`, `RCTRL`, `LALT`, `RALT` |
 
 The names on the left of the `=` must be written as in the tables above.
+
+## What does not work yet
+
+| Keys | They wait for |
+|---|---|
+| `Delete`, `Insert`, `Alt`+`Numpad /`, `,`, `.` | air and ground (M4) |
+| all keys of the ships: `G`, `K`, `B`, `O`, `U`, `D` and the others | the moving parts of the ships (M4 and M5) |
+| `F8`, the arrows that move a panel or change the seat, `Ctrl`+`Alt` with an arrow | panels and virtual cockpits (M5) |
+| `Ctrl`+`Alt`+`R` | a field for typing names (M5) |
+| `Ctrl`+`S`, `Ctrl`+`C`, `Ctrl`+`Q` | saving, recording and the launchpad (M5); until then, close the window to end the flight |
+| `F4`, `F6`, `Alt`+`F9`, and all other keys for dialogs | the menu and its dialogs (M5) |
+| the joystick | M5 |
+
+Two keys do something simpler than in the original. `F3` goes to the next ship, without a dialog,
+and `Ctrl`+`F3` to the ship before. `Ctrl`+`R` changes only the receiver of the docking mode.

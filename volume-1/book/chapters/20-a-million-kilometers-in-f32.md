@@ -153,7 +153,7 @@ impl Plugin for ViewPlugin {
                 PostUpdate,
                 (Look, Place).chain().before(TransformSystems::Propagate),
             )
-            .add_plugins((globes::plugin, stars::plugin, lines::plugin))
+            .add_plugins((globes::plugin, stars::plugin, lines::plugin, models::plugin))
             .add_systems(PostUpdate, place_bodies.in_set(Place));
     }
 }

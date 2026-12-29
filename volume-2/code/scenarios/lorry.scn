@@ -1,0 +1,34 @@
+BEGIN_DESC
+Volume 2, Chapter 16: a ShuttlePB with a capsule on its back. Copy Config/Vessels/Lorry.cfg into the folder Config/Vessels of Orbiter first.
+END_DESC
+
+BEGIN_ENVIRONMENT
+  System Sol
+  Date MJD 61561.25
+END_ENVIRONMENT
+
+BEGIN_FOCUS
+  Ship PB-01
+END_FOCUS
+
+BEGIN_CAMERA
+  TARGET PB-01
+  MODE Extern
+  POS 4.4 -140.4 -12.7
+  TRACKMODE TargetRelative
+  FOV 40.00
+END_CAMERA
+
+BEGIN_SHIPS
+PB-01:Lorry
+  STATUS Orbiting Earth
+  RPOS -2242889.597 3438276.600 5390141.638
+  RVEL -6099.35809 2333.63198 -4025.58546
+  AROT -1.601 -67.031 -58.029
+  PRPLEVEL 0:1
+END
+Carina:Carina
+  STATUS Orbiting Earth
+  ATTACHED 0:0,PB-01
+END
+END_SHIPS

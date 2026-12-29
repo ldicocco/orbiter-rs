@@ -1,9 +1,8 @@
 # Chapter 5 · Time and Time Warp
 
 > [!NOTE]
-> **Status.** Everything on the clock, the keys `T`, `R` and `Ctrl`+`P`, and the jumps through the
-> calendar work today. The dialog for time is planned for milestone M5, and autopilots, engines and
-> saving come with the ships.
+> **Status.** Everything in this chapter works today, except for two things: the dialog for time and
+> saving are planned for milestone M5.
 
 A flight to the Moon takes three days, and on most of that time nothing happens. Real astronauts
 sleep, eat and look out of the window. You can press a key. **Time warp** makes the simulated time run
@@ -83,8 +82,7 @@ The throttle is no help, because it runs on simulated time as well: a key that m
 per second moves it from zero to full in one blink at `10x`.
 
 There are exceptions. Long burns of ships with weak engines are flown at `10x`, with a plan
-for the end: reduce to `1x` well before. Autopilots work at moderate warp, but they get nervous,
-because they too can act only once per picture. That is the next section.
+for the end: reduce to `1x` well before. Autopilots work at moderate warp, but they too can act only once per picture. At high warp a program needs several pictures to find its direction, and in the original it begins to tremble. That is the next section.
 
 ## What the computer does
 

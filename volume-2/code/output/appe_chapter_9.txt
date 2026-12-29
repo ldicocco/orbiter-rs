@@ -1,0 +1,18 @@
+Exercise 1
+ 50°:    772 px     136   281  1337 px
+ 20°:   2042 px     360   743  3536 px
+ 90°:    360 px      63   131   624 px
+
+Exercise 2
+   10 km:  3.2°
+  100 km: 10.1°
+  400 km: 19.8°
+ 2000 km: 40.4°
+
+Exercise 3
+ 0.0°: GS 7179 m/s, 0.0° to the left
+51.6°: GS 7376 m/s, 3.0° to the left
+90.0°: GS 7688 m/s, 3.7° to the left
+
+Exercise 5
+a square at [794, 283]

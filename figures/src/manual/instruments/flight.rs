@@ -10,7 +10,8 @@
 use std::f64::consts::{PI, TAU};
 
 use orbiter_core::bodies::{self, Body};
-use orbiter_core::glam::{DMat3, DVec2, DVec3};
+use orbiter_core::glam::{DMat3, DVec2, DVec3, Vec3Swizzles};
+use orbiter_core::gravity::StateVector;
 
 use crate::canvas::v;
 use crate::orbit::eccentric_anomaly;
@@ -41,6 +42,14 @@ impl State {
             position: turn * self.position,
             velocity: turn * self.velocity,
         }
+    }
+}
+
+/// The same in the axes of the simulator, where y points to the north.
+impl From<State> for StateVector {
+    fn from(State { position, velocity }: State) -> Self {
+        let [position, velocity] = [position, velocity].map(Vec3Swizzles::xzy);
+        Self { position, velocity }
     }
 }
 
@@ -106,14 +115,6 @@ impl Elements {
         self.e < 1.0
     }
 
-    pub fn b(&self) -> f64 {
-        self.a.abs() * (1.0 - self.e * self.e).abs().sqrt()
-    }
-
-    pub fn lowest(&self) -> f64 {
-        self.a * (1.0 - self.e)
-    }
-
     pub fn highest(&self) -> f64 {
         self.a * (1.0 + self.e)
     }
@@ -124,14 +125,6 @@ impl Elements {
 
     pub fn radius_at(&self, true_anomaly: f64) -> f64 {
         self.a * (1.0 - self.e * self.e) / (1.0 + self.e * true_anomaly.cos())
-    }
-
-    pub fn speed(&self) -> f64 {
-        self.speed_at(self.true_anomaly)
-    }
-
-    pub fn speed_at(&self, true_anomaly: f64) -> f64 {
-        (self.mu * (2.0 / self.radius_at(true_anomaly) - 1.0 / self.a)).sqrt()
     }
 
     /// Seconds per radian of mean anomaly.
@@ -167,29 +160,12 @@ impl Elements {
         ahead.rem_euclid(TAU) * self.pace()
     }
 
-    /// The time to the periapsis; on an open orbit negative once it has been passed.
-    pub fn time_to_lowest(&self) -> f64 {
-        if self.is_closed() {
-            self.time_to(0.0)
-        } else {
-            -self.mean_anomaly() * self.pace()
-        }
-    }
-
-    pub fn time_to_highest(&self) -> f64 {
-        self.time_to(PI)
-    }
-
     pub fn longitude_of_periapsis(&self) -> f64 {
         (self.node + self.periapsis).rem_euclid(TAU)
     }
 
     pub fn true_longitude(&self) -> f64 {
         (self.longitude_of_periapsis() + self.true_anomaly).rem_euclid(TAU)
-    }
-
-    pub fn mean_longitude(&self) -> f64 {
-        (self.longitude_of_periapsis() + self.mean_anomaly()).rem_euclid(TAU)
     }
 
     /// The position and the velocity at the true anomaly.

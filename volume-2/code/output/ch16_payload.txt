@@ -1,0 +1,26 @@
+before      [0.0, 5.0, 0.0]
+in reach    false
+attached     true
+after       [0.0, 3.1, -0.8]
+
+One second with all main engines
+the load has 5000 kg
+without its mass  24.01 m/s
+with its mass      4.80 m/s
+
+Let go with 0.1 m/s, and then one revolution
+              stopped                  pitch 1°/s
+direction     farthest  forward   up    farthest  forward   up
+forward           1723    -1679    1      1521    -1447    1
+back              1723     1679   -1      1521     1446   -1
+up                 381      -59    3       851      843    3
+down               386       58   -3      1071      960   -3
+aside               88       -1   -0       926      902    0
+
+The arm
+found the upper hook: true
+  60°  120°  [0.00, 3.12, 0.28]
+  60°   60°  [0.00, 6.34, 1.13]
+  60°    0°  [0.00, 7.22, 4.35]
+  20°    0°  [0.00, 4.35, 7.54]
+a minute later [-0.02, 4.37, 7.56]

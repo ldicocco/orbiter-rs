@@ -2,7 +2,17 @@
 
 use std::f64::consts::{FRAC_PI_2, TAU};
 
-use orbiter_core::glam::{DQuat, DVec2, DVec3, Vec3Swizzles};
+use orbiter_core::attitude::Leveled;
+use orbiter_core::autopilot::{Direction, Steering};
+use orbiter_core::bodies::find;
+use orbiter_core::encke::LongSteps;
+use orbiter_core::flight::{Attractor, Field, Flight};
+use orbiter_core::frames::turn;
+use orbiter_core::glam::{DQuat, DVec2, DVec3};
+use orbiter_core::gravity::StateVector;
+use orbiter_core::rigid::{Craft, RigidBody, Turning as Free};
+use orbiter_core::ships::shuttle_pb;
+use orbiter_core::vessel::{Design, Group};
 
 use super::model::{
     FROM_ABOVE, FROM_BEHIND, FROM_THE_RIGHT, Model, Pose, textbook, turned,
@@ -17,22 +27,22 @@ pub const DELTA_GLIDER: DVec3 = DVec3::new(15.5, 22.1, 7.7);
 /// The same for the ShuttlePB.
 pub const SHUTTLE_PB: DVec3 = DVec3::new(2.28, 2.31, 0.79);
 
-/// Euler's equations in the original's convention: the angular acceleration of a body
-/// under a torque per kilogram.
-pub fn angular_acceleration(j: DVec3, w: DVec3, torque: DVec3) -> DVec3 {
-    (torque - (j.yzx() - j.zxy()) * w.yzx() * w.zxy()) / j
+/// A body with these moments of inertia.
+pub fn rigid(inertia: DVec3) -> RigidBody {
+    RigidBody {
+        inertia,
+        damping: 0.0,
+    }
 }
 
-/// A torque-free rotation, one step after the other.
-fn spinning(j: DVec3, start: DVec3, step: f64) -> impl Iterator<Item = DVec3> {
-    let rate = move |w| angular_acceleration(j, w, DVec3::ZERO);
-    std::iter::successors(Some(start), move |&w| {
-        let k1 = rate(w);
-        let k2 = rate(w + k1 * step / 2.0);
-        let k3 = rate(w + k2 * step / 2.0);
-        let k4 = rate(w + k3 * step);
-        Some(w + (k1 + 2.0 * k2 + 2.0 * k3 + k4) * step / 6.0)
-    })
+/// The spins of a ship that is left alone, one step after the other.
+fn spinning(j: DVec3, spin: DVec3, step: f64) -> impl Iterator<Item = DVec3> {
+    let start = Free {
+        attitude: DQuat::IDENTITY,
+        spin,
+    };
+    let later = move |&turning: &Free| Some(rigid(j).spun(turning, step));
+    std::iter::successors(Some(start), later).map(|turning| turning.spin)
 }
 
 pub fn axes() -> Canvas {
@@ -131,15 +141,21 @@ pub fn looping() -> Canvas {
     // A loop with the left wing 6 degrees low.
     let start = turned(DVec3::Z, -6f64.to_radians());
     let angles = |turned_by: f64| {
-        let attitude = start * turned(DVec3::X, turned_by.to_radians());
-        let [right, up, forward] =
-            [DVec3::X, DVec3::Y, DVec3::Z].map(|axis| attitude * axis);
+        let Leveled {
+            heading,
+            pitch,
+            bank,
+        } = (start * turned(DVec3::X, turned_by.to_radians())).into();
+        let [heading, pitch, bank] = [heading, pitch, bank].map(f64::to_degrees);
         [
-            forward.x.atan2(forward.z),
-            forward.y.asin(),
-            right.y.atan2(up.y),
+            if heading > 180.0 {
+                heading - 360.0
+            } else {
+                heading
+            },
+            pitch,
+            bank,
         ]
-        .map(f64::to_degrees)
     };
     let curves = [
         (0, Color::Motion, "heading", [100.0, -120.0]),
@@ -157,6 +173,52 @@ pub fn looping() -> Canvas {
         plot.label(label, DVec2::ZERO, name, (Anchor::Left, color));
     }
     plot.finish()
+}
+
+/// One step of the original: along the tangent, and back to the circle.
+pub fn tangent() -> Canvas {
+    let mut c = Canvas::new(v(-0.8, -0.16), v(3.1, 1.35), 150.0);
+    let half: f64 = 1.1;
+    let on_circle = |angle: f64| DVec2::from_angle(angle);
+    let start = on_circle(0.0);
+    let sum = start + v(0.0, half);
+    let reached = sum.normalize();
+    let right = on_circle(half);
+    c.curve(steps(-0.12, 1.45, 80).map(on_circle), Color::Faint);
+    c.curve(steps(0.0, half, 60).map(on_circle), Color::Frame);
+    c.dashed(DVec2::ZERO, sum, Color::Neutral);
+    c.arrow(DVec2::ZERO, start, Color::Neutral);
+    c.arrow(start, sum, Color::Motion);
+    c.dot(right, Color::Frame);
+    c.dot(reached, Color::Motion);
+    c.dot(start, Color::Neutral);
+    let left = Anchor::Left;
+    c.label(start + v(0.04, -0.06), "𝑞", left, Color::Neutral);
+    c.note(
+        start + v(0.05, 0.52 * half),
+        "the change in this step, 𝑤 ∆𝑡 / 2",
+        left,
+        Color::Motion,
+    );
+    c.note(
+        sum + v(0.05, 0.0),
+        "the sum is too long",
+        left,
+        Color::Motion,
+    );
+    c.note(
+        reached + v(-0.12, 0.0),
+        "after the division: arctan (𝑤 ∆𝑡 / 2)",
+        Anchor::Right,
+        Color::Motion,
+    );
+    c.note(
+        right + v(0.1, 0.18),
+        "the right angle, 𝑤 ∆𝑡 / 2",
+        Anchor::Right,
+        Color::Frame,
+    );
+    c
 }
 
 pub fn attitude_steps() -> Canvas {
@@ -302,29 +364,55 @@ pub fn gravity_gradient() -> Canvas {
         Axis::linear("orbits", [0.0, 4.0], 0.5),
         Axis::linear("angle from the vertical, degrees", [-90.0, 90.0], 30.0),
     );
-    // The space station: moments of inertia per kilogram about x, y and z.
-    let j = DVec3::new(385.0, 719.0, 508.0);
-    let stiffness = 1.5 * (j.y - j.z) / j.x;
-    let step = 0.005;
+    // The satellite LDEF, 476 kilometers above the Earth.
+    let mu = find("Earth").expect("a planet").mu();
+    let (radius, step) = (6.847e6_f64, 10.0);
+    let rate = (mu / radius.powi(3)).sqrt();
+    let craft = Craft {
+        body: rigid(DVec3::new(11.7, 11.7, 2.85)),
+        push: DVec3::ZERO,
+        torque: DVec3::ZERO,
+        tides: true,
+    };
+    let earth = Field {
+        step,
+        bodies: vec![Attractor {
+            mu,
+            ends: Default::default(),
+            lumps: None,
+        }],
+        ..Field::default()
+    };
+    let flight = Flight {
+        center: 0,
+        state: StateVector {
+            position: DVec3::X * radius,
+            velocity: DVec3::Z * rate * radius,
+        },
+    };
     for (start, color, name, at) in [
-        (20.0f64, Color::Orbit, "released at 20°", [0.86, 20.0]),
-        (80.0, Color::Motion, "released at 80°", [1.72, 66.0]),
+        (20.0f64, Color::Orbit, "released at 20°", [0.45, 28.0]),
+        (80.0, Color::Motion, "released at 80°", [1.42, 80.0]),
     ] {
-        // Time in units of 1/n, so that one orbit takes 2π.
-        let rate = |[angle, spin]: [f64; 2]| [spin, -stiffness * (2.0 * angle).sin()];
-        let swing = std::iter::successors(Some([start.to_radians(), 0.0]), |&state| {
-            let half = rate(state);
-            let middle = [0, 1].map(|i| state[i] + half[i] * step / 2.0);
-            let full = rate(middle);
-            Some([0, 1].map(|i| state[i] + full[i] * step))
-        });
+        // The nose points up, but for the angle, and the satellite turns with its orbit.
+        let turning = Free {
+            attitude: turn(-DVec3::Y * (FRAC_PI_2 - start.to_radians())),
+            spin: DVec3::Y * rate,
+        };
+        let swing =
+            std::iter::successors(Some((flight, turning)), |(flight, turning)| {
+                Some(flight.after_with(*turning, &craft, &earth, LongSteps::Integrate))
+            });
         let points = (0..)
-            .map(|i| f64::from(i) * step / TAU)
-            .zip(swing.map(|[angle, _]| angle.to_degrees()))
+            .map(|number| f64::from(number) * step * rate / TAU)
+            .zip(swing.map(|(flight, turning)| {
+                let nose = turning.attitude * DVec3::Z;
+                let up = flight.state.position.normalize();
+                nose.cross(up).y.atan2(nose.dot(up)).to_degrees()
+            }))
             .take_while(|&(orbits, _)| orbits <= 4.0);
-        let points: Vec<_> = points.collect();
-        plot.curve(points, color);
-        plot.label(at, v(6.0, 8.0), name, (Anchor::Left, color));
+        plot.curve(points.collect::<Vec<_>>(), color);
+        plot.label(at, v(6.0, 0.0), name, (Anchor::Left, color));
     }
     plot.finish()
 }
@@ -369,20 +457,41 @@ pub fn directions() -> Canvas {
     c
 }
 
-/// A ship that turns about its own axes with thrusters of limited torque.
-struct Turning {
-    /// Moments of inertia per kilogram, in m².
-    j: DVec3,
-    /// The largest torque per kilogram about each axis, in m²/s².
-    torque: DVec3,
-}
+/// What the autopilots know about a ShuttlePB with full tanks: 2400, 1200 and 800 newton
+/// meters turn 1250 kilograms.
+const PILOT: Steering = Steering {
+    inertia: DVec3::new(1250.0 * 2.28, 1250.0 * 2.31, 1250.0 * 0.79),
+    plus: DVec3::new(2400.0, 1200.0, 800.0),
+    minus: DVec3::new(2400.0, 1200.0, 800.0),
+    step: 1.0 / 60.0,
+};
 
-impl Turning {
-    /// A ShuttlePB with full tanks: 1250 kg, 2400, 1200 and 800 newton meters.
-    const SHUTTLE_PB: Self = Self {
-        j: SHUTTLE_PB,
-        torque: DVec3::new(2400.0 / 1250.0, 1200.0 / 1250.0, 800.0 / 1250.0),
-    };
+/// The torque of a ship's thrusters, in newton meters, for the level that an autopilot asks
+/// for about each axis. A thruster that works for two axes gets both wishes, and it has only
+/// one full thrust.
+fn torque(ship: &Design, levels: DVec3) -> DVec3 {
+    const TURNS: [[Group; 2]; 3] = [
+        [Group::PitchUp, Group::PitchDown],
+        [Group::YawLeft, Group::YawRight],
+        [Group::BankRight, Group::BankLeft],
+    ];
+    let asked = levels.to_array().into_iter().zip(TURNS);
+    let asked = asked.map(|(level, [plus, minus])| {
+        (if level < 0.0 { minus } else { plus }, level.abs())
+    });
+    let asked: Vec<_> = asked.collect();
+    let thrusters = ship.thrusters.iter().enumerate();
+    let torques = thrusters.map(|(number, thruster)| {
+        let wishes = ship.groups.iter().flat_map(|(group, members)| {
+            let is_member = members.contains(&number);
+            asked
+                .iter()
+                .filter(move |(asked, _)| is_member && asked == group)
+        });
+        let level = wishes.map(|(_, level)| level).sum::<f64>().min(1.0);
+        thruster.engine.torque(thruster.engine.force(level, 0.0))
+    });
+    torques.sum()
 }
 
 pub fn killrot() -> Canvas {
@@ -390,27 +499,77 @@ pub fn killrot() -> Canvas {
         Axis::linear("time, seconds", [0.0, 2.0], 0.5),
         Axis::linear("angular velocity, degrees per second", [-10.0, 40.0], 10.0),
     );
-    let Turning { j, torque } = Turning::SHUTTLE_PB;
-    let step = 1.0 / 60.0;
     let start = DVec3::new(30.0, -8.0, 18.0).map(f64::to_radians);
-    let history = std::iter::successors(Some(start), |&w| {
-        // The torque that would stop everything in this step, a tenth of it, and no more
-        // than the thrusters can do.
-        let coupling = (j.yzx() - j.zxy()) * w.yzx() * w.zxy();
-        let wanted = -w * j / step + coupling;
-        let level = (wanted / (torque * 10.0)).clamp(DVec3::NEG_ONE, DVec3::ONE);
-        Some(w + angular_acceleration(j, w, level * torque) * step)
+    let ship = rigid(SHUTTLE_PB);
+    let design = shuttle_pb();
+    let history = std::iter::successors(Some(start), |&spin| {
+        let torque = torque(&design, PILOT.stop(spin)) / 1250.0;
+        Some(spin + ship.angular_acceleration(torque, spin) * PILOT.step)
     });
     let history: Vec<_> = history.map(|w| w.map(f64::to_degrees)).take(121).collect();
     for (axis, color, name, at) in [
-        (0, Color::Orbit, "pitch", [0.22, 21.0]),
+        (0, Color::Orbit, "pitch", [0.3, 26.0]),
         (1, Color::Frame, "yaw", [0.1, -6.0]),
-        (2, Color::Motion, "bank", [0.02, 6.0]),
+        (2, Color::Motion, "bank", [0.3, 13.5]),
     ] {
         let points = (0..)
-            .map(|i| f64::from(i) * step)
+            .map(|i| f64::from(i) * PILOT.step)
             .zip(history.iter().map(|w| w[axis]));
         plot.curve(points, color);
+        plot.label(at, v(6.0, 0.0), name, (Anchor::Left, color));
+    }
+    plot.finish()
+}
+
+/// The angular acceleration of pitch with full thrust, in rad/s².
+fn strongest() -> f64 {
+    PILOT.plus.x / PILOT.inertia.x
+}
+
+/// How the nose comes to its goal, as pairs of the angle that is left and the rate, both in
+/// degrees, for each frame. The law says how strongly to push.
+fn approach(
+    from: f64,
+    law: impl Fn(f64, f64) -> f64,
+) -> impl Iterator<Item = [f64; 2]> {
+    std::iter::successors(Some([from.to_radians(), 0.0]), move |&[left, rate]| {
+        let rate = rate + law(left, rate) * strongest() * PILOT.step;
+        Some([left - rate * PILOT.step, rate])
+    })
+    .map(|pair| pair.map(f64::to_degrees))
+}
+
+/// The law of the original for a nose that has to rise by an angle.
+fn original(left: f64, rate: f64) -> f64 {
+    let course = StateVector {
+        position: DVec3::X,
+        velocity: DVec3::new(0.0, left.sin(), left.cos()),
+    };
+    PILOT.toward(Direction::Prograde, course, DVec3::X * rate).x
+}
+
+pub fn overshoot() -> Canvas {
+    let mut plot = Plot::new(
+        Axis::linear("time, seconds", [0.0, 30.0], 5.0),
+        Axis::linear("angle that is left, degrees", [-30.0, 30.0], 10.0),
+    );
+    let time = |i: u32| f64::from(i) * PILOT.step;
+    let curve = |law: &dyn Fn(f64, f64) -> f64| -> Vec<_> {
+        let left = approach(30.0, law).map(|[left, _]| left);
+        (0..=1800).map(time).zip(left).collect()
+    };
+    const PUSH: f64 = 0.4;
+    let only_angle = curve(&|left, _| (PUSH * left).clamp(-0.4, 0.4));
+    let with_rate = curve(&|left, rate| (PUSH * left - 0.25 * rate).clamp(-0.4, 0.4));
+    let theirs = curve(&original);
+    plot.curve(only_angle, Color::Motion);
+    plot.curve(with_rate, Color::Frame);
+    plot.curve(theirs, Color::Orbit);
+    for (at, name, color) in [
+        ([18.4, -22.0], "only the angle", Color::Motion),
+        ([13.4, 11.0], "angle and rate", Color::Frame),
+        ([2.2, 21.0], "the original's law", Color::Orbit),
+    ] {
         plot.label(at, v(6.0, 0.0), name, (Anchor::Left, color));
     }
     plot.finish()
@@ -421,23 +580,12 @@ pub fn prograde_turn() -> Canvas {
         Axis::linear("angle that is left, degrees", [0.0, 90.0], 15.0),
         Axis::linear("rate of turn, degrees per second", [0.0, 70.0], 10.0),
     );
-    let Turning { j, torque } = Turning::SHUTTLE_PB;
-    let strongest = (torque.x / j.x).to_degrees();
-    // The original: 5 degrees per second, and less within the last 20 degrees.
-    let step = 1.0 / 60.0;
-    let turn = std::iter::successors(Some([90.0, 0.0]), |&[left, rate]: &[f64; 2]| {
-        let wanted = (left / 20.0).min(1.0) * 5.0;
-        let limit = 0.4 * strongest * step;
-        let rate = rate + (wanted - rate).clamp(-limit, limit);
-        Some([left - rate * step, rate])
-    });
-    let turn: Vec<_> = turn
-        .take_while(|&[left, _]| left > 0.1)
-        .map(|[left, rate]| (left, rate))
-        .collect();
-    let slow = turn.len() as f64 * step;
+    let turn = approach(90.0, original).take_while(|&[left, _]| left > 0.1);
+    let turn: Vec<_> = turn.map(<(f64, f64)>::from).collect();
+    let slow = turn.len() as f64 * PILOT.step;
     plot.curve(turn, Color::Orbit);
     // As fast as possible: full torque for half the way, and full torque against it.
+    let strongest = strongest().to_degrees();
     let fastest = |left: f64| (2.0 * strongest * left.min(90.0 - left)).sqrt();
     plot.function(fastest, Color::Motion);
     let fast = 2.0 * (90.0 / strongest).sqrt();

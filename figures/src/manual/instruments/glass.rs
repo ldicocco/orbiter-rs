@@ -1,12 +1,17 @@
 //! The screen of an MFD: text in rows and columns, lines, and the numbers of the callouts.
 //!
+//! The modes that work are drawn by the simulator's own code, see [`live`]. The others are
+//! drawn here, as they will look.
+//!
 //! Positions on the glass are measured in points from its upper left corner, with y pointing
 //! down, because that is how the original lays out its screens.
 
 use orbiter_core::glam::DVec2;
+use orbiter_core::mfd::CELL;
+use orbiter_core::sketch::Sketch;
 
 use crate::canvas::{Anchor, Canvas, Color, Font, Text, rectangle, ring, v};
-use crate::instruments::{SCREEN, mfd};
+use crate::instruments::{SCREEN, display, frame};
 
 /// The width of a character, and the height of a line of text.
 pub const CW: f64 = 6.3;
@@ -31,12 +36,29 @@ pub fn screen(labels: [&str; 12], draw: impl FnOnce(&mut Glass)) -> Canvas {
     let mut canvas = Canvas::points(440.0, 300.0);
     let low = v(92.0, 30.0);
     let column = |first: usize| std::array::from_fn(|row| labels[first + row]);
-    mfd(&mut canvas, low, column(0), column(6));
+    frame(&mut canvas, low, column(0), column(6));
     draw(&mut Glass {
         canvas: &mut canvas,
         corner: low + v(0.0, SCREEN),
     });
     canvas
+}
+
+/// A screen that the simulator itself has drawn, with callouts on it.
+pub fn live(labels: &[&str], sketch: &Sketch, mark: impl FnOnce(&mut Glass)) -> Canvas {
+    let mut canvas = Canvas::points(440.0, 300.0);
+    let low = v(92.0, 30.0);
+    display(&mut canvas, low, sketch, labels);
+    mark(&mut Glass {
+        canvas: &mut canvas,
+        corner: low + v(0.0, SCREEN),
+    });
+    canvas
+}
+
+/// A place on such a screen, counted in letters and rows.
+pub fn cell(column: f64, row: f64) -> DVec2 {
+    v(column, row + 0.5) * CELL
 }
 
 impl Glass<'_> {
@@ -63,18 +85,6 @@ impl Glass<'_> {
         self.styled(first, text.trim(), style);
     }
 
-    /// Lines of text below each other.
-    pub fn lines<T: AsRef<str>>(
-        &mut self,
-        at: DVec2,
-        lines: impl IntoIterator<Item = T>,
-        color: Color,
-    ) {
-        for (line, row) in lines.into_iter().zip((0..).map(f64::from)) {
-            self.text(at + v(0.0, row * CH), line.as_ref(), color);
-        }
-    }
-
     /// Text in small letters, with its vertical middle at the position.
     pub fn small(&mut self, at: DVec2, text: &str, anchor: Anchor, color: Color) {
         let style = Text {
@@ -89,13 +99,6 @@ impl Glass<'_> {
 
     pub fn title(&mut self, text: &str) {
         self.text(v(CW / 2.0, 1.0), text, Color::Faint);
-    }
-
-    /// Dark text on a yellow field.
-    pub fn tag(&mut self, at: DVec2, text: &str) {
-        let size = v(text.len() as f64 * CW, CH);
-        self.area(rectangle(at, at + size), YELLOW, 1.0);
-        self.text(at, text, Color::Glass);
     }
 
     pub fn stroke(
@@ -117,17 +120,8 @@ impl Glass<'_> {
         self.stroke([from, to], color, 0.7, "");
     }
 
-    pub fn dashed(&mut self, from: DVec2, to: DVec2, color: Color) {
-        self.stroke([from, to], color, 0.9, "4 3");
-    }
-
     pub fn circle(&mut self, center: DVec2, radius: f64, color: Color, width: f64) {
         self.stroke(ring(center, radius), color, width, "");
-    }
-
-    pub fn disc(&mut self, center: DVec2, radius: f64, color: Color) {
-        let place = self.place(center);
-        self.canvas.disc(place, radius, color);
     }
 
     pub fn area(

@@ -1,0 +1,20 @@
+   4   0   0   0   0   0   0   0   0   0   0   0   0   0
+  45  87  58  29   4   0   0   0   0   0   0   0   0   0
+   0  16  46  75  95  71  42  13   0   0   0   0   0   0
+   0   0   0   0   6  33  62  91  83  54  25   2   0   0
+   0   0   0   0   0   0   0   1  21  50  79  93  67  25
+   0   0   0   0   0   0   0   0   0   0   0   9  38  25
+   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+
+main engine on
+  warp  pictures    in 10 s, the last:
+   0.1         2      Fuel | 749.7 kg
+     1        20      Fuel | 743.6 kg
+    10        87      Fuel | 683.7 kg
+   100        87      Fuel | 84.4 kg
+
+buttons
+Function(0)  Fuel | 11 %
+Menu         Fuel | Unit | kg / percent | [LShift-U]
+Select       MODES | Orbit | Docking | Align Planes | Sync Orbit | Transfer | COM/NAV | Fuel
+Power        

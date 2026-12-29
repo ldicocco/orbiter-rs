@@ -10,35 +10,11 @@ use std::f64::consts::{PI, TAU};
 
 use orbiter_core::bodies::{Body, find};
 use orbiter_core::constants::DAY;
+use orbiter_core::maneuvers::Hohmann;
 
 fn body(name: &str) -> &'static Body {
     find(name).expect("a body of the catalogue")
 }
-
-// ANCHOR: hohmann
-/// A flight between two circular orbits along half an ellipse.
-struct Hohmann {
-    /// The changes of speed at the start and at the end, in m/s: positive is forward.
-    burns: [f64; 2],
-    /// The time from one burn to the other, in seconds.
-    time: f64,
-}
-
-impl Hohmann {
-    fn new(mu: f64, from: f64, to: f64) -> Self {
-        let axis = (from + to) / 2.0;
-        let circular = |radius: f64| (mu / radius).sqrt();
-        let on_ellipse = |radius: f64| (mu * (2.0 / radius - 1.0 / axis)).sqrt();
-        Self {
-            burns: [
-                on_ellipse(from) - circular(from),
-                circular(to) - on_ellipse(to),
-            ],
-            time: PI * (axis.powi(3) / mu).sqrt(),
-        }
-    }
-}
-// ANCHOR_END: hohmann
 
 // ANCHOR: leave
 /// The burn that leaves a circular orbit so that `excess` m/s remain far away. The same

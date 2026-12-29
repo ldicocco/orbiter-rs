@@ -7,8 +7,8 @@ digraph plan {
     match [label="same velocity\nHUD, retrograde"];
     axis [label="on the axis\nDocking MFD"];
     dock [label="docked", fillcolor="#dcfce7"];
-    plane -> phase [label="below 0.5°"];
-    phase -> match [label="below\n10 km"];
-    match -> axis [label="below 1 km,\nbelow 1 m/s"];
-    axis -> dock [label="0.5 m"];
+    plane -> phase [label="below 0.1°"];
+    phase -> match [label="100 km behind,\n10 km below"];
+    match -> axis [label="1 km behind,\nat rest"];
+    axis -> dock;
 }

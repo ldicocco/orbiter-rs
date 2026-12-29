@@ -4,17 +4,20 @@ use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use orbiter_core::constants::DAY;
 use orbiter_core::glam::DVec3;
+use orbiter_core::mfd::{align, orbit};
 
-use super::drawing::{Kind, Screen, digits, timeline};
+use super::super::instruments::orbit as orbit_mfd;
+use super::drawing::{Kind, Screen, timeline};
 use super::flight::{Shape, earth, glider};
-use super::meeting::{Frame, GLIDER, Readout, STATION};
-use crate::canvas::{Anchor, Canvas, Color, ring, steps, unit, v};
+use super::meeting::{Frame, GLIDER, Readout, STATION, State};
+use crate::canvas::{Anchor, Canvas, Color, steps, unit, v};
 use crate::orbit::Projection;
 use crate::plot::{Axis, Plot};
 use crate::shapes;
 
-/// The mass of the glider in the scenario: its main tank is 55.3 % full.
-pub const MASS: f64 = glider::DRY + 0.553 * glider::MAIN_TANK;
+/// The mass of the glider in the scenario, without a crew: its main tank is 55.3 % full, and
+/// the tank of the thrusters 90 %.
+pub const MASS: f64 = 11_000.0 + 0.9 * 600.0 + 0.553 * glider::MAIN_TANK;
 /// The altitude to which the chapter raises the orbit.
 const HIGH: f64 = 1e6;
 
@@ -207,47 +210,22 @@ pub fn ladder() -> Canvas {
 
 /// The Orbit MFD ten seconds before the first burn.
 pub fn before_the_burn() -> Canvas {
-    let (mut c, screen) = Screen::alone(
-        Anchor::Left,
-        "Orbit: Earth",
-        [
-            &["REF", "AR", "TGT", "NT", "MOD", "FRM"],
-            &["PRJ", "DST", "HUD"],
-        ],
-    );
     let wait = Readout::new(&GLIDER, Frame::Ecliptic).times()[1] - 10.0;
     let ship = GLIDER.at(GLIDER.date + wait / DAY);
-    let readout = Readout::new(&ship, Frame::Ecliptic);
-    screen.text(&mut c, [24.5, 0.0], "Frm ECL Prj SHP", Color::Amber);
-    let scale = 106.0 / readout.shape.apoapsis();
-    c.stroke(
-        ring(screen.middle(v(0.0, 0.0)), scale * earth().radius),
-        Color::Ground,
-        1.0,
-        "",
-    );
-    let turn = readout.argument - readout.anomaly;
-    screen.orbit(
-        &mut c,
-        readout.shape,
-        [turn, readout.anomaly],
-        scale,
-        Color::Phosphor,
-    );
-    screen.text(&mut c, [0.0, 1.0], "--OSC.EL.--", Color::Phosphor);
-    screen.lines(&mut c, [0.0, 2.0], &readout.lines(true), Color::Phosphor);
-    screen.text(&mut c, [17.0, 18.5], "G 1.00", Color::Phosphor);
+    let sketch =
+        orbit::draw(&orbit_mfd::SETTINGS, &orbit_mfd::facts(ship.into(), None));
+    let (mut c, screen) = Screen::live(Anchor::Left, &orbit_mfd::BUTTONS, &sketch);
     let mut remark = |line: f64, y: f64, lines: &[&str]| {
         screen.remark(&mut c, [-0.3, line], y, lines);
     };
     remark(
-        4.0,
+        4.6,
         244.0,
         &["the burn lifts this one", "until it equals ApA"],
     );
-    remark(7.0, 196.0, &["watch this fall", "towards 0"]);
-    remark(10.0, 148.0, &["10 seconds to the", "highest point"]);
-    remark(16.0, 100.0, &["180° is the highest", "point of the orbit"]);
+    remark(7.6, 196.0, &["watch this fall", "towards 0"]);
+    remark(10.6, 148.0, &["10 seconds to the", "highest point"]);
+    remark(16.6, 100.0, &["180° is the highest", "point of the orbit"]);
     c
 }
 
@@ -362,101 +340,48 @@ pub fn price() -> Canvas {
 /// Align Planes, two hundred seconds before the ascending node.
 pub fn align() -> Canvas {
     const LEFT: f64 = 200.0;
-    let (mut c, screen) = Screen::alone(
-        Anchor::Right,
-        "Align Planes: ISS",
-        [&["REF", "AR", "TGT", "ELS", "MOD"], &[]],
-    );
     let tour = tour();
-    let period = earth().circular_period(HIGH);
-    let (change, mass) = (tour.burns[3].1, tour.burns[3].2);
-    let burn = change / (glider::THRUST / mass);
-    let angle = LEFT / period * 360.0;
-    let ship = Readout::new(&GLIDER, Frame::Ecliptic);
-    let station = Readout::new(&STATION, Frame::Ecliptic);
-    let green = Color::Phosphor;
-    let plane = |r: &Readout| {
-        [
-            format!("Inc {:6.2}°", r.inclination.to_degrees()),
-            format!("LAN {:6.2}°", r.node.to_degrees()),
-        ]
+    let speed = earth().circular_speed(HIGH);
+    let radius = earth().radius + HIGH;
+    let normal = GLIDER.normal();
+    let node = STATION.normal().cross(normal).normalize();
+    let angle = -LEFT * speed / radius;
+    let outward = node * angle.cos() + normal.cross(node) * angle.sin();
+    let ship = State {
+        date: GLIDER.date,
+        position: outward * radius,
+        velocity: normal.cross(outward) * speed,
     };
-    screen.text(
-        &mut c,
-        [0.0, 1.3],
-        "Current     Target      Relative",
-        green,
-    );
-    screen.lines(&mut c, [0.0, 2.5], &plane(&ship), green);
-    screen.lines(&mut c, [12.0, 2.5], &plane(&station), green);
-    let relative = [
-        format!("RInc {:5.2}°", tour.tilt.to_degrees()),
-        "R +0.000°/s".to_owned(),
-    ];
-    screen.lines(&mut c, [24.0, 2.5], &relative, green);
-    screen.lines(
-        &mut c,
-        [0.0, 5.5],
-        &[
-            "Node encounter".to_owned(),
-            "   dA[°] TtN[s]".to_owned(),
-            format!("AN{angle:6.1}{}", digits(LEFT, 3)),
-            format!("DN{:6.1}{}", angle + 180.0, digits(LEFT + period / 2.0, 3)),
-        ],
-        green,
-    );
-    // The sight: the ship in the middle, the line of the nodes, the target's plane.
-    let center = screen.middle(v(72.0, 8.0));
-    c.stroke(ring(center, 42.0), green, 1.2, "");
-    let node = unit(angle.to_radians());
-    c.stroke(
-        [center - node * 42.0, center + node * 42.0],
-        Color::Amber,
-        1.2,
-        "3 3",
-    );
-    c.stroke([center, center + v(42.0, 0.0)], green, 1.2, "");
-    c.disc(center + v(42.0, 0.0), 3.0, green);
-    screen.text(&mut c, [37.0, 7.0], "AN", Color::Amber);
-    screen.lines(
-        &mut c,
-        [0.0, 13.0],
-        &[
-            format!("Thrust [{}N]", digits(glider::THRUST, 4).trim()),
-            "    Dir   dV[m/s]  BT[s]   TtB[s]".to_owned(),
-            format!(
-                "AN  NML- {}   {}    {}",
-                digits(change, 4),
-                digits(burn, 3),
-                digits(LEFT - burn / 2.0, 3)
-            ),
-            format!(
-                "DN  NML+ {}   {}    {}",
-                digits(change, 4),
-                digits(burn, 3),
-                digits(LEFT + (period - burn) / 2.0, 3)
-            ),
-        ],
-        green,
-    );
+    let facts = align::Facts {
+        reference: "Earth",
+        radius: earth().radius,
+        mu: earth().mu(),
+        time: 0.0,
+        ship: ship.into(),
+        mass: tour.burns[3].2,
+        thrust: glider::THRUST,
+        target: Some(("ISS", STATION.into())),
+    };
+    let sketch = align::draw(&facts, align::Plan::new(&facts, None).as_ref());
+    let (mut c, screen) = Screen::live(Anchor::Right, &["REF", "AR", "TGT"], &sketch);
     let mut remark = |at: [f64; 2], y: f64, lines: &[&str]| {
         screen.remark(&mut c, at, y, lines);
     };
     remark(
-        [35.6, 2.5],
+        [36.6, 3.8],
         262.0,
         &["the angle between the", "planes: bring it to 0"],
     );
-    remark([15.3, 7.5], 200.0, &["the node ahead: 200 s", "to go"]);
+    remark([13.2, 9.3], 200.0, &["the node ahead: 200 s", "to go"]);
     remark(
-        [17.8, 15.0],
+        [25.6, 16.4],
         138.0,
         &["the direction, the change", "of speed, the length"],
     );
     remark(
-        [33.2, 15.0],
+        [30.0, 17.8],
         76.0,
-        &["start in 108 s: half the burn", "before the node"],
+        &["start in 110 s: half the burn", "before the node"],
     );
     c
 }

@@ -4,6 +4,7 @@ use std::f64::consts::{FRAC_PI_2, PI, SQRT_2, TAU};
 
 use orbiter_core::bodies::{Body, find};
 use orbiter_core::glam::{DMat3, DVec2, DVec3};
+use orbiter_core::rendezvous::Relative;
 
 use crate::canvas::{Anchor, Canvas, Color, Font, Text, ring, steps, unit, v};
 use crate::orbit::{Ellipse, Projection};
@@ -110,8 +111,8 @@ pub fn plane_change() -> Canvas {
     let nodes = [DVec3::X, DVec3::NEG_X].map(|node| camera.place(node));
     c.dashed(nodes[0], nodes[1], Color::Neutral);
     for (node, name, offset) in [
-        (nodes[0], "ascending node", v(0.06, -0.14)),
-        (nodes[1], "descending node", v(-0.28, 0.15)),
+        (nodes[0], "descending node", v(0.5, -0.13)),
+        (nodes[1], "ascending node", v(-0.28, 0.15)),
     ] {
         c.dot(node, Color::Motion);
         c.note(node + offset, name, Anchor::Center, Color::Motion);
@@ -257,8 +258,10 @@ pub fn phasing() -> Canvas {
         Anchor::Right,
         Color::Motion,
     );
-    let period = body("Earth").circular_period(400e3) / 60.0;
+    // At this altitude the Earth is as large as in the picture.
+    let period = body("Earth").circular_period(3900e3) / 60.0;
     for (row, text) in (0..).map(f64::from).zip([
+        "Both are 3900 km high.".to_owned(),
         "The ship is 40° behind.".to_owned(),
         format!("Station: once around in {period:.1} min."),
         format!(
@@ -278,31 +281,14 @@ pub fn phasing() -> Canvas {
     c
 }
 
-/// Motion relative to a station on a circular orbit, with `forward` along its flight and
-/// `up` away from the planet, by the equations of Clohessy and Wiltshire.
-#[derive(Clone, Copy, Debug)]
-struct Relative {
-    /// The angular speed of the station.
-    n: f64,
-    position: DVec2,
-    velocity: DVec2,
-}
-
-impl Relative {
-    fn at(&self, time: f64) -> DVec2 {
-        let Self {
-            n,
-            position: DVec2 { x, y },
-            velocity: DVec2 { x: vx, y: vy },
-        } = *self;
-        let (sin, cos) = (n * time).sin_cos();
-        let turned = n * time;
-        v(
-            x - 6.0 * (turned - sin) * y + (4.0 * sin - 3.0 * turned) / n * vx
-                - 2.0 / n * (1.0 - cos) * vy,
-            (4.0 - 3.0 * cos) * y + 2.0 / n * (1.0 - cos) * vx + sin / n * vy,
-        )
-    }
+/// Where a ship is in the plane of the station's orbit, forward and up in meters, if it
+/// leaves a place with a velocity.
+fn path(n: f64, place: DVec2, velocity: DVec2) -> impl Fn(f64) -> DVec2 {
+    let start = Relative {
+        position: place.extend(0.0),
+        velocity: velocity.extend(0.0),
+    };
+    move |time| start.after(n, time).position.truncate()
 }
 
 pub fn relative_motion() -> Canvas {
@@ -317,12 +303,8 @@ pub fn relative_motion() -> Canvas {
         (v(0.0, 1.0), Color::Other),
         (v(0.0, -1.0), Color::Frame),
     ] {
-        let path = Relative {
-            n,
-            position: DVec2::ZERO,
-            velocity: push,
-        };
-        let place = |part: f64| path.at(part * period) / 1e3;
+        let path = path(n, DVec2::ZERO, push);
+        let place = |part: f64| path(part * period) / 1e3;
         c.curve(steps(0.0, 1.0, 160).map(place), color);
         for part in [0.25, 0.5, 0.75, 1.0] {
             c.disc(place(part), c.pt(2.2), color);
@@ -366,12 +348,8 @@ pub fn approaches() -> Canvas {
         (v(-slow, 0.0), period, Color::Orbit),
         (v(0.0, -half), period / 2.0, Color::Frame),
     ] {
-        let path = Relative {
-            n,
-            position: start,
-            velocity,
-        };
-        let points = steps(0.0, duration, 200).map(|t| path.at(t) / 1e3);
+        let path = path(n, start, velocity);
+        let points = steps(0.0, duration, 200).map(|t| path(t) / 1e3);
         plot.curve(points.map(|p| (p.x, p.y)), color);
     }
     // Straight ahead with 3 m/s, held on the line against the Coriolis effect.
@@ -416,6 +394,51 @@ pub fn approaches() -> Canvas {
     plot.finish()
 }
 
+/// A pilot who points at the station and pushes every five minutes, and one who pushes toward
+/// the Earth and waits.
+pub fn aiming() -> Canvas {
+    let mut plot = Plot::new(
+        Axis::linear("along the orbit, m", [-2250.0, 250.0], 250.0),
+        Axis::linear("height, m", [-250.0, 2250.0], 250.0),
+    );
+    let n = TAU / body("Earth").circular_period(407e3);
+    let start = Relative {
+        position: DVec3::new(-500.0, 0.0, 0.0),
+        velocity: DVec3::ZERO,
+    };
+    let mut ship = start;
+    let mut points = vec![(-500.0, 0.0)];
+    for _ in 0..8 {
+        plot.dot(ship.position.x, ship.position.y, Color::Motion);
+        ship.velocity -= 0.25 * ship.position.normalize();
+        points.extend(steps(0.0, 300.0, 20).map(|time| {
+            let DVec3 { x, y, .. } = ship.after(n, time).position;
+            (x, y)
+        }));
+        ship = ship.after(n, 300.0);
+    }
+    plot.curve(points, Color::Motion);
+    let half = PI / n;
+    let velocity = start.velocity_to(DVec3::ZERO, n, half);
+    let path = path(n, start.position.truncate(), velocity.truncate());
+    let points: Vec<_> = steps(0.0, half, 60).map(path).map(|p| (p.x, p.y)).collect();
+    plot.curve(points, Color::Orbit);
+    plot.dot(0.0, 0.0, Color::Neutral);
+    let left = |color| (Anchor::Left, color);
+    for (at, text, color) in [
+        (
+            [-2150.0, 900.0],
+            "eight pushes toward the station",
+            Color::Motion,
+        ),
+        ([-1050.0, -180.0], "one push toward the Earth", Color::Orbit),
+        ([20.0, 60.0], "station", Color::Neutral),
+    ] {
+        plot.label(at, DVec2::ZERO, text, left(color));
+    }
+    plot.finish()
+}
+
 /// The flight of the capstone: from 200 km, 60 degrees behind, to the station at 400 km.
 pub fn chase() -> Canvas {
     let earth = body("Earth");
@@ -453,10 +476,10 @@ pub fn chase() -> Canvas {
     };
     // The angle that remains after a rise is the one before it minus this gain.
     let gain = |from: f64, to: f64| PI - half_way(from, to);
-    leg(low, near, 60e3 / radius + gain(low, near), "first rise");
+    leg(low, near, 100e3 / radius + gain(low, near), "first rise");
     leg(near, 1.0, 1e3 / radius + gain(near, 1.0), "second rise");
     let mut plot = Plot::new(
-        Axis::linear("time, hours", [0.0, 9.0], 1.0),
+        Axis::linear("time, hours", [0.0, 10.0], 1.0),
         Axis::log("distance to the station, km", [-2, 4]),
     );
     let distance = |angle: f64, down: f64| {
@@ -495,6 +518,57 @@ pub fn chase() -> Canvas {
         (Anchor::Left, Color::Orbit),
     );
     plot.finish()
+}
+
+/// The port of a station that keeps its direction in space, at eight places of its orbit.
+pub fn port_direction() -> Canvas {
+    let mut c = Canvas::new(v(-6.4, -5.7), v(12.8, 11.0), 32.0);
+    let radius = 4.4;
+    c.area(ring(DVec2::ZERO, 2.2), Color::Neutral);
+    c.note(DVec2::ZERO, "Earth", Anchor::Center, Color::Neutral);
+    c.circle(DVec2::ZERO, radius, Color::Frame);
+    // The port looks back along the orbit at the first place.
+    let first = f64::to_radians(-45.0);
+    let port = -unit(first).perp();
+    for number in 0..8 {
+        let angle = first + f64::from(number) * PI / 4.0;
+        let place = radius * unit(angle);
+        let behind = radius * unit(angle - 0.36);
+        let (side, color) = (port.perp(), Color::Frame);
+        let corners = [(-0.3, 0.55), (0.3, 0.55), (0.3, -0.55), (-0.3, -0.55)];
+        c.area(
+            corners.map(|(along, across)| place + port * along + side * across),
+            color,
+        );
+        let is_good = number == 0;
+        let arrow = if is_good { Color::Other } else { Color::Motion };
+        c.arrow(place + port * 0.3, place + port * 1.25, arrow);
+        c.dot(behind, Color::Orbit);
+    }
+    let flight = 1.2 * radius * unit(f64::to_radians(15.0));
+    c.arrow(
+        flight,
+        flight + unit(f64::to_radians(105.0)) * 1.3,
+        Color::Neutral,
+    );
+    for (at, text, anchor, color) in [
+        (
+            v(3.9, -4.7),
+            "here the port looks at the ship",
+            Anchor::Center,
+            Color::Other,
+        ),
+        (
+            v(-6.2, 4.9),
+            "station with its port",
+            Anchor::Left,
+            Color::Frame,
+        ),
+        (v(-6.2, 4.35), "ship behind it", Anchor::Left, Color::Orbit),
+    ] {
+        c.note(at, text, anchor, color);
+    }
+    c
 }
 
 pub fn combined_burn() -> Canvas {
@@ -665,36 +739,4 @@ pub fn cost_map() -> Canvas {
         block(&mut c, center, v(width, 38.0), &lines, Color::Orbit);
     }
     c
-}
-
-/// The figures use formulas that Appendix A prints; here they meet a calculation without
-/// them.
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::orbit::fall;
-
-    #[test]
-    fn small_motions_near_a_station_follow_clohessy_and_wiltshire() {
-        let (position, velocity) = (v(2e-5, -1e-5), v(1e-5, 3e-5));
-        let formula = Relative {
-            n: 1.0,
-            position,
-            velocity,
-        };
-        // The station is at (1, 0) and flies toward +y; the frame turns with it.
-        let station = v(1.0, 0.0);
-        let place = station + v(position.y, position.x);
-        let speed = v(velocity.y, velocity.x) + place.perp();
-        let step = 0.001;
-        let time = 4000.0 * step;
-        if let Some([r, _]) = fall(place, speed, step).nth(4000) {
-            let seen = unit(-time).rotate(r) - station;
-            let expected = formula.at(time);
-            assert!(
-                (v(seen.y, seen.x) - expected).length() < 2e-8,
-                "{seen} {expected}"
-            );
-        }
-    }
 }

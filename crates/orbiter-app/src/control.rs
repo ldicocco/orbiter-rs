@@ -1,14 +1,21 @@
 //! What a key or a button asks for, and how the world answers.
 //!
 //! Port of: Src/Orbiter/Orbiter.cpp
-//! Not ported: the wishes that need a ship, a cockpit or a dialog (Volume 2)
+//! Not ported: the wishes that need an instrument panel or a dialog
 
 use bevy::prelude::*;
 use orbiter_core::dates::{Date, tt_to_utc, utc_to_tt};
+use orbiter_sim::autopilots::{Autopilot, Program};
+use orbiter_sim::displays;
+use orbiter_sim::displays::Cockpit;
+use orbiter_sim::docking::undock_first;
+use orbiter_sim::hud::HeadUp;
 use orbiter_sim::jump::jump_to;
+use orbiter_sim::pilot::{Focus, Pilot, SmallThrusters};
 use orbiter_sim::{Clock, advance};
 use orbiter_view::camera::{CurrentView, Observer};
-use orbiter_view::input::{Action, Controls};
+use orbiter_view::displays::Pressed;
+use orbiter_view::input::{Action, Controls, Keymap};
 use orbiter_view::lines::Shown;
 
 use crate::orrery::now;
@@ -31,6 +38,8 @@ pub(crate) enum Wish {
     Toggle(Layer),
     /// Travels to a body.
     Visit(Entity),
+    /// Something for the ship of the pilot.
+    Ship(Order),
 }
 
 /// A step in the calendar, forward or back.
@@ -79,6 +88,7 @@ pub(crate) fn grant(world: &mut World, wish: Wish) {
             let now = *world.resource::<CurrentView>();
             world.resource_mut::<Observer>().travel_to(body, &now);
         }
+        Wish::Ship(order) => obey(world, order),
     }
 }
 
@@ -105,6 +115,106 @@ impl Layer {
     }
 }
 // ANCHOR_END: grant
+
+/// Something that a pilot can ask for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Order {
+    /// Small thrusters turn the ship, or move it. C++: `Vessel::ToggleAttMode`.
+    ChangeThrusterMode,
+    /// Small thrusters off, or on again.
+    SwitchThrusters,
+    /// Starts or ends a program of the ship. C++: `Vessel::TglNavMode`.
+    Autopilot(Program),
+    /// Into the cockpit, or out of it. C++: `Orbiter::SetView`.
+    Cockpit,
+    /// The head-up display on or off. C++: `Pane::ToggleHUD`.
+    HeadUp,
+    /// Its next mode.
+    NextHeadUpMode,
+    /// Its next color.
+    NextHeadUpColor,
+    /// What it shows the way to.
+    HeadUpReference,
+    /// Lets a docked ship go. C++: `Vessel::UndockInteractive`.
+    Undock,
+    /// Sits down in another ship: so many places further in the list.
+    /// C++: `Orbiter::SetFocusObject`.
+    ChangeShip(isize),
+}
+
+/// Does what the pilot asks for.
+fn obey(world: &mut World, order: Order) {
+    match order {
+        Order::ChangeThrusterMode => thrusters(world, SmallThrusters::change),
+        Order::SwitchThrusters => thrusters(world, SmallThrusters::switch),
+        Order::Autopilot(program) => {
+            let ship = world.resource::<Focus>().0;
+            let autopilot = ship.and_then(|ship| world.get_mut::<Autopilot>(ship));
+            if let Some(mut autopilot) = autopilot {
+                autopilot.toggle(program);
+            }
+        }
+        Order::Cockpit => {
+            let ship = world.resource::<Focus>().0;
+            let mut observer = world.resource_mut::<Observer>();
+            match ship {
+                Some(ship) if observer.cockpit().is_none() => observer.sit_down(ship),
+                _ => observer.stand_up(),
+            }
+        }
+        Order::HeadUp => {
+            let mut display = world.resource_mut::<HeadUp>();
+            display.is_on = !display.is_on;
+        }
+        Order::NextHeadUpMode => world.resource_mut::<HeadUp>().change_mode(),
+        Order::NextHeadUpColor => world.resource_mut::<HeadUp>().change_color(),
+        Order::HeadUpReference => {
+            if let Some(ship) = world.resource::<Observer>().cockpit() {
+                let mut display = *world.resource::<HeadUp>();
+                display.change_receiver(Cockpit { world, ship });
+                world.insert_resource(display);
+            }
+        }
+        Order::Undock => {
+            if let Some(ship) = world.resource::<Focus>().0 {
+                undock_first(world, ship);
+            }
+        }
+        Order::ChangeShip(places) => {
+            let old = world.resource::<Focus>().0;
+            if let Some(new) = ship_after(world, old, places) {
+                world.insert_resource(Focus(Some(new)));
+                let mut observer = world.resource_mut::<Observer>();
+                if observer.cockpit().is_some() {
+                    observer.sit_down(new);
+                } else {
+                    grant(world, Wish::Visit(new));
+                }
+            }
+        }
+    }
+}
+
+/// Changes what the small thrusters of the ship with the pilot do.
+fn thrusters(world: &mut World, change: fn(&mut SmallThrusters)) {
+    let ship = world.resource::<Focus>().0;
+    let mode = ship.and_then(|ship| world.get_mut::<SmallThrusters>(ship));
+    if let Some(mut mode) = mode {
+        change(&mut mode);
+    }
+}
+
+/// The ship so many places after another one, in the order of the names. After the last one
+/// comes the first.
+fn ship_after(world: &mut World, old: Option<Entity>, places: isize) -> Option<Entity> {
+    let mut ships = world.query_filtered::<(&Name, Entity), With<Pilot>>();
+    let mut ships: Vec<_> = ships.iter(world).collect();
+    ships.sort_by_key(|(name, ship)| (name.as_str(), *ship));
+    let place = ships.iter().position(|(_, ship)| Some(*ship) == old)?;
+    let place = isize::try_from(place).ok()? + places;
+    let place = place.rem_euclid(isize::try_from(ships.len()).ok()?);
+    Some(ships[usize::try_from(place).ok()?].1)
+}
 
 impl Wish {
     /// Whether this wish is fulfilled at the moment, so that its button is lit.
@@ -133,13 +243,48 @@ fn listen(controls: Controls, mut commands: Commands) {
         (Action::Faster, Wish::SpeedUp),
         (Action::Pause, Wish::Pause),
         (Action::Planetarium, Wish::Toggle(Layer::Sky)),
+        (
+            Action::ChangeThrusterMode,
+            Wish::Ship(Order::ChangeThrusterMode),
+        ),
+        (Action::SwitchThrusters, Wish::Ship(Order::SwitchThrusters)),
+        (Action::Cockpit, Wish::Ship(Order::Cockpit)),
+        (Action::HeadUp, Wish::Ship(Order::HeadUp)),
+        (Action::NextHeadUpMode, Wish::Ship(Order::NextHeadUpMode)),
+        (Action::NextHeadUpColor, Wish::Ship(Order::NextHeadUpColor)),
+        (Action::HeadUpReference, Wish::Ship(Order::HeadUpReference)),
+        (Action::Undock, Wish::Ship(Order::Undock)),
+        (Action::NextShip, Wish::Ship(Order::ChangeShip(1))),
+        (Action::PreviousShip, Wish::Ship(Order::ChangeShip(-1))),
     ];
-    for (action, wish) in wishes {
+    let programs = Program::ALL.map(|program| {
+        (
+            Action::Autopilot(program),
+            Wish::Ship(Order::Autopilot(program)),
+        )
+    });
+    for (action, wish) in wishes.into_iter().chain(programs) {
         if controls.asks_for(action) {
             commands.queue(move |world: &mut World| grant(world, wish));
         }
     }
 }
+
+// ANCHOR: fly
+/// Tells the pilot of the ship what the hands on the keyboard do.
+fn fly(controls: Controls, focus: Res<Focus>, mut pilots: Query<&mut Pilot>) {
+    for mut pilot in &mut pilots {
+        // The time may stand still, and then nobody has asked the pilot since the last frame.
+        pilot.let_go();
+    }
+    let pilot = focus.0.and_then(|ship| pilots.get_mut(ship).ok());
+    if let Some(mut pilot) = pilot {
+        for (control, strength) in controls.hands() {
+            pilot.hold(control, strength);
+        }
+    }
+}
+// ANCHOR_END: fly
 
 /// One step of the simulation for every frame of the window, as in the original.
 fn step_with_the_frame(world: &mut World) {
@@ -150,13 +295,26 @@ fn step_with_the_frame(world: &mut World) {
 }
 // ANCHOR_END: listen
 
+/// Presses the buttons of the displays, and draws those that are too old.
+fn work_displays(world: &mut World) {
+    let mut pressed = world.resource_mut::<Messages<Pressed>>();
+    let pressed: Vec<_> = pressed.drain().collect();
+    for Pressed { side, knob, again } in pressed {
+        displays::press(world, side, knob, again);
+    }
+    // The pilot can press buttons while the time stands still.
+    let frame = world.resource::<Time<Real>>().delta_secs_f64();
+    displays::refresh(world, frame);
+}
+
 /// The clock runs with the window, and the keys of the camera's plugin control it.
 pub(crate) fn plugin(app: &mut App) {
     app.init_resource::<Paused>().add_systems(
         Update,
         (
-            listen.run_if(resource_exists::<orbiter_view::input::Keymap>),
+            (listen, fly).run_if(resource_exists::<Keymap>),
             step_with_the_frame,
+            work_displays.run_if(resource_exists::<Messages<Pressed>>),
         )
             .chain(),
     );

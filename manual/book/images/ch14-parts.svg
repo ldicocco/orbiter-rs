@@ -35,8 +35,8 @@
 <text x="95.15" y="24.46" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#cbd5e1" xml:space="preserve">Transfer</text>
 <text x="150.70" y="125.87" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">the screen of the mode</text>
 <text x="147.55" y="143.78" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#a8a29e" xml:space="preserve">(here the Transfer MFD,</text>
-<text x="163.30" y="159.15" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#a8a29e" xml:space="preserve">whose buttons have</text>
-<text x="175.90" y="174.50" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#a8a29e" xml:space="preserve">a second page)</text>
+<text x="172.75" y="159.15" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#a8a29e" xml:space="preserve">which needs all</text>
+<text x="172.75" y="174.50" text-anchor="start" font-size="10.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#a8a29e" xml:space="preserve">twelve buttons)</text>
 <circle cx="156.00" cy="21.50" r="6.20" fill="#67e8f9"/>
 <text x="156.00" y="24.30" text-anchor="middle" font-size="8.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#0b1220" xml:space="preserve">1</text>
 <circle cx="48.00" cy="40.00" r="6.20" fill="#67e8f9"/>

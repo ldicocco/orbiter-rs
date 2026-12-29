@@ -2,15 +2,21 @@
 
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
-use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::camera::{Aperture, View};
+use orbiter_core::docking::Approach;
+use orbiter_core::frames::Frame;
+use orbiter_core::glam::{DQuat, DVec2, DVec3};
+use orbiter_core::hud;
+use orbiter_core::mfd::{docking, sync};
+use orbiter_core::radio::Channel;
 
+use super::super::instruments::approach::DOCKING_BUTTONS;
 use super::climb::TARGET;
-use super::drawing::{Kind, Screen, digits, timeline};
+use super::drawing::{Kind, Screen, timeline};
 use super::flight::{Shape, earth, glider};
-use super::meeting::{STATION, relative_path};
-use crate::canvas::{
-    Anchor, Canvas, Color, Font, Text, rectangle, ring, steps, unit, v,
-};
+use super::meeting::{STATION, State, relative_path};
+use crate::canvas::{Anchor, Canvas, Color, Text, rectangle, ring, steps, unit, v};
+use crate::instruments::{WINDOW, glass, show_glass};
 use crate::orbit::Ellipse;
 use crate::plot::{Axis, Plot};
 use crate::shapes;
@@ -158,88 +164,58 @@ pub fn waiting() -> Canvas {
 /// Sync Orbit, five minutes after the first burn.
 pub fn sync() -> Canvas {
     const AFTER: f64 = 300.0;
-    let (mut c, screen) = Screen::alone(
-        Anchor::Right,
-        "Sync Orbit: ISS",
-        [&["TGT", "MOD", "LEN", "R-", "R+"], &[]],
-    );
+    /// The planes do not fit perfectly.
+    const TILT: f64 = 0.31;
     let mu = earth().mu();
     let chase = chase(LOOPS, 1.0 - LEAD);
-    let [mine, theirs] = [chase.shape.period(mu), STATION.shape().period(mu)];
+    let mine = chase.shape.period(mu);
     let ellipse = Ellipse {
         a: chase.shape.a,
         e: chase.shape.e,
     };
-    let ship = |time: f64| ellipse.at_mean(TAU * time / mine);
-    let station = |time: f64| unit(TAU * (LEAD + time / theirs)) * TARGET;
-    let speed = |p: &dyn Fn(f64) -> DVec2| p(AFTER + 0.5) - p(AFTER - 0.5);
-    let (here, there) = (ship(AFTER), station(AFTER));
-    let ahead = here.angle_to(there).to_degrees();
-    let green = Color::Phosphor;
-    screen.lines(
-        &mut c,
-        [0.0, 1.5],
-        &[
-            "Ref: Sh periapsis".to_owned(),
-            "RAnm   0.00°".to_owned(),
-            format!("DLng {ahead:6.2}°"),
-            format!("Dist{}", digits(here.distance(there), 4)),
-            format!(
-                "RVel{}",
-                digits((speed(&ship) - speed(&station)).length(), 4)
-            ),
-            "DTmin 0.30".to_owned(),
-        ],
-        green,
-    );
-    screen.text(&mut c, [0.0, 18.0], "RInc   0.31°", green);
-    // The two columns of times to the reference axis.
-    screen.text(&mut c, [22.5, 1.5], "Ob Sh-ToR Tg-ToR", green);
-    let last = LOOPS - 1;
-    for i in 0..5 {
-        let line = 2.5 + f64::from(i);
-        let to_axis =
-            |period: f64, first: f64| digits(first + period * f64::from(i), 4);
-        let mark = |hit: u32| if i == hit { Color::Amber } else { green };
-        screen.text(&mut c, [22.5, line], &format!("{i:2}"), green);
-        screen.text(
-            &mut c,
-            [25.0, line],
-            &to_axis(mine, mine - AFTER),
-            mark(last),
-        );
-        let first = theirs * (1.0 - LEAD) - AFTER;
-        screen.text(
-            &mut c,
-            [32.0, line],
-            &to_axis(theirs, first),
-            mark(last + 1),
-        );
-    }
-    let scale = 84.0 / chase.shape.apoapsis();
-    let center = v(14.0, -34.0);
-    let at = |p: DVec2| screen.middle(center + p * scale);
-    let ellipse = steps(0.0, TAU, 160).map(|t| at(unit(t) * chase.shape.radius(t)));
-    c.stroke(ellipse, green, 1.3, "");
-    c.stroke(ring(at(DVec2::ZERO), TARGET * scale), Color::Amber, 1.3, "");
-    c.stroke([at(DVec2::ZERO), at(here)], green, 1.3, "");
-    c.stroke([at(DVec2::ZERO), at(there)], Color::Amber, 1.3, "");
-    let axis = at(DVec2::X * TARGET * 1.25);
-    c.stroke([at(DVec2::ZERO), axis], Color::Paper, 1.0, "3 3");
+    let circle = Ellipse {
+        a: STATION.shape().a,
+        e: 0.0,
+    };
+    let theirs = STATION.shape().period(mu);
+    // The burn was on the x axis of this plane.
+    let normal = STATION.normal();
+    let x = normal.any_orthonormal_vector();
+    let lift = |p: DVec2| x * p.x + normal.cross(x) * p.y;
+    let state = |place: &dyn Fn(f64) -> DVec2| State {
+        date: STATION.date,
+        position: lift(place(AFTER)),
+        velocity: lift(place(AFTER + 0.5) - place(AFTER - 0.5)),
+    };
+    let ship = state(&|time| ellipse.at_mean(TAU * time / mine));
+    let station = state(&|time| circle.at_mean(TAU * (LEAD + time / theirs)));
+    let turn = DQuat::from_axis_angle(ship.position.normalize(), TILT.to_radians());
+    let ship = State {
+        velocity: turn * ship.velocity,
+        ..ship
+    };
+    let settings = sync::Settings {
+        axis: sync::Axis::OwnPeriapsis,
+        ..sync::Settings::default()
+    };
+    let target = Some(("ISS", station.into()));
+    let sketch = sync::draw(&settings, mu, ship.into(), target);
+    let labels = ["TGT", "MOD", "LEN", "R-", "R+"];
+    let (mut c, screen) = Screen::live(Anchor::Right, &labels, &sketch);
     let mut remark = |at: [f64; 2], y: f64, lines: &[&str]| {
         screen.remark(&mut c, at, y, lines);
     };
     remark(
-        [39.0, 5.5],
+        [36.0, 5.5],
         248.0,
         &["these two times agree:", "both arrive after 20,470 s"],
     );
     remark(
-        [35.5, 11.4],
+        [18.6, 8.6],
         180.0,
         &["the place of the meeting:", "where you made the burn"],
     );
-    remark([12.6, 18.0], 72.0, &["below 1°, or this", "turns red"]);
+    remark([13.2, 19.9], 72.0, &["below 1°, or this", "turns red"]);
     c
 }
 
@@ -347,212 +323,85 @@ pub fn closing() -> Canvas {
 
 /// The view ahead with the docking HUD, 620 meters before the hatch.
 pub fn view() -> Canvas {
-    const WIDTH: f64 = 560.0;
-    const HEIGHT: f64 = 330.0;
-    /// Points per unit of the tangent: a field of view of 30 degrees.
-    const FOCUS: f64 = HEIGHT / 2.0 / 0.267_949;
-    let mut c = Canvas::points(WIDTH, HEIGHT).with_background(Color::Glass);
-    let show =
-        |p: DVec3| v(WIDTH / 2.0 + 40.0, HEIGHT / 2.0) + v(p.x, p.y) / p.z * FOCUS;
-    // The axis of the dock is parallel to the line of sight, to the left and below.
-    let dock = DVec3::new(-30.0, -14.0, 620.0);
-    // The station: a truss with eight wings, modules, and the dock at their near end.
-    let part = |c: &mut Canvas, x: [f64; 2], y: [f64; 2], color: Color| {
-        let corner = |i: usize| show(dock + DVec3::new(x[i], y[i], 25.0));
-        c.fill(rectangle(corner(0), corner(1)), color, 1.0);
+    let mut c = Canvas::points(WINDOW.x, WINDOW.y).with_background(Color::Glass);
+    let mut glass = glass(View {
+        position: DVec3::ZERO,
+        attitude: DQuat::IDENTITY,
+    });
+    // The pilot has zoomed in.
+    glass.finder.aperture = Aperture::new(15_f64.to_radians());
+    let show = |p: DVec3| {
+        let [x, y] = glass.finder.direction(p).unwrap_or_default();
+        v(x, glass.finder.size[1] - y) * WINDOW.y / glass.finder.size[1]
     };
-    part(&mut c, [-52.0, 52.0], [8.0, 11.0], Color::Ground);
+    // The axis of the dock is parallel to the line of sight, to the left and below.
+    let dock = DVec3::new(-34.0, -20.0, 620.0);
+    // The station: a truss with eight wings, modules, and the dock at their near end.
+    let part = |c: &mut Canvas, x: [f64; 2], y: [f64; 2], opacity: f64| {
+        let corner = |i: usize| show(dock + DVec3::new(x[i], y[i], 25.0));
+        c.fill(rectangle(corner(0), corner(1)), Color::Neutral, opacity);
+    };
     for x in [-52.0, -38.0, 27.0, 41.0] {
         for y in [[13.0, 44.0], [-25.0, 6.0]] {
-            part(&mut c, [x, x + 11.0], y, Color::Neutral);
+            part(&mut c, [x, x + 11.0], y, 0.3);
         }
     }
-    part(&mut c, [-3.5, 3.5], [-6.0, 7.0], Color::Faint);
-    part(&mut c, [-14.0, 14.0], [-2.5, 2.5], Color::Faint);
-    c.disc(show(dock), 2.4, Color::Glass);
-    let green = Color::Phosphor;
-    for gate in 1..=10 {
-        let center = dock - DVec3::Z * 50.0 * f64::from(gate);
-        let corners = [
-            (-7.0, 5.0),
-            (7.0, 5.0),
-            (7.0, -5.0),
-            (-7.0, -5.0),
-            (-7.0, 5.0),
-        ]
-        .map(|(x, y)| show(center + DVec3::new(x, y, 0.0)));
-        c.stroke(corners, green, 1.3, "");
-        // The second line marks the upper side.
-        let bar = [-7.0, 7.0].map(|x| show(center + DVec3::new(x, 4.0, 0.0)));
-        c.stroke(bar, green, 1.3, "");
-    }
-    let mut write = |at: DVec2, text: &str, anchor: Anchor| {
-        let style = Text {
-            anchor,
-            color: green,
-            font: Font::Mono,
-            size: 11.0,
-            ..Text::default()
-        };
-        c.text(at, text, style);
+    part(&mut c, [-52.0, 52.0], [8.0, 11.0], 0.5);
+    part(&mut c, [-3.5, 3.5], [-6.0, 7.0], 0.8);
+    part(&mut c, [-14.0, 14.0], [-2.5, 2.5], 0.8);
+    let port = Frame {
+        origin: dock,
+        rotation: DQuat::from_rotation_y(PI),
     };
-    let middle = v(WIDTH / 2.0, HEIGHT - 14.0);
-    write(middle, "DOCK IDS D-01 ISS", Anchor::Center);
-    write(middle - v(0.0, 15.0), "NAV2 137.40MHz", Anchor::Center);
-    let target = show(dock + DVec3::Z * 25.0);
-    let speed = show(DVec3::new(-22.0, -9.0, 620.0)) + v(88.0, 34.0);
-    write(target + v(66.0, -26.0), "D[ISS] 645.7", Anchor::Left);
-    write(speed + v(16.0, 0.0), "V[ISS] 2.05", Anchor::Left);
-    c.stroke(
-        rectangle(target - v(60.0, 38.0), target + v(60.0, 38.0))
-            .into_iter()
-            .cycle()
-            .take(5),
-        green,
-        1.0,
-        "10 6",
-    );
-    c.stroke(ring(speed, 7.0), green, 1.4, "");
-    for i in 0..4 {
-        let ray = unit(f64::from(i) * FRAC_PI_2);
-        c.stroke([speed + ray * 3.0, speed + ray * 12.0], green, 1.4, "");
-    }
+    let target = hud::Target {
+        name: "ISS",
+        signal: "IDS D-01 ISS",
+        way: dock + DVec3::Z * 25.0,
+        velocity: DVec3::new(0.35, 0.18, 2.0),
+        port: Some(port),
+    };
+    let receiver = Channel::new(588).map(|channel| (2, channel));
+    show_glass(&mut c, &hud::docking(&glass, receiver, Some(target)));
     c
 }
 
 /// Docking, sixty meters before the hatch.
 pub fn instrument() -> Canvas {
-    /// The radius of the outer ring, in points.
-    const RING: f64 = 68.0;
-    let (mut c, screen) = Screen::alone(
-        Anchor::Right,
-        "APPR/DOCK",
-        [&["DCK", "NAV", "VIS", "TGT", "SCL", "HUD"], &[]],
-    );
-    let (green, white) = (Color::Phosphor, Color::Paper);
-    let (distance, closing) = (60.0f64, 0.5f64);
-    let (offset, drift) = (v(0.85, 0.42), v(-0.05, -0.03));
-    let [yaw, pitch, bank] = [2.4f64, 3.1, 1.8];
-    screen.alert(&mut c, [13.0, 0.0], " IDS ");
-    screen.text(&mut c, [24.5, 0.0], "NAV2 137.40MHz", green);
-    screen.text(&mut c, [0.0, 1.1], "IDS D-01 ISS", green);
-    screen.lines(
-        &mut c,
-        [0.0, 2.3],
-        &["hD   0.85  vD   0.42", "hV   0.050 vV   0.030"],
-        green,
-    );
-    let angles = format!("Y  {yaw:.1}     P  {pitch:.1}     B  {bank:.1}");
-    screen.text(&mut c, [0.0, 18.4], &angles, green);
-    let center = screen.middle(v(-46.0, -20.0));
-    for i in 1..=4 {
-        c.stroke(
-            ring(center, RING * f64::from(i) / 4.0),
-            Color::Neutral,
-            1.0,
-            "",
-        );
-    }
-    for ray in [v(RING, 0.0), v(0.0, RING)] {
-        c.stroke([center - ray, center + ray], Color::Neutral, 1.0, "");
-    }
-    // Lengths on the scope are logarithms.
-    let scope = |value: DVec2, first: f64| {
-        value.normalize()
-            * ((value.length().log10() + first) / 4.0).clamp(0.0, 1.0)
-            * RING
+    let approach = Approach {
+        way: DVec3::new(0.85, 0.42, 60.0),
+        offset: v(0.85, 0.42),
+        velocity: DVec3::new(-0.05, -0.03, 0.5),
+        aim: v(-1.3, -1.7) * PI / 180.0,
+        roll: 1.8_f64.to_radians(),
+        spin: DVec3::ZERO,
     };
-    let cone = ((0.0875 * distance + 0.3).log10() + 1.0) / 4.0 * RING;
-    c.stroke(ring(center, cone), green, 1.4, "");
-    let cross = center + scope(offset, 1.0);
-    for arm in [v(RING / 2.0, 0.0), v(0.0, RING / 2.0)] {
-        c.stroke([cross - arm, cross + arm], green, 1.6, "");
-    }
-    c.arrow(center, center + scope(drift, 2.0), Color::Amber);
-    let tilt = center - v(yaw, pitch) / 20.0 * RING;
-    for arm in [unit(PI / 4.0), unit(-PI / 4.0)] {
-        let arm = arm * RING / 2.83 * 1.41;
-        c.stroke([tilt - arm, tilt + arm], white, 1.6, "");
-    }
-    let up = unit(FRAC_PI_2 + bank.to_radians());
-    let tip = center + up * RING;
-    c.fill(
-        [
-            tip,
-            tip - up * 12.0 + up.perp() * 5.0,
-            tip - up * 12.0 - up.perp() * 5.0,
-        ],
-        white,
-        1.0,
-    );
-    for (x, name, value, share) in [
-        (
-            62.0,
-            "DST",
-            format!("{distance:.2}"),
-            (distance.log10() + 1.0) / 4.0,
-        ),
-        (
-            102.0,
-            "CVEL",
-            format!("{closing:.2}"),
-            (closing.log10() + 2.0) / 4.0,
-        ),
-    ] {
-        let low = screen.middle(v(x, -92.0));
-        let size = v(12.0, 144.0);
-        let color = if name == "DST" { green } else { Color::Amber };
-        c.fill(rectangle(low, low + size * v(1.0, share)), color, 0.75);
-        c.stroke(
-            rectangle(low, low + size).into_iter().cycle().take(5),
-            white,
-            1.0,
-            "",
-        );
-        for i in 0..=4 {
-            let y = low.y + size.y * f64::from(i) / 4.0;
-            c.stroke([v(low.x - 3.0, y), v(low.x + size.x, y)], white, 0.8, "");
-            let power = if name == "DST" { i - 1 } else { i - 2 };
-            instruments_note(&mut c, v(low.x - 5.0, y), &power.to_string());
-        }
-        for (text, y) in [(name, 178.0), (value.as_str(), 164.0)] {
-            let style = Text {
-                color: green,
-                font: Font::Mono,
-                size: 10.5,
-                ..Text::default()
-            };
-            c.text(low + v(4.0, y), text, style);
-        }
-    }
-    let mut point = |from: DVec2, y: f64, lines: &[&str]| {
-        screen.point(&mut c, from, y, lines);
+    let sketch = docking::draw(&docking::Facts {
+        port: Some((1, 1)),
+        receiver: Channel::new(588).map(|channel| (2, channel)),
+        target: Some((
+            "IDS D-01 ISS",
+            docking::Source::Beam,
+            docking::View::Port(approach),
+        )),
+        is_docked: false,
+        is_fine: false,
+    });
+    let (mut c, screen) = Screen::live(Anchor::Right, &DOCKING_BUTTONS, &sketch);
+    let mut remark = |at: [f64; 2], y: f64, lines: &[&str]| {
+        screen.remark(&mut c, at, y, lines);
     };
-    point(
-        cross + v(RING / 2.0, 0.0),
-        216.0,
+    remark([35.6, 3.1], 248.0, &["closing with 0.50 m/s"]);
+    remark(
+        [20.6, 11.1],
+        180.0,
         &["green cross: the dock's axis,", "0.95 m to the upper right"],
     );
-    point(
-        tilt + v(15.0, -15.0),
+    remark(
+        [14.6, 14.5],
         92.0,
         &["white ×: where the nose", "should point"],
     );
-    let speed = screen.middle(v(108.0, -92.0 + 144.0 * 0.42));
-    point(speed, 154.0, &["closing with 0.50 m/s"]);
     c
-}
-
-/// A small number at the scale of a bar.
-fn instruments_note(c: &mut Canvas, at: DVec2, text: &str) {
-    let style = Text {
-        anchor: Anchor::Right,
-        color: Color::Paper,
-        font: Font::Mono,
-        size: 8.5,
-        ..Text::default()
-    };
-    c.text(at, text, style);
 }
 
 pub fn events() -> Canvas {

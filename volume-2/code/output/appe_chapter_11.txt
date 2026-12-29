@@ -1,0 +1,21 @@
+Exercise 1
+  100 m/s: PeA 2.000M, ApA 2.503M
+  726 m/s: PeA 2.000M, ApA 6.763M
+ -726 m/s: PeA -782.8k, ApA 2.000M
+
+Exercise 2
+[1.00, 0.62, 0.50, 0.00]
+
+Exercise 3
+259.3M
+
+Exercise 4
+e 1.25, 3.450k m/s
+  -30 min: PeT   1800 s, Rad 15.56M
+    0 min: PeT      0 s, Rad 8.371M
+   30 min: PeT  -1800 s, Rad 15.56M
+  600 min: PeT -36000 s, Rad 171.0M
+
+Exercise 5
+Earth 2.59e-3, Sun 5.93e-3, difference 3.12e-5
+0.012

@@ -63,7 +63,9 @@ that does not exist, eight others are already flying. We do it in two steps:
 ![Text becomes a checked structure, and the structure becomes entities. Saving goes the other way.](../images/ch19-loading.svg)
 
 The first one reads everything and touches no world. Its result is a value of the type `Loaded`. If
-you have one, then every file was there and every ship has a place:
+you have one, then every file was there and every ship has a place. (An `Outfit` is what a ship gets
+besides its place, such as fuel. The pilot's instruments also come from the file. All of this is for
+Volume 2, and you can read over it here.)
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/loading.rs:loaded}}
@@ -87,8 +89,9 @@ Whatever goes wrong here has a name:
 {{#include ../../../crates/orbiter-sim/src/loading.rs:error}}
 ```
 
-The second step fills the world, and nothing can go wrong any more. It uses only what we have:
-`spawn_system` from Chapter 16 and `launch` from Chapter 17.
+The second step fills the world, and nothing can go wrong any more. It uses what we have,
+`spawn_system` from Chapter 16 and `launch` from Chapter 17. `Focus` is the ship of the pilot, and
+`connect` belongs to the outfit:
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/loading.rs:spawn}}
@@ -143,7 +146,8 @@ is called **tunneling**.
 We can do better, because we know the orbit. If its periapsis is above the ground, nothing can
 happen. If not, the ship is above the ground now and below it at the time of the periapsis. The
 moment of the impact is somewhere in between. We look at the middle. If the ship is still above the
-ground, the moment is in the second half, and else in the first:
+ground, the moment is in the second half, and else in the first. `begin` from Chapter 17 asks this
+question for every ship and every step:
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/ground.rs:touchdown}}
@@ -211,7 +215,10 @@ And this is why the angles of a `Spot` are in degrees. If we made radians of 48.
 degrees again, the result might be 48.10000000000001, and the line would be "changed" although the
 ship has not moved.
 
-What is left is to ask the world:
+What is left is to ask the world. The date and the places of the ships are compared by `write_into`.
+For everything else that a scenario says about a ship, its `ShipNotes` do: each part of the outfit
+has a function that writes its lines. If a part would write the same as at the beginning of the
+flight, its old lines stay.
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/loading.rs:save}}
@@ -238,24 +245,26 @@ A negative longitude is west. The program lets an hour go by and saves:
 These are all lines that have changed, the old ones first:
 
 ```text
-{{#include ../../code/output/ch19_scenario.txt:12:26}}
+{{#include ../../code/output/ch19_scenario.txt:12:28}}
 ```
 
 The date and the three stations. Five ships stand where they stood. The elements became states,
-because after an hour under the pull of Sun and Moon the old ellipse is not right any more. The last
-line is the one that counts.
+because after an hour under the pull of Sun and Moon the old ellipse is not right any more.
+`Luna-OB1` is a wheel that turns by ten degrees per second. In an hour it has turned exactly a
+hundred times, so its `AROT` is the same again, except for the eighth digit behind the point. (How
+ships turn is the beginning of Volume 2.) The last line is the one that counts.
 
 Then a stone is thrown at a height of 400 kilometers, with a quarter of the necessary speed. Ten
 minutes later it is a line in a file:
 
 ```text
-{{#include ../../code/output/ch19_scenario.txt:28:33}}
+{{#include ../../code/output/ch19_scenario.txt:30:35}}
 ```
 
 And four broken files:
 
 ```text
-{{#include ../../code/output/ch19_scenario.txt:35:39}}
+{{#include ../../code/output/ch19_scenario.txt:37:41}}
 ```
 
 ## How we know
@@ -286,7 +295,8 @@ And four broken files:
   they become one body, and get the right distance.
 - **Pads, hills and legs.** All ground is a smooth ball, and a base is a point. Volume 3 changes
   that.
-- **How a ship is turned.** `AROT` and `VROT` stay in the file as they are. Volume 2 needs them.
+- **How a ship is turned.** Behind `AROT` and `VROT` stand an attitude and a spin. They are the
+  first thing in Volume 2.
 - **The other blocks.** Focus and camera come with the picture in Chapter 23. The instruments wait
   for Volume 2. Their lines are safe until then.
 - **Bases for certain times.** A folder with bases can be marked with a period, so that the launch
@@ -316,7 +326,8 @@ And four broken files:
    what part of a file does the port understand? *Hint:* a `BTreeMap` counts and sorts at the same
    time.
 4. Which ship does the pilot sit in? The block `FOCUS` has a line `Ship GL-NT`. Read it and find the
-   class of this ship. *Hint:* `Config::list`, and everything from Chapter 10.
+   class of this ship, without the field `focus` of our `Scenario`. *Hint:* `Config::list`, and
+   everything from Chapter 10.
 5. Drop a stone from a tower at the equator, 100 meters high. The top of the tower moves faster than
    its foot. How far to the east does the stone land? Compare with the formula
    $\frac{1}{3}\omega g t^3$. *Hint:* `touchdown` gives the place in the axes that do not turn. The

@@ -1,7 +1,7 @@
 # The oracle: Orbiter's own C++ functions, compiled here to produce the golden vectors
 # that the Rust code is tested against (Volume 1, Chapter 4).
 #
-#     make -j4          build the four programs in build/
+#     make -j4          build the six programs in build/
 #     make -j4 golden   run them and rewrite ../golden/*.json
 #     make -j4 check    run them and compare with ../golden/*.json, changing nothing
 #
@@ -11,6 +11,8 @@
 #     dynamics    integrators, gravity, atmospheres, ELP2000-82   -> dynamics.json
 #     ephemeris   the moons of Jupiter (Lieske) and Saturn (TASS)  -> ephemeris.json
 #     planets     the planets (VSOP87), precession and rotation    -> planets.json
+#     vessel      the autopilots of a ship                         -> vessel.json
+#     docking     ships that are docked to each other              -> docking.json
 #
 # The sources are the pinned ones of ../upstream (tools/upstream.py fetch). They are
 # compiled as they are, except for the patches below, none of which changes a number:
@@ -19,6 +21,8 @@
 #   ELP82, Galsat,  Windows paths to the data files, two modules that export a function
 #   Satsat, Vsop87  of the same name, and an `inline` that hides it from the harness
 #   Celbody.cpp     only three functions of it, cut out: the class needs the whole program
+#   Vessel.cpp,     only the autopilots and what has to do with docking, for the same reason
+#   SuperVessel.cpp
 
 ORBITER ?= $(abspath ../upstream)
 CORE     = $(ORBITER)/Src/Orbiter
@@ -37,7 +41,7 @@ CXX      ?= clang++
 CXXFLAGS = -std=c++17 -O2 -ffp-contract=off -I$(B) -Ishim -w -DORBITER_ROOT_DIR='"$(ORBITER)"'
 WITH_ALGORITHM = -include algorithm -include fstream
 
-PROGRAMS = math dynamics ephemeris planets
+PROGRAMS = math dynamics ephemeris planets vessel docking
 MATH_SRC = Vecmat Astro Element TimeData
 DYN_SRC  = $(MATH_SRC) PinesGrav BodyIntegrator ELP82 EarthAtmJ71G MarsAtm2006 VenusAtm2006
 EPH_SRC  = Galsat Lieske Satsat Tass17
@@ -55,6 +59,8 @@ $(B)/math: $(B)/math.o $(call objects,$(MATH_SRC))
 $(B)/dynamics: $(B)/dynamics.o $(call objects,$(DYN_SRC))
 $(B)/ephemeris: $(B)/ephemeris.o $(call objects,$(EPH_SRC))
 $(B)/planets: $(B)/planets.o $(call objects,$(PLN_SRC))
+$(B)/vessel: $(B)/vessel.o $(B)/Vecmat.o
+$(B)/docking: $(B)/docking.o $(B)/Vecmat.o
 $(PROGRAMS:%=$(B)/%):
 	$(CXX) -o $@ $^
 
@@ -85,6 +91,13 @@ $(B)/sources: Makefile $(wildcard shim/*.h) $(ORBITER)/.git/HEAD
 	sed 's|Config\\\\%s\\\\Data\\\\|Config/%s/Data/|' $(CELBODY)/Vsop87/Vsop87.cpp > $(B)/Vsop87.cpp
 	(printf '#include "Celbody.h"\n'; for f in 'Pol2Crt (.*dovel)' 'CelestialBody::UpdatePrecession ()' \
 	    'CelestialBody::UpdateRotation ()'; do sed -n "/^void $$f\$$/,/^}/p" $(CORE)/Celbody.cpp; done) > $(B)/Celbody.cpp
+	sed -n '/Navigation computer sequences/,/end navmode/p' $(CORE)/Vessel.cpp > $(B)/Autopilots.inc
+	sed -n '/^void Vessel::HoverHoldAltitude ()/,/^}/p' $(CORE)/Vessel.cpp > $(B)/HoverHoldAltitude.inc
+	sed -n '/^void Vessel::RelDockingPos /,/^}/p' $(CORE)/Vessel.cpp > $(B)/RelDockingPos.inc
+	(for f in InitAttachmentToParent SetAttachmentParams UpdatePassive DetachFromParent; do \
+	    sed -n "/^[a-z].* Vessel::$$f *(/,/^}/p" $(CORE)/Vessel.cpp; done) > $(B)/Attachments.inc
+	(for f in Add ResetMassAndCG CalcPMI ComponentStateVectors GetPMI; do \
+	    sed -n "/^[a-z].* SuperVessel::$$f *(/,/^}/p" $(CORE)/SuperVessel.cpp; done) > $(B)/SuperVessel.inc
 	mkdir -p $(B)/Config/Invented/Data
 	for p in $(VSOP); do n=$${p%%:*}; f=$${p##*:}; s=$$(echo $$f | cut -c1-7); mkdir -p $(B)/Config/$$n/Data; \
 	    cp $(CELBODY)/Vsop87/Data/$$f.dat $(B)/Config/$$n/Data/$$s.dat; done

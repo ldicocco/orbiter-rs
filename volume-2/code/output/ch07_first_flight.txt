@@ -1,0 +1,24 @@
+waiting      nose    Mir ahead   above   right
+  0 min     0.00°      200.0 m   0.0 m  40.0 m
+ 10 min     0.00°      200.0 m   0.0 m  35.2 m
+ 20 min     0.00°      200.0 m   0.0 m  22.0 m
+ 30 min     0.00°      200.0 m   0.0 m   3.5 m
+
+1000 m/s need 41.25 s, and 41.25 s make 999.9 m/s
+a push across 6900 m/s makes 72.1 m/s, and by the short formula 72.5
+
+                          flown                  in theory
+burn       nose     low     high  period      low     high  period
+forward     0.0   2000.1   9550.1  222.03   2000.0   9551.2  222.05
+backward  180.0  -1547.0   1999.9   88.88  -1547.2   2000.0   88.88
+outward    90.2    932.8   3406.5  130.92    940.4   3418.7  131.15
+inward    -90.2    932.8   3406.5  130.92    940.4   3418.7  131.15
+
+a visit to the station: the small thrusters push forward for 5 s
+time    Mir ahead   above   right
+  0 s      198.0 m   0.0 m  40.0 m
+ 50 s      158.1 m  -1.8 m  40.0 m
+100 s      118.4 m  -6.9 m  39.9 m
+150 s       79.3 m -15.3 m  39.7 m
+200 s       41.0 m -27.0 m  39.5 m
+250 s        3.8 m -41.9 m  39.2 m

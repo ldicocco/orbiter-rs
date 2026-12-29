@@ -4,10 +4,15 @@
 use std::f64::consts::FRAC_PI_2;
 
 use orbiter_core::bodies::find;
+use orbiter_core::elements::{Elements, Orbit};
+use orbiter_core::engine::{Engine, gain};
 use orbiter_core::glam::{DQuat, DVec2, DVec3};
+use orbiter_core::mesh::Paint;
+use orbiter_core::ships::{delta_glider, shuttle_pb};
+use orbiter_core::vessel::Group;
 
 use super::model::{FROM_ABOVE, FROM_BEHIND, FROM_THE_RIGHT, Model, Pose, turned};
-use crate::canvas::{Anchor, Canvas, Color, Font, Text, ring, steps, v};
+use crate::canvas::{Anchor, Canvas, Color, Font, Text, rectangle, ring, steps, v};
 use crate::orbit::{Projection, fall};
 use crate::plot::{Axis, Plot};
 use crate::shapes::{heading, planet};
@@ -40,7 +45,7 @@ pub fn throwing() -> Canvas {
         plot.curve(points, color);
         plot.label([total, speed], v(8.0, 0.0), name, (Anchor::Left, color));
     }
-    let rocket = |part: f64| -(1.0 - part).ln();
+    let rocket = |part: f64| gain(1.0, 1.0, 1.0 - part);
     plot.curve(
         steps(0.0, total, 200).map(|part| (part, rocket(part))),
         Color::Orbit,
@@ -59,7 +64,7 @@ pub fn mass_ratio() -> Canvas {
         Axis::linear("mass ratio 𝑚_{0}/𝑚_{1}", [1.0, 20.0], 1.0),
         Axis::linear("Δ𝑣 / 𝑣_{e}", [0.0, 3.0], 0.5),
     );
-    plot.function(f64::ln, Color::Orbit);
+    plot.function(|ratio| gain(1.0, ratio, 1.0), Color::Orbit);
     for (ratio, name, offset) in [
         (
             1.173,
@@ -72,7 +77,7 @@ pub fn mass_ratio() -> Canvas {
         (10.0, "nine tenths propellant", v(6.0, -11.0)),
         (20.0, "95 % propellant", v(-4.0, -20.0)),
     ] {
-        let value = f64::ln(ratio);
+        let value = gain(1.0, ratio, 1.0);
         plot.dot(ratio, value, Color::Motion);
         let anchor = if offset.x < 0.0 {
             Anchor::Right
@@ -89,25 +94,25 @@ pub fn full_tank() -> Canvas {
         Axis::linear("time, minutes", [0.0, 24.0], 4.0),
         Axis::linear("acceleration, m/s²; speed, km/s", [0.0, 60.0], 10.0),
     );
-    // The ShuttlePB: 500 kg and 750 kg of propellant, 30 kN, 50 km/s.
-    let [empty, propellant, thrust, exhaust] = [500.0, 750.0, 3e4, 5e4];
-    let flow = thrust / exhaust;
-    let end = propellant / flow / 60.0;
-    let mass = |minutes: f64| empty + propellant - flow * minutes * 60.0;
-    let acceleration = steps(0.0, end, 200).map(|t| (t, thrust / mass(t)));
-    let speed = steps(0.0, end, 200)
-        .map(|t| (t, exhaust * ((empty + propellant) / mass(t)).ln() / 1e3));
+    let ship = shuttle_pb();
+    let engine = ship.thrusters[14].engine;
+    let full = ship.empty_mass + ship.tanks[0].capacity;
+    let end = ship.tanks[0].capacity / engine.flow(1.0) / 60.0;
+    let mass = |minutes: f64| full - engine.flow(1.0) * minutes * 60.0;
+    let gained = |mass: f64| gain(engine.exhaust_speed, full, mass) / 1e3;
+    let acceleration = steps(0.0, end, 200).map(|t| (t, engine.thrust / mass(t)));
+    let speed = steps(0.0, end, 200).map(|t| (t, gained(mass(t))));
     plot.curve(acceleration, Color::Motion);
-    plot.curve(speed.chain([(24.0, 45.81)]), Color::Orbit);
+    plot.curve(speed.chain([(24.0, gained(ship.empty_mass))]), Color::Orbit);
     plot.dashed([(end, 0.0), (end, 60.0)], Color::Neutral);
     let left = |color| (Anchor::Left, color);
     plot.label(
-        [5.0, 31.5],
+        [2.5, 32.5],
         DVec2::ZERO,
         "acceleration",
         left(Color::Motion),
     );
-    plot.label([8.0, 12.0], DVec2::ZERO, "speed gained", left(Color::Orbit));
+    plot.label([9.0, 11.0], DVec2::ZERO, "speed gained", left(Color::Orbit));
     plot.label(
         [end, 5.0],
         v(-8.0, 0.0),
@@ -117,24 +122,6 @@ pub fn full_tank() -> Canvas {
     plot.finish()
 }
 
-/// The small thrusters of the ShuttlePB: the direction of the force, and the place.
-const SMALL_THRUSTERS: [(DVec3, DVec3); 14] = [
-    (DVec3::Y, DVec3::new(1.0, 0.0, 3.0)),
-    (DVec3::NEG_Y, DVec3::new(1.0, 0.0, 3.0)),
-    (DVec3::Y, DVec3::new(-1.0, 0.0, 3.0)),
-    (DVec3::NEG_Y, DVec3::new(-1.0, 0.0, 3.0)),
-    (DVec3::Y, DVec3::new(1.0, 0.0, -3.0)),
-    (DVec3::NEG_Y, DVec3::new(1.0, 0.0, -3.0)),
-    (DVec3::Y, DVec3::new(-1.0, 0.0, -3.0)),
-    (DVec3::NEG_Y, DVec3::new(-1.0, 0.0, -3.0)),
-    (DVec3::NEG_X, DVec3::new(1.0, 0.0, 3.0)),
-    (DVec3::X, DVec3::new(-1.0, 0.0, 3.0)),
-    (DVec3::NEG_X, DVec3::new(1.0, 0.0, -3.0)),
-    (DVec3::X, DVec3::new(-1.0, 0.0, -3.0)),
-    (DVec3::Z, DVec3::new(0.0, 0.0, -3.0)),
-    (DVec3::NEG_Z, DVec3::new(0.0, 0.0, 3.0)),
-];
-
 pub fn small_thrusters() -> Canvas {
     let mut c = Canvas::new(v(-5.2, -10.2), v(36.4, 21.0), 12.2);
     let model = Model::shuttle_pb();
@@ -142,18 +129,19 @@ pub fn small_thrusters() -> Canvas {
         azimuth: -2.35,
         elevation: 0.62,
     };
-    let groups: [(&str, &[usize]); 6] = [
-        ("nose up", &[0, 2, 5, 7]),
-        ("nose left", &[8, 11]),
-        ("bank left", &[0, 4, 3, 7]),
-        ("up", &[0, 4, 2, 6]),
-        ("left", &[8, 10]),
-        ("forward", &[12]),
+    let ship = shuttle_pb();
+    let groups = [
+        Group::PitchUp,
+        Group::YawLeft,
+        Group::BankLeft,
+        Group::Up,
+        Group::Left,
+        Group::Forward,
     ];
     let places = [0.0, -10.4]
         .into_iter()
         .flat_map(|y| [0.0, 12.6, 25.2].map(|x| v(x, y + 4.3)));
-    for ((name, thrusters), at) in groups.into_iter().zip(places) {
+    for (group, at) in groups.into_iter().zip(places) {
         let pose = Pose {
             at,
             scale: 1.0,
@@ -161,16 +149,21 @@ pub fn small_thrusters() -> Canvas {
             camera,
         };
         model.draw(&mut c, &pose, Color::Orbit);
-        for &(force, place) in thrusters.iter().map(|&i| &SMALL_THRUSTERS[i]) {
+        let members = ship.groups.iter().filter(|(other, _)| *other == group);
+        let members = members.flat_map(|(_, members)| members);
+        for engine in members.map(|&member| ship.thrusters[member].engine) {
+            let Engine {
+                place, direction, ..
+            } = engine;
             // The arrow is the force on the ship, and it ends at the thruster.
             c.arrow(
                 pose.place(place),
-                pose.place(place + force * 2.6),
+                pose.place(place + direction * 2.6),
                 Color::Motion,
             );
             c.dot(pose.place(place), Color::Motion);
         }
-        heading(&mut c, at + v(0.0, 5.4), name);
+        heading(&mut c, at + v(0.0, 5.4), &group.to_string());
     }
     c
 }
@@ -245,61 +238,89 @@ pub fn mesh() -> Canvas {
 }
 
 pub fn winding() -> Canvas {
-    let mut c = Canvas::new(v(-0.6, -0.8), v(14.2, 4.5), 36.0);
+    let mut c = Canvas::new(v(-0.8, -1.3), v(17.6, 5.6), 30.0);
     let corners = [v(0.3, 0.2), v(1.2, 2.6), v(3.3, 0.7)];
-    let names = ["0", "1", "2"];
-    let mirrored = corners.map(|p| v(8.0 - p.x, p.y));
-    // After the mirror the same list runs the other way around; exchanging the last two
-    // corners repairs it.
-    for (shift, triangle, numbers, title, note, color) in [
+    // The picture is the same in all three cases. Only the list of the corners changes, and
+    // the rule that says which side is the front.
+    for (shift, order, title, note, color) in [
         (
             0.0,
-            corners,
-            names,
-            "in the file",
-            "clockwise: front",
+            [0, 1, 2],
+            "Direct3D",
+            "clockwise is the front",
             Color::Orbit,
         ),
         (
-            0.1,
-            mirrored,
-            names,
-            "mirrored",
-            "seen as the back",
+            6.0,
+            [0, 1, 2],
+            "Bevy, the same list",
+            "clockwise is the back",
             Color::Motion,
         ),
         (
-            4.9,
-            mirrored,
-            ["0", "2", "1"],
-            "two corners exchanged",
+            12.0,
+            [0, 2, 1],
+            "Bevy, two exchanged",
             "the front again",
             Color::Frame,
         ),
     ] {
-        let places = triangle.map(|p| p + v(shift, 0.0));
+        let places = corners.map(|p| p + v(shift, 0.0));
         c.area(places, color);
         let center = (places[0] + places[1] + places[2]) / 3.0;
-        for (place, number) in places.into_iter().zip(numbers) {
+        for (number, corner) in order.into_iter().enumerate() {
+            let place = places[corner];
             c.dot(place, color);
             let out = (place - center).normalize() * 0.36;
-            c.label(place + out, number, Anchor::Center, Color::Neutral);
+            c.label(
+                place + out,
+                &number.to_string(),
+                Anchor::Center,
+                Color::Neutral,
+            );
         }
-        let area = {
-            let mut order = [center; 3];
-            for (place, number) in places.into_iter().zip(numbers) {
-                if let Some(slot) = names.iter().position(|&name| name == number) {
-                    order[slot] = place;
-                }
-            }
-            (order[1] - order[0]).perp_dot(order[2] - order[0])
+        let [a, b, d] = order.map(|corner| places[corner]);
+        let is_clockwise = (b - a).perp_dot(d - a) < 0.0;
+        let sweep = if is_clockwise {
+            [2.6, -1.6]
+        } else {
+            [0.4, 4.6]
         };
-        let sweep = if area < 0.0 { [2.6, -1.6] } else { [0.4, 4.6] };
         c.turn(center, 0.42, sweep, color);
-        heading(&mut c, v(center.x, 3.35), title);
-        c.note(v(center.x, -0.45), note, Anchor::Center, color);
+        heading(&mut c, v(center.x, 3.55), title);
+        c.note(v(center.x, -0.75), note, Anchor::Center, color);
     }
     c
+}
+
+/// The bright spot of an old material and of the modern one that takes its place.
+pub fn spot() -> Canvas {
+    let mut plot = Plot::new(
+        Axis::linear("tilt of the tiny mirrors, degrees", [0.0, 40.0], 10.0),
+        Axis::linear("brightness", [0.0, 1.0], 0.2),
+    );
+    for (sharpness, color, place) in [
+        (10.0, Color::Orbit, [18.6, 0.62]),
+        (40.0, Color::Motion, [11.3, 0.53]),
+        (100.0, Color::Frame, [2.0, 0.16]),
+    ] {
+        let paint = Paint {
+            sharpness,
+            ..Paint::default()
+        };
+        let old = |degrees: f64| degrees.to_radians().cos().powf(sharpness);
+        // The distribution of Trowbridge and Reitz, which Bevy uses, with 1 in the middle.
+        let width = paint.roughness().powi(4);
+        let modern = |degrees: f64| {
+            let cosine = degrees.to_radians().cos().powi(2);
+            (width / (cosine * (width - 1.0) + 1.0)).powi(2)
+        };
+        plot.function(old, color);
+        plot.dashed(steps(0.0, 40.0, 200).map(|x| (x, modern(x))), color);
+        let name = format!("{sharpness}");
+        plot.label(place, DVec2::ZERO, &name, (Anchor::Left, color));
+    }
+    plot.finish()
 }
 
 pub fn flaps() -> Canvas {
@@ -308,33 +329,10 @@ pub fn flaps() -> Canvas {
         azimuth: -1.95,
         elevation: 0.55,
     };
-    // The elevator of the ShuttlePB: both flaps, 30 degrees between the states 0 and 1.
-    let flaps = [
-        (
-            2,
-            DVec3::new(-1.3, -0.725, -1.5),
-            DVec3::new(-0.9619, -0.2735, 0.0),
-            30.0,
-        ),
-        (
-            3,
-            DVec3::new(1.3, -0.725, -1.5),
-            DVec3::new(0.9619, -0.2735, 0.0),
-            -30.0,
-        ),
-    ];
+    let animations = shuttle_pb().animations;
     for (state, x) in [(0.0, 0.0), (0.5, 9.2), (1.0, 18.4)] {
-        let model = flaps.into_iter().fold(
-            Model::shuttle_pb(),
-            |model, (group, hinge, axis, range)| {
-                let angle = f64::to_radians(range) * (state - 0.5);
-                model.with_turned_group(
-                    group,
-                    hinge,
-                    DQuat::from_axis_angle(axis.normalize(), angle),
-                )
-            },
-        );
+        // The ailerons stay in the middle.
+        let model = Model::shuttle_pb().animated(&animations, &[0.5, 0.5, state]);
         let pose = Pose {
             at: v(x, 0.2),
             scale: 1.3,
@@ -345,6 +343,41 @@ pub fn flaps() -> Canvas {
         let text = format!("state {state}");
         heading(&mut c, v(x, -3.9), &text);
     }
+    c
+}
+
+/// When the parts of the Delta-glider's landing gear move.
+pub fn gear() -> Canvas {
+    let animations = delta_glider(true).animations;
+    let gear = animations.parts.iter().filter(|part| part.animation == 0);
+    // Both sides of the ship do the same: the left one is enough.
+    let names = [
+        (97, "nose wheel"),
+        (67, "front door"),
+        (68, "side doors"),
+        (96, "main wheels"),
+        (65, "outer doors"),
+        (64, "inner doors"),
+    ];
+    let mut c = Canvas::new(v(-3.2, -1.3), v(13.8, 6.1), 36.0);
+    for (row, (group, name)) in names.into_iter().enumerate() {
+        let y = 4.0 - 0.7 * row as f64;
+        c.note(v(-0.3, y), name, Anchor::Right, Color::Neutral);
+        let moves = gear.clone().filter(|part| part.groups.contains(&group));
+        for part in moves {
+            let [begin, end] = part.during.map(|state| 10.0 * state);
+            let bar = rectangle(v(begin, y - 0.17), v(end, y + 0.17));
+            let is_door = name.contains("door");
+            c.area(bar, if is_door { Color::Motion } else { Color::Orbit });
+        }
+    }
+    for tenth in [0, 3, 7, 10] {
+        let x = f64::from(tenth);
+        c.dashed(v(x, 0.1), v(x, 4.4), Color::Neutral);
+        let text = (x / 10.0).to_string();
+        c.note(v(x, -0.3), &text, Anchor::Center, Color::Neutral);
+    }
+    c.note(v(5.0, -0.95), "state", Anchor::Center, Color::Neutral);
     c
 }
 
@@ -399,15 +432,27 @@ pub fn three_views() -> Canvas {
         Color::Other,
     );
     c.line(eye, eye + v(0.8, 0.65), Color::Other);
-    c.dimension(v(-3.8, -9.3), v(3.0, -9.3), "6.8 m", Color::Neutral);
-    c.dimension(v(7.0, -2.2), v(12.2, -2.2), "5.2 m", Color::Neutral);
-    for (y, text) in (0..).map(f64::from).zip([
-        "empty 500 kg, propellant 750 kg",
-        "exhaust speed 50 km/s",
-        "Δ𝑣 = 45.8 km/s",
-        "14 small thrusters of 200 N",
-        "160 triangles",
-    ]) {
+    let [back, front] = model.extent(DVec3::Z);
+    let length = format!("{:.1} m", front - back);
+    c.dimension(v(back, -9.3), v(front, -9.3), &length, Color::Neutral);
+    let [left, right] = model.extent(DVec3::X).map(|x| behind.at.x + x);
+    let width = format!("{:.1} m", right - left);
+    c.dimension(v(left, -2.2), v(right, -2.2), &width, Color::Neutral);
+    let ship = shuttle_pb();
+    let (empty, fuel) = (ship.empty_mass, ship.tanks[0].capacity);
+    let speed = ship.thrusters[0].engine.exhaust_speed;
+    let small = ship
+        .thrusters
+        .iter()
+        .filter(|small| small.engine.thrust == 200.0);
+    let words = [
+        format!("empty {empty} kg, propellant {fuel} kg"),
+        format!("exhaust speed {} km/s", speed / 1e3),
+        format!("Δ𝑣 = {:.1} km/s", gain(speed, empty + fuel, empty) / 1e3),
+        format!("{} small thrusters of 200 N", small.count()),
+        format!("{} triangles", model.len()),
+    ];
+    for (y, text) in (0..).map(f64::from).zip(&words) {
         c.note(v(5.6, -4.6 - 0.85 * y), text, Anchor::Left, Color::Neutral);
     }
     c
@@ -454,6 +499,66 @@ pub fn four_burns() -> Canvas {
         ("inward", v(-2.06, 0.1), Anchor::Right, Color::Frame),
     ] {
         c.note(at, name, anchor, color);
+    }
+    c
+}
+
+pub fn visit() -> Canvas {
+    let earth = find("Earth").expect("a body");
+    let mu = earth.mu();
+    let radius = earth.radius + 2000e3;
+    let station = Orbit::new(
+        Elements {
+            semi_major_axis: radius,
+            ..Elements::default()
+        },
+        mu,
+    );
+    // The station is ahead by this time.
+    let ahead = 200.0 / (radius * station.mean_motion);
+    let push = |change: f64| {
+        let mut ship = station.state_at(-ahead);
+        ship.velocity += change * ship.velocity.normalize();
+        Orbit::from_state(ship, mu)
+    };
+    // Where the ship is, as seen from the station: ahead and above.
+    let seen = |ship: &Orbit, time: f64| {
+        let center = station.state_at(time);
+        let way = ship.state_at(time).position - center.position;
+        v(
+            way.dot(center.velocity.normalize()),
+            way.dot(center.position.normalize()),
+        )
+    };
+    let mut c = Canvas::new(v(-250.0, -45.0), v(540.0, 205.0), 1.05);
+    c.dashed(v(-230.0, 0.0), v(270.0, 0.0), Color::Neutral);
+    c.arrow(v(195.0, 0.0), v(270.0, 0.0), Color::Neutral);
+    c.note(
+        v(270.0, -16.0),
+        "direction of flight",
+        Anchor::Right,
+        Color::Neutral,
+    );
+    c.arrow(v(-200.0, -8.0), v(-200.0, -40.0), Color::Neutral);
+    c.note(
+        v(-190.0, -36.0),
+        "to the Earth",
+        Anchor::Left,
+        Color::Neutral,
+    );
+    c.dot(DVec2::ZERO, Color::Other);
+    c.note(v(0.0, -16.0), "Mir", Anchor::Center, Color::Other);
+    for (change, last, color, name) in [
+        (0.8, 350, Color::Motion, "0.8 m/s forward"),
+        (4.0, 100, Color::Orbit, "4 m/s forward"),
+    ] {
+        let ship = push(change);
+        c.curve((0..=last).map(|time| seen(&ship, f64::from(time))), color);
+        for time in (0..=last).step_by(50) {
+            c.dot(seen(&ship, f64::from(time)), color);
+        }
+        let end = seen(&ship, f64::from(last));
+        c.note(end + v(0.0, 10.0), name, Anchor::Center, color);
     }
     c
 }

@@ -1,7 +1,7 @@
-//! Numbers for people: a distance in a few characters.
+//! Numbers for people: a distance or a speed in a few characters.
 //!
 //! Port of: Src/Orbiter/Astro.cpp
-//! Not ported: `FloatStr`, `SciStr`, `AngleStr` (Volume 2, Chapter 10)
+//! Not ported: `SciStr`, `AngleStr`
 
 use std::fmt;
 
@@ -22,29 +22,77 @@ pub const PARSEC: f64 = 206_264.806_247_096_36 * ASTRONOMICAL_UNIT;
 impl fmt::Display for Distance {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let (unit, letter) = match self.0.abs() {
-            ..1e3 => (1.0, ""),
-            ..1e6 => (1e3, "k"),
-            ..1e9 => (1e6, "M"),
-            ..1e12 => (1e9, "G"),
             // Below a thousand astronomical units.
+            size if size < 1e12 => prefix(size),
             size if size < 1e3 * ASTRONOMICAL_UNIT => (ASTRONOMICAL_UNIT, "AU"),
             _ => (PARSEC, "pc"),
         };
-        let number = self.0 / unit;
-        let before_the_point = match number.abs() {
-            // The original counts two digits for distances below ten meters.
-            ..10.0 if unit == 1.0 => 2,
-            ..10.0 => 1,
-            ..100.0 => 2,
-            ..1000.0 => 3,
-            _ => 4,
-        };
         let digits = f.precision().unwrap_or(4);
-        let behind = digits.saturating_sub(before_the_point);
-        write!(f, "{number:.behind$}{letter}")
+        write_digits(f, self.0 / unit, digits, unit == 1.0)?;
+        f.write_str(letter)
     }
 }
+
+/// The unit of a number below 10¹², and its letter.
+fn prefix(size: f64) -> (f64, &'static str) {
+    match size {
+        ..1e3 => (1.0, ""),
+        ..1e6 => (1e3, "k"),
+        ..1e9 => (1e6, "M"),
+        _ => (1e9, "G"),
+    }
+}
+
+/// So many digits, before and behind the point together.
+fn write_digits(
+    f: &mut fmt::Formatter<'_>,
+    number: f64,
+    digits: usize,
+    is_plain: bool,
+) -> fmt::Result {
+    let before_the_point = match number.abs() {
+        // The original counts two digits for numbers below ten without a letter.
+        ..10.0 if is_plain => 2,
+        ..10.0 => 1,
+        ..100.0 => 2,
+        ..1000.0 => 3,
+        _ => 4,
+    };
+    let behind = digits.saturating_sub(before_the_point);
+    write!(f, "{number:.behind$}")
+}
 // ANCHOR_END: distance
+
+// ANCHOR: reading
+/// Any other number on an instrument, such as a speed or a time in seconds, in the same way:
+/// `7.673k`, `95.00`. C++: `FloatStr`.
+#[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
+pub struct Reading(pub f64);
+
+impl fmt::Display for Reading {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (unit, letter) = match self.0.abs() {
+            size if size < 1e12 => prefix(size),
+            size if size < 1e15 => (1e12, "T"),
+            _ => return write!(f, "{:.0e}", self.0),
+        };
+        let digits = f.precision().unwrap_or(4);
+        write_digits(f, self.0 / unit, digits, unit == 1.0)?;
+        f.write_str(letter)
+    }
+}
+
+/// A number with room for its sign: a column of them does not jump when one of them becomes
+/// negative.
+pub fn signed(number: impl fmt::Display) -> String {
+    let text = number.to_string();
+    if text.starts_with('-') {
+        text
+    } else {
+        format!(" {text}")
+    }
+}
+// ANCHOR_END: reading
 
 #[cfg(test)]
 mod tests {
@@ -63,6 +111,15 @@ mod tests {
         assert_eq!(text(ASTRONOMICAL_UNIT * 30.07), "30.07AU");
         assert_eq!(text(1.3 * PARSEC), "1.300pc");
         assert_eq!(format!("{:.6}", Distance(6.371e6)), "6.37100M");
+    }
+
+    #[test]
+    fn a_column_of_numbers_does_not_jump() {
+        let text = |number| signed(Reading(number));
+        assert_eq!(text(7672.6), " 7.673k");
+        assert_eq!(text(-95.0), "-95.00");
+        assert_eq!(text(5.5e12), " 5.500T");
+        assert_eq!(text(2e17), " 2e17");
     }
 
     #[test]

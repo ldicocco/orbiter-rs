@@ -1,0 +1,11 @@
+1. One engine
+   0.483 rad/s², so 90 degrees take 2.6 s
+2. A smaller disturbance
+   expected: 48.0 s later
+   measured: 100.2 s instead of 52.3 s
+3. The end of a glider that bends
+   97.2 degrees per second about y, and 29 % of the energy are lost
+4. A fast world
+   1667° in a frame: 10 parts of 167° in the original, 84 parts of 20° here
+5. The angle of LDEF
+   0.84 degrees

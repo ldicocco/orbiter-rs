@@ -5,11 +5,11 @@
 <text x="220.00" y="87.81" text-anchor="middle" font-size="8.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">its screen,</text>
 <text x="220.00" y="101.81" text-anchor="middle" font-size="8.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">its buttons</text>
 <rect x="12.00" y="54.00" width="92.00" height="62.00" rx="4" fill="#0b1220" stroke="#334155" stroke-width="1.2"/>
-<text x="58.00" y="67.81" text-anchor="middle" font-size="8.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">MODE SELECT</text>
+<text x="58.00" y="67.81" text-anchor="middle" font-size="8.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">MODES</text>
 <text x="58.00" y="87.81" text-anchor="middle" font-size="8.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">the names of</text>
 <text x="58.00" y="101.81" text-anchor="middle" font-size="8.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">all modes</text>
 <rect x="336.00" y="54.00" width="92.00" height="62.00" rx="4" fill="#0b1220" stroke="#334155" stroke-width="1.2"/>
-<text x="382.00" y="67.81" text-anchor="middle" font-size="8.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">MFD MENU</text>
+<text x="382.00" y="67.81" text-anchor="middle" font-size="8.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#ffffff" xml:space="preserve">the menu</text>
 <text x="382.00" y="87.81" text-anchor="middle" font-size="8.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">what every</text>
 <text x="382.00" y="101.81" text-anchor="middle" font-size="8.5" font-family="Menlo, DejaVu Sans Mono, monospace" fill="#4ade80" xml:space="preserve">button does</text>
 <polyline points="170.00,72.00 114.00,72.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -25,5 +25,5 @@
 <polygon points="270.00,98.00 280.00,101.80 280.00,94.20" fill="#c2410c"/>
 <text x="301.00" y="112.80" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">a function</text>
 <text x="220.00" y="22.12" text-anchor="middle" font-size="12.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#334155" xml:space="preserve">SEL and MNU</text>
-<text x="220.00" y="147.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">SEL or MNU again: the next page, and after the last page back</text>
+<text x="220.00" y="147.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the same button again: back to the mode</text>
 </svg>

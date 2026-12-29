@@ -1,14 +1,15 @@
 digraph pipeline {
-    rankdir=LR; nodesep=0.3; ranksep=0.45;
+    rankdir=LR; nodesep=0.35; ranksep=0.4;
     node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#334155", fontname="Helvetica", fontsize=11];
     edge [color="#334155", fontname="Helvetica", fontsize=10];
-    state [label="state of\nthe simulation"];
-    mode [label="MFD mode\nfn draw(...)"];
-    sketch [label="canvas\nlines, text, areas"];
-    raster [label="rasterizer\non the CPU"];
-    image [label="image\n256 x 256"];
-    screen [label="panel, cockpit\nor window"];
-    test [label="golden pictures\nin tests", fillcolor="#dcfce7"];
-    state -> mode -> sketch -> raster -> image -> screen;
-    raster -> test [style=dashed];
+    state [label="the world"];
+    mode [label="a mode\ndraw(cockpit)"];
+    sketch [label="Sketch\nlines, areas, words"];
+    canvas [label="Canvas\npixels"];
+    image [label="image\nin the cockpit"];
+    glass [label="lines on\nthe glass"];
+    test [label="tests, figures\nof this book", fillcolor="#dcfce7"];
+    state -> mode -> sketch -> canvas -> image;
+    sketch -> glass [label="Chapter 9"];
+    sketch -> test [style=dashed];
 }

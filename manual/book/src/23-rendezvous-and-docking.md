@@ -1,9 +1,10 @@
 # Rendezvous and Docking
 
 > [!NOTE]
-> **Status.** Planned for milestone M3. Today the simulator has neither ships nor docking
-> ports. The numbers are computed for the orbits of the scenario and the masses of the
-> Delta-glider; the speeds of the last kilometers are to be confirmed in flight.
+> **Status.** The way from the first burn to the docked ship works today. The launch before it
+> (Chapter 21) comes with M4, so "Where you begin" names other places to start. The numbers are
+> computed for the orbits of the scenario, and a test flight in the simulator agrees with them up to
+> the braking; the speeds of the last kilometers are a proposal.
 
 You are in the same orbit as the station, but not at the same place: it is ahead of you by
 nearly a quarter of a turn. This chapter closes the gap. It has three parts that feel quite
@@ -16,9 +17,20 @@ You need the Sync Orbit MFD (Chapter 18), the Docking MFD (Chapter 17) and the r
 
 ## Where you begin
 
-This is the end of Chapter 21: a round orbit 360 kilometers high, in the plane of the ISS. If
-you did not fly the launch, start `Demo/DG ISS Approach` and begin with the section "Meet and
-brake", or `Challenges/Challenge 1 - Launch and docking` for the whole way.
+This is the end of Chapter 21: a round orbit 360 kilometers high, in the plane of the ISS. The
+numbers in this chapter belong to this place. As long as you cannot launch, you have three other
+places to begin:
+
+- `Tutorials/DG-ISS Sync Dock`: you are in the plane of the ISS already, on an ellipse between 307
+  and 442 kilometers, and the station is 8° *behind* you. Make the orbit round first, 364 kilometers
+  high (Chapter 22). The radio is tuned.
+- The end of Chapter 22, after you have gone down to 364 kilometers. The plane is right, and the
+  station is anywhere.
+- `Demo/DG ISS Approach`: you are 580 meters from the station, almost at rest. Begin with the
+  section "The approach". Here the five ports have the frequencies 108.05 to 108.25 MHz, and NAV1 is
+  tuned to 108.10, port 2.
+
+From another place the times and the size of the burn are different, but the steps are the same.
 
 Two things must be right before you plan anything:
 
@@ -27,11 +39,12 @@ Two things must be right before you plan anything:
 
 ## The plan
 
-The station is **80.5° ahead**, 9,500 kilometers along the orbit. If you point at it and burn,
-you will not come closer: more speed lifts your orbit, a higher orbit takes longer, and you
-fall back. So you use exactly that. You burn prograde *here* and fly an ellipse with a longer
-period. You return to this place later than you would have, and the station has gone further in
-the meantime. After a few loops it arrives here in the same second as you.
+The station is **80.5° ahead**, 9,500 kilometers along the orbit. (`DLng` in the Sync Orbit MFD is
+this angle; when it is negative, the station is behind you.) If you point at it and burn, you will
+not come closer: more speed lifts your orbit, a higher orbit takes longer, and you fall back. So you
+use exactly that. You burn prograde *here* and fly an ellipse with a longer period. You return to
+this place later than you would have, and the station has gone further in the meantime. After a few
+loops it arrives here in the same second as you.
 
 ![The chosen ellipse: three loops of 115 minutes for you, while the station makes three turns of 92 minutes and three quarters of a fourth.](../images/ch23-phasing.svg)
 
@@ -57,17 +70,17 @@ warp six hours are a few minutes.
 
 1. Open the Sync Orbit MFD on the right (right `Shift`+`F1`, then right `Shift`+`Y`) and select
    the target `ISS` with right `Shift`+`T`.
-2. Press right `Shift`+`M` until the first line says `Ref: Sh periapsis`. The meeting place is
-   now the lowest point of your ellipse, and that is where you will burn.
+2. Press right `Shift`+`M` until the first line says `Ref: Sh periapsis`. The meeting place is now
+   the lowest point of your ellipse, and that is where you will burn.
 3. Press `[` for prograde and wait until the ship is steady.
-4. Burn with full thrust, about 30 seconds, and watch the two columns of the list. `Sh-ToR`
-   are the times until you pass the meeting place, now and after each further loop; `Tg-ToR`
-   are the same times for the station. The numbers on the left grow while you burn.
+4. Burn with full thrust, about 30 seconds, and watch the two columns of the list. `Sh-ToR` are the
+   times until you pass the meeting place, now and after each further loop; `Tg-ToR` are the same
+   times for the station. The numbers on the left grow while you burn.
 5. The two times that fit best turn yellow. Stop when **line 2 on the left equals line 3 on the
-   right**, about 20.8k just after the burn. Use small thrust at the end and look at `DTmin`:
-   it is the difference in seconds.
-6. Finish with the thrusters: `Numpad /` for LIN, then short pushes with `Numpad 6` until
-   `DTmin` is below 1.
+   right**, about 20.8k just after the burn. (The lines count from 0, so line 2 is your third
+   passage.) Use small thrust at the end and look at `DTmin`: it is the difference in seconds.
+6. Finish with the thrusters: `Numpad /` for LIN, then short pushes with `Numpad 6` until `DTmin` is
+   below 1.
 
 Take the last step seriously. The station flies 7.7 kilometers in a second. And 1 m/s too much
 in this burn makes you ten seconds late after three loops, that is, 77 kilometers.
@@ -86,7 +99,7 @@ Select a receiver with `Shift`+`,` and `Shift`+`.`, change whole megahertz with 
 | Receiver | Frequency | What it hears |
 |---|---|---|
 | NAV1 | 131.30 MHz | the transponder of the ISS, up to 1,000 km away |
-| NAV2 | 137.40 MHz | the docking system of port 1, up to 20 km away |
+| NAV2 | 137.40 MHz | the docking system of port 1, up to 20 km away, if the scenario says nothing else; 10 km in `Checklists/Mission 1` |
 
 The other ports of the ISS are 137.30, 137.20, 137.10 and 137.00 MHz.
 
@@ -99,15 +112,15 @@ station, the last six minutes look like this:
 
 1. Return to normal time ten minutes before the meeting.
 2. Press `H` until the head-up display shows the docking mode, and `Ctrl`+`R` until it uses
-   NAV1. The box is the station, with the distance `D[ISS]`. The marker `V[ISS]` is the
-   direction in which you move relative to it, with the speed; `-V[ISS]` is the opposite
-   direction.
+   NAV1. The box with the name `ISS` is the station, and the number under it is the distance. The
+   marker `V[ISS]` is the direction in which you move relative to it, with the speed under it;
+   `-V[ISS]` is the opposite direction.
 3. Turn the ship until the nose points at **`-V[ISS]`**. The main engines now push against your
    relative motion. Here the ship must look backward.
-4. Begin to brake with full thrust when `D[ISS]` is about **12 kilometers**. The burn lasts
-   32 seconds, and you need 8.3 kilometers to stop.
-5. Keep the nose on `-V[ISS]`; it wanders at the end. Below 20 m/s use small thrust. Stop below
-   1 m/s.
+4. Begin to brake with full thrust when the distance is about **12 kilometers**. The burn lasts 30
+   seconds, and you need about 8 kilometers to stop.
+5. Keep the nose on `-V[ISS]`; it wanders at the end. Below 20 m/s use small thrust. Stop below 1
+   m/s.
 
 You should now hang a few kilometers from the station, almost at rest. If it is more than 10
 kilometers, turn toward the box, go there with 40 m/s, and brake again.
@@ -120,22 +133,22 @@ kilometers, turn toward the box, go there with 40 m/s, and brake again.
 ## The approach
 
 Now set the head-up display to NAV2 with `Ctrl`+`R`, and open the Docking MFD (`Shift`+`F1`, then
-`Shift`+`D`); choose NAV2 there with `Shift`+`N`. Within 20 kilometers the yellow field says
-`IDS`, and ten rectangles appear in space. They stand on the axis of the docking port, one
-every 50 meters from 50 to 500 meters. The double line is the side that must be *up*.
+`Shift`+`D`); choose NAV2 there with `Shift`+`N`. As soon as you are within the range of the
+port, the yellow field says `IDS`, and ten rectangles appear in space. They stand on the axis of the
+docking port, one every 50 meters from 50 to 500 meters. The double line is the side that must be
+*up*.
 
-![The view ahead at 620 meters: the gates lead from the lower left to the port, the marker V shows that you are drifting to the right of the station.](../images/ch23-view.svg)
+![The view ahead at 620 meters, zoomed in: the gates lead from the lower left to the port, and the marker V shows that you are drifting past the station on its right.](../images/ch23-view.svg)
 
-1. Open the nose cone with `K`. The docking port of the Delta-glider is under it, and it needs
-   20 seconds.
+1. In the original you open the nose cone now with `K`, because the docking port of the
+   Delta-glider is under it. Here the cone does not move yet, and the ship docks with the closed
+   one.
 2. Go to the outermost gate first, not to the station. If the gates stand on the far side, fly
    around the station with a distance of at least 500 meters.
-3. Turn the ship until it looks along the axis of the gates, and stop all rotation with
-   `Numpad 5`.
-4. Change the thrusters to **LIN** with `Numpad /`. From now on the ship keeps its direction,
-   and you only shift it: `Numpad 6` forward, `Numpad 9` back, `Numpad 1` and `3` left and
-   right, `Numpad 2` and `8` up and down. Together with `Ctrl` they push with a tenth of their
-   strength.
+3. Turn the ship until it looks along the axis of the gates, and stop all rotation with `Numpad 5`.
+4. Change the thrusters to **LIN** with `Numpad /`. From now on the ship keeps its direction, and
+   you only shift it: `Numpad 6` forward, `Numpad 9` back, `Numpad 1` and `3` left and right,
+   `Numpad 2` and `8` up and down. Together with `Ctrl` they push with a tenth of their strength.
 5. Close in as the red line in the next figure says. Reduce your speed *before* each distance.
 
 ![The steps of the approach against the speeds from which the retro engines and the thrusters can just bring the ship to a stop: all steps stay well below.](../images/ch23-closing.svg)
@@ -161,12 +174,14 @@ Look at the Docking MFD now, not out of the window.
 
 Three things must go to the middle, in this order:
 
-1. **The white ×: direction.** In ROT mode, turn toward it until it is in the center. `Y` and
-   `P` at the bottom show the remaining yaw and pitch.
-2. **The white triangle: bank.** Roll until it is at the top, at 0°. `B` goes to 0.
+1. **The white ×: direction.** It is red as long as you are more than 2.5° off. In ROT mode, turn
+   toward it until it is in the center. `Y` and `P` at the bottom show the remaining yaw and
+   pitch.
+2. **The white triangle: bank.** It appears when the direction is right within 5°. Roll until it is
+   at the top, at 0°. `B` goes to 0.
 3. **The green +: position.** In LIN mode, shift toward it. `hD` and `vD` are the distances from
-   the axis, `hV` and `vV` the sideways speeds. The yellow arrow shows where the drift is
-   taking you: it should point at the cross and become short.
+   the axis, `hV` and `vV` the sideways speeds. The yellow arrow shows where the drift is taking
+   you: it should point at the cross and become short.
 
 The circle around the middle is the permitted cone: 5.6 meters wide at 60 meters, less and less
 toward the port. As long as the cross is inside, it is green; outside, it turns red. Press

@@ -1,0 +1,35 @@
+kill rotation, in degrees per second
+time, s  nose up  nose left  right wing down  fuel, g
+    0.0   30.000     -8.000           18.000      0.0
+    0.5   18.075     -0.108            6.459     14.0
+    1.0    2.234      0.021            0.796     22.7
+    1.5    0.095      0.001            0.034     23.7
+    2.0    0.004      0.000            0.001     23.7
+the program ends after 2.4 s
+
+from a flight with the nose forward
+direction   within 1°  error after 10 min  to the Earth  fuel, g
+prograde       0.0 s             0.189°          left      3.5
+retrograde    40.4 s             0.189°         right     12.8
+normal        23.5 s             0.000°          left     11.0
+antinormal    23.5 s             0.000°         right     11.0
+
+as fast as possible: nose up by 90 degrees
+  2.7 s, 43.7 g, the nose is 90.1° from the old direction
+
+retrograde with a time warp, 20 minutes
+  steps of  1 s:   0.19° wrong
+  steps of  4 s:   0.38° wrong
+  steps of 20 s:   1.89° wrong
+  steps of 60 s:   5.67° wrong
+
+above the Moon
+time, s  altitude, m  climb, m/s  lever
+      0       120.00      -10.00  0.000
+      1       111.16       -6.32  0.576
+      2       106.83       -2.84  0.318
+      4       103.78       -0.77  0.168
+      8       102.14       -0.25  0.138
+     15       100.97       -0.11  0.136
+     30       100.18       -0.02  0.135
+     50       100.02       -0.00  0.135

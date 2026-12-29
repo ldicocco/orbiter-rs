@@ -305,8 +305,9 @@ To get the ships out of the list, we split it at every `END`:
 
 `collect` into a `Result<Vec<Ship>, Mistake>` ends at the first mistake and returns it. `partners`
 finds the names of the ships to which this one is docked, and Chapter 19 will ask them for the place
-of `GL-02`. Everything else in the block, such as tanks and engines, is skipped for now. The same
-chapter shows how to save it nevertheless.
+of `GL-02`. Everything else in the block, such as tanks and engines, goes into the `notes`: a list
+of words, each with the rest of its line. Nobody reads them in this volume. They wait for the
+chapters that know what a tank is.
 
 ## At work
 

@@ -1,0 +1,54 @@
+BEGIN_DESC
+Volume 2, Chapters 11 to 13: a ShuttlePB in a low orbit, 300 kilometers high. The Space Station is
+100 kilometers higher, some way ahead, and its orbit lies in a slightly different plane.
+END_DESC
+
+BEGIN_ENVIRONMENT
+  System Sol
+  Date MJD 61517.25
+END_ENVIRONMENT
+
+BEGIN_FOCUS
+  Ship PB-01
+END_FOCUS
+
+BEGIN_CAMERA
+  TARGET PB-01
+  MODE Cockpit
+  FOV 60.00
+END_CAMERA
+
+BEGIN_HUD
+  TYPE Orbit
+  REF AUTO
+END_HUD
+
+BEGIN_MFD Left
+  TYPE Orbit
+  PROJ Ship
+  FRAME Equator
+  ALT
+  REF Earth
+  TARGET ISS
+END_MFD
+
+BEGIN_MFD Right
+  TYPE OAlign
+  REF Earth
+  TARGET ISS
+END_MFD
+
+BEGIN_SHIPS
+PB-01:ShuttlePB
+  STATUS Orbiting Earth
+  ELEMENTS 6671010 0.0005 35.99503 60.33697 63.86155 73.86155 61517.25
+  AROT 71.969 53.064 148.196
+  VROT -0.06639 0 0
+  PRPLEVEL 0:1
+END
+ISS:ProjectAlpha_ISS
+  STATUS Orbiting Earth
+  ELEMENTS 6778010 0.0004 36.27249 59.21935 103.272 118.272 61517.25
+  AROT 0 0 0
+END
+END_SHIPS

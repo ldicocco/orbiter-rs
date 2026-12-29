@@ -1,0 +1,19 @@
+the Moon: 12.80° per day now, 13.57° at the arrival
+
+1112 m/s, 4239 km aside, 1838 km at the lowest
+1111 m/s, 4536 km aside, 2057 km at the lowest
+
+ahead  start after 918.6 s, brake 930 m/s; later 6281 km from the Earth
+behind start after 890.6 s, brake 940 m/s; later 271856 km from the Earth
+
+m/s per step  steps  error, km  in the original's order, km
+          10   1659     0.0004                         2138
+           5   3313     0.0000                         1081
+         2.5   6621     0.0000                          544
+
+altitude, km  burn, m/s
+         100        930
+        1000        857
+        3000        801
+        6192        786
+       12000        799

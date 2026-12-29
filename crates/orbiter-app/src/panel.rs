@@ -6,16 +6,27 @@
 //!
 //! The original has the two boxes. The list and the buttons are new.
 
+use bevy::ecs::query::QueryData;
+use bevy::ecs::system::SystemParam;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, Button, ScrollArea};
 use orbiter_core::camera::TrackMode;
+use orbiter_core::constants::GRAVITATIONAL_CONSTANT;
 use orbiter_core::dates::{Date, tt_to_utc};
+use orbiter_core::elements::Orbit;
+use orbiter_core::gravity::StateVector;
 use orbiter_core::units::Distance;
-use orbiter_sim::Clock;
-use orbiter_sim::celestials::{Celestial, Orbits};
+use orbiter_core::vessel::Group;
+use orbiter_sim::autopilots::Autopilot;
+use orbiter_sim::celestials::{Celestial, Mass, Orbits, Radius};
+use orbiter_sim::ground::Landed;
+use orbiter_sim::pilot::{Focus, SmallThrusters};
 use orbiter_sim::ships::Ship;
+use orbiter_sim::vessels::{Parts, Tank, Throttle, ThrusterGroup};
+use orbiter_sim::{Clock, State};
 use orbiter_view::camera::{CurrentView, Observer, PointerIsTaken, Tie, describe};
+use orbiter_view::displays::{HEIGHT, Screen};
 use orbiter_view::lines::Shown;
 
 use crate::control::{Layer, Paused, Span, Wish, grant};
@@ -26,7 +37,7 @@ const LIT: Color = Color::srgba(0.25, 0.45, 0.7, 0.8);
 const HOVERED: Color = Color::srgba(0.4, 0.5, 0.6, 0.5);
 
 /// A window over the scene, where the mouse does not move the camera.
-#[derive(Component)]
+#[derive(Component, Default)]
 #[require(Hovered)]
 struct Panel;
 
@@ -37,6 +48,10 @@ struct CameraText;
 /// The text about the time.
 #[derive(Component)]
 struct TimeText;
+
+/// The text about the ship that we fly.
+#[derive(Component)]
+struct ShipText;
 
 /// The bodies to which one can travel.
 #[derive(Component)]
@@ -110,6 +125,14 @@ fn build(mut commands: Commands) {
         children![(TimeText, text(""))],
     ));
     commands.spawn((
+        panel(Node {
+            right: px(0),
+            bottom: px(0),
+            ..default()
+        }),
+        children![(ShipText, text(""))],
+    ));
+    commands.spawn((
         BodyList,
         ScrollArea,
         panel(Node {
@@ -180,11 +203,14 @@ fn write_camera(
             }
             mode => format!("track ({})", describe(mode)),
         },
+        Tie::Cockpit(_) => "cockpit".to_owned(),
     };
     let field = 2.0 * observer.aperture.half_angle().to_degrees();
-    let distance = Distance(now.0.position.length());
-    let lines =
-        format!("Tgt {target}\nCam {camera}\nFoV {field:.0} deg   Dst {distance}");
+    let distance = match observer.cockpit() {
+        Some(_) => String::new(),
+        None => format!("   Dst {}", Distance(now.0.position.length())),
+    };
+    let lines = format!("Tgt {target}\nCam {camera}\nFoV {field:.0} deg{distance}");
     text.set_if_neq(Text(lines));
 }
 
@@ -209,6 +235,125 @@ fn write_time(
     text.set_if_neq(Text(lines));
 }
 // ANCHOR_END: readouts
+
+// ANCHOR: ship
+/// The ship in which the pilot sits.
+#[derive(QueryData)]
+struct Flown {
+    name: &'static Name,
+    state: &'static State,
+    orbits: &'static Orbits,
+    parts: &'static Parts,
+    small: &'static SmallThrusters,
+    autopilot: &'static Autopilot,
+    landed: Has<Landed>,
+}
+
+/// Where the ship is, where its orbit goes, and what its engines do.
+///
+/// New: the original has this on the glass in front of the pilot and on its screens.
+fn write_ship(
+    focus: Res<Focus>,
+    ships: Query<Flown>,
+    centers: Query<(&Name, &State, &Radius, &Mass)>,
+    gauges: Gauges,
+    text: Single<(&mut Text, &ChildOf), With<ShipText>>,
+    mut boxes: Query<&mut Visibility>,
+) {
+    let write = || {
+        let ship = ships.get(focus.0?).ok()?;
+        let (center, middle, radius, mass) = centers.get(ship.orbits.0).ok()?;
+        let state = StateVector::from(*ship.state) - StateVector::from(*middle);
+        let height = |distance: f64| Distance(distance - radius.0).to_string();
+        let orbit = Orbit::from_state(state, GRAVITATIONAL_CONSTANT * mass.0);
+        let path = if ship.landed {
+            format!("on {center}")
+        } else {
+            format!(
+                "Low {:>7}  High {:>7}",
+                height(orbit.periapsis_distance()),
+                orbit.apoapsis_distance().map_or("-".to_owned(), height),
+            )
+        };
+        let programs = ship.autopilot.programs().map(|program| program.to_string());
+        Some(format!(
+            "{} ({center})\nAlt {:>7}  Vel {:>7}\n{path}\n\
+             Main {:>5.0}%  Fuel {:>5.0}%\nThrusters {}\nAutopilot {}",
+            ship.name,
+            height(state.position.length()),
+            Distance(state.velocity.length()).to_string(),
+            100.0 * gauges.main_engine(ship.parts),
+            100.0 * gauges.fuel(ship.parts),
+            ship.small,
+            programs.collect::<Vec<_>>().join(", "),
+        ))
+    };
+    let news = write();
+    let (mut text, parent) = text.into_inner();
+    // Without a ship there is no box.
+    if let Ok(mut visibility) = boxes.get_mut(parent.0) {
+        visibility.set_if_neq(match news {
+            Some(_) => Visibility::Inherited,
+            None => Visibility::Hidden,
+        });
+    }
+    text.set_if_neq(Text(news.unwrap_or_default()));
+}
+// ANCHOR_END: ship
+
+/// In the cockpit the lower corners belong to the displays, and the list of bodies would hide
+/// what is in front of the window.
+fn make_room(
+    observer: Res<Observer>,
+    list: Single<&mut Visibility, With<BodyList>>,
+    text: Single<&ChildOf, With<ShipText>>,
+    mut nodes: Query<&mut Node>,
+) {
+    let is_inside = observer.cockpit().is_some();
+    list.into_inner().set_if_neq(if is_inside {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherited
+    });
+    if let Ok(node) = nodes.get_mut(text.0) {
+        let bottom = if is_inside {
+            percent(100.0 * HEIGHT)
+        } else {
+            px(0)
+        };
+        node.map_unchanged(|node| &mut node.bottom)
+            .set_if_neq(bottom);
+    }
+}
+
+/// Reads the engines and the tanks of a ship.
+#[derive(SystemParam)]
+struct Gauges<'w, 's> {
+    tanks: Query<'w, 's, &'static Tank>,
+    groups: Query<'w, 's, &'static ThrusterGroup>,
+    throttles: Query<'w, 's, &'static Throttle>,
+}
+
+impl Gauges<'_, '_> {
+    /// How full all tanks are together, from 0 to 1.
+    fn fuel(&self, parts: &Parts) -> f64 {
+        let tanks = parts.iter().filter_map(|part| self.tanks.get(part).ok());
+        let [contents, capacity] =
+            tanks.fold([0.0; 2], |[contents, capacity], tank| {
+                [contents + tank.contents, capacity + tank.capacity]
+            });
+        contents / f64::max(capacity, 1.0)
+    }
+
+    /// The level of the first main engine, from 0 to 1.
+    fn main_engine(&self, parts: &Parts) -> f64 {
+        let mut groups = parts.iter().filter_map(|part| self.groups.get(part).ok());
+        let main = groups.find(|group| group.kind == Group::Main);
+        let engine = main.and_then(|group| group.thrusters.first());
+        let throttle = engine.and_then(|&engine| self.throttles.get(engine).ok());
+        throttle.map_or(0.0, |throttle| throttle.level)
+    }
+}
 
 // ANCHOR: list
 /// The planet to which a body belongs: itself, or the one around which it goes, perhaps by way
@@ -301,10 +446,20 @@ fn take_pointer(
 }
 
 pub(crate) fn plugin(app: &mut App) {
-    app.add_observer(grant_on_click)
+    // The mouse on a display does not move the camera either.
+    app.register_required_components::<Screen, Panel>()
+        .add_observer(grant_on_click)
         .add_systems(Startup, build)
         .add_systems(
             Update,
-            (write_camera, write_time, list_bodies, light, take_pointer),
+            (
+                write_camera,
+                write_time,
+                write_ship,
+                list_bodies,
+                light,
+                take_pointer,
+                make_room,
+            ),
         );
 }

@@ -157,7 +157,7 @@ fn disk(rings: &Rings, columns: u32) -> Mesh {
 
 // ANCHOR: image
 /// A picture for the graphics card, with smaller copies of itself for the distance.
-fn image(picture: &Picture) -> Image {
+pub(crate) fn image(picture: &Picture) -> Image {
     let sizes = std::iter::successors(Some(picture.clone()), |picture| {
         (picture.width.max(picture.height) > 1).then(|| picture.halved())
     });

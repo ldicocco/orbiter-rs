@@ -5560,7 +5560,11 @@ dependencies = [
 name = "volume-2"
 version = "0.1.0"
 dependencies = [
+ "bevy",
  "orbiter-core",
+ "orbiter-golden",
+ "orbiter-sim",
+ "png",
 ]
 
 [[package]]

@@ -1,8 +1,8 @@
 //! From the text of a scenario to a world, and back.
 //!
 //! Port of: Src/Orbiter/Orbiter.cpp, Src/Orbiter/Psys.cpp, Src/Orbiter/Vessel.cpp
-//! Not ported: the blocks for instruments and cockpits (Volumes 2 and 4), which are
-//!   kept as text
+//! Not ported: the blocks for cockpits (Volume 4), and writing those for instruments. They
+//!   are kept as text
 
 use std::fmt;
 
@@ -13,16 +13,21 @@ use orbiter_core::config::{Config, Mistake};
 use orbiter_core::constants::GRAVITATIONAL_CONSTANT;
 use orbiter_core::files::{FileError, Installation, TextFile};
 use orbiter_core::ground::base_location;
-use orbiter_core::scenario::{self, Relative, Scenario, Spot, Whereabouts};
+use orbiter_core::hud;
+use orbiter_core::scenario::{self, Notes, Relative, Scenario, Spot, Whereabouts};
 use orbiter_core::system::System;
 use orbiter_core::time::SimClock;
 
 use crate::Clock;
 use crate::celestials::{Celestial, Orbits, Sky, spawn_system};
+use crate::displays::{Displays, Side};
 use crate::ground::{Landed, land};
+use crate::outfit::{Bonds, Outfit, ShipNotes, restore_bonds};
+use crate::pilot::Focus;
 use crate::ships::{Course, Ship, launch};
 
-/// The class of a ship. The port does not know yet what the classes mean (Volume 2).
+/// The class of a ship, such as `DeltaGlider`. Its [`Design`](orbiter_core::vessel::Design)
+/// says what that means.
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
 pub struct VesselClass(pub String);
 
@@ -35,9 +40,13 @@ pub struct Loaded {
     pub system: System,
     /// What the file says about the camera.
     pub camera: Option<Setting>,
+    /// What it says about the head-up display.
+    pub display: Option<hud::Mode>,
+    /// What it says about the multifunction displays.
+    instruments: Vec<(Side, Notes)>,
     almanac: Almanac,
-    /// The places of the ships, in the order of the scenario.
-    starts: Vec<Start>,
+    /// What the ships begin with, in the order of the scenario.
+    starts: Vec<(Start, Outfit)>,
     text: String,
 }
 
@@ -76,12 +85,18 @@ impl Loaded {
         let starts = scenario
             .ships
             .iter()
-            .map(|ship| start(orbiter, &system, &scenario.ships, ship))
-            .collect::<Result<_, _>>()?;
+            .map(|ship| {
+                let start = start(orbiter, &system, &scenario.ships, ship)?;
+                let outfit = Outfit::read(orbiter, &file, ship)?;
+                Ok((start, outfit))
+            })
+            .collect::<Result<_, LoadError>>()?;
         Ok(Self {
             scenario,
             system,
             camera,
+            display: hud::Mode::read(&config),
+            instruments: instruments(&config),
             almanac,
             starts,
             text: file.text,
@@ -89,6 +104,20 @@ impl Loaded {
     }
 }
 // ANCHOR_END: loaded
+
+/// The blocks `BEGIN_MFD Left` and `BEGIN_MFD Right`.
+fn instruments(config: &Config) -> Vec<(Side, Notes)> {
+    let blocks = config.lists("MFD").filter_map(|(name, lines)| {
+        let side = match name {
+            _ if name.eq_ignore_ascii_case("Left") => Side::Left,
+            _ if name.eq_ignore_ascii_case("Right") => Side::Right,
+            // Displays on an instrument panel have numbers.
+            _ => return None,
+        };
+        Some((side, lines.iter().map(|line| line.entry()).collect()))
+    });
+    blocks.collect()
+}
 
 // ANCHOR: start
 /// Finds out where a ship begins.
@@ -187,7 +216,13 @@ impl Loaded {
         world.insert_resource(Clock(SimClock::new(date)));
         spawn_system(world, &self.system, self.almanac);
         let bodies = world.resource::<Sky>().entities().to_vec();
-        for (ship, start) in self.scenario.ships.into_iter().zip(self.starts) {
+        let mut focus = None;
+        let mut bonds = Vec::new();
+        for (ship, (start, outfit)) in self.scenario.ships.into_iter().zip(self.starts)
+        {
+            // Without a word about it, the pilot sits in the first ship.
+            let has_focus = self.scenario.focus.as_ref();
+            let has_focus = has_focus.is_none_or(|name| *name == ship.name);
             let entity = match start {
                 Start::Flying { body, relative } => {
                     let mu = GRAVITATIONAL_CONSTANT * self.system.bodies[body].mass;
@@ -204,14 +239,34 @@ impl Loaded {
                     land(world, ship.name, bodies[body], landed)
                 }
             };
-            if let Some(entity) = entity {
-                world.entity_mut(entity).insert(VesselClass(ship.class));
-            }
+            let Some(entity) = entity else { continue };
+            world.entity_mut(entity).insert(VesselClass(ship.class));
+            bonds.push(outfit.deliver(world, entity, ship.notes));
+            focus = focus.or(has_focus.then_some(entity));
         }
+        world.insert_resource(Focus(focus));
         world.insert_resource(Source(self.text));
+        connect(world, bonds, self.instruments);
     }
 }
 // ANCHOR_END: spawn
+
+/// Gives the ships and the displays what they can find only by a name.
+fn connect(world: &mut World, bonds: Vec<Bonds>, instruments: Vec<(Side, Notes)>) {
+    let mut things =
+        world.query_filtered::<(Entity, &Name), Or<(With<Celestial>, With<Ship>)>>();
+    let things: Vec<_> = things.iter(world).map(|(e, n)| (e, n.clone())).collect();
+    let find = |name: &str| {
+        let is_it = |(_, other): &&(Entity, Name)| other.eq_ignore_ascii_case(name);
+        things.iter().find(is_it).map(|(thing, _)| *thing)
+    };
+    restore_bonds(world, bonds, &find);
+    let mut displays = world.resource_mut::<Displays>();
+    displays.restart();
+    for (side, notes) in instruments {
+        displays.at_mut(side).open(&notes, &find);
+    }
+}
 
 // ANCHOR: save
 /// The world as the text of a scenario: the text from which it was made, with the date and
@@ -231,15 +286,17 @@ pub fn save(world: &mut World) -> Result<String, Mistake> {
 /// The part of the world that belongs into a scenario.
 fn current(world: &mut World) -> Scenario {
     let mut ships = world.query_filtered::<(
+        Entity,
         &Name,
         Option<&VesselClass>,
+        Option<&ShipNotes>,
         &Course,
         &Orbits,
         Option<&Landed>,
     ), With<Ship>>();
     let mut ships: Vec<_> = ships
         .iter(world)
-        .filter_map(|(name, class, course, orbits, landed)| {
+        .filter_map(|(entity, name, class, notes, course, orbits, landed)| {
             let body = world.get::<Name>(orbits.0)?.to_string();
             let place = match landed {
                 Some(landed) => Whereabouts::Landed {
@@ -256,15 +313,20 @@ fn current(world: &mut World) -> Scenario {
                 class: class.map_or(name.as_str(), |class| &class.0).to_owned(),
                 place,
                 partners: Vec::new(),
+                notes: notes.cloned().unwrap_or_default().now(world, entity),
             })
         })
         .collect();
     // A query promises no order, and new ships come into the file in the order of this list.
     ships.sort_by(|a, b| a.name.cmp(&b.name));
+    let focus = world.resource::<Focus>().0;
+    let focus = focus.and_then(|ship| world.get::<Name>(ship));
+    let focus = focus.map(ToString::to_string);
     Scenario {
         system: None,
         date: Some(world.resource::<Clock>().date()),
         ships,
+        focus,
     }
 }
 // ANCHOR_END: save

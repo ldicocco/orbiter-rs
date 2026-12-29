@@ -1,8 +1,9 @@
 //! Where a camera is that looks at a body, and which way it looks.
 //!
 //! Port of: Src/Orbiter/Camera.cpp, Src/Orbiter/Camera.h
-//! Not ported: the views from a cockpit and the list of presets (Volume 2); the height of the
-//!   ground below an observer (Volume 3); cameras that a plugin controls
+//! Not ported: seats whose view is tilted, and leaning forward in them (Volume 4); the list of
+//!   presets; the height of the ground below an observer (Volume 3); cameras that a plugin
+//!   controls
 //!
 //! The axes of a camera are x to the right, y up and z forward. They are left-handed, like
 //! all frames of the original.
@@ -319,6 +320,44 @@ impl GroundObserver {
 }
 // ANCHOR_END: observer
 
+// ANCHOR: head
+/// The head of a pilot in a seat.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Head {
+    /// The direction in the axes of the ship. C++: `cphi`, `ctheta`.
+    heading: Heading,
+}
+
+impl Head {
+    /// How far a head can turn to the left and to the right, in radians. C++: `camdp_left`.
+    const TURN: f64 = 0.8 * PI;
+    /// How far it can look up and down.
+    const NOD: f64 = 0.8 * FRAC_PI_2;
+
+    /// Turns to the left and up, as far as a neck can. C++: `Camera::Rotate`.
+    pub fn turn(&mut self, left: f64, up: f64) {
+        let Heading { azimuth, elevation } = self.heading;
+        self.heading = Heading {
+            azimuth: (azimuth + left).clamp(-Self::TURN, Self::TURN),
+            elevation: (elevation + up).clamp(-Self::NOD, Self::NOD),
+        };
+    }
+
+    /// The view out of a ship, for a pilot whose eyes are at `seat` while they look ahead.
+    /// C++: `Camera::SetCockpitDir`.
+    pub fn view(&self, ship: &Target, seat: DVec3) -> View {
+        /// The eyes, as seen from the joint of the neck, in meters.
+        const EYES: DVec3 = DVec3::new(0.0, 0.1, 0.08);
+        let turned = self.heading.rotation();
+        let eyes = seat - EYES + turned * EYES;
+        View {
+            position: ship.position + ship.attitude * eyes,
+            attitude: ship.attitude * turned,
+        }
+    }
+}
+// ANCHOR_END: head
+
 // ANCHOR: journey
 /// How long the camera needs to a new target, in seconds. C++: `dragT`.
 pub const JOURNEY: f64 = 3.0;
@@ -426,6 +465,14 @@ impl Viewfinder {
         let scale = height / (2.0 * self.aperture.half_angle().tan());
         (z > 0.0).then_some([width / 2.0 + x / z * scale, height / 2.0 - y / z * scale])
     }
+
+    /// The direction that is seen at a place in the picture.
+    pub fn through(&self, [x, y]: [f64; 2]) -> DVec3 {
+        let [width, height] = self.size;
+        let scale = height / (2.0 * self.aperture.half_angle().tan());
+        let seen = DVec3::new(x - width / 2.0, height / 2.0 - y, scale);
+        self.view.attitude * seen.normalize()
+    }
 }
 // ANCHOR_END: picture
 
@@ -531,6 +578,7 @@ impl Tied {
 
 #[cfg(test)]
 mod tests {
+    use glam::DVec2;
     use orbiter_golden::{assert_close, assert_near};
 
     use super::*;
@@ -845,5 +893,53 @@ mod tests {
         assert_eq!((name.as_str(), observer.altitude), ("Earth", 5.0));
         assert_close(observer.longitude, -FRAC_PI_2, 1e-14);
         assert_eq!(observer.heading, Some(heading(180.0, 10.0)));
+    }
+
+    #[test]
+    fn a_picture_can_be_used_backward() {
+        let heading = Heading {
+            azimuth: 0.7,
+            elevation: -0.3,
+        };
+        let finder = Viewfinder {
+            view: View {
+                position: DVec3::ZERO,
+                attitude: heading.rotation(),
+            },
+            aperture: Aperture::default(),
+            size: [1280.0, 720.0],
+        };
+        for place in [[640.0, 360.0], [12.0, 700.0], [1279.0, 1.0]] {
+            let again = finder.direction(finder.through(place));
+            let again = DVec2::from(again.expect("it is in front"));
+            assert!(again.abs_diff_eq(DVec2::from(place), 1e-9));
+        }
+    }
+
+    #[test]
+    fn a_head_turns_on_a_neck() {
+        let ship = Target {
+            position: DVec3::new(10.0, 20.0, 30.0),
+            attitude: DQuat::IDENTITY,
+            radius: 5.0,
+            ground: false,
+        };
+        let seat = DVec3::Y * 0.8;
+        let mut head = Head::default();
+        let ahead = head.view(&ship, seat);
+        assert!(ahead.position.abs_diff_eq(ship.position + seat, 1e-12));
+        assert!(ahead.attitude.angle_between(DQuat::IDENTITY) < 1e-7);
+
+        // To the left is the negative x axis.
+        head.turn(FRAC_PI_2, 0.0);
+        let left = head.view(&ship, seat);
+        assert!((left.attitude * DVec3::Z).abs_diff_eq(DVec3::NEG_X, 1e-12));
+        let moved = left.position - ahead.position;
+        assert!(moved.abs_diff_eq(DVec3::new(-0.08, 0.0, -0.08), 1e-12));
+
+        // Nobody can look at the own back.
+        head.turn(10.0, 10.0);
+        let far = head.view(&ship, seat).attitude * DVec3::Z;
+        assert!((far.y - (0.4 * PI).sin()).abs() < 1e-12 && far.z < 0.0);
     }
 }

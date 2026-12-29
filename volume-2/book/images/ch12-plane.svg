@@ -10,9 +10,9 @@
 <polyline points="49.20,162.91 50.30,164.67 51.51,166.37 52.83,168.01 54.25,169.57 55.77,171.07 57.39,172.49 59.11,173.84 60.92,175.12 62.83,176.32 64.83,177.44 66.91,178.48 69.09,179.44 71.35,180.32 73.68,181.12 76.10,181.83 78.59,182.46 81.15,183.00 83.79,183.45 86.48,183.82 89.24,184.10 92.06,184.29 94.94,184.40 97.86,184.42 100.84,184.35 103.86,184.19 106.92,183.94 110.02,183.61 113.15,183.19 116.32,182.68 119.50,182.09 122.72,181.41 125.94,180.65 129.19,179.81 132.44,178.88 135.70,177.87 138.97,176.78 142.23,175.61 145.48,174.37 148.73,173.05 151.96,171.65 155.18,170.18 158.37,168.65 161.54,167.04 164.68,165.37 167.79,163.63 170.86,161.83 173.89,159.96 176.87,158.04 179.81,156.07 182.70,154.04 185.53,151.96 188.30,149.83 191.01,147.66" fill="none" stroke="#1d4ed8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="191.01,147.66 84.39,76.74" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="191.01" cy="147.66" r="3.20" fill="#c2410c"/>
-<text x="197.13" y="165.73" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">ascending node</text>
+<text x="242.01" y="164.71" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">descending node</text>
 <circle cx="84.39" cy="76.74" r="3.20" fill="#c2410c"/>
-<text x="55.83" y="65.23" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">descending node</text>
+<text x="55.83" y="65.23" text-anchor="middle" font-size="11.5" fill="#c2410c" xml:space="preserve">ascending node</text>
 <polyline points="316.20,168.30 458.10,168.30" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <polygon points="464.10,168.30 454.10,164.50 454.10,172.10" fill="#15803d"/>
 <polyline points="316.20,168.30 441.49,101.68" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>

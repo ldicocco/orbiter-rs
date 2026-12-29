@@ -131,6 +131,20 @@ impl<'a> Config<'a> {
 }
 // ANCHOR_END: config
 
+impl<'a> Config<'a> {
+    /// Every list with this name, with what stands behind the name, as in `BEGIN_MFD Left`.
+    pub fn lists(&self, name: &str) -> impl Iterator<Item = (&'a str, &[Line<'a>])> {
+        let [begin, end] = ["BEGIN", "END"].map(|word| format!("{word}_{name}"));
+        let lines = self.lines.iter().zip(1..);
+        lines.filter_map(move |(line, next)| {
+            let entry = line.entry();
+            let inside = self.lines.get(next..).filter(|_| entry.is(&begin))?;
+            let count = inside.iter().position(|line| line.is(&end));
+            Some((entry.value, &inside[..count.unwrap_or(inside.len())]))
+        })
+    }
+}
+
 // ANCHOR: item
 /// A key and its value.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

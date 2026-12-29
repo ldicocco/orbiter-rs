@@ -70,6 +70,7 @@ fn corners() -> impl Iterator<Item = f64> {
 /// Something that goes around something else.
 #[derive(QueryData)]
 struct InOrbit {
+    entity: Entity,
     state: &'static State,
     orbits: &'static Orbits,
     mass: Option<&'static Mass>,
@@ -79,11 +80,14 @@ struct InOrbit {
 /// Draws the ellipse on which every body would go on, if there were only the one in the middle.
 fn draw_orbits(
     eye: Res<Eye>,
+    observer: Option<Res<Observer>>,
     orbiting: Query<InOrbit, Without<Landed>>,
     centers: Query<(&State, &Mass, Has<Orbits>)>,
     mut lines: Gizmos<Thin>,
 ) {
-    for body in &orbiting {
+    // The own orbit goes right through the eyes of a pilot.
+    let own = observer.and_then(|observer| observer.cockpit());
+    for body in orbiting.iter().filter(|body| own != Some(body.entity)) {
         let Ok((center, center_mass, is_planet)) = centers.get(body.orbits.0) else {
             continue;
         };
@@ -231,6 +235,13 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
+    let folder = options.data.clone().unwrap_or_else(|| "data".into());
+    let orbiter = Installation::new(&folder);
+    let keymap = keymap(&orbiter);
+    if options.keys {
+        print!("{keymap}");
+        return AppExit::Success;
+    }
     let mut app = App::new();
     app.add_plugins(window())
         .add_plugins(SimulationPlugin { start: MJD_J2000 })
@@ -241,8 +252,6 @@ fn main() -> AppExit {
         app.add_plugins(offscreen::plugin);
     }
 
-    let folder = options.data.clone().unwrap_or_else(|| "data".into());
-    let orbiter = Installation::new(&folder);
     if options.data.is_none() && orbiter.find("Config/Sol.cfg").is_err() {
         // DIVERGES: the original does not start without its files.
         app.add_plugins((ViewPlugin, first_light::plugin));
@@ -250,6 +259,7 @@ fn main() -> AppExit {
     }
     match orrery::load(&orbiter, &options) {
         Ok(loaded) => {
+            app.insert_resource(keymap);
             app.insert_resource(Pictures(orbiter)).add_plugins((
                 ViewPlugin,
                 camera::plugin,
@@ -267,8 +277,9 @@ fn main() -> AppExit {
 ```
 
 It reads the command line, puts plugins together, loads a world and runs. Each plugin is one of the
-parts of this volume. If the files of the original are missing, the program does not end but shows
-the small scene of Chapter 1, because the first thing that a new reader does should work.
+parts of this volume. (The lines about `screenshots` are for the pictures in this book.) If the
+files of the original are missing, the program does not end but shows the small scene of Chapter 1,
+because the first thing that a new reader does should work.
 
 `orrery::load` reads a scenario, or takes an empty one if nobody has named one. This is a nice
 property of Chapter 19: a solar system without ships is only a scenario with nothing in it.
@@ -299,6 +310,8 @@ pub(crate) enum Wish {
     Toggle(Layer),
     /// Travels to a body.
     Visit(Entity),
+    /// Something for the ship of the pilot.
+    Ship(Order),
 }
 
 /// A step in the calendar, forward or back.
@@ -317,7 +330,8 @@ pub(crate) enum Layer {
 }
 ```
 
-and there is one function that fulfills wishes:
+The last kind, an `Order` for the ship, belongs to Volume 2. And there is one function that fulfills
+wishes:
 
 ```rust
 /// Whether the time stands still. C++: `Orbiter::bRunning`, the other way round.
@@ -349,6 +363,7 @@ pub(crate) fn grant(world: &mut World, wish: Wish) {
             let now = *world.resource::<CurrentView>();
             world.resource_mut::<Observer>().travel_to(body, &now);
         }
+        Wish::Ship(order) => obey(world, order),
     }
 }
 
@@ -482,27 +497,44 @@ pub const PARSEC: f64 = 206_264.806_247_096_36 * ASTRONOMICAL_UNIT;
 impl fmt::Display for Distance {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let (unit, letter) = match self.0.abs() {
-            ..1e3 => (1.0, ""),
-            ..1e6 => (1e3, "k"),
-            ..1e9 => (1e6, "M"),
-            ..1e12 => (1e9, "G"),
             // Below a thousand astronomical units.
+            size if size < 1e12 => prefix(size),
             size if size < 1e3 * ASTRONOMICAL_UNIT => (ASTRONOMICAL_UNIT, "AU"),
             _ => (PARSEC, "pc"),
         };
-        let number = self.0 / unit;
-        let before_the_point = match number.abs() {
-            // The original counts two digits for distances below ten meters.
-            ..10.0 if unit == 1.0 => 2,
-            ..10.0 => 1,
-            ..100.0 => 2,
-            ..1000.0 => 3,
-            _ => 4,
-        };
         let digits = f.precision().unwrap_or(4);
-        let behind = digits.saturating_sub(before_the_point);
-        write!(f, "{number:.behind$}{letter}")
+        write_digits(f, self.0 / unit, digits, unit == 1.0)?;
+        f.write_str(letter)
     }
+}
+
+/// The unit of a number below 10¹², and its letter.
+fn prefix(size: f64) -> (f64, &'static str) {
+    match size {
+        ..1e3 => (1.0, ""),
+        ..1e6 => (1e3, "k"),
+        ..1e9 => (1e6, "M"),
+        _ => (1e9, "G"),
+    }
+}
+
+/// So many digits, before and behind the point together.
+fn write_digits(
+    f: &mut fmt::Formatter<'_>,
+    number: f64,
+    digits: usize,
+    is_plain: bool,
+) -> fmt::Result {
+    let before_the_point = match number.abs() {
+        // The original counts two digits for numbers below ten without a letter.
+        ..10.0 if is_plain => 2,
+        ..10.0 => 1,
+        ..100.0 => 2,
+        ..1000.0 => 3,
+        _ => 4,
+    };
+    let behind = digits.saturating_sub(before_the_point);
+    write!(f, "{number:.behind$}")
 }
 ```
 

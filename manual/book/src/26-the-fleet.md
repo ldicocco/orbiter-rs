@@ -1,9 +1,12 @@
 # The Fleet
 
 > [!NOTE]
-> **Status.** The Shuttle-PB and the Delta-glider are planned for milestone M3, and their flight in
-> the air for M4. The other ships follow with M5 (Volume 4). Today no ship can be flown. All
-> data on these pages are those of the original simulator, from its ship files.
+> **Status.** You can fly the Delta-glider and the Shuttle-PB in space today, and the DG-S without
+> its scramjets. Flight in the air comes with M4. The special keys of the ships, for the gear, the
+> nose cone and the doors, do nothing yet. The other ships follow with M5 (Volume 4): you see them,
+> and they keep to their orbits, but they have no engines. The stations and most satellites are
+> complete, with their ports. All data on these pages are those of the original simulator, from its
+> ship files.
 
 Orbiter comes with ships of two kinds. Some could be built only in the future: their engines
 are ten times better than real ones, and they fly to the Moon with one tank. Others are real and
@@ -98,10 +101,10 @@ container. The direction of the pods is set on the panel as well.
 ![The two small ships: the lively Shuttle-PB and the tug Dragonfly.](../images/ch26-small.svg)
 
 **Shuttle-PB.** One seat, half a ton, and two and a half times the acceleration of gravity. It has
-no gear, no panel of its own and no special keys, and it starts and lands on its hover engines. It has
-no rudders, and you steer it with the thrusters in the air, too. Because it is so simple, it will be the first
-ship of orbiter-rs. The original also has a twin, `ScriptPB`: the same ship, written in the
-script language Lua, as an example for people who want to build their own.
+no gear, no panel of its own and no special keys, and it starts and lands on its hover engines. It
+has no rudders, and you steer it with the thrusters in the air, too. Because it is so simple, it was
+the first ship of orbiter-rs. The original also has a twin, `ScriptPB`: the same ship, written in
+the script language Lua, as an example for people who want to build their own.
 
 **Dragonfly.** A tug for work in orbit: it moves satellites and parts of stations. It has no main
 engine at all, only thrusters of 1 kN in three pods, and so a change of 100 m/s takes nine
@@ -188,7 +191,7 @@ documents disagree about its size: its file gives 100 kilograms, its manual 1,00
 
 ## Which one should you take?
 
-- **The first flight at all:** Shuttle-PB in space, Delta-glider on a runway.
+- **The first flight at all:** Shuttle-PB or Delta-glider in space, Delta-glider on a runway.
 - **Launch, dock, land:** Delta-glider.
 - **Much cargo to the Moon:** Shuttle-A.
 - **Assemble something in orbit:** Dragonfly.

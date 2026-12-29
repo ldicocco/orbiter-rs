@@ -14,9 +14,10 @@
 <text x="204.41" y="209.60" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">40°</text>
 <text x="249.28" y="210.39" text-anchor="start" font-size="11.5" fill="#15803d" xml:space="preserve">station</text>
 <text x="115.00" y="240.79" text-anchor="end" font-size="11.5" fill="#c2410c" xml:space="preserve">a push backward</text>
-<text x="320.00" y="53.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">The ship is 40° behind.</text>
-<text x="320.00" y="75.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">Station: once around in 92.4 min.</text>
-<text x="320.00" y="97.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">Ship: once around in 82.1 min.</text>
-<text x="320.00" y="119.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">After one revolution both</text>
-<text x="320.00" y="141.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">are at the ship's place.</text>
+<text x="320.00" y="53.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">Both are 3900 km high.</text>
+<text x="320.00" y="75.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">The ship is 40° behind.</text>
+<text x="320.00" y="97.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">Station: once around in 172.7 min.</text>
+<text x="320.00" y="119.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">Ship: once around in 153.5 min.</text>
+<text x="320.00" y="141.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">After one revolution both</text>
+<text x="320.00" y="163.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">are at the ship's place.</text>
 </svg>

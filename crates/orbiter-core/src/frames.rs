@@ -81,6 +81,26 @@ impl Mul for Frame {
 }
 // ANCHOR_END: frame
 
+/// The frame of the parent itself.
+impl Default for Frame {
+    fn default() -> Self {
+        Self {
+            origin: DVec3::ZERO,
+            rotation: DQuat::IDENTITY,
+        }
+    }
+}
+
+impl Frame {
+    /// The parent as this frame sees it: `frame * frame.inverse()` changes nothing.
+    pub fn inverse(&self) -> Self {
+        Self {
+            origin: self.point_from_parent(DVec3::ZERO),
+            rotation: self.rotation.inverse(),
+        }
+    }
+}
+
 // ANCHOR: place
 /// A place given by two angles and a distance: on the globe of a planet, or in the sky.
 #[derive(Clone, Copy, Debug, PartialEq)]

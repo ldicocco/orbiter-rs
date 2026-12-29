@@ -33,6 +33,18 @@ data = [
     "Flights",
 ]
 
+# The ships bring their own folders, which the original's build puts into subfolders of these
+# names (`install` in their CMakeLists.txt). Their classes all go to Config/Vessels.
+[subfolders]
+"Src/Vessel/Atlantis" = "Atlantis"
+"Src/Vessel/DeltaGlider" = "DG"
+"Src/Vessel/Dragonfly" = "Dragonfly"
+"Src/Vessel/ISS" = "ISS"
+"Src/Vessel/Leonardo" = "ISS"
+"Src/Vessel/MMU/Textures" = "MMU"
+"Src/Vessel/Quadcopter" = "Quadcopter"
+"Src/Vessel/ShuttleA" = "ShuttleA"
+
 # Data of the orbital theories, which the original's build copies to these places.
 [renamed]
 "Src/Celbody/Vsop87/Data/Vsop87E_sun.dat" = "Config/Sun/Data/Vsop87E.dat"

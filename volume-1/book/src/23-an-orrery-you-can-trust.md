@@ -119,8 +119,9 @@ Here is `main`. After all the chapters it is surprisingly short:
 ```
 
 It reads the command line, puts plugins together, loads a world and runs. Each plugin is one of the
-parts of this volume. If the files of the original are missing, the program does not end but shows
-the small scene of Chapter 1, because the first thing that a new reader does should work.
+parts of this volume. (The lines about `screenshots` are for the pictures in this book.) If the
+files of the original are missing, the program does not end but shows the small scene of Chapter 1,
+because the first thing that a new reader does should work.
 
 `orrery::load` reads a scenario, or takes an empty one if nobody has named one. This is a nice
 property of Chapter 19: a solar system without ships is only a scenario with nothing in it.
@@ -137,7 +138,8 @@ We give the wish a type:
 {{#include ../../../crates/orbiter-app/src/control.rs:wish}}
 ```
 
-and there is one function that fulfills wishes:
+The last kind, an `Order` for the ship, belongs to Volume 2. And there is one function that fulfills
+wishes:
 
 ```rust
 {{#include ../../../crates/orbiter-app/src/control.rs:grant}}

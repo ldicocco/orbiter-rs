@@ -5,7 +5,7 @@
 //!   fields; reading elements from a file (Volume 1, Chapter 10); `PlaneCoeffs`, which is the
 //!   angular momentum
 
-use std::f64::consts::{PI, TAU};
+use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use glam::DVec3;
 
@@ -250,6 +250,42 @@ impl Orbit {
     }
 }
 // ANCHOR_END: derived
+
+// ANCHOR: time_to
+impl Orbit {
+    /// The seconds from `time` until the ship is at an angle from the periapsis. On an open
+    /// orbit it can have been there already, and there are angles that it never reaches.
+    pub fn time_to(&self, true_anomaly: f64, time: f64) -> Option<f64> {
+        let e = self.elements.eccentricity;
+        let signed = (true_anomaly + PI).rem_euclid(TAU) - PI;
+        let is_reached = self.radius(signed) > 0.0;
+        let mean = if e < CIRCLE {
+            signed
+        } else {
+            mean_from_eccentric(eccentric_from_true(signed, e), e)
+        };
+        let wait = mean - self.mean_anomaly_at(time);
+        let wait = if self.is_closed() {
+            wait.rem_euclid(TAU)
+        } else {
+            wait
+        };
+        is_reached.then_some(wait / self.mean_motion)
+    }
+}
+// ANCHOR_END: time_to
+
+// ANCHOR: anomaly_toward
+impl Orbit {
+    /// The angle from the periapsis to the place that lies in this direction, seen from the
+    /// center. The direction may point a little out of the plane.
+    pub fn anomaly_toward(&self, direction: DVec3) -> f64 {
+        let [along, across] = [0.0, FRAC_PI_2]
+            .map(|angle| self.state_at_true_anomaly(angle).position.normalize());
+        direction.dot(across).atan2(direction.dot(along))
+    }
+}
+// ANCHOR_END: anomaly_toward
 
 #[cfg(test)]
 mod tests {

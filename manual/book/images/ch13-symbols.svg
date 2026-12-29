@@ -16,39 +16,36 @@
 <text x="275.00" y="86.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">target</text>
 <text x="275.00" y="100.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">(docking mode)</text>
 <rect x="336.50" y="12.00" width="96.00" height="60.00" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="1.2"/>
-<polyline points="397.38,33.19 365.98,42.56 377.27,59.06 397.38,33.19" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="378.71" y="48.44" text-anchor="middle" font-size="7.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#4ade80" xml:space="preserve">PG</text>
+<polyline points="399.36,31.84 381.11,37.05 387.89,46.95 399.36,31.84" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="375.59" y="50.58" text-anchor="middle" font-size="7.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#4ade80" xml:space="preserve">PG</text>
 <text x="384.50" y="86.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">prograde is</text>
 <text x="384.50" y="100.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">over there</text>
 <rect x="8.00" y="130.00" width="96.00" height="60.00" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="1.2"/>
-<polyline points="68.88,151.19 37.48,160.56 48.77,177.06 68.88,151.19" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="56.00" y="204.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">target or flight</text>
-<text x="56.00" y="218.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">direction: over there</text>
+<polyline points="70.86,149.84 52.61,155.05 59.39,164.95 70.86,149.84" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="47.09" y="168.57" text-anchor="middle" font-size="7.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#4ade80" xml:space="preserve">ISS</text>
+<text x="56.00" y="204.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the target ISS</text>
+<text x="56.00" y="218.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">is over there</text>
 <rect x="117.50" y="130.00" width="96.00" height="60.00" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="1.2"/>
 <polyline points="145.50,160.00 158.50,160.00" fill="none" stroke="#4ade80" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="185.50,160.00 172.50,160.00" fill="none" stroke="#4ade80" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="157.10,169.20 165.50,160.00 173.90,169.20" fill="none" stroke="#4ade80" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="165.50" y="204.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the ship's nose</text>
 <rect x="227.00" y="130.00" width="96.00" height="60.00" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="1.2"/>
-<polyline points="245.00,168.00 245.00,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="236.00" y="162.47" text-anchor="middle" font-size="7.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#4ade80" xml:space="preserve">+10</text>
-<polyline points="245.00,160.00 275.00,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="305.00,168.00 305.00,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="314.00" y="162.47" text-anchor="middle" font-size="7.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#4ade80" xml:space="preserve">+10</text>
-<polyline points="305.00,160.00 275.00,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="275.00" y="162.47" text-anchor="middle" font-size="7.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#4ade80" xml:space="preserve">+10</text>
+<polyline points="235.00,164.00 235.00,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="235.00,160.00 265.00,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="315.00,164.00 315.00,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="315.00,160.00 285.00,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="275.00" y="204.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10° above</text>
 <text x="275.00" y="218.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the plane</text>
 <rect x="336.50" y="130.00" width="96.00" height="60.00" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="1.2"/>
-<polyline points="354.50,152.00 354.50,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="345.50" y="162.47" text-anchor="middle" font-size="7.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#4ade80" xml:space="preserve">−10</text>
-<polyline points="354.50,160.00 358.70,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="364.70,160.00 374.30,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="380.30,160.00 384.50,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="414.50,152.00 414.50,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="423.50" y="162.47" text-anchor="middle" font-size="7.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#4ade80" xml:space="preserve">−10</text>
-<polyline points="414.50,160.00 410.30,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="404.30,160.00 394.70,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="388.70,160.00 384.50,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="384.50" y="162.47" text-anchor="middle" font-size="7.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="bold" fill="#4ade80" xml:space="preserve">−10</text>
+<polyline points="344.50,156.00 344.50,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="344.50,160.00 354.50,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="364.50,160.00 374.50,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="424.50,156.00 424.50,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="424.50,160.00 414.50,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="404.50,160.00 394.50,160.00" fill="none" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="384.50" y="204.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10° below</text>
-<text x="384.50" y="218.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the horizon</text>
+<text x="384.50" y="218.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">the plane</text>
 </svg>

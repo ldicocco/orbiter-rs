@@ -1,11 +1,12 @@
 # Cameras and Views
 
 > [!NOTE]
-> **Status.** For planets, moons and the ships of a scenario, the three ways of following work,
-> together with the field of view, the list of bodies, and the keys for them. *Target from*, *target
-> to* and the observer on the ground work when a scenario asks for them. Outside, the left mouse
-> button turns the camera as well as the right one, because there are no switches yet. The dialog,
-> the presets and the cockpit come with the ships in M3 and later.
+> **Status.** The cockpit, the three ways of following, the field of view, the list of bodies and the
+> keys for them work today. *Target from*, *target to* and the observer on the ground work when a
+> scenario asks for them. The camera dialog and the presets are planned for M5. Until then a few
+> things are simpler: the left mouse button turns the camera as well as the right one, the arrow
+> keys turn your head without `Alt`, the wheel does nothing in the cockpit, `F3` goes to the next
+> ship without a list, and there is one field of view for inside and outside.
 
 The camera is not part of the flight. You can put it wherever you like, in the cockpit, a hundred
 meters behind the ship, on a hill next to the runway, or in front of Saturn, and the ship does
@@ -120,8 +121,7 @@ will go like this:
 You now *look* at that object, but you still *fly* your own ship. Your keys go to it, even if you do
 not see it. `F1` returns to it.
 
-To take the controls of another ship, press `F3`. A list of ships appears, sorted by all, nearby, place
-or class. Choose one, and you sit in it. `Ctrl`+`F3` goes back to the ship before. The one
+To take the controls of another ship, press `F3`. Today it brings you to the next ship that can be flown, in the order of their names, and `Ctrl`+`F3` goes back to the one before. Later a list of ships will appear, sorted by all, nearby, place or class, as in the original. The one
 that you left flies on by itself, with its engines as they were.
 
 > [!WARNING]

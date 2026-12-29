@@ -1,9 +1,9 @@
 # The Docking and VOR/VTOL MFDs
 
 > [!NOTE]
-> **Status.** Planned: the Docking MFD for milestone M3, the VOR/VTOL MFD for milestone M4,
-> when there are bases to land on. Today none of it works. The screens are drawings of the
-> instruments as they will look, not screenshots.
+> **Status.** The Docking MFD works, and the simulator's own code has drawn its screen here, with
+> other colors and numbered marks. The VOR/VTOL MFD comes with milestone M4, when there are bases to
+> land on; its screen is a drawing of how it will look.
 
 Docking and landing on a pad are the same task in two directions. You have to arrive at a
 point, at the right place, slowly, and with the right side first. Both instruments show it in
@@ -14,19 +14,20 @@ how far away you are and how fast you come.
 
 Key on the mode page: `D`.
 
-The instrument needs to know the docking port. There are three sources, and a yellow tag in
-the title line says which one is in use:
+The instrument needs to know the docking port. There are four sources, and a yellow tag in the title
+line says which one is in use:
 
 | Tag | Source | Range | Gives you |
 |---|---|---|---|
 | IDS | the *instrument docking system* of a port, received by a radio | 20 km, or what the scenario says | everything |
-| VIS | the cameras of your ship | 100 m | everything, without a radio |
+| VIS | the eyes and cameras of your crew | 100 m | everything, without a radio |
 | XPDR | the transponder of a ship or station | 1,000 km | only the distance and the closing speed |
+| TGT | you have chosen a ship with the button `TGT` | any | everything, without a radio |
 
 When the ports are joined the tag says DOCKED. NO SIGNAL means that the receiver hears no
 station.
 
-![A drawing of the Docking MFD as it will look, not a screenshot: 62 meters before port 2 of the space station, a little off the approach path and rolled by six degrees.](../images/ch17-docking.svg)
+![The Docking MFD: 62 meters before port 2 of the space station, a little off the approach path and rolled by six degrees.](../images/ch17-docking.svg)
 
 | | On the screen | Meaning |
 |---|---|---|
@@ -74,9 +75,9 @@ With `Ctrl` the thrusters use a tenth of their force. For docking this is the no
 
 ### The scales
 
-The rings of the dial are not evenly spaced. From one to the next, the value grows ten times.
-So the cross can be read at a kilometer as well as at a meter. The rings are labeled with
-powers of ten:
+The rings of the dial are not evenly spaced. From one to the next, the value grows ten times. So the
+cross can be read at a kilometer as well as at a meter. The rings are labeled with powers of ten,
+and so the display says *10^x m* and *10^x m/s*:
 
 | Ring | Green number, for the cross | Yellow number, for the arrow |
 |---|---|---|
@@ -87,43 +88,46 @@ powers of ten:
 
 The scale of the × is an even one, and reaches 20° at the rim.
 
-The bars work in the same way: 1 beside the bar DST means 10 m, 2 means 100 m. For the last
-meters press `SCL`: all scales become finer.
+The bars work in the same way: 1 beside the bar DST means 10 m, 2 means 100 m. For the last meters
+press `SCL`: all scales become ten times finer, and the × reaches the rim at 4°.
 
 ### The buttons
 
 | Button | Key | What it does |
 |---|---|---|
-| `NAV` | `N` | takes the next radio receiver |
-| `VIS` | `V` | uses the cameras, within 100 m of the port |
-| `TGT` | `T` | choose a target by its name without a radio, with its port if you like: `ISS 1` |
 | `DCK` | `D` | takes your next docking port, if your ship has more than one |
+| `NAV` | `N` | takes the next radio receiver |
+| `VIS` | `V` | looks for the nearest port with the eyes, within 100 m |
+| `TGT` | `T` | choose a ship without a radio; the display takes its free port that is nearest to you now, and stays with it |
 | `SCL` | `S` | fine or coarse scales |
 | `HUD` | `H` | HUD to docking mode, with the same receiver |
 
 ### Reading it
 
-In the drawing you are 62.4 m from the port and close in at 0.42 m/s; at this speed it would take
-two and a half minutes. The path is 1.85 m to the right and 0.62 m below. The arrow points in the
-same direction: you drift right at 11 cm/s and down at 5 cm/s, so you are already on your way
-to the middle. In about 15 seconds you will be there, and by then the drift must be gone. The
-nose has to go 1.6° to the right and 0.9° down, and the ship has to roll 6° to the right. The
-circle is green: you are in the cone.
+On the screen you are 62.4 m from the port and close in at 0.42 m/s; at this speed it would take two
+and a half minutes. The path is 1.85 m to the right and 0.62 m below. The arrow points in the same
+direction: you drift right at 11 cm/s and down at 5 cm/s, so you are already on your way to the
+middle. In about 15 seconds you will be there, and by then the drift must be gone. The nose has to
+go 1.6° to the right and 0.9° down, and the ship has to roll 6° to the right. The circle is green:
+you are in the cone.
 
 ### Using it: the last kilometer
 
-1. Tune a receiver to the IDS frequency of the port (Chapter 20). Within its range the dial comes
-   to life.
+1. Tune a receiver to the IDS frequency of the port (Chapter 20). Within its range the dial comes to
+   life. Without a radio, use `TGT`.
 2. Stop first. Turn the thrusters to rotation, bring the × to the middle, then the triangle to the
    top.
-3. Change to translation. Push toward the cross. When it is near the middle, push against the
-   arrow until the arrow has disappeared.
-4. Now close in. A good rule: no faster in m/s than a hundredth of the distance in meters, so
-   1 m/s at 100 m and 0.5 m/s at 50 m.
+3. Change to translation. Push toward the cross. When it is near the middle, push against the arrow
+   until the arrow has disappeared.
+4. Now close in. A good rule: no faster in m/s than a hundredth of the distance in meters, so 1 m/s
+   at 100 m and 0.5 m/s at 50 m.
 5. Below 5 m, less than 0.1 m/s. Correct only with `Ctrl`.
 6. At contact the tag changes to DOCKED. To leave, press `Ctrl`+`D`.
 
-The whole maneuver, from far away to the port, is in Chapter 23.
+A port catches you at any speed, as in Orbiter. If you want it harder, start the program with
+`--strict-docking`: then you must arrive with less than 0.1 m/s, within 10 cm of the middle, less
+than 4° crooked, and almost without rotation. The whole maneuver, from far away to the port, is in
+Chapter 23.
 
 ## The VOR/VTOL MFD
 

@@ -3,28 +3,17 @@
 use std::f64::consts::PI;
 
 use orbiter_core::glam::DVec2;
+use orbiter_core::mfd::radios;
+use orbiter_core::radio::{Channel, strength};
 
 use super::flight;
-use super::glass::{self, CH, CW, GREEN, WHITE, YELLOW};
+use super::glass::{self, GREEN, cell};
 use crate::canvas::{Anchor, Canvas, Color, rectangle, steps, unit, v};
-use crate::instruments::SCREEN;
 use crate::shapes::{heading, ship, ship_side};
-
-/// How many of the five boxes are filled at a distance from a transmitter.
-fn boxes(distance: f64, range: f64) -> Option<usize> {
-    let thresholds = [0.0, 1.0, 2.0, 3.0, 4.0];
-    let strength = (range / distance).ln();
-    match thresholds.iter().filter(|t| strength > **t).count() {
-        0 => None,
-        filled => Some(filled),
-    }
-}
 
 /// The radios of GL-02 behind the station, as in the scenario of the flight.
 pub fn screen() -> Canvas {
-    let labels = [
-        "SL-", "SL+", "<", "<<", ">", ">>", "SC<", "SC>", "", "", "", "",
-    ];
+    let labels = ["SL-", "SL+", "<", "<<", ">", ">>", "SC<", "SC>"];
     let away = flight::ship().position.distance(flight::station().position);
     let radios = [
         (466, "XPDR ISS", 1_000e3),
@@ -32,37 +21,23 @@ pub fn screen() -> Canvas {
         (580, "IDS D-05 ISS", 100e3),
         (588, "IDS D-01 ISS", 100e3),
     ];
-    glass::screen(labels, |g| {
-        g.title("NAV Receiver Stack");
-        let x = CW / 2.0;
-        let mut y = 1.5 * CH;
-        for ((channel, name, range), radio) in radios.into_iter().zip(1..) {
-            let color = if radio == 1 { YELLOW } else { GREEN };
-            let frequency = 108.0 + 0.05 * f64::from(channel);
-            g.text(v(x, y), &format!("NAV{radio}: {frequency:6.2} MHz"), color);
-            let signal = boxes(away, range);
-            let name = signal.map_or("-----------", |_| name);
-            g.text(v(x + 3.0 * CW, y + CH), name, color);
-            if let Some(signal) = signal {
-                for (n, left) in (0..5).zip((0..).map(|n| f64::from(n) * CW)) {
-                    let low = v(x + 20.0 * CW + left, y + (CH - CW) / 2.0);
-                    let high = low + v(CW * 2.0 / 3.0, CW);
-                    if n < signal {
-                        g.area(rectangle(low, high), color, 1.0);
-                    }
-                    g.frame(low, high, color);
-                }
-                g.mark(3, v(x + 26.8 * CW, y + CH / 2.0));
-            }
-            y += 2.5 * CH;
+    let hear = |(channel, name, range): (_, &str, f64)| {
+        let signal = Some(strength(range, away)).filter(|strength| *strength >= 1.0);
+        let signal = signal.map(|strength| (name.to_owned(), strength));
+        Channel::new(channel).map(|channel| (channel, signal))
+    };
+    let receivers: Vec<_> = radios.into_iter().filter_map(hear).collect();
+    let screen = radios::draw(&receivers, Channel::new(0), 0);
+    glass::live(&labels, &screen, |g| {
+        for (mark, at) in [
+            (1, cell(18.4, 1.4)),
+            (2, cell(18.4, 2.7)),
+            (3, cell(26.8, 1.5)),
+            (4, cell(18.4, 5.0)),
+            (5, cell(18.4, 13.5)),
+        ] {
+            g.mark(mark, at);
         }
-        g.line(v(x, y), v(SCREEN - x, y), GREEN);
-        g.text(v(x, y + 0.5 * CH), "XPDR Transmitter", WHITE);
-        g.text(v(x, y + 2.0 * CH), "XPDR: 108.00 MHz", GREEN);
-        g.mark(1, v(18.2 * CW, 2.0 * CH));
-        g.mark(2, v(18.2 * CW, 3.1 * CH));
-        g.mark(4, v(18.2 * CW, 5.6 * CH));
-        g.mark(5, v(18.2 * CW, y + 2.5 * CH));
     })
 }
 

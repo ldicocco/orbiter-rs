@@ -116,11 +116,24 @@ def copy(source: Path, target: Path) -> None:
     shutil.copy2(source, target)
 
 
+def destination(folder: Path, name: str, subfolders: dict[str, str]) -> Path:
+    """Where the original's build puts the files of a folder called `name`."""
+    source = folder.relative_to(UPSTREAM)
+    if source.is_relative_to("Src/Vessel"):
+        if name == "Config":
+            return DATA / name / "Vessels"
+        for prefix, subfolder in subfolders.items():
+            if source.is_relative_to(prefix):
+                return DATA / name / subfolder
+    return DATA / name
+
+
 def cmd_data() -> int:
     """Orbiter's build scatters its data over the source tree; an installation merges it."""
     if not fetched():
         raise SystemExit("run `tools/upstream.py fetch` first")
-    names = pin()["data"]
+    config = pin()
+    names = config["data"]
     copied = 0
     for name in names:
         # The bodies of the SPICE module have the same file names as the classic ones, and
@@ -128,12 +141,13 @@ def cmd_data() -> int:
         found = [UPSTREAM / name, *(p for p in sorted((UPSTREAM / "Src").rglob(name))
                                     if "SPICE" not in p.parts)]
         for folder in filter(Path.is_dir, found):
+            target = destination(folder, name, config["subfolders"])
             for source in sorted(p for p in folder.rglob("*") if p.is_file()):
                 if source.name == "CMakeLists.txt":
                     continue
-                copy(source, DATA / name / source.relative_to(folder))
+                copy(source, target / source.relative_to(folder))
                 copied += 1
-    for source, target in pin()["renamed"].items():
+    for source, target in config["renamed"].items():
         copy(UPSTREAM / source, DATA / target)
         copied += 1
     print(f"data/: {copied} files in {', '.join(names)}")

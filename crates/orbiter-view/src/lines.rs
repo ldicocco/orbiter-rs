@@ -19,6 +19,7 @@ use orbiter_sim::celestials::{Mass, Orbits};
 use orbiter_sim::ground::Landed;
 use orbiter_sim::ships::Ship;
 
+use crate::camera::Observer;
 use crate::globes::Pictures;
 use crate::{Eye, frame};
 
@@ -66,6 +67,7 @@ fn corners() -> impl Iterator<Item = f64> {
 /// Something that goes around something else.
 #[derive(QueryData)]
 struct InOrbit {
+    entity: Entity,
     state: &'static State,
     orbits: &'static Orbits,
     mass: Option<&'static Mass>,
@@ -75,11 +77,14 @@ struct InOrbit {
 /// Draws the ellipse on which every body would go on, if there were only the one in the middle.
 fn draw_orbits(
     eye: Res<Eye>,
+    observer: Option<Res<Observer>>,
     orbiting: Query<InOrbit, Without<Landed>>,
     centers: Query<(&State, &Mass, Has<Orbits>)>,
     mut lines: Gizmos<Thin>,
 ) {
-    for body in &orbiting {
+    // The own orbit goes right through the eyes of a pilot.
+    let own = observer.and_then(|observer| observer.cockpit());
+    for body in orbiting.iter().filter(|body| own != Some(body.entity)) {
         let Ok((center, center_mass, is_planet)) = centers.get(body.orbits.0) else {
             continue;
         };

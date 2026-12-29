@@ -1531,12 +1531,13 @@ from the way in which moons grow in the disk around a young planet.
 **3.** The Moon leaves the table of the bodies without satellites:
 
 ```text
-Sun, Mercury, Venus, Moon, Phobos, Deimos, Vesta, Io, Europa, Ganymede, Callisto, Mimas
-Sun, Mercury, Venus, Nereid, Phobos, Deimos, Vesta, Io, Europa, Ganymede, Callisto, Mimas
+Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Sun, Mercury, Venus, Moon, Phobos, Deimos
+Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Moon, Sun, Mercury, Venus, Nereid, Phobos
 ```
 
-Nereid was the last row of this table, and has filled the gap. So a satellite of the Moon changes
-the place of a moon of Neptune. This is the reason why a query promises nothing.
+The Moon now stands in the table of the planets with moons, behind Neptune. Nereid was the last row
+of its old table, and has filled the gap. So a satellite of the Moon changes the place of a moon of
+Neptune. This is the reason why a query promises nothing.
 
 **4.** A component, a system, and a place in the schedule:
 
@@ -1735,7 +1736,7 @@ let anywhere = || {
 println!("  careless: {}", races(anywhere())?);
 println!(
     "  with an order: {}",
-    races(anywhere().before(StepPhase::Vessels))?
+    races(anywhere().before(StepPhase::Composites))?
 );
 let anywhere = careful
     .after(StepPhase::Celestials)

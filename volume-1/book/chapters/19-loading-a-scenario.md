@@ -129,7 +129,9 @@ that does not exist, eight others are already flying. We do it in two steps:
 ![Text becomes a checked structure, and the structure becomes entities. Saving goes the other way.](../images/ch19-loading.svg)
 
 The first one reads everything and touches no world. Its result is a value of the type `Loaded`. If
-you have one, then every file was there and every ship has a place:
+you have one, then every file was there and every ship has a place. (An `Outfit` is what a ship gets
+besides its place, such as fuel. The pilot's instruments also come from the file. All of this is for
+Volume 2, and you can read over it here.)
 
 ```rust
 /// A scenario that has been read and checked, with everything that the world will need.
@@ -140,9 +142,13 @@ pub struct Loaded {
     pub system: System,
     /// What the file says about the camera.
     pub camera: Option<Setting>,
+    /// What it says about the head-up display.
+    pub display: Option<hud::Mode>,
+    /// What it says about the multifunction displays.
+    instruments: Vec<(Side, Notes)>,
     almanac: Almanac,
-    /// The places of the ships, in the order of the scenario.
-    starts: Vec<Start>,
+    /// What the ships begin with, in the order of the scenario.
+    starts: Vec<(Start, Outfit)>,
     text: String,
 }
 
@@ -181,12 +187,18 @@ impl Loaded {
         let starts = scenario
             .ships
             .iter()
-            .map(|ship| start(orbiter, &system, &scenario.ships, ship))
-            .collect::<Result<_, _>>()?;
+            .map(|ship| {
+                let start = start(orbiter, &system, &scenario.ships, ship)?;
+                let outfit = Outfit::read(orbiter, &file, ship)?;
+                Ok((start, outfit))
+            })
+            .collect::<Result<_, LoadError>>()?;
         Ok(Self {
             scenario,
             system,
             camera,
+            display: hud::Mode::read(&config),
+            instruments: instruments(&config),
             almanac,
             starts,
             text: file.text,
@@ -324,8 +336,9 @@ impl std::error::Error for LoadError {
 }
 ```
 
-The second step fills the world, and nothing can go wrong any more. It uses only what we have:
-`spawn_system` from Chapter 16 and `launch` from Chapter 17.
+The second step fills the world, and nothing can go wrong any more. It uses what we have,
+`spawn_system` from Chapter 16 and `launch` from Chapter 17. `Focus` is the ship of the pilot, and
+`connect` belongs to the outfit:
 
 ```rust
 /// The text from which the world was made.
@@ -351,7 +364,13 @@ impl Loaded {
         world.insert_resource(Clock(SimClock::new(date)));
         spawn_system(world, &self.system, self.almanac);
         let bodies = world.resource::<Sky>().entities().to_vec();
-        for (ship, start) in self.scenario.ships.into_iter().zip(self.starts) {
+        let mut focus = None;
+        let mut bonds = Vec::new();
+        for (ship, (start, outfit)) in self.scenario.ships.into_iter().zip(self.starts)
+        {
+            // Without a word about it, the pilot sits in the first ship.
+            let has_focus = self.scenario.focus.as_ref();
+            let has_focus = has_focus.is_none_or(|name| *name == ship.name);
             let entity = match start {
                 Start::Flying { body, relative } => {
                     let mu = GRAVITATIONAL_CONSTANT * self.system.bodies[body].mass;
@@ -368,11 +387,14 @@ impl Loaded {
                     land(world, ship.name, bodies[body], landed)
                 }
             };
-            if let Some(entity) = entity {
-                world.entity_mut(entity).insert(VesselClass(ship.class));
-            }
+            let Some(entity) = entity else { continue };
+            world.entity_mut(entity).insert(VesselClass(ship.class));
+            bonds.push(outfit.deliver(world, entity, ship.notes));
+            focus = focus.or(has_focus.then_some(entity));
         }
+        world.insert_resource(Focus(focus));
         world.insert_resource(Source(self.text));
+        connect(world, bonds, self.instruments);
     }
 }
 ```
@@ -491,7 +513,8 @@ is called **tunneling**.
 We can do better, because we know the orbit. If its periapsis is above the ground, nothing can
 happen. If not, the ship is above the ground now and below it at the time of the periapsis. The
 moment of the impact is somewhere in between. We look at the middle. If the ship is still above the
-ground, the moment is in the second half, and else in the first:
+ground, the moment is in the second half, and else in the first. `begin` from Chapter 17 asks this
+question for every ship and every step:
 
 ```rust
 /// The seconds until a falling ship reaches the surface of a ball, and its state in this
@@ -590,8 +613,8 @@ text says with what is true now, and exchange only the lines that are wrong:
 ```rust
 impl Scenario {
     /// Writes this scenario into the text of an older one, and changes only what is not the
-    /// same any more: the date, and the places of the ships that have moved. Every other
-    /// line stays as it is, also those that nobody here understands.
+    /// same any more: the date, the places of the ships that have moved, and the notes about
+    /// them. Every other line stays as it is, also those that nobody here understands.
     // DIVERGES: the original writes a new file from everything that it knows.
     pub fn write_into(&self, text: &str) -> Result<String, Mistake> {
         let config = Config::parse(text);
@@ -614,32 +637,63 @@ impl Scenario {
             }
         }
 
+        if let Some(focus) = self.focus.as_ref().filter(|_| self.focus != old.focus) {
+            let line = format!("  Ship {focus}\n");
+            let block = config.list("FOCUS").unwrap_or_default();
+            match block.iter().find(|line| line.entry().is("Ship")) {
+                Some(old) => page.replace(*old, &line),
+                None => page.end += &format!("BEGIN_FOCUS\n{line}END_FOCUS\n"),
+            }
+        }
+
         let ships = config.list("SHIPS").unwrap_or_default();
         let blocks = ships.split_inclusive(|line| line.is("END"));
         for (before, block) in old.ships.iter().zip(blocks) {
             let now = self.ships.iter().find(|ship| ship.name == before.name);
-            if let Some(now) = now {
-                if now.place != before.place {
-                    let turned = before.place.is_landed() != now.place.is_landed();
-                    let about_places = |line: &&Line| line.is_about_places(turned);
-                    for line in block.iter().skip(1).filter(about_places) {
-                        page.replace(*line, "");
-                    }
-                    page.append(block[0], &now.place.to_string());
-                }
-            } else {
+            let Some(now) = now else {
                 for line in block {
                     page.replace(*line, "");
                 }
+                continue;
+            };
+            let [first, inside @ .., last] = block else {
+                continue;
+            };
+            let mut new = now.notes.0.clone();
+            for line in inside {
+                let entry = line.entry();
+                if line.is_about_places() {
+                    if now.place != before.place {
+                        page.replace(*line, "");
+                    }
+                    continue;
+                }
+                let note = new
+                    .iter()
+                    .position(|note| entry.is(&note.key))
+                    .map(|index| new.remove(index));
+                match note {
+                    Some(note) if note.value == entry.value => {}
+                    Some(note) => page.replace(*line, &note.to_string()),
+                    None => page.replace(*line, ""),
+                }
             }
+            if now.place != before.place {
+                page.append(*first, &now.place.to_string());
+            }
+            page.insert(*last, &Notes(new).to_string());
         }
 
         let is_new = |ship: &&Ship| old.ships.iter().all(|old| old.name != ship.name);
         let new = self.ships.iter().filter(is_new).map(|ship| {
             let Ship {
-                name, class, place, ..
+                name,
+                class,
+                place,
+                notes,
+                ..
             } = ship;
-            format!("{name}:{class}\n{place}END\n")
+            format!("{name}:{class}\n{place}{notes}END\n")
         });
         let new: String = new.collect();
         match ships.last() {
@@ -671,6 +725,11 @@ impl Page {
 
     fn replace(&mut self, line: Line, new: &str) {
         self.lines[line.number - 1] = new.replace('\n', self.line_end);
+    }
+
+    fn insert(&mut self, line: Line, new: &str) {
+        let new = new.replace('\n', self.line_end);
+        self.lines[line.number - 1].insert_str(0, &new);
     }
 
     fn append(&mut self, line: Line, new: &str) {
@@ -724,18 +783,21 @@ fn reading_what_was_written_gives_the_same() {
         class: "Class".to_owned(),
         place: place(2.0),
         partners: Vec::new(),
+        notes: Notes::default(),
     });
+    // Notes come, change and go.
+    flight.ships[0].notes.set("arot", "0.5 0 0");
+    flight.ships[0].notes.set("PRPLEVEL", "0:1");
+    flight.ships[1].notes.remove("AROT");
     for text in [FLIGHT, &FLIGHT.replace('\n', "\r\n"), ""] {
         let written = flight.write_into(text).expect("a flight");
         let ends = |end| written.matches(end).count();
         let windows = text.contains('\r');
         assert_eq!(ends("\r\n"), if windows { ends("\n") } else { 0 });
-        if text.is_empty() {
-            flight.ships[1].partners.clear();
-        }
         assert_eq!(read(&written), flight);
-        // What we do not understand is still there.
-        assert_eq!(written.contains("SEAT warm ;"), !text.is_empty());
+        // What we do not understand is still there, with its comment.
+        assert!(written.contains("SEAT warm"));
+        assert_eq!(written.contains("; and more"), !text.is_empty());
     }
 }
 ```
@@ -816,7 +878,10 @@ And this is why the angles of a `Spot` are in degrees. If we made radians of 48.
 degrees again, the result might be 48.10000000000001, and the line would be "changed" although the
 ship has not moved.
 
-What is left is to ask the world:
+What is left is to ask the world. The date and the places of the ships are compared by `write_into`.
+For everything else that a scenario says about a ship, its `ShipNotes` do: each part of the outfit
+has a function that writes its lines. If a part would write the same as at the beginning of the
+flight, its old lines stay.
 
 ```rust
 /// The world as the text of a scenario: the text from which it was made, with the date and
@@ -836,15 +901,17 @@ pub fn save(world: &mut World) -> Result<String, Mistake> {
 /// The part of the world that belongs into a scenario.
 fn current(world: &mut World) -> Scenario {
     let mut ships = world.query_filtered::<(
+        Entity,
         &Name,
         Option<&VesselClass>,
+        Option<&ShipNotes>,
         &Course,
         &Orbits,
         Option<&Landed>,
     ), With<Ship>>();
     let mut ships: Vec<_> = ships
         .iter(world)
-        .filter_map(|(name, class, course, orbits, landed)| {
+        .filter_map(|(entity, name, class, notes, course, orbits, landed)| {
             let body = world.get::<Name>(orbits.0)?.to_string();
             let place = match landed {
                 Some(landed) => Whereabouts::Landed {
@@ -861,15 +928,20 @@ fn current(world: &mut World) -> Scenario {
                 class: class.map_or(name.as_str(), |class| &class.0).to_owned(),
                 place,
                 partners: Vec::new(),
+                notes: notes.cloned().unwrap_or_default().now(world, entity),
             })
         })
         .collect();
     // A query promises no order, and new ships come into the file in the order of this list.
     ships.sort_by(|a, b| a.name.cmp(&b.name));
+    let focus = world.resource::<Focus>().0;
+    let focus = focus.and_then(|ship| world.get::<Name>(ship));
+    let focus = focus.map(ToString::to_string);
     Scenario {
         system: None,
         date: Some(world.resource::<Clock>().date()),
         ships,
+        focus,
     }
 }
 ```
@@ -912,6 +984,7 @@ An hour later, saved:
 -   ELEMENTS 6734914.2 0.00090 74.51300 169.03397 328.28777 438.61137 51985.24000440
 -   ELEMENTS 6671000 0.0006 3.5 0 0 0 51544.5
 -   ELEMENTS 2238013.8 0.00000 89.99990 0.00019 0.00019 297.04727 51985.24000440
+-   AROT 0.00 0.00 -159.44
 
 +   Date MJD 52006.79017991926
 +   RPOS -505475.3142109482 6486451.154482273 -1732753.5932225252
@@ -920,13 +993,16 @@ An hour later, saved:
 +   RVEL 573.8093019818659 470.8794341019944 7698.81704126753
 +   RPOS 765185.0928192011 -2103136.290095647 -32.96773636325747
 +   RVEL 1390.847187359895 506.12756801825486 0.00861490904231393
++   AROT 0 -0 -159.440000012407
 93 lines before, 96 after
 loaded again: the same, to the last bit
 ```
 
 The date and the three stations. Five ships stand where they stood. The elements became states,
-because after an hour under the pull of Sun and Moon the old ellipse is not right any more. The last
-line is the one that counts.
+because after an hour under the pull of Sun and Moon the old ellipse is not right any more.
+`Luna-OB1` is a wheel that turns by ten degrees per second. In an hour it has turned exactly a
+hundred times, so its `AROT` is the same again, except for the eighth digit behind the point. (How
+ships turn is the beginning of Volume 2.) The last line is the one that counts.
 
 Then a stone is thrown at a height of 400 kilometers, with a quarter of the necessary speed. Ten
 minutes later it is a line in a file:
@@ -1028,7 +1104,8 @@ Solaris.cfg: not found
   they become one body, and get the right distance.
 - **Pads, hills and legs.** All ground is a smooth ball, and a base is a point. Volume 3 changes
   that.
-- **How a ship is turned.** `AROT` and `VROT` stay in the file as they are. Volume 2 needs them.
+- **How a ship is turned.** Behind `AROT` and `VROT` stand an attitude and a spin. They are the
+  first thing in Volume 2.
 - **The other blocks.** Focus and camera come with the picture in Chapter 23. The instruments wait
   for Volume 2. Their lines are safe until then.
 - **Bases for certain times.** A folder with bases can be marked with a period, so that the launch
@@ -1058,7 +1135,8 @@ Solaris.cfg: not found
    what part of a file does the port understand? *Hint:* a `BTreeMap` counts and sorts at the same
    time.
 4. Which ship does the pilot sit in? The block `FOCUS` has a line `Ship GL-NT`. Read it and find the
-   class of this ship. *Hint:* `Config::list`, and everything from Chapter 10.
+   class of this ship, without the field `focus` of our `Scenario`. *Hint:* `Config::list`, and
+   everything from Chapter 10.
 5. Drop a stone from a tower at the equator, 100 meters high. The top of the tower moves faster than
    its foot. How far to the east does the stone land? Compare with the formula
    $\frac{1}{3}\omega g t^3$. *Hint:* `touchdown` gives the place in the axes that do not turn. The

@@ -206,7 +206,12 @@ method from Chapter 9:
 Earth for the Moon, this answer changes on the way, and the ship then describes the same flight as
 seen from the Moon. The path has no bend there. The change is a change of words.
 
-The system is the part that knows the ECS:
+The rest is the part that knows the ECS. What a ship and its flight look like there is written once,
+and every system that moves ships can use it. Volume 2 will have a second one:
+
+```rust
+{{#include ../../../crates/orbiter-sim/src/ships.rs:voyage}}
+```
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/ships.rs:fall}}
@@ -214,11 +219,12 @@ The system is the part that knows the ECS:
 
 A new ship has no `Orbits`. Neither has a ship whose planet has been removed, because Bevy took the
 component away. For both, `Flight::new` looks for the strongest body, and the flight goes on. If the
-reference has changed, the system does not write into the world but into a list of `Commands`. Bevy
-executes them before the next phase begins. The part with `touchdown` turns a ship that hits the
-ground into one that stands there. You can skip it now, because the ground comes in Chapter 19. The
-system calls `after_any` and not `after`, which makes a difference only for very long steps. They
-have a chapter of their own, the next one.
+reference has changed, `end` does not write into the world but into a list of `Commands`. Bevy
+executes them before the next phase begins. `begin` calls `flight_of`. If the ship hits the ground
+in this step, it also turns it into one that stands there. That is why it can answer `None`, and the
+ground comes in Chapter 19. `Without<Attitude>` leaves out all ships that can turn. There are none
+in this volume. The system calls `after_any` and not `after`, which makes a difference only for very
+long steps. They have a chapter of their own, the next one.
 
 And to put a ship into the world:
 

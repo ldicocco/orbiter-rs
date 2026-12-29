@@ -58,39 +58,62 @@
 //!
 //! | Question | Modules |
 //! |---|---|
-//! | Where is a ship after some time? | [`kepler`], [`elements`] for one planet; [`gravity`], [`sources`], [`harmonics`], [`integrators`] for everything else; [`flight`], [`encke`] among moving planets |
+//! | Where is a ship after some time? | [`kepler`], [`elements`] for one planet; [`gravity`], [`sources`], [`harmonics`], [`integrators`] for everything else; [`flight`], [`encke`] among moving planets; [`forecast`] ahead of the clock |
 //! | Where are the planets and moons? | [`almanac`] for all of them; [`vsop87`], [`elp82`], [`e15`], [`tass17`] for one theory; [`ephemeris`] to ask it often |
-//! | Which way is up, and what is below? | [`frames`], [`rotation`], [`ground`] |
+//! | Which way is up, and what is below? | [`frames`], [`attitude`], [`rotation`], [`ground`] |
+//! | How does a ship turn, and what is it made of? | [`attitude`], [`rigid`]; [`vessel`], [`ships`], [`engine`] |
+//! | How does a ship get somewhere else? | [`maneuvers`], [`lambert`] |
+//! | How do ships meet, and how do they stay together? | [`rendezvous`], [`docking`], [`composite`], [`attachment`] |
+//! | What does the pilot see, and who helps? | [`mfd`], [`hud`], [`sketch`], [`canvas`]; [`radio`], [`autopilot`] |
 //! | What day is it, and how far is that? | [`time`], [`dates`]; [`units`] |
 //! | What is in the original's files? | [`files`], [`config`], [`table`], [`system`], [`scenario`], [`stars`], [`constellations`] |
-//! | What does a body look like, and from where? | [`looks`], [`pictures`], [`sunlight`]; [`camera`] |
+//! | What does a body look like, and from where? | [`looks`], [`pictures`], [`sunlight`]; [`mesh`], [`animation`]; [`camera`] |
 //! | Where does a small body keep up with two large ones? | [`lagrange`] |
 
 pub mod almanac;
+pub mod animation;
+pub mod attachment;
+pub mod attitude;
+pub mod autopilot;
 pub mod bodies;
 pub mod camera;
+pub mod canvas;
+pub mod composite;
 pub mod config;
 pub mod constants;
 pub mod constellations;
 pub mod dates;
+pub mod docking;
 pub mod e15;
 pub mod elements;
 pub mod elp82;
 pub mod encke;
+pub mod engine;
 pub mod ephemeris;
 pub mod files;
 pub mod flight;
+pub mod forecast;
 pub mod frames;
 pub mod gravity;
 pub mod ground;
 pub mod harmonics;
+pub mod hud;
 pub mod integrators;
 pub mod kepler;
 pub mod lagrange;
+pub mod lambert;
 pub mod looks;
+pub mod maneuvers;
+pub mod mesh;
+pub mod mfd;
 pub mod pictures;
+pub mod radio;
+pub mod rendezvous;
+pub mod rigid;
 pub mod rotation;
 pub mod scenario;
+pub mod ships;
+pub mod sketch;
 pub mod sources;
 pub mod stars;
 pub mod sunlight;
@@ -99,6 +122,7 @@ pub mod table;
 pub mod tass17;
 pub mod time;
 pub mod units;
+pub mod vessel;
 pub mod vsop87;
 
 pub use glam;

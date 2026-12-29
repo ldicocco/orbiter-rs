@@ -1,9 +1,9 @@
 # Chapter 22 · Changing Your Orbit
 
 > [!NOTE]
-> **Status.** Planned for milestone M3, the first one in which ships fly. Today the simulator
-> has no ships and no engines, so you cannot fly this chapter yet. All numbers are computed
-> from the ship's state in the scenario.
+> **Status.** You can fly this chapter today, exactly as it is written here. The numbers are
+> computed from the ship's state in the scenario, and a test flight in the simulator agrees with
+> them.
 
 An orbit is not a road on which you can steer. You change it with short burns, and then you
 wait while the ship falls along the new path. There are only a few such maneuvers, and every
@@ -31,9 +31,10 @@ before the point, return to normal time, burn while you watch *one* number, and 
 
 ## The scenario
 
-Start `Delta-glider/DG Mk4 in orbit`. You are in GL-01, in space, on 14 March 2001. Open the
-Orbit MFD on the left; press left `Shift`+`D` if it shows `PeR` and `ApR`, so that you read
-altitudes. You see:
+Start `Delta-glider/DG Mk4 in orbit`. You are in GL-01, in space, on 14 March 2001. Open the Orbit
+MFD on the left; press left `Shift`+`D` if it shows `PeR` and `ApR`, so that you read altitudes.
+The display on the right stays dark, because the scenario asks for the Surface MFD, which comes with
+M4; you will need it only in exercise 3. You see:
 
 | Reading | Value | In words |
 |---|---:|---|
@@ -44,8 +45,8 @@ altitudes. You see:
 | `ApT` | 2.529k | you reach the highest point in 42 minutes |
 | `Vel` | 7.919k | your speed is 7.9 km/s |
 
-The ship weighs 19 tons, and 7.1 tons of that are fuel for the main engines. They can change
-your speed by 18.7 km/s in total. That is more than enough for the Moon and back.
+The ship weighs 19 tons, and 7.1 tons of that are fuel for the main engines. They can change your
+speed by 19 km/s in total. That is more than enough for the Moon and back.
 
 ![The orbits of this chapter with their altitudes drawn three times too large: from the dashed ellipse to the first circle, up along the red half ellipse, and into the second circle.](../images/ch22-ladder.svg)
 
@@ -92,8 +93,9 @@ right, second burn at the lowest point until `ApA` has followed.
 
 ## Exercise 3: turn the plane
 
-The station flies in another plane. Open the Align Planes MFD on the right (right `Shift`+`F1`,
-then right `Shift`+`A`) and select the target `ISS` with right `Shift`+`T`.
+The station flies in another plane. Switch the display on the right on with right `Shift`+`Esc`,
+open the Align Planes MFD there (right `Shift`+`F1`, then right `Shift`+`A`), and select the
+target `ISS` with right `Shift`+`T`.
 
 ![The two orbits lie in planes that are inclined by 24 degrees to each other; they cross at the two nodes, and only there can a burn turn one into the other.](../images/ch22-planes.svg)
 
@@ -113,13 +115,15 @@ this ship it is one long burn.
 5. Watch **`RInc`**. The burn takes three minutes and 1.4 tons of fuel. Below 2°, reduce the
    thrust. Stop when `RInc` does not fall any more.
 
-![Align Planes 200 seconds before the node: what to do is in the line at the bottom, turn to NML-, wait 108 seconds, burn for 184.](../images/ch22-align-mfd.svg)
+![Align Planes 200 seconds before the node: what to do is in the line at the bottom, turn to NML-, wait 110 seconds, burn for 180.](../images/ch22-align-mfd.svg)
 
-The instrument says 184 seconds, but you will need only about 177. It calculates with the mass
-that the ship has now, and the ship becomes lighter while it burns.
+The instrument says 180 seconds, but you will need only about 174. It calculates with the mass that
+the ship has now, and the ship becomes lighter while it burns.
 
-If something remains, half a degree perhaps, repeat the maneuver at the next node, 52 minutes
-later.
+If something remains, half a degree perhaps, repeat the maneuver at the next node, 52 minutes later.
+And look at `Ecc`: it has grown to about 0.008, and `ApA` to 1.12M. That is normal after such a long
+burn: the plane turns under the ship, and the nose follows, but never exactly. If you like, make the
+orbit round again as in exercise 1.
 
 ### What a plane change costs
 
@@ -142,10 +146,10 @@ From that follow three habits of thrifty pilots:
 
 | Burn | Where | Direction | Watch | Speed change | Fuel |
 |---|---|---|---|---:|---:|
-| 1 | highest point | prograde `[` | `PeA` = `ApA` | 114 m/s | 54 kg |
-| 2 | anywhere | prograde `[` | `ApA` = 1.000M | 115 m/s | 55 kg |
-| 3 | highest point | prograde `[` | `PeA` = 1.000M | 113 m/s | 54 kg |
-| 4 | node | antinormal `'` or normal `;` | `RInc` = 0 | 3,111 m/s | 1,415 kg |
+| 1 | highest point | prograde `[` | `PeA` = `ApA` | 114 m/s | 53 kg |
+| 2 | anywhere | prograde `[` | `ApA` = 1.000M | 115 m/s | 54 kg |
+| 3 | highest point | prograde `[` | `PeA` = 1.000M | 113 m/s | 52 kg |
+| 4 | node | antinormal `'` or normal `;` | `RInc` = 0 | 3,111 m/s | 1,385 kg |
 
 You end in the plane of the station, but 640 kilometers above it. If you wish, go down with
 two retrograde burns (exercise 2, backward) to 364 kilometers and continue with Chapter 23.
@@ -159,7 +163,7 @@ two retrograde burns (exercise 2, backward) to 364 kilometers and continue with 
 | `PeA` is below 100k | the orbit now goes through the air | burn prograde *at once*, wherever you are |
 | `RInc` grows | wrong node or wrong direction | stop; press the other one of `;` and `'` |
 | `RInc` stops falling at some degrees | you are too far from the node | stop and finish at the next node |
-| `Ecc` has grown after the plane change | the nose was not exactly across the path | make the orbit round again as in exercise 1 |
+| `Ecc` is far above 0.01 after the plane change | the nose was not exactly across the path | make the orbit round again as in exercise 1 |
 
 > [!WARNING]
 > At high warp the ship covers a kilometer in the blink of an eye. Never burn while the time

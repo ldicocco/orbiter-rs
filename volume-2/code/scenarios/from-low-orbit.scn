@@ -1,0 +1,55 @@
+BEGIN_DESC
+Volume 2, Chapter 19: a Delta-glider in an orbit 200 kilometers high. The Space Station is twice
+as high and 60 degrees ahead, and its orbit lies in a slightly different plane. Dock there.
+END_DESC
+
+BEGIN_ENVIRONMENT
+  System Sol
+  Date MJD 61561.25
+END_ENVIRONMENT
+
+BEGIN_FOCUS
+  Ship GL-01
+END_FOCUS
+
+BEGIN_CAMERA
+  TARGET GL-01
+  MODE Cockpit
+  FOV 60.00
+END_CAMERA
+
+BEGIN_HUD
+  TYPE Orbit
+  REF AUTO
+END_HUD
+
+BEGIN_MFD Left
+  TYPE OSync
+  TARGET ISS
+  MODE Sh apoapsis
+  LISTLEN 5
+END_MFD
+
+BEGIN_MFD Right
+  TYPE OAlign
+  REF Earth
+  TARGET ISS
+END_MFD
+
+BEGIN_SHIPS
+GL-01:DeltaGlider
+  STATUS Orbiting Earth
+  RPOS 3474601.148 -2555.177 5577213.709
+  RVEL -5345.24625 4580.97621 3332.18430
+  AROT 53.968 43.338 133.362
+  PRPLEVEL 0:0.4 1:1
+  NOSECONE 1 1.0000
+  NAVFREQ 588 466 0 0
+END
+ISS:ProjectAlpha_ISS
+  STATUS Orbiting Earth
+  RPOS -2242889.597 3438276.600 5390141.638
+  RVEL -6099.35809 2333.63198 -4025.58546
+  AROT -30.093 -52.657 146.925
+END
+END_SHIPS

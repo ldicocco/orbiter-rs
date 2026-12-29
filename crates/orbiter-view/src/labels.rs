@@ -14,6 +14,7 @@ use orbiter_core::sunlight::Ball;
 use orbiter_sim::State;
 use orbiter_sim::celestials::{Celestial, Orbits, Radius};
 use orbiter_sim::ships::Ship;
+use orbiter_sim::vessels::Hull;
 
 use crate::camera::{CurrentView, Observer, PointerIsTaken};
 use crate::lines::{Shown, Sky};
@@ -24,7 +25,7 @@ use crate::{Eye, Look};
 #[derive(Resource, Clone, Copy, Debug)]
 pub(crate) struct Finder(pub(crate) Viewfinder);
 
-fn look_through(
+pub(crate) fn look_through(
     window: Single<&Window>,
     eye: Res<Eye>,
     now: Res<CurrentView>,
@@ -48,7 +49,7 @@ fn look_through(
 pub struct Seen {
     /// The center, in pixels from the upper left corner.
     pub center: Vec2,
-    /// The radius of the disk, in pixels. A ship has none.
+    /// The radius of the disk, or of a ball around the ship, in pixels.
     pub radius: f32,
 }
 
@@ -61,11 +62,12 @@ struct Body {
     entity: Entity,
     state: &'static State,
     radius: Option<&'static Radius>,
+    hull: Option<&'static Hull>,
     orbits: Option<&'static Orbits>,
 }
 
 impl BodyItem<'_, '_> {
-    /// The body as a ball. A ship is a point.
+    /// The body as a ball that can hide others. A ship is a point.
     fn ball(&self) -> Ball {
         Ball {
             position: self.state.position,
@@ -75,7 +77,12 @@ impl BodyItem<'_, '_> {
 }
 
 /// Finds out which bodies are in the picture.
-fn see(finder: Res<Finder>, bodies: Query<Body, Named>, mut commands: Commands) {
+fn see(
+    finder: Res<Finder>,
+    observer: Res<Observer>,
+    bodies: Query<Body, Named>,
+    mut commands: Commands,
+) {
     /// A moon this close to its planet has no room for a mark of its own.
     const CROWDED: f32 = 25.0;
     let Finder(finder) = *finder;
@@ -85,6 +92,9 @@ fn see(finder: Res<Finder>, bodies: Query<Body, Named>, mut commands: Commands) 
         Some(Vec2::new(x as f32, y as f32))
     };
     let seen = |body: &BodyItem| {
+        if observer.cockpit() == Some(body.entity) {
+            return None;
+        }
         let ball = body.ball();
         let here = center(ball.position)?;
         let planet = body.orbits.and_then(|orbits| bodies.get(orbits.0).ok());
@@ -100,9 +110,8 @@ fn see(finder: Res<Finder>, bodies: Query<Body, Named>, mut commands: Commands) 
             other.entity != body.entity && point.covered_by(other.ball(), eye) > 0.5
         });
         let distance = ball.position.distance(eye);
-        let radius = finder
-            .aperture
-            .pixels(ball.radius, distance, finder.size[1]);
+        let size = body.hull.map_or(ball.radius, |hull| hull.size);
+        let radius = finder.aperture.pixels(size, distance, finder.size[1]);
         (!is_hidden).then_some(Seen {
             center: here,
             radius: radius as f32,
@@ -305,13 +314,16 @@ impl Clicks<'_, '_> {
     }
 }
 
-/// Travels to a body on which somebody clicks.
+/// Travels to a body on which somebody clicks. A pilot stays in the cockpit.
 fn click(
     mut clicks: Clicks,
     seen: Query<(Entity, &Seen)>,
     now: Res<CurrentView>,
     mut observer: ResMut<Observer>,
 ) {
+    if observer.cockpit().is_some() {
+        return;
+    }
     let things = seen.iter().map(|(body, seen)| (body, *seen));
     if let Some(body) = clicks.get().and_then(|pointer| hit(pointer, things)) {
         observer.travel_to(body, &now);

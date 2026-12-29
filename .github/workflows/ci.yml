@@ -76,6 +76,7 @@ jobs:
           key: original
       - run: cargo test -p orbiter-core -- --include-ignored
       - run: cargo test -p orbiter-sim --test scenarios -- --include-ignored
+      - run: cargo test -p volume-2 --lib -- --include-ignored
       - run: python3 tools/run_examples.py --need-data
       - run: cargo run -p orbiter-core --example positions -- data "Scenarios/Space Stations/ISS.scn"
 

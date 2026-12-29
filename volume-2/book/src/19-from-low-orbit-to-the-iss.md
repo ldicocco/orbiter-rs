@@ -1,77 +1,381 @@
 # Capstone: From Low Orbit to the ISS
 
-> [!NOTE]
-> **Sketch.** This chapter is planned, not written.
-> *Builds on:* everything in this volume. *Orbiter:* `Scenarios/Demo/DG ISS
-> Approach.scn`. *Programs:* the simulator; `ch19_mission` flies it without a window.
+A Delta-glider flies around the Earth, 200 kilometers high. The International Space Station is
+somewhere else: twice as high, sixty degrees ahead, and in an orbit that is tilted against yours.
+Eight hours later the ship hangs on a port of the station. In between, nobody has touched the
+controls.
 
-A Delta-glider is in an orbit 200 kilometers high. The International Space Station is somewhere
-else, twice as high and sixty degrees ahead. You have all the instruments of this volume, and
-nothing in this chapter is new. That is the point of it: it is the first time that everything has to
-work together, the program and the pilot.
+![The end of the mission. The Delta-glider is docked to the Space Station, 405 kilometers above the Earth.](../images/screens/ch19-docked.png)
+
+There is no new physics in this chapter and no new instrument. That is the point of it. Each part of
+this volume works by itself, and each has its tests. But a flight needs all of them, one after the
+other, and every part begins with what the one before it has left behind. Does the whole thing work,
+too? And if something goes wrong on the way, who notices?
 
 **In this chapter you will learn:**
 
-- how to turn a goal into a plan with numbers
-- how to check each step before the next one
-- how to correct a plan that no longer fits
-- how to test a simulator with a complete mission
+- how to turn a goal into a list of conditions
+- how to estimate a whole mission on one sheet of paper
+- why a plan must be able to fail, and which mistakes are cheap
+- why the last kilometer needs patience
+- what a complete mission tests, and what it cannot see
 - what the milestone of this volume means
 
 ## The plan
 
-![Four conditions, one after the other. Each has its own instrument.](../images/ch19-plan.svg)
+To dock, the ship must be at the same place as the port, at the same time, with the same velocity
+and the right attitude. Nobody can take care of all this at once. So we put it in an order:
 
-The order matters. A plane can be corrected cheaply only at a node, so it comes first. The time
-of the meeting is next, because it depends on the size of the orbit. The speed comes third and
-the axis last. The numbers on the arrows are targets, not laws of nature.
+![Four conditions, one after the other. Each has its own instrument, and the arrows say when it is met.](../images/ch19-plan.svg)
 
-## The numbers
+The order is not a matter of taste. The *plane* comes first, because it can be turned only at a
+node, and because all the rest is easy only for ships in the same plane. The *time* is next. It
+depends on the size of the orbit, and it is the only condition that needs hours. The *velocity*
+comes third, because it makes sense only near the station. The *axis* is last, and it is a matter of
+meters.
 
-![The distance to the station during the whole flight, computed. Two rises and a final approach, on a logarithmic scale.](../images/ch19-chase.svg)
+Look at the arrows. They do not say what the ship does. They say what must be true before the next
+part may begin. A list of burns would be shorter: at 0:17 burn for five seconds, at 4:56 burn again.
+But a list like this is right only if everything before it was right. A condition can be checked,
+and it does not matter how the ship got there.
 
-On a circle 200 kilometers high the ship needs 88.4 minutes for a revolution and the station
-92.4. So the ship gains nearly 16 degrees each time, and waiting costs nothing. After three and a
-half revolutions the station is close enough, and the first two burns, 55 meters per second each,
-bring the ship to 10 kilometers below it. From there the ship gains only 94 kilometers per
-revolution. This is the time to measure, to correct, and to turn the last tenths of a degree.
-The second rise costs 3 meters per second and ends a kilometer behind the station. The rest is
-Chapter 14.
+## On one sheet of paper
 
-The whole flight takes seven and a half hours and 120 meters per second. The Delta-glider has
-nearly thirty thousand (Appendix B), so there is room for errors. Pilots who want to feel
-what astronauts feel can fly it with Atlantis, whose orbital engines have five hundred.
+Before we write a program, we should know what it has to find. The formulas are from Chapters 12 and 13.
 
-## When the plan fails
+**The plane.** The tilt is 0.7 degrees, or 0.0122 radians, and the ship flies 7788 m/s. Turning the
+velocity by this angle costs $7788 \cdot 0.0122 = 95$ m/s. This is more than any other burn of the
+mission, for an angle that you would hardly see.
 
-It will. The burn was two seconds too long, or the plane was off by a third of a degree. A plan is
-not a script but a list of conditions, and after each step the instruments tell how far the
-ship is from the next one:
+**The time.** 200 kilometers high, a revolution takes 88.4 minutes. The station is at 404 kilometers
+and needs 92.5. In every hour the ship gains 11 degrees. When should it leave the low orbit? It
+shall arrive below and behind the station: 10 kilometers lower, and 100 kilometers farther back. The
+climb is half of an ellipse and takes 45 minutes. The ship goes around by 180 degrees in this time
+and the station by 176, so the ship gains 4.2 degrees. Another 0.8 degrees are the 100 kilometers.
+So it has to leave when it is 5 degrees behind. From 60 to 5 degrees, at 11 degrees per hour, this
+makes five hours of waiting. It costs nothing.
 
-- too high after the first rise: the ship is slower than the station and falls behind. Lower the
-  periapsis and wait.
-- too far ahead: raise the orbit above that of the station and let it catch up.
-- too fast within the last kilometer: stop first, then think. At rest relative to the station
-  there are many minutes until the ship drifts noticeably.
+**The climb.** Two burns of 57 and 56 m/s.
+
+**The second rise.** On the new circle, 10 kilometers below the station, the ship gains only 17 m/s,
+or 94 kilometers per revolution. This is the time to measure and to correct. The last 10 kilometers
+up cost less than 6 m/s, and the ship stops one kilometer behind the station.
+
+![The distance to the station during the whole flight, computed with the formulas of this section. The scale is logarithmic.](../images/ch19-chase.svg)
+
+Why not climb to the station at once? Because the error grows with the distance. A mistake of one
+meter per second in the first burn moves the other end of the ellipse up or down by three and a half
+kilometers. The place 100 kilometers behind and 10 kilometers below is a net. If the burn is a
+little bad, the ship is still below the station and still behind it. It still comes closer by
+itself, and it cannot hit anything.
+
+Together this is 214 m/s, and a bit more for corrections and for the last kilometer. The
+Delta-glider has nearly thirty thousand with full tanks (Appendix B), and about half of that at the
+start of this flight, so a pilot can make many mistakes. With Atlantis, which has about five
+hundred, one has to be careful.
+
+## The port turns away
+
+One thing is missing on this sheet. In Chapter 14 the port looked at the ship. Will it do so when we
+arrive?
+
+The station keeps its direction in space, because nothing turns it. But the direction to the ship
+behind it turns, once in every revolution:
+
+![The station keeps its direction in space. Only at one place of its orbit does the port look back at the ship that follows.](../images/ch19-port.svg)
+
+For a pilot who flies a kilometer behind the station it looks as if the station turned slowly around
+itself, once in 92.5 minutes. Only once in each turn does the port look back. You could fly around
+the station to the other side, but this costs fuel and is much work. It is better to wait. In the
+last ten minutes before the ship arrives, the port turns by another 39 degrees, and a good plan must
+know this, too.
 
 ## In Orbiter
 
-The scenario `DG ISS Approach` starts 580 meters from the station and is the place to practice the
-end. `Mission 1` of the checklists begins on the runway in Florida and has a complete checklist.
-Its first half needs air, and is the subject of Volume 3, Chapter 5.
+The original has two scenarios for the end of this flight, `ISS Approach` with a ShuttleA and
+`DG ISS Approach` with a Delta-glider. Both begin 583 meters from the station. `Mission 1` in the
+folder `Checklists` is the whole thing: it begins on a runway in Florida. Its first half needs air,
+and that is the subject of Volume 3.
+
+And then there is `DG-ISS Sync Dock` in the folder `Tutorials`. It shows a flight of six and a half
+hours, with explanations on the screen. It is one of the best ways to learn this. But nobody flies
+there. The scenario is a *recording*. The original has written down where both ships were and how
+they were turned, and now it puts them at these places again.
+
+This is worth a thought, because a recording and a program look the same on the screen. The
+recording always ends with a docked ship. It would do so if the engines were too weak, and even if
+gravity pointed the wrong way. It tells you what was right once. Our program has to find its way
+with the simulator as it is today. That is why it is a test, and a recording is not.
+
+## In Rust
+
+The programs that flew in Chapters 12 to 14 were parts of three examples. Now they move into a
+module of their own, `pilots.rs`, and the examples use them from there. For such a move the
+snapshots of the outputs are perfect: all three examples must print the same text as before, to the
+last digit.
+
+The mission is a struct with the flight and a log. It needs one line per condition:
+
+```rust
+{{#include ../../code/mission.rs:fly}}
+```
+
+A step that cannot meet its condition returns an error, and the question marks end the flight there.
+There is no `if` in this function, and no other way to get from one step to the next. Only
+`same_velocity` checks nothing: it flies to its place and stops there. If you compare it with the
+diagram, there is one difference: `same_plane` is called twice. After the hours of waiting it has to
+be checked again, and if nothing has changed, this costs nothing.
+
+Here is the first step:
+
+```rust
+{{#include ../../code/mission.rs:plane}}
+```
+
+The loop does not count how often it has done something. It asks whether it is done. The range
+`tries` is there for the case that this never happens: `next` takes one number out of it, and when
+it is empty, `ok_or` makes an error of the `None`. Without it, a bug anywhere in the simulator could
+make this loop run forever.
+
+The second step waits and climbs:
+
+```rust
+{{#include ../../code/mission.rs:time}}
+```
+
+The program computes how long to wait, but it waits only for half of this time. Then it computes
+again. The numbers of an orbit are those of the moment, and pulls that are not in the formula change
+them a little. A small error in a wait of five hours is a large one in kilometers. An error in the
+last ten seconds is not. This is a good rule for everything that you can measure again: do not go
+all the way with an old number.
+
+At the end stands the net from above, as a range. The heights that it accepts are not symmetric
+around the goal, for a reason that we will see soon. If the ship is somewhere else, it tries again,
+with the same function. And this function does not care whether the ship is too low or too high:
+
+```rust
+{{#include ../../code/mission.rs:height}}
+```
+
+There are two conditions in it that end a burn, one for each. Neither of them is a time or a number
+of meters per second. The first burn is over when the other side of the orbit is high enough. The
+second is over when the ship has the speed that belongs to a circle at its own height, and this is
+the height where it *is*, not the one where it should be. If the first burn was bad, the second one
+still makes a circle.
+
+`mistake` is the hole through which we will push a stick into the wheel. `take` reads it and leaves
+a zero, so that only the first burn is wrong.
+
+The third step uses `approach` from Chapter 13, and the last one is about the port that turns away:
+
+```rust
+{{#include ../../code/mission.rs:axis}}
+```
+
+`axis` is the direction of the port as the station's axes see it. The function `later` turns it, and
+with it the place of the port, to where they will be in ten minutes.
+
+One line in there is the lesson of a failed flight. The first version of the program came to the
+port and then did nothing. The ship still had its autopilot on, which held the nose in the direction
+of flight, and it worked against every turn that the docking pilot asked for. Both were right, and
+both had passed their tests. `take_over` switches the autopilot off.
 
 ## At work
 
-`ch19_mission` loads the scenario, flies the plan with the autopilots of Chapter 8 and the
-functions of Chapters 12 to 14, writes a line for every event, and ends when the ship is docked.
-It uses no window, so it runs with every change of the code. If someone breaks the integrator, the
-order of the systems, or the sign of an angle, this test does not dock.
+`ch19_mission` loads the scenario `from-low-orbit.scn` and flies. It draws no window, so the eight
+hours take less than three seconds. The log has one line for each event. As in Chapter 13, the
+places are those that the station sees: how far the ship is ahead, and how far above.
 
-Then you fly it yourself. That is milestone M3: a ShuttlePB and a Delta-glider in space, with
-head-up display and multifunction displays, a meeting with the ISS, and the way to the Moon open.
+```text
+{{#include ../../code/output/ch19_mission.txt:1:12}}
+```
 
-## Open questions
+Compare it with the sheet of paper. The plane is 97 m/s instead of 95, because the column counts all
+the fuel, also that of the small thrusters that turn the nose and hold it. The ship leaves after 4
+hours and 56 minutes. The climb is 114 m/s, one more than planned. It arrives 91 kilometers behind
+the station and 10.2 below it, where we wanted 100 and 10. Everything together costs 231 m/s.
 
-- How strict should the automatic flight be? A fixed list of burns shows small changes
-  in the physics, a controller hides them. Perhaps both.
-- Should the phase of 60 degrees be random in the simulator, so that no two flights are the same?
+In the last line the ship is docked, but it is 24 meters behind the station and 11 below it. This is
+no error. These are the distances between the two centers, and the port is not in the center.
+
+### Fly it yourself
+
+Load `volume-2/code/scenarios/from-low-orbit.scn`. The left display is the Sync Orbit MFD and the
+right one is Align Planes:
+
+![The start of the mission in the cockpit. The station is 60 degrees ahead, and the next node is 1030 seconds away. The burn there costs 95 meters per second and takes five seconds.](../images/screens/ch19-start.png)
+
+This is the log of the program again, as a list for a pilot:
+
+| When | What to do | It is good when |
+|---|---|---|
+| 17 minutes | at the node `DN`, turn to normal with `;` and burn five seconds | `RInc` is below 0.1° |
+| `DLng` is 5.1° | prograde with `[`, burn three seconds | the highest point is 10 km below the station |
+| at the highest point | prograde, burn three seconds | the orbit is a circle |
+| the station is 30 km away | the second rise, with the small thrusters | you are as high as the station |
+| 1 km away | stop, and wait for the port | the velocity in the head-up display is zero |
+| the port looks at you | what you have learned in Chapter 14 | the ports catch each other |
+
+You will not fly it like the program, and you do not have to. Perhaps you raise only one side of the
+orbit and let the Sync Orbit MFD find the revolution in which you meet. Exercise 1 compares both
+ways. Use the time warp for the waiting, and go back to normal time early enough. Write your own
+log, with the time and the fuel of each step, and compare it with that of the program.
+
+## When the plan fails
+
+It will. The burn was too long, somebody read the wrong line, the engine coughed. So we give the
+program a bad first burn. It aims 20 kilometers too high, which is 6 m/s too much:
+
+```text
+{{#include ../../code/output/ch19_mission.txt:14:27}}
+```
+
+Follow it line by line. After the second burn at 5:43, the ship is on a good circle, but 10
+kilometers *above* the station instead of below it. There it is slower than the station and falls
+behind. If the program had a list of burns, it would go on with the next one, and the two would
+never meet. But the condition is not met. So the ship turns around, goes down with two burns, and is
+where it should be, 47 minutes later. It is farther behind now, so it has to wait longer. In the end
+it docks three hours late, and the mistake has cost 25 m/s.
+
+What if the burn is too weak? Then the ship arrives too low, and it is fast there. It may pass the
+station before anybody has repaired something. Exercise 3 has a table with mistakes of both kinds,
+and it shows a rule: *too high costs time, too low costs fuel*. A bit too low is not bad, because
+the ship still comes closer. This is why the net is larger below than above.
+
+The third flight has no mistake by the pilot. It is the world that is different. In Volume 1,
+Chapter 15, the bulge of the Earth turned the planes of orbits by some degrees per day. The
+simulator leaves it off at first, as the original does. Now we switch it on:
+
+```rust
+{{#include ../../code/examples/ch19_mission.rs:flights}}
+```
+
+```text
+{{#include ../../code/output/ch19_mission.txt:29:41}}
+```
+
+At the height of the ship, orbits turn faster than at the height of the station. While the ship
+waits, the planes that were nearly equal drift apart, and after the climb the tilt is 0.119 degrees.
+This is above the limit. The second call of `same_plane`, which had nothing to do before, turns the
+plane again for 17 m/s. Nobody has told the program that the world is different. It docks all the
+same, and again after 7 hours and 53 minutes.
+
+## How we know
+
+A mission like this is a test of nearly everything in two volumes: the ephemerides, gravity, the
+integrators, engines, tanks, attitude, autopilots, radios, ports. In the tests, the program flies
+four times. It takes over at three different times, so that the ship is at other places and comes to
+other nodes, and once it makes the mistake from above:
+
+```rust
+{{#include ../../code/mission.rs:test}}
+```
+
+And the pilot of Chapter 14 has to dock in `DG ISS Approach`, a scenario of the original that we
+have not made to fit:
+
+```rust
+{{#include ../../code/mission.rs:test_demo}}
+```
+
+But how good are these tests? One can find out. We made a copy of the simulator and broke it on
+purpose, nine times, always in one place. This is what happened to the first flight:
+
+| What we broke | Docked? | The log |
+|---|---|---|
+| thrusters turn the ship to the wrong side | no | |
+| the spin turns the ship to the wrong side | no | |
+| ships move first, and the engines push after that | no | |
+| the Earth pulls 1% more strongly | no | |
+| engines are 2% too weak | yes | 235.4 m/s instead of 230.8 |
+| the Earth pulls 0.01% more strongly | yes | 231.5 m/s |
+| a wrong sign in Euler's equations (Chapter 2) | yes | 231.0 m/s |
+| RK2 instead of RK4 for the longer steps | yes | some last digits are different |
+| a port on a turning ship moves to the wrong side | yes | the same, to the last digit |
+
+The first four are what one hopes for. If something is badly wrong, the ship does not arrive.
+
+The next four are the price of a good pilot. The program measures and corrects, and so it corrects
+the errors of the simulator as well. Weak engines burn a little longer. A wrong sign that turns the
+nose by a hair is one more small error to correct. The better the pilot, the fewer the complaints.
+So the end of a mission is a bad place to look for small errors, and we do not look only there:
+`run_examples.py` compares the whole log with the text in this book. There, all four show up.
+
+This was an open question when we planned this chapter: should the test be a fixed list of burns,
+which reacts to every small change, or a program that corrects itself? Now we know the answer. The
+program must correct itself, because otherwise it would not arrive after any improvement. And its
+log must be compared to the last digit, because otherwise nobody would hear about the small errors.
+
+The last line of the table is the most important one. The velocity of the port was wrong, and
+nothing noticed it, not even the last digit. The station does not turn, so its ports move exactly
+like its center, with either sign. No mission of this kind can ever find this error. The test from
+Chapter 14 finds it at once, because two docked ships that turn together must see a velocity of
+zero. A large test does not replace the small ones. It tells you that the parts fit. That each part
+is right, you have to ask each part.
+
+## What it leaves out
+
+- **The air.** At 200 kilometers there is still enough of it to bring a ship down within days. Real
+  ships do not wait there for long. In the simulator, the air comes in Volume 3.
+- **The way up.** A real mission begins on the ground, and the launch is timed so that the station's
+  plane is above the launch site and the phase is right. Then there is little to turn, and little to
+  wait for. Even the bulge has its place in such a plan: while the ship waits in the lower orbit, it
+  turns away the rest of the tilt for free.
+- **Doubt.** Our program reads the exact place of both ships out of the simulator. A real ship
+  measures it, with errors, and has to guess how large these are.
+- **The station.** The program does not know that the station has solar panels. Nothing tells it
+  that it flies through one. The simulator does not know it either: ships touch only at their ports.
+- **People.** In a real approach, there are points where the ship stops and somebody has to say yes.
+  `same_velocity` ends at a place that would be good for that.
+
+## The milestone
+
+This is the end of Volume 2, and milestone M3 of `ROADMAP.md` is reached. In Volume 1 the program
+was an orrery: planets and moons that nobody could touch. Now there is somebody in it. You can fly a
+ShuttlePB and a Delta-glider in space, with a head-up display and multifunction displays. You can
+change every orbit, meet a station, dock, carry a load, fly to the Moon and come back, and find the
+way to Mars.
+
+What you cannot do is land. The Earth is a ball without air and without ground that deserves the
+name. Wings do nothing, and the way home ends at the top of the atmosphere. That is where Volume 3
+begins.
+
+## Summary
+
+- A mission is a list of conditions, and not a list of burns. The next part may begin when the
+  condition of the last one is met, no matter how.
+- The order is plane, time, velocity, axis. The plane costs the most fuel, and the time costs only
+  patience.
+- Aim at a place from which nothing bad can happen: below and behind the station, where the ship
+  comes closer slowly and by itself.
+- Too high costs time, and too low costs fuel.
+- A station that keeps its direction in space looks back at you only once per revolution.
+- Waiting for half of the time and then measuring again is better than waiting for all of it with an
+  old number.
+- A program that corrects itself finds large errors of the simulator and hides small ones. Its log
+  finds the small ones. Some errors are found only by a small test at the right place.
+
+## Exercises
+
+1. The ship is 60 degrees behind the station. How long does it have to wait in the circle at 200
+   kilometers? Many pilots do it differently: they climb with one side of the orbit at once, and
+   then they wait in the ellipse between 200 and 404 kilometers. How many revolutions do they need?
+   What if the ship is 10 degrees behind the station, or 350? *Hint:* the station has to be ahead by
+   the right angle when the ship begins the last climb. In the ellipse, the ship gains something
+   only once per revolution.
+2. The plane costs 95 m/s and the second burn of the climb 56. What would both cost together, with a
+   single burn? When is this possible? *Hint:* the velocities before and after the burn are two
+   sides of a triangle.
+3. Let the first burn aim too low and too high, by 10 to 100 kilometers, and write down the time and
+   the fuel of the whole mission. Look at the log of the flight that aims 40 kilometers too low.
+   What does the program do that a pilot would never do? Which rule is missing? *Hint:*
+   `mission.mistake`, and the sign of `forward`.
+4. Set the limit in `same_plane` to 0.02 degrees and fly again, once with the bulge and once
+   without. Why does the mission around the real Earth fail? *Hint:* the plane is computed from the
+   place and the velocity of a moment, and the bulge pulls harder at some places than at others.
+5. Break the simulator yourself. Work in a copy, change one sign or one number in `orbiter-core`,
+   and guess first: does the mission dock, and which test fails? The best finds are changes that no
+   test notices. *Hint:* begin with `rigid.rs`, `engine.rs` and `docking.rs`, and run the tests of
+   `orbiter-core` and the program `ch19_mission`.
+6. Fly the mission. Then fly it again and try to need less fuel than the program. *Hint:* Exercise
+   2, and look at what the program spends in the last ten minutes.

@@ -1,32 +1,34 @@
 # Multifunction Displays
 
 > [!NOTE]
-> **Status.** Planned for milestone M3; the modes for flight in air and for radio navigation
-> on the ground follow with milestone M4. Today none of it works. The pictures are drawings of
-> the displays as they will look, not screenshots.
+> **Status.** Everything in this chapter works, with six modes: Orbit, Docking, Align Planes, Sync
+> Orbit, Transfer and COM/NAV. The four modes for flight near the ground follow with milestone M4.
+> The pictures of the displays are drawn by the simulator's own code, only in other colors and
+> letters.
 
 A **multifunction display**, MFD for short, is a square screen with buttons around it. One
 screen can show your orbit now, the runway in a minute and the docking port an hour later.
 You decide what it shows by choosing a *mode*. All ships have the same modes, and all MFDs
 work the same way, so what you learn here is good for the whole fleet.
 
-The simple cockpit that every ship has shows two MFDs, one on the left and one on the right.
-Panels and virtual cockpits may have more (Chapter 7).
+The simple cockpit that every ship has shows two MFDs, one on the left and one on the right. You see
+them only from the cockpit, not from outside. Panels and virtual cockpits may have more (Chapter 7).
 
 ## The parts
 
-![An MFD with its buttons, as it will look: six function buttons on each side, and three fixed buttons at the bottom.](../images/ch14-parts.svg)
+![An MFD with its buttons: six function buttons on each side, and three fixed buttons at the bottom.](../images/ch14-parts.svg)
 
 | | Part | What it does |
 |---|---|---|
-| 1 | the screen | begins with the name of the mode in grey |
+| 1 | the screen | begins with the name of the mode |
 | 2, 3 | twelve function buttons | belong to the mode. Their labels change with it; a button without a label does nothing |
 | 4 | `PWR` | switches the display off and on |
 | 5 | `SEL` | opens the page on which you choose a mode |
 | 6 | `MNU` | opens a page that explains the function buttons |
 
-Click a button with the left mouse button. Some buttons, such as those that move a line or
-tune a radio, repeat while you hold them down.
+Click a button with the left mouse button. Some buttons, such as those that move a line or tune a
+radio, repeat while you hold them down. The two that change a planned burn become ten times as fast
+after a second.
 
 ## With the keyboard
 
@@ -39,9 +41,8 @@ one to the right MFD.
 | Key | Button | What it does |
 |---|---|---|
 | `Shift`+`Esc` | `PWR` | off and on |
-| `Shift`+`F1` | `SEL` | the mode page; pressed again, the next page of modes |
-| `Shift`+`F2` | | the next page of function buttons, if the mode has more than twelve |
-| `Shift`+the key under `Esc` | `MNU` | the menu of the functions |
+| `Shift`+`F1` | `SEL` | the page with all modes; pressed again, back to the mode |
+| `Shift`+the key under `Esc` | `MNU` | the menu of the functions; pressed again, back to the mode |
 | `Shift`+a letter or sign | a function button | whatever the mode uses it for |
 
 The key under `Esc` is the backquote on an American keyboard. In this book, a key in the
@@ -52,60 +53,60 @@ the others.
 
 ## Choosing a mode
 
-![The mode page of the left MFD as it will look: the names of the ten modes beside the buttons, with their keys below them.](../images/ch14-selection.svg)
+![The mode page of the left MFD: the names of the modes beside the buttons, with their keys below them.](../images/ch14-selection.svg)
 
-1. Press `SEL`, or `Shift`+`F1`. The page lists the modes, and the buttons beside them show
-   the first three letters of each name.
-2. Press the button beside a mode, or `Shift` and the letter that stands in grey below its
-   name. `LShift` on the page means the left Shift key, `RShift` the right one.
+1. Press `SEL`, or `Shift`+`F1`. The page lists the modes, each beside a button.
+2. Press the button beside a mode, or `Shift` and the letter that stands in grey below its name.
+   `LShift` on the page means the left Shift key, `RShift` the right one.
 
 The letters choose a mode *only while this page is open*. When it is closed, the same letters
 are the functions of the current mode: `Shift`+`T` in the Orbit MFD asks for a target.
 
-If add-ons bring more than twelve modes, press `SEL` again for the next page. After the last
-page you are back where you were.
+If you do not want to change the mode, press `SEL` again.
 
-These are the built-in modes:
+These are the modes. The last column says which of them work already:
 
-| Mode | Key | What it is for | Explained in |
-|---|---|---|---|
-| Orbit | `O` | the shape, size and position of your orbit and of a target's | Chapter 15 |
-| Surface | `S` | flight near the ground: attitude, speeds, altitude, air | Chapter 16 |
-| Map | `M` | the ground track on a map of the planet | Chapter 16 |
-| HSI | `H` | flying toward a beacon or down to a runway | Chapter 16 |
-| VOR/VTOL | `L` | hovering down to a landing pad | Chapter 17 |
-| Docking | `D` | the last kilometers to a docking port | Chapter 17 |
-| Align Planes | `A` | turning your orbit into the plane of a target's | Chapter 18 |
-| Sync Orbit | `Y` | arriving at a point at the same time as the target | Chapter 18 |
-| Transfer | `X` | the way to a moon or to another planet | Chapter 19 |
-| COM/NAV | `C` | tuning the radio receivers | Chapter 20 |
+| Mode | Key | What it is for | Explained in | Works |
+|---|---|---|---|---|
+| Orbit | `O` | the shape, size and position of your orbit and of a target's | Chapter 15 | yes |
+| Surface | `S` | flight near the ground: attitude, speeds, altitude, air | Chapter 16 | with M4 |
+| Map | `M` | the ground track on a map of the planet | Chapter 16 | with M4 |
+| HSI | `H` | flying toward a beacon or down to a runway | Chapter 16 | with M4 |
+| VOR/VTOL | `L` | hovering down to a landing pad | Chapter 17 | with M4 |
+| Docking | `D` | the last kilometers to a docking port | Chapter 17 | yes |
+| Align Planes | `A` | turning your orbit into the plane of a target's | Chapter 18 | yes |
+| Sync Orbit | `Y` | arriving at a point at the same time as the target | Chapter 18 | yes |
+| Transfer | `X` | the way to a moon or to another planet | Chapter 19 | yes |
+| COM/NAV | `C` | tuning the radio receivers | Chapter 20 | yes |
 
 ## The menu
 
-![The menu of the Orbit MFD as it will look: beside each button stands what it does, and below it the key.](../images/ch14-menu.svg)
+![The menu of the Orbit MFD: beside each button stands what it does, and below it the key.](../images/ch14-menu.svg)
 
-Press `MNU` whenever you have forgotten what a button means. The page shows a line or two for
-each button, and its key in grey. It closes when you press a function or `MNU` again.
+Press `MNU` whenever you have forgotten what a button means. The page shows a line or two for each
+button, and its key below them. It closes when you press a function or `MNU` again.
 
 ![The ways between the pages of an MFD: SEL and MNU open their pages, and the choice of a mode or a function leads back.](../images/ch14-pages.svg)
 
-The Transfer MFD has fourteen functions, two more than there are buttons. `Shift`+`F2` turns to
-the second page of buttons; the keys of all fourteen work at any time.
-
 ## Choosing a target or a planet
 
-Many modes have a button `TGT` for the target and `REF` for the *reference*, the body in the
-center of the orbit. A target is a list with three entries:
+Many modes have a button `TGT` for the target and `REF` for the *reference*, the body in the center
+of the orbit. Both open a page with names. The nearest ship or body is the first one.
 
-- **By name …** opens a line in which you type the name. Capital and small letters are the
-  same.
-- **Spacecraft** lists the ships and stations that go around the same reference as you. Those
-  elsewhere are under *More spacecraft*. A ship that stands on the ground is not listed.
-- **Celestial bodies** lists the moons and planets that qualify.
+1. Press `TGT`, or its key `Shift`+`T`.
+2. Press the button beside a name, or `Shift` and the digit below it. After the 9 come `0`, `-`
+   and `=`, the next keys on an American keyboard.
+3. If there are more than twelve names, the last button turns to the next page.
 
-The reference is chosen from a list of planets, whose moons are in a second list. Most modes
-have a button `AR`, *auto reference*, which takes the body whose gravity is the strongest at
-your place.
+As a target you can choose only what goes around the same reference as you: ships, stations and
+moons around a planet, planets around the Sun. The Docking MFD lists all ships.
+
+At the beginning, the reference follows the body whose gravity is the strongest at your place. When
+you choose one with `REF`, it stays. The button `AR`, *auto reference*, makes it follow again.
+
+> [!NOTE]
+> **Different from the original.** In Orbiter these lists are menus, and one of their lines lets you
+> type a name. Here you can only choose. If there is nothing to choose, no page opens.
 
 ## Numbers and colors
 
@@ -124,41 +125,43 @@ in **seconds**, angles in degrees. To turn thousands of seconds into hours, mult
 one hour is 3.6k. From 1,000 G on, the letters AU for the distance from the Earth to the Sun
 take over.
 
-The colors have the same meaning in most modes. Titles are light grey. **Green** is for your ship,
+The colors have the same meaning in most modes. Titles are white. **Green** is for your ship,
 **yellow** for the target. White and grey are for scales and helping lines. **Red** warns: the
 number is right, but the situation is not.
 
 > [!TIP]
-> The colors are not fixed. The original keeps them in a configuration file, and so will
-> Orbiter-rs (Appendix C). This is useful if you find red and green hard to tell apart.
+> In the original, the colors stand in a configuration file (Appendix C). Orbiter-rs does not read
+> this file yet. When it does, you can change them, which is useful if you find red and green hard
+> to tell apart.
 
 ## How often they change
 
-The displays are not drawn with every picture of the simulation, but every half second. You
-can change this interval in the Launchpad; a longer one helps a slow computer. The Surface
-MFD and the HSI are drawn at least four times per second, because an artificial horizon that
-jumps is of no use. The interval is real time: under time warp the numbers make larger steps.
+The displays are not drawn with every picture of the simulation, but every half second. This is
+simulated time. In time warp they are drawn more often, though never more than ten times in a real
+second, because nobody can read faster. So under a high time warp the numbers jump. While the
+simulation is paused, they stand still, but the buttons work.
 
 ## What stays and what goes
 
-Each mode remembers its settings: its target, its reference, its display options. You can
-switch from Orbit to Docking and back, and the target is still there. A saved scenario keeps
-the mode of each display with its settings, and the MFDs come up just as you left them.
+Each mode remembers its settings: its target, its reference, its display options. You can switch
+from Orbit to Docking and back, and the target is still there. If you move to another ship, the
+displays come with you. A scenario can say which mode each display shows, and with which target
+(Appendix B). When Orbiter-rs can save (Chapter 4), it will write this down, too.
 
-But the modes do not share a target. If you choose the ISS in the Orbit MFD, the Align Planes
-MFD does not know. Choose it again there.
+But the modes do not share a target. If you choose the ISS in the Orbit MFD, the Align Planes MFD
+does not know. Choose it again there. And the two displays do not share anything either: the Orbit
+MFD on the left does not know the target of the one on the right.
 
 ## More modes
 
-The original comes with two more modes as add-ons: *TransX*, a planner for flights between
-planets that goes far beyond the Transfer MFD, and an *Attitude* mode written as a script. Many
-others were made by its users. Orbiter-rs will have a way to add modes too. An added mode appears
-on the mode page behind the built-in ones. If the key that it asks for is taken, it gets a
-digit instead.
+The original comes with two more modes as add-ons: *TransX*, a planner for flights between planets
+that goes far beyond the Transfer MFD, and an *Attitude* mode written as a script. Many others were
+made by its users. Orbiter-rs will have a way to add modes too, but not before milestone M5.
 
 ## Using it: two displays for each phase
 
-You have two screens and ten modes. These pairs have proved themselves:
+You have two screens and ten modes. These pairs are a good beginning. The rows with Surface, Map,
+HSI and VOR/VTOL have to wait for milestone M4:
 
 | Phase | Left | Right |
 |---|---|---|
@@ -171,19 +174,21 @@ You have two screens and ten modes. These pairs have proved themselves:
 | gliding to a runway | HSI | Surface |
 | landing on a pad | VOR/VTOL | Surface |
 
-Try it on the ground, before anything moves. Hold the left Shift key and press `F1`, then `S`:
-the left display shows the Surface MFD. Hold the right Shift key and press `F1`, then `O`: the
-right one shows the orbit. While your ship stands on a runway, this orbit is a thin ellipse
-that nearly goes through the center of the planet. It is the path that you would follow if
-the ground suddenly disappeared.
+Try it before you need it. Start the scenario `Delta-glider/DG Mk4 in orbit`, and press `Ctrl`+`P`
+for a pause. Hold the left Shift key and press `F1`, then `C`: the left display shows the radio
+receivers. Press `F1` and `O` with it, and you have the orbit back. The right display is dark,
+because the scenario asks there for the Surface MFD, which does not work yet. Hold the right Shift
+key and press `Esc` to switch it on, then `F1` and `A`: it shows the Align Planes MFD, which has
+no target yet. Press `T`, still with Shift, and choose one.
 
 ## Common mistakes
 
 - **The wrong Shift key.** If the other display reacts, you have found it.
-- **A letter without the mode page.** `Shift`+`S` in the Orbit MFD does nothing, because no
+- **A letter without the mode page.** `Shift`+`C` in the Orbit MFD does nothing, because no
   function there has this key. Press `Shift`+`F1` first.
-- **Forgetting Shift.** `H` alone switches the mode of the HUD, and `A` starts an autopilot
-  that holds the altitude (Chapter 11).
-- **Reading 5.273k as five seconds.** The small letter at the end is a factor of a thousand.
+- **Forgetting Shift.** `H` alone switches the mode of the HUD, and `A` starts an autopilot that
+  holds the altitude (Chapter 11).
+- **Reading 5.273k as five seconds.** The letter k at the end is a factor of a thousand.
 - **Changing the target in one mode only.** Each mode has its own.
-- **Looking for a lost display.** If a screen is dark, it may only be switched off: `PWR`.
+- **Looking for a lost display.** If a screen is dark, it is switched off, and no button but `PWR`
+  works. A scenario that asks for a mode that does not work yet leaves the display dark, too.

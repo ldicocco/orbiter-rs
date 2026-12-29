@@ -1,0 +1,21 @@
+Exercise 1
+2428 + 1468 m/s, 5.27 hours
+
+Exercise 2
+Earth: 3.53 km, 3.53 km
+Moon: 4.51 km, 4.50 km
+
+Exercise 3
+23.9 degrees
+  1°:    134    134 m/s, 1.000
+ 28°:   3712   3750 m/s, 1.010
+ 90°:  10851  12052 m/s, 1.111
+
+Exercise 4
+8355 m/s: 729 m/s
+5948 m/s: 519 m/s
+
+Exercise 5
+sudden: 425 m/s
+one burn: 467 m/s
+four burns: 427 m/s

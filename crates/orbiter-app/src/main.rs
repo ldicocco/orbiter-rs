@@ -20,6 +20,7 @@ use orbiter_core::constants::MJD_J2000;
 use orbiter_core::files::Installation;
 use orbiter_sim::SimulationPlugin;
 use orbiter_view::globes::Pictures;
+use orbiter_view::input::Keymap;
 use orbiter_view::{ViewPlugin, camera};
 
 use crate::options::{HELP, Options};
@@ -37,6 +38,13 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
+    let folder = options.data.clone().unwrap_or_else(|| "data".into());
+    let orbiter = Installation::new(&folder);
+    let keymap = keymap(&orbiter);
+    if options.keys {
+        print!("{keymap}");
+        return AppExit::Success;
+    }
     let mut app = App::new();
     app.add_plugins(window())
         .add_plugins(SimulationPlugin { start: MJD_J2000 })
@@ -47,8 +55,6 @@ fn main() -> AppExit {
         app.add_plugins(offscreen::plugin);
     }
 
-    let folder = options.data.clone().unwrap_or_else(|| "data".into());
-    let orbiter = Installation::new(&folder);
     if options.data.is_none() && orbiter.find("Config/Sol.cfg").is_err() {
         // DIVERGES: the original does not start without its files.
         app.add_plugins((ViewPlugin, first_light::plugin));
@@ -56,6 +62,7 @@ fn main() -> AppExit {
     }
     match orrery::load(&orbiter, &options) {
         Ok(loaded) => {
+            app.insert_resource(keymap);
             app.insert_resource(Pictures(orbiter)).add_plugins((
                 ViewPlugin,
                 camera::plugin,
@@ -71,6 +78,15 @@ fn main() -> AppExit {
     }
 }
 // ANCHOR_END: main
+
+/// The keys of the original, changed by the pilot's file `keymap.cfg`, if there is one.
+fn keymap(orbiter: &Installation) -> Keymap {
+    let mut keymap = Keymap::default();
+    if let Ok(file) = orbiter.read("keymap.cfg") {
+        keymap.read(&file.text);
+    }
+    keymap
+}
 
 /// Bevy with a window of ours.
 fn window() -> impl PluginGroup {

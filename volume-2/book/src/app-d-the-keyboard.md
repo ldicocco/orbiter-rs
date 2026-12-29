@@ -6,9 +6,9 @@ Appendix A. `Num` means a key of the numeric pad.
 
 ## How it works
 
-The original separates *logical* keys, which are actions like `RCSPitchUp`, from the physical
-ones. There are 105 logical keys and 95 physical ones, and the file `keymap.cfg` connects them,
-one line for each action:
+The original separates *logical* keys, which are actions like `RCSPitchUp`, from the physical ones.
+There are 105 logical keys and 95 physical ones, and the file `keymap.cfg` connects them, one line
+for each action:
 
 ```text
 RCSPitchUp = NUMPAD2
@@ -16,16 +16,16 @@ LPRCSPitchUp = NUMPAD2 CTRL
 HUDTarget = R CTRL ALT
 ```
 
-- The modifiers are `SHIFT`, `CTRL` and `ALT`, and with a letter in front only the left or the
-  right key: `LSHIFT`, `RCTRL`.
+- The modifiers are `SHIFT`, `CTRL` and `ALT`, and with a letter in front only the left or the right
+  key: `LSHIFT`, `RCTRL`.
 - The keys are *places*, not letters. On a German keyboard the action on `Z` is on the key with
   the Y. Bevy's `KeyCode` works the same way. On the screen the port should show the letter that is
   printed on the key.
-- Some actions work as long as the key is held, others once when it is pressed. In the original
-  they are asked in different functions of `Orbiter.cpp` (`KbdInputImmediate_…` and
+- Some actions work as long as the key is held, others once when it is pressed. In the original they
+  are asked in different functions of `Orbiter.cpp` (`KbdInputImmediate_…` and
   `KbdInputBuffered_…`). In the port the kind is part of the action.
-- The same key may have several actions, if only one of them can be meant at a time: the
-  arrows move the panel, the camera on the ground, or nothing.
+- The same key may have several actions, if only one of them can be meant at a time: the arrows move
+  the panel, the camera on the ground, or nothing.
 - MFD keys are not in the file. They are the left or right Shift key and a letter (Appendix C).
 - A module gets every key before or after the simulator, depending on the function. The keys for
   landing gear, doors and so on belong to the ships.
@@ -104,23 +104,24 @@ Pressing the key of an active autopilot switches it off.
 
 ## What has to change
 
-The defaults are from 2000 and for a big keyboard under Windows. Three things do not fit any
-more:
+The defaults are from 2000 and for a big keyboard under Windows. Three things do not fit any more:
 
 - **macOS** takes `Ctrl` with the arrows to switch between desktops, uses the F keys for brightness
-  and sound, and has `Cmd` where Windows has `Ctrl`. The port keeps `Ctrl` for flying and accepts `Cmd`
-  for the program (`Cmd`+`S`, `Cmd`+`Q`). `Ctrl`+arrows gets a second key.
+  and sound, and has `Cmd` where Windows has `Ctrl`. The port keeps `Ctrl` for flying, and from
+  outside the arrow keys turn the camera without it. When there is something to save and a menu,
+  `Cmd` will work as well (`Cmd`+`S`, `Cmd`+`Q`).
 - **Two actions on one key.** `Ctrl`+`C` starts the recorder, and in the original a vessel also
-  uses it to ask for the clearance to land. In the port the recorder is started from its dialog, `Ctrl`+`F5`.
+  uses it to ask for the clearance to land. In the port the recorder will be started from its
+  dialog, `Ctrl`+`F5`.
 - **No numeric pad.** Most portable computers have none, and the pad is where the ship is flown.
 
 ## The compact layout
 
 Laptops of the 1990s had a pad hidden under the right hand, and its keys lie nearly like the real
-ones. The plan uses the same place. It is active while the left thumb holds the **space bar**. A
-short tap on the space bar locks it, and another one releases it.
+ones. The port uses the same place. The pad is active while the left thumb holds the **space bar**.
+A short tap on the space bar locks it, and another one releases it.
 
-![The plan for keyboards without a numeric pad. While the space bar is held, the colored keys are the pad.](../images/appd-compact.svg)
+![The pad for keyboards that have none. While the space bar is held, the colored keys are the pad.](../images/appd-compact.svg)
 
 | Pad | Compact | Pad | Compact |
 |---|---|---|---|
@@ -132,24 +133,23 @@ short tap on the space bar locks it, and another one releases it.
 
 `Ctrl` has the same meaning as with the pad.
 
-A layout without a switch would be one key less to hold, but it does not work. The block has
-the keys of the autopilots, and the Delta-glider uses `U`, `O` and `K` for its doors. Other ships use
-others, and we do not know which. The original gives the space bar a meaning only together with `Ctrl`.
+A layout without a switch would be one key less to hold, but it does not work. The block has the
+keys of the autopilots, and the Delta-glider uses `U`, `O` and `K` for its doors. Other ships
+use others, and we do not know which. The original gives the space bar a meaning only together with
+`Ctrl`.
 
-The layout is a plan. It is right when a stranger can dock with it, and that will be tested in
-Chapter 5. Not every keyboard reports four keys at once, for example, and a lock may be needed more
-often than we think.
+Not every keyboard reports four keys at once. If a combination does not arrive, lock the pad with a
+tap, and you need one key less.
 
 ## In the port
 
+Chapter 5 explains the code. The keys come into the program in `orbiter-view`, in the module `pad`,
+which exchanges the letters if the space bar says so, and in the module `input`, which has the
+keymap. The simulation sees only what the hands of a pilot do:
+
 ```rust
-/// What a pilot can want. Keys, buttons, a joystick and autopilots all end here.
-enum Action {
-    Hold(Lever),     // as long as the key is down
-    Press(Command),  // once
-}
+{{#include ../../../crates/orbiter-sim/src/pilot.rs:control}}
 ```
 
-A keymap is a list of pairs of a key with modifiers and an action. It can be read from the
-original's `keymap.cfg`, so pilots can bring their own. The simulator checks it at the start and
-reports two actions on one key that could be meant at the same time.
+`cargo run --release -- --keys` prints all actions that the port knows, with their keys. If you save
+the lines as `keymap.cfg` in the folder with the original's files, you can change them there.

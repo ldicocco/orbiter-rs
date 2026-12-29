@@ -2,8 +2,8 @@
 
 > [!NOTE]
 > **Status.** The first half, about installing and starting, is for today's program. The second
-> half, about flying, follows from how Orbiter behaves. It will be useful when there are ships to
-> fly, from milestone M3 on.
+> half, about flying, follows from how Orbiter behaves. What it says about space is true today; what
+> it says about air, runways and saving will be useful from M4 and M5 on.
 
 Find your problem in the bold lines. If it is not here, the last section says how to ask for help.
 
@@ -41,9 +41,12 @@ the version that this program needs. Remove the other one and install Rust as in
 
 **`there is no ... in this world`.** The scenario or the command line names a ship or a body that does not exist. Some of the original's scenarios do this. The camera takes the first ship instead.
 
-**I see the names of ships, but no ships.** That is right for today, too. Their shapes come with milestone M3.
+**I see the names of ships, but no ships.** They are far away: a ship of twenty meters is a point
+from ten kilometers. Come closer with `PgDn`. If a ship stays invisible, its shape is not among the
+original's files; the terminal says which file is missing.
 
-**No key does anything.** Click into the window first. Without the original's files, only the mouse works. With them, Appendix A says which keys work today.
+**No key does anything.** Click into the window first. Then look at Appendix A: its last section
+lists the keys that do nothing yet.
 
 **I cannot find the Moon.** It is very small at its true distance. Click its name in the list, and the camera goes there.
 

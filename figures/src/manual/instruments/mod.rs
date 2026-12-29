@@ -1,17 +1,17 @@
 //! Part IV: the HUD and the multifunction displays.
 
 mod air;
-mod approach;
+pub mod approach;
 mod coast;
 mod displays;
 mod flight;
 mod glass;
 mod hud;
 mod map;
-mod orbit;
+pub mod orbit;
 mod planes;
 mod radio;
-mod transfer;
+pub mod transfer;
 
 use crate::Figure;
 

@@ -1,0 +1,29 @@
+Exercise 1
+the center of the other one: [0.000, 0.000, 20.152]
+  its right is our [-1, 0, 0]
+  its up    is our [0, 1, 0]
+  its ahead is our [0, 0, -1]
+
+Exercise 2
+from 250 m: 491 s
+from 1000 m: 630 s
+
+Exercise 3
+nose, °  offset, m  after the turn
+      0       0.00            0.00
+      1       0.18           -0.18
+      3       0.53           -0.53
+     10       1.78           -1.75
+
+Exercise 4
+   away     beam  transponder
+  20 km        1         2500  bars: 4
+   2 km      100       250000  bars: 5
+  100 m    40000    100000000  bars: 5
+
+Exercise 5
+warp  always, m/s  never, m/s
+   1           25          50
+  10          2.5           5
+ 100         0.25         0.5
+1000        0.025        0.05

@@ -1,9 +1,9 @@
 # Chapter 13 · The Head-Up Display
 
 > [!NOTE]
-> **Status.** Planned for milestone M3; the surface mode becomes useful with the air and the
-> ground of milestone M4. Today none of it works. This chapter describes the display as it
-> will be, and its pictures are drawings, not screenshots.
+> **Status.** All three modes work today. In the surface mode the speed in air, the height above
+> hills and the mark for a base come with M4. The number boxes stay in view when you turn your head.
+> Pictures with numbers in circles are drawings, the others are screenshots.
 
 The head-up display, or **HUD**, writes flight data on the glass in front of you, so that you
 can read it while you look out. Its most valuable part is not a number. It is a set of marks
@@ -25,13 +25,17 @@ The HUD has three modes, one for each kind of flight:
 |---|---|
 | `H` | next mode: Orbit, Surface, Docking, and Orbit again |
 | `Ctrl`+`H` | switches the HUD off and on |
-| `Ctrl`+`R` | orbit mode: asks for another reference body; docking mode: takes the next NAV receiver |
-| `Ctrl`+`Alt`+`R` | docking mode: asks for the name of a target, with the number of a port if you like: `ISS 1` |
+| `Ctrl`+`R` | docking mode: takes the next NAV receiver; orbit mode: asks for another reference body (planned) |
+| `Ctrl`+`Alt`+`R` | docking mode: asks for the name of a target, with the number of a port if you like: `ISS 1` (planned) |
 | `Alt`+`H` | changes the color: green, red, yellow, blue |
 
+The button `HUD` of the Orbit MFD and of the Docking MFD brings the HUD into the matching mode, with the
+same body, or the same receiver, as the display (Chapters 15 and 17). This is the way to another
+reference body today.
+
 The HUD belongs to the cockpit. In an external view you do not see it. If you turn your head,
-the marks stay on their directions in space, and the ladder, the compass and the number boxes
-disappear until you look ahead again.
+the marks, the ladder and the ribbon stay on their directions in space, and the number boxes stay in
+the window. In the original everything but the marks disappears until you look ahead again.
 
 ## The symbols
 
@@ -39,16 +43,16 @@ disappear until you look ahead again.
 
 Five symbols are common to all modes.
 
-- The **nose mark**, two short bars with a small roof between them, never moves. It shows
-  where the ship points. When you turn, everything else moves behind it.
-- The **circle with a cross** marks the direction of your velocity. In an orbit this
-  direction is called *prograde*.
-- The **circle with a dot** marks the opposite direction, *retrograde*. You see one or the
-  other, never both, because they are half a turn apart.
+- The **nose mark**, two short bars with a small roof between them, never moves. It shows where the
+  ship points. When you turn, everything else moves behind it.
+- The **circle with a cross** marks the direction of your velocity. In an orbit this direction is
+  called *prograde*.
+- The **circle with a dot** marks the opposite direction, *retrograde*. You see one or the other,
+  never both, because they are half a turn apart. A ship that does not move has neither.
 - The **square** marks the target in the docking mode.
-- A **triangle** near the nose mark appears when the mark that you need is outside of the
-  window. Turn the way it points. In the orbit mode the letters PG in it say that it points
-  to prograde.
+- A **triangle** beside the nose mark appears when the mark that you need is outside of the window.
+  Turn the way it points. The letters behind it name what is there: PG is prograde, and in the
+  docking mode you read the name of the target.
 
 > [!IMPORTANT]
 > The nose mark and the velocity mark are different things. A spacecraft can fly sideways or
@@ -57,7 +61,7 @@ Five symbols are common to all modes.
 
 ## Orbit mode
 
-![A drawing of the HUD in orbit mode as it will look, not a screenshot: the ship points six degrees to the left of prograde and five degrees above its orbital plane.](../images/ch13-orbit.svg)
+![A drawing of the HUD in orbit mode, not a screenshot: the ship points six degrees to the left of prograde and five degrees above its orbital plane.](../images/ch13-orbit.svg)
 
 | | What you see | What it means |
 |---|---|---|
@@ -66,9 +70,9 @@ Five symbols are common to all modes.
 | 3 | 6.680M RAD | *radius*: the distance from the center of the body, in m; here 6,680 km |
 | 4 | circle with a cross | prograde |
 | 5 | nose mark | where the ship points |
-| 6 | ribbon with ticks | the direction of the nose in the orbital plane, with a tick every 2° and a number every 10° |
+| 6 | ribbon with ticks | the direction of the nose in the orbital plane, with a tick every 2° and a number every 10°; here 354° |
 | 7 | long line | the plane of your orbit |
-| 8 | bars with numbers | angles above and below that plane, a bar every 10° |
+| 8 | bars with numbers | angles above and below that plane, a bar every 10°; bars below it have gaps |
 | 9 | the planet | it is part of the view, not of the HUD |
 
 The letters behind numbers are the same on all instruments: k for a thousand, M for a
@@ -88,10 +92,10 @@ on the cross at +90 is ready for a burn that turns the plane of its orbit (Chapt
 **The ribbon.** It lies parallel to the ladder and goes through the nose mark. Its number at
 the nose says how far you are turned away from prograde within the orbital plane.
 
-![The numbers of the ribbon seen from above the orbit: 000 is prograde, 090 points away from the planet, 180 is retrograde and 270 points toward the planet.](../images/ch13-azimuth.svg)
+![The numbers of the ribbon seen from above the orbit: 0 is prograde, 90 points away from the planet, 180 is retrograde and 270 points toward the planet.](../images/ch13-azimuth.svg)
 
-Together, the ladder and the ribbon are a compass for space: two angles that name every
-direction. Prograde is 000 on the ribbon and 0 on the ladder.
+Together, the ladder and the ribbon are a compass for space: two angles that name every direction.
+Prograde is 0 on both.
 
 **What an autopilot does to the picture.** When the prograde autopilot (`[`, Chapter 11) has
 finished, the nose is on the circle with the cross, and the ship is rolled so that the orbit's
@@ -103,27 +107,33 @@ something went wrong. Nothing did: up and down have no meaning here.
 
 ## Surface mode
 
-![A drawing of the HUD in surface mode as it will look, not a screenshot: a glider 11.7 kilometers before runway 33 of Cape Canaveral, in a turn to the right.](../images/ch13-surface.svg)
+![A drawing of the HUD in surface mode, not a screenshot: a glider 11.7 kilometers before runway 33 of Cape Canaveral, in a turn to the right.](../images/ch13-surface.svg)
 
 | | What you see | What it means |
 |---|---|---|
 | 1 | SRFCE EARTH | the mode and the body whose surface is meant |
-| 2 | TAS 152.0 | the speed in m/s: *true airspeed* (TAS) in air, *ground speed* (GS) where there is none |
-| 3 | R 982.0 ALT | the altitude in m. With an R, below 10 km, it is the height above the ground under you; without an R it is measured from the mean radius of the body |
+| 2 | GS 152.0 | *ground speed*: the speed over the ground, in m/s |
+| 3 | 982.0 ALT | the *altitude* above the mean radius of the body, in m |
 | 4 | tape at the top | the compass: 000 is north, 090 east, 180 south, 270 west; a tick for each degree. The needle in the middle is your heading, here 336° |
-| 5 | small triangle | the direction of the base that you have chosen in the Map MFD (Chapter 16) |
-| 6 | long line | the horizontal plane |
-| 7 | bars with numbers | the angle above the horizontal, a bar every 10°; bars below it are dashed |
-| 8 | circle with a cross | the direction in which you move over the ground and down or up |
-| 9 | the runway | part of the view |
-| 10 | nose mark | where the ship points |
+| 5 | long line | the horizontal plane |
+| 6 | bars with numbers | the angle above the horizontal, a bar every 10°; bars below it have gaps |
+| 7 | circle with a cross | the direction in which you move over the ground and down or up |
+| 8 | the runway | part of the view |
+| 9 | nose mark | where the ship points |
 
 The long line and the visible edge of the planet are not quite the same. From a height, you
 look *down* to the edge: by 1° from 982 m, and by 17° from 300 km. The line is right. The
 edge is where the planet ends.
 
-The tape covers 30° to each side. When the chosen base is farther to the side, the small
-triangle moves to the end of the tape and points left or right.
+![A screenshot of the surface mode in a low orbit: the nose is five degrees above the horizontal, the ship flies almost level toward the east-southeast, and the edge of the Earth is far below the long line.](../images/screens/ch13-surface.png)
+
+The tape covers 30° to each side.
+
+Three things come with M4. In air the left box will show the *true airspeed*, TAS, which counts for
+the wings. Below 10 km an R beside the right box will say that the number is the height above the
+ground under you, hills included. And a small triangle at the tape will show the direction of the
+base that you have chosen in the Map MFD (Chapter 16); when the base is more than 30° to the side,
+the triangle stands at the end of the tape and points left or right.
 
 The velocity mark appears as soon as you move faster than 1 m/s. It is the best landing aid
 you have: **the ship will touch the ground where this mark is**, if nothing changes. In the
@@ -132,16 +142,16 @@ drawing the nose is 0.7° above the horizontal, but the mark is 3.9° below it. 
 
 ## Docking mode
 
-![A drawing of the HUD in docking mode as it will look, not a screenshot: a ship 254 meters from the center of the station, a little to the right of the approach path.](../images/ch13-docking.svg)
+![A drawing of the HUD in docking mode, not a screenshot: a ship 255 meters from the center of the station, to the right of the approach path and below it, moves back toward the path.](../images/ch13-docking.svg)
 
 | | What you see | What it means |
 |---|---|---|
 | 1 | DOCK IDS D-02 ISS | the mode, the kind of signal, and what sends it: port 2 of the station ISS |
 | 2 | NAV1 108.10MHz | the receiver that the HUD listens to, and its frequency |
-| 3 | square | the center of the target |
-| 4 | D[ISS] 254.2 | the distance to the center of the target, in m |
-| 5 | circle with a cross | the direction of your velocity *relative to the target* |
-| 6 | V[ISS] 1.21 | the speed relative to the target, in m/s |
+| 3 | square with the name ISS | the center of the target |
+| 4 | 254.8 | the distance to the center of the target, in m |
+| 5 | circle with a cross, V[ISS] | the direction of your velocity *relative to the target* |
+| 6 | 1.19 | the speed relative to the target, in m/s |
 | 7 | frames | the approach path of the port, seen as a row of gates |
 | 8 | nose mark | where the ship points |
 
@@ -153,11 +163,12 @@ explains how to tune a receiver.
 **The gates** are ten frames in front of the port, 50 m apart, each 14 m wide and 10 m high.
 Fly through all of them, from the largest to the smallest, and you arrive at the port. The
 extra line near one side marks the *top* of the gate: roll the ship until this line is at the
-top, and the ports will fit together. A gate disappears when one of its corners leaves the
-window, so the nearest one vanishes shortly before you pass it.
+top, and the ports will fit together.
 
-If you see the circle with the *dot* in this mode, you are moving away from where you look, and
-the speed beside it begins with a minus: -V[ISS].
+![A screenshot of the docking mode: the gates lead to a port of the station.](../images/screens/ch13-docking.png)
+
+If you see the circle with the *dot* in this mode, you are moving away from where you look. The name
+above it then begins with a minus: -V[ISS].
 
 ## Reading it: the first example
 
@@ -186,8 +197,7 @@ sideways and turn the orbit a little.
   the ISS, because the ground turns.
 - **Taking RAD for an altitude.** It is 6,371 km larger on the Earth and 1,738 km larger at
   the Moon.
-- **A wrong reference body.** On the way to the Moon the title may still say ORBIT EARTH when
-  the Moon has long taken over. Press `Ctrl`+`R` and enter the name, or `a` for automatic.
+- **A wrong reference body.** If you have chosen the Earth with the button `HUD` of the Orbit MFD, the title still says ORBIT EARTH when the Moon has long taken over. Choose the Moon with `REF`, and press `HUD` again.
 - **Following the triangle too far.** It says which way to turn, not how much. Turn slowly.
 - **Expecting gates from a transponder.** If the title says XPDR, tune the frequency of a
   port.

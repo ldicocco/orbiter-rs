@@ -1,11 +1,10 @@
 //! The figures of Chapter 24: to the Moon and back.
 
-use std::f64::consts::TAU;
-
 use orbiter_core::constants::DAY;
 use orbiter_core::glam::DVec2;
 
-use super::drawing::{Kind, Screen, digits, timeline};
+use super::super::instruments::transfer as instrument;
+use super::drawing::{Kind, Screen, timeline};
 use super::flight::{Shape, earth, glider, moon, moon_distance};
 use super::lunar::{
     PARKING, Point, aim, closest, free_return, injection, landing, round_trip,
@@ -202,106 +201,20 @@ pub fn eight() -> Canvas {
 
 /// Transfer, ten minutes before the burn.
 pub fn transfer_mfd() -> Canvas {
-    const LEFT: f64 = 600.0;
-    let (mut c, screen) = Screen::alone(
-        Anchor::Left,
-        "Transfer",
-        [
-            &["REF", "SRC", "TGT", "NT", "HTO", "NUM"],
-            &["UPD", "STP", "EJ-", "EJ+", "DV-", "DV+"],
-        ],
-    );
-    let green = Color::Phosphor;
-    let r = earth().radius + PARKING;
-    let mu = earth().mu();
-    let start = injection(PARKING, BURN, 0.0);
-    let shape = Shape::of(mu, start.ship, start.velocity);
-    // Where the ellipse crosses the Moon's orbit, and when.
-    let away = moon_distance();
-    let anomaly = ((shape.a * (1.0 - shape.e * shape.e) / away - 1.0) / shape.e).acos();
-    let eccentric = 2.0
-        * (((1.0 - shape.e) / (1.0 + shape.e)).sqrt() * (anomaly / 2.0).tan()).atan();
-    let time = (eccentric - shape.e * eccentric.sin()) / TAU * shape.period(mu);
-    let month = TAU * (away.powi(3) / (mu + moon().mu())).sqrt();
-    // The place of the burn among the stars is an example.
-    let eject = 11f64.to_radians();
-    let ship = eject - LEFT / earth().circular_period(PARKING) * TAU;
-    let meet = eject + anomaly;
-    let moon_now = meet - (time + LEFT) / month * TAU;
-    let angle = |name: &str, value: f64| {
-        format!("{name} {:6.2}°", value.rem_euclid(TAU).to_degrees())
-    };
-    screen.text(&mut c, [9.5, 0.0], "[Ref: Earth]", Color::Paper);
-    screen.lines(
-        &mut c,
-        [0.0, 1.5],
-        &["Src [self]".to_owned(), angle("TrL", ship)],
-        green,
-    );
-    screen.lines(
-        &mut c,
-        [0.0, 5.5],
-        &[
-            "HTO".to_owned(),
-            format!("SMa{}", digits(shape.a, 4)),
-            angle("TLe", eject),
-            format!("DTe{}", digits(LEFT, 4)),
-            format!("Dv {}", digits(BURN, 4)),
-            angle("TLi", meet),
-            format!("DTi{}", digits(time + LEFT, 4)),
-        ],
-        green,
-    );
-    screen.lines(
-        &mut c,
-        [27.0, 1.5],
-        &[
-            "Tgt Moon".to_owned(),
-            angle("TrL", moon_now),
-            angle("TLi", meet),
-        ],
-        Color::Amber,
-    );
-    screen.text(&mut c, [0.0, 18.3], "RInc   0.42°", green);
-    let scale = 92.0 / shape.apoapsis();
-    let place = |p: DVec2| screen.middle(v(24.0, -22.0) + p * scale);
-    let ray = |c: &mut Canvas, angle: f64, r: f64, color: Color, dashes: &str| {
-        c.stroke(
-            [place(DVec2::ZERO), place(unit(angle) * r)],
-            color,
-            1.2,
-            dashes,
-        );
-    };
-    c.stroke(
-        ring(place(DVec2::ZERO), away * scale),
-        Color::Amber,
-        1.3,
-        "",
-    );
-    c.stroke(
-        ring(place(DVec2::ZERO), (r * scale).max(2.5)),
-        green,
-        1.2,
-        "",
-    );
-    let half = steps(0.0, TAU, 160).map(|t| place(unit(eject + t) * shape.radius(t)));
-    c.stroke(half, green, 1.2, "4 3");
-    ray(&mut c, moon_now, away, Color::Amber, "");
-    ray(&mut c, meet, away, green, "4 3");
-    ray(&mut c, ship, r * 2.5, green, "");
+    let sketch = instrument::before_burn(PARKING, BURN, 600.0);
+    let (mut c, screen) = Screen::live(Anchor::Left, &instrument::BUTTONS, &sketch);
     let mut remark = |line: f64, y: f64, lines: &[&str]| {
         screen.remark(&mut c, [-0.3, line], y, lines);
     };
-    remark(7.5, 232.0, &["place of the burn", "(EJ− and EJ+)"]);
-    remark(8.5, 186.0, &["time until the burn"]);
-    remark(9.5, 154.0, &["size of the burn", "(DV− and DV+)"]);
+    remark(6.6, 232.0, &["place of the burn", "(EJ− and EJ+)"]);
+    remark(7.6, 186.0, &["time until the burn"]);
+    remark(8.6, 154.0, &["size of the burn", "(DV− and DV+)"]);
     remark(
-        10.5,
+        9.6,
         104.0,
         &["bring this to the same", "value as the Moon's TLi"],
     );
-    remark(18.3, 46.0, &["below 1°, or align the", "planes first"]);
+    remark(19.9, 46.0, &["below 1°, or align the", "planes first"]);
     c
 }
 

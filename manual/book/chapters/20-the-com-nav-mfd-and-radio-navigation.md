@@ -1,9 +1,9 @@
 # Chapter 20 · The COM/NAV MFD and Radio Navigation
 
 > [!NOTE]
-> **Status.** Planned: the COM/NAV MFD and the transmitters of ships and stations for
-> milestone M3, those of bases and runways for milestone M4. Today none of it works. The
-> screens are drawings of the instruments as they will look, not screenshots.
+> **Status.** The COM/NAV MFD works, and so do the transmitters of ships and docking ports. Those of
+> bases, beacons and runways follow with milestone M4. The simulator's own code has drawn the screen
+> in this chapter, with other colors and numbered marks.
 
 Some instruments compute what they show. Others *listen*. The HSI, the VOR/VTOL MFD, the Docking MFD and
 the docking mode of the HUD need a radio signal from the place where you want to go. Your
@@ -14,7 +14,7 @@ stays empty, the reason is almost always here: a receiver that is not tuned.
 
 Key on the mode page: `C`.
 
-![A drawing of the COM/NAV MFD as it will look, not a screenshot: four receivers, of which only the first one hears a signal, the transponder of the space station.](../images/ch20-com-nav.svg)
+![The COM/NAV MFD: four receivers, of which only the first one hears a signal, the transponder of the space station.](../images/ch20-com-nav.svg)
 
 | | On the screen | Meaning |
 |---|---|---|
@@ -24,8 +24,8 @@ Key on the mode page: `C`.
 | 4 | `-----------` | nothing to hear on this frequency, at this place |
 | 5 | XPDR: 108.00 MHz | your own *transponder*: the frequency on which you send, so that others can find you |
 
-Most ships have two to four receivers. Each keeps its frequency until you change it, and a saved
-scenario keeps them too.
+Most ships have two to four receivers. Each keeps its frequency until you change it, and a scenario
+can bring them along (`NAVFREQ`, Appendix B).
 
 | Button | Key | What it does |
 |---|---|---|
@@ -93,11 +93,12 @@ is as exact as one with five.
 
 ## Finding a frequency
 
-- `Ctrl`+`I` opens the object information: choose a ship, a station or a base, and read its
-  frequencies.
-- `Ctrl`+`M` opens the map window, which shows beacons and their frequencies.
-- The Map MFD shows beacons too, when you switch on *Navaid markers* (Chapter 16).
 - `SC>` finds a signal without any list, but it cannot find what is out of range.
+- The scenario file has the frequencies of ships and stations, in the lines `XPDR` and `IDS`. They
+  are channels: 0 is 108.00 MHz, and each step is 0.05 MHz (Appendix B).
+- Later, with the windows of Chapter 8, `Ctrl`+`I` will open the object information of a ship, a
+  station or a base, and `Ctrl`+`M` a map with all beacons. The Map MFD of milestone M4 will show
+  beacons, too (Chapter 16).
 
 These frequencies are used in the chapters of this book:
 
@@ -112,11 +113,11 @@ These frequencies are used in the chapters of this book:
 | ISS, docking port 2 | 137.30 MHz |
 
 > [!NOTE]
-> The frequencies of ships and stations belong to the scenario, not to the ship. In another
-> scenario the same station may send on others. The table is for the scenarios with a flight to the ISS;
-> in the drawing of Chapter 17, taken from a scenario close to the station, port 2 sends on 108.10 MHz.
+> The frequencies of ships and stations belong to the scenario, not to the ship. In another scenario
+> the same station may send on others. The table is for the scenarios with a flight to the ISS; on
+> the screen of Chapter 17, taken from a scenario close to the station, port 2 sends on 108.10 MHz.
 
-## Reading it: the drawing
+## Reading it: the screen
 
 The ship flies 950 km ahead of the ISS. NAV1 is selected and hears the transponder of the
 station. There is only one box, because 950 km is almost the end of its range of 1,000 km. The other
@@ -124,9 +125,20 @@ three receivers are already tuned to ports of the station: 137.30, 137.00 and 13
 nothing, and this is right, because the ports are much too far away. When the ship comes near, the
 names will appear by themselves.
 
+## Using it: tune the station
+
+You want the port 1 of the ISS, 137.40 MHz, on NAV1, and the receiver stands at 108.00.
+
+1. Hold the left `Shift` and press `F1`, then `C`: the COM/NAV MFD appears on the left.
+2. Press `.` or `,` with `Shift` until NAV1 is yellow.
+3. Press `=` with `Shift` twenty-nine times, or hold it, until you read 137.00.
+4. Press `]` with `Shift` eight times: 137.40.
+5. Far away there is only the line of dashes. When you come into the range of the port, its name
+   appears, and the Docking MFD comes to life.
+
 ## Using it: tune the runway
 
-You come home to Cape Canaveral and want runway 33 on NAV2.
+This will work with milestone M4. You come home to Cape Canaveral and want runway 33 on NAV2.
 
 1. Hold the left `Shift` and press `F1`, then `C`: the COM/NAV MFD appears on the left.
 2. Press `.` with `Shift` until NAV2 is yellow.

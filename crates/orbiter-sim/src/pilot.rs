@@ -1,0 +1,273 @@
+//! What the pilot of a ship wants, and how the ship obeys.
+//!
+//! Port of: Src/Orbiter/Orbiter.cpp, Src/Orbiter/Vessel.cpp
+//! Not ported: rudders, brakes and trim (Volume 3); joysticks
+
+use std::fmt;
+
+use bevy::prelude::*;
+use orbiter_core::config::Mistake;
+use orbiter_core::scenario::Notes;
+use orbiter_core::vessel::Group;
+
+use crate::engines::{Helm, Thrust};
+use crate::{Clock, SimStep};
+
+// ANCHOR: control
+/// Something that a pilot does with a hand, as long as it takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Control {
+    /// Fires a group of thrusters.
+    Fire(Group),
+    /// Moves a lever up.
+    Raise(Lever),
+    /// Moves a lever down.
+    Lower(Lever),
+    /// Puts the levers of the main and the retro engines to zero.
+    Cut,
+}
+
+/// The levers in the cockpit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Lever {
+    /// One lever for two groups of engines: the main engines in front of the middle, and
+    /// the retro engines behind it.
+    Main,
+    /// The engines that carry the ship.
+    Hover,
+}
+
+/// The pilot of a ship. A ship without this component listens to nobody.
+#[derive(Component, Clone, Debug, Default, PartialEq)]
+#[require(SmallThrusters)]
+pub struct Pilot {
+    /// What the hands do during the next step, and how much, from 0 to 1.
+    hands: Vec<(Control, f64)>,
+}
+
+impl Pilot {
+    /// Does something during the next step, with a strength from 0 to 1.
+    pub fn hold(&mut self, control: Control, strength: f64) {
+        self.hands.push((control, strength.clamp(0.0, 1.0)));
+    }
+
+    /// Takes the hands off everything.
+    pub fn let_go(&mut self) {
+        self.hands.clear();
+    }
+}
+// ANCHOR_END: control
+
+// ANCHOR: mode
+/// What the small thrusters are for at the moment. C++: `Vessel::attmode`.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SmallThrusters {
+    /// They do not work.
+    Off,
+    /// They turn the ship.
+    #[default]
+    Turn,
+    /// They move the ship.
+    Move,
+}
+
+impl SmallThrusters {
+    /// Whether a pilot can fire a group in this mode. C++: `ApplyUserAttitudeControls`.
+    fn allow(self, group: Group) -> bool {
+        match self {
+            Self::Off => !group.turns() && !group.moves(),
+            Self::Turn => !group.moves(),
+            Self::Move => !group.turns(),
+        }
+    }
+
+    /// From turning to moving, or back. C++: `Vessel::ToggleAttMode`.
+    pub fn change(&mut self) {
+        *self = match self {
+            Self::Off => Self::Off,
+            Self::Turn => Self::Move,
+            Self::Move => Self::Turn,
+        };
+    }
+
+    /// Off, or on again.
+    pub fn switch(&mut self) {
+        *self = match self {
+            Self::Off => Self::Turn,
+            Self::Turn | Self::Move => Self::Off,
+        };
+    }
+
+    /// Reads the notes of a ship.
+    pub fn read(notes: &Notes) -> Result<Self, Mistake> {
+        let mode = notes.read("RCSMODE", |line| line.number())?;
+        Ok(match mode {
+            Some(0.0) => Self::Off,
+            Some(2.0) => Self::Move,
+            _ => Self::Turn,
+        })
+    }
+
+    /// Writes into the notes what has changed.
+    pub fn write(self, notes: &mut Notes) {
+        match self {
+            Self::Off => notes.set("RCSMODE", 0),
+            Self::Turn => notes.remove("RCSMODE"),
+            Self::Move => notes.set("RCSMODE", 2),
+        }
+    }
+}
+// ANCHOR_END: mode
+
+impl fmt::Display for SmallThrusters {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Off => "off",
+            Self::Turn => "turn",
+            Self::Move => "move",
+        })
+    }
+}
+
+/// The ship that the person at the keyboard flies. C++: `g_focusobj`.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Focus(pub Option<Entity>);
+
+// ANCHOR: obey
+/// Lets every ship do what its pilot wants. C++: `Orbiter::KbdInputImmediate_OnRunning`.
+pub(crate) fn obey(
+    clock: Res<Clock>,
+    mut helm: Helm,
+    mut ships: Query<(Entity, &mut Pilot, &SmallThrusters)>,
+) {
+    /// How far a lever moves in a second, as a part of its way.
+    const SPEED: f64 = 0.2;
+    for (ship, mut pilot, small) in &mut ships {
+        for (control, strength) in pilot.hands.drain(..) {
+            let way = SPEED * strength * clock.step();
+            match control {
+                Control::Fire(group) if small.allow(group) => {
+                    helm.hold(ship, group, strength);
+                    // Main and retro engines never work against each other.
+                    match group {
+                        Group::Main => helm.hold(ship, Group::Retro, -1.0),
+                        Group::Retro => helm.hold(ship, Group::Main, -1.0),
+                        _ => {}
+                    }
+                }
+                Control::Fire(_) => {}
+                Control::Raise(Lever::Main) => helm.shift_main(ship, way),
+                Control::Lower(Lever::Main) => helm.shift_main(ship, -way),
+                Control::Raise(Lever::Hover) => helm.shift(ship, Group::Hover, way),
+                Control::Lower(Lever::Hover) => helm.shift(ship, Group::Hover, -way),
+                Control::Cut => {
+                    helm.set(ship, Group::Main, 0.0);
+                    helm.set(ship, Group::Retro, 0.0);
+                }
+            }
+        }
+    }
+}
+// ANCHOR_END: obey
+
+pub(crate) fn plugin(app: &mut App) {
+    app.init_resource::<Focus>()
+        .add_systems(SimStep, obey.in_set(Thrust::Command));
+}
+
+#[cfg(test)]
+mod tests {
+    use orbiter_core::ships::delta_glider;
+
+    use super::*;
+    use crate::engines::parts_with;
+    use crate::vessels::{Throttle, equip};
+    use crate::{SimulationPlugin, advance};
+
+    /// A Delta-glider, and what its main, retro and hover levers show.
+    fn glider() -> (App, Entity) {
+        let mut app = App::new();
+        app.add_plugins(SimulationPlugin { start: 0.0 });
+        let ship = app.world_mut().spawn_empty().id();
+        equip(app.world_mut(), ship, &delta_glider(false));
+        (app, ship)
+    }
+
+    fn levers(app: &mut App, ship: Entity) -> [f64; 3] {
+        let mut state = bevy::ecs::system::SystemState::<Helm>::new(app.world_mut());
+        let helm = state.get_mut(app.world_mut()).expect("a valid world");
+        [Group::Main, Group::Retro, Group::Hover].map(|group| {
+            let lever = helm.lever(ship, group);
+            (lever * 1e6).round() / 1e6
+        })
+    }
+
+    fn hold(app: &mut App, ship: Entity, control: Control, seconds: u32) {
+        for _ in 0..seconds * 10 {
+            let mut pilot = app.world_mut().get_mut::<Pilot>(ship).expect("a pilot");
+            pilot.hold(control, 1.0);
+            advance(app.world_mut(), 0.1);
+        }
+    }
+
+    // ANCHOR: test_lever
+    #[test]
+    fn one_lever_moves_two_engines() {
+        let (mut app, ship) = glider();
+        for (control, seconds, expected) in [
+            (Control::Raise(Lever::Main), 2, [0.4, 0.0, 0.0]),
+            // Back to the middle, and not beyond it in the same step.
+            (Control::Lower(Lever::Main), 2, [0.0, 0.0, 0.0]),
+            (Control::Lower(Lever::Main), 1, [0.0, 0.2, 0.0]),
+            (Control::Raise(Lever::Hover), 9, [0.0, 0.2, 1.0]),
+            (Control::Cut, 1, [0.0, 0.0, 1.0]),
+        ] {
+            hold(&mut app, ship, control, seconds);
+            assert_eq!(levers(&mut app, ship), expected, "{control:?}");
+        }
+    }
+    // ANCHOR_END: test_lever
+
+    #[test]
+    fn a_key_for_one_engine_silences_the_other() {
+        let (mut app, ship) = glider();
+        hold(&mut app, ship, Control::Raise(Lever::Main), 3);
+        let levels = |app: &App| {
+            let engines = parts_with::<Throttle>(app.world(), ship);
+            // Two main engines, and behind them two retro engines.
+            [0, 2].map(|number| {
+                app.world()
+                    .get::<Throttle>(engines[number])
+                    .map(|one| (one.level * 1e6).round() / 1e6)
+            })
+        };
+        assert_eq!(levels(&app), [Some(0.6), Some(0.0)]);
+        hold(&mut app, ship, Control::Fire(Group::Retro), 1);
+        assert_eq!(levels(&app), [Some(0.0), Some(1.0)]);
+        advance(app.world_mut(), 0.1);
+        assert_eq!(levels(&app), [Some(0.6), Some(0.0)]);
+    }
+
+    #[test]
+    fn the_mode_decides_what_small_thrusters_do() {
+        use SmallThrusters::{Move, Off, Turn};
+        for (mode, [turn, shift]) in [
+            (Off, [false, false]),
+            (Turn, [true, false]),
+            (Move, [false, true]),
+        ] {
+            assert_eq!(mode.allow(Group::PitchUp), turn);
+            assert_eq!(mode.allow(Group::Up), shift);
+            assert!(
+                mode.allow(Group::Main),
+                "a key for full thrust always works"
+            );
+        }
+        let mut mode = Turn;
+        mode.change();
+        assert_eq!(mode, Move);
+        mode.switch();
+        mode.change();
+        assert_eq!(mode, Off);
+    }
+}

@@ -4,11 +4,15 @@
 //!   another license (LGPL), so nothing here is taken from it.
 
 pub mod camera;
+pub mod displays;
 pub mod frame;
 pub mod globes;
+pub mod hud;
 pub mod input;
 pub mod labels;
 pub mod lines;
+pub mod models;
+pub mod pad;
 pub mod stars;
 
 use bevy::prelude::*;
@@ -33,7 +37,7 @@ impl Plugin for ViewPlugin {
                 PostUpdate,
                 (Look, Place).chain().before(TransformSystems::Propagate),
             )
-            .add_plugins((globes::plugin, stars::plugin, lines::plugin))
+            .add_plugins((globes::plugin, stars::plugin, lines::plugin, models::plugin))
             .add_systems(PostUpdate, place_bodies.in_set(Place));
     }
 }

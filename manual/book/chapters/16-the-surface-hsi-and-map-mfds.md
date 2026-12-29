@@ -1,9 +1,9 @@
 # Chapter 16 · The Surface, HSI and Map MFDs
 
 > [!NOTE]
-> **Status.** Planned: the Map MFD and most of the Surface MFD for milestone M3, the data of
-> the air and the runway beams for milestone M4. Today none of it works. The screens are
-> drawings of the instruments as they will look, not screenshots.
+> **Status.** Planned for milestone M4, together with air, ground and runways. Today none of it
+> works, and a display that a scenario sets to one of these modes stays dark. The screens are
+> drawings of the instruments as they will look.
 
 Three displays belong to the world below you. The **Surface MFD** replaces the dials of an
 airplane: attitude, speed, altitude and air. The **HSI** leads you along a line to a beacon or

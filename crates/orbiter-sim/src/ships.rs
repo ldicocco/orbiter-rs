@@ -6,17 +6,20 @@
 use std::sync::Arc;
 
 use bevy::ecs::query::QueryData;
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use orbiter_core::constants::{DAY, GRAVITATIONAL_CONSTANT};
 use orbiter_core::encke::LongSteps;
 use orbiter_core::flight::{Attractor, Field, Flight, Lumps};
 use orbiter_core::gravity::StateVector;
 use orbiter_core::harmonics::Harmonics;
+use orbiter_core::system::Spin;
 
 use crate::celestials::{
     Celestial, Mass, Orbits, Radius, Rotation, Sky, move_celestials,
 };
 use crate::ground::Landed;
+use crate::turning::Attitude;
 use crate::{Clock, NextState, SimStep, State, StepPhase};
 
 // ANCHOR: ship
@@ -94,6 +97,24 @@ struct Attracting {
     uneven: Option<&'static Uneven>,
 }
 
+/// How a body pulls while it stands still.
+pub(crate) fn attractor(
+    world: &World,
+    body: Entity,
+    state: StateVector,
+) -> Option<Attractor> {
+    let Rotation(spin) = world.get(body)?;
+    let lumps = world.get::<Uneven>(body).map(|uneven| Lumps {
+        field: Arc::clone(&uneven.0),
+        spin: *spin,
+    });
+    Some(Attractor {
+        mu: GRAVITATIONAL_CONSTANT * world.get::<Mass>(body)?.0,
+        ends: [state; 2],
+        lumps,
+    })
+}
+
 /// Notes from where to where all bodies move in this step.
 fn collect_gravity(
     sky: Res<Sky>,
@@ -126,50 +147,128 @@ fn collect_gravity(
 }
 // ANCHOR_END: gravity
 
-// ANCHOR: fall
-/// A ship that does not stand on the ground.
-type Flying = (With<Ship>, Without<Landed>);
+// ANCHOR: voyage
+/// A ship on its way, and what changes when it moves.
+#[derive(QueryData)]
+#[query_data(mutable)]
+pub(crate) struct Traveler {
+    ship: Entity,
+    state: &'static State,
+    course: &'static mut Course,
+    next: &'static mut NextState,
+    orbits: Option<&'static Orbits>,
+}
 
-/// Moves all flying ships to the end of the step.
-fn fall(
-    gravity: Res<Gravity>,
-    integration: Res<Integration>,
-    bodies: Query<(&Radius, &Rotation)>,
-    mut ships: Query<
-        (Entity, &State, &mut Course, &mut NextState, Option<&Orbits>),
-        Flying,
-    >,
-    mut commands: Commands,
-) {
-    let Gravity { entities, field } = &*gravity;
-    for (ship, state, mut course, mut next, orbits) in &mut ships {
-        let known = orbits.and_then(|orbits| {
+/// What a system needs to move ships.
+#[derive(SystemParam)]
+pub(crate) struct Voyage<'w, 's> {
+    gravity: Res<'w, Gravity>,
+    bodies: Query<'w, 's, (&'static Radius, &'static Rotation)>,
+    commands: Commands<'w, 's>,
+}
+
+impl Voyage<'_, '_> {
+    /// Everything that pulls during the step.
+    pub(crate) fn field(&self) -> &Field {
+        &self.gravity.field
+    }
+
+    /// The flight of a ship at the beginning of the step. `None` if there is no body at all.
+    pub(crate) fn flight_of(&self, ship: &TravelerItem) -> Option<Flight> {
+        let Gravity { entities, field } = &*self.gravity;
+        let known = ship.orbits.and_then(|orbits| {
             let center = entities.iter().position(|&body| body == orbits.0)?;
-            let state = course.0;
+            let state = ship.course.0;
             Some(Flight { center, state })
         });
         // A ship that has just come, or whose planet is gone, looks around.
-        let Some(flight) = known.or_else(|| Flight::new((*state).into(), field)) else {
-            continue;
-        };
-        if let Ok((radius, Rotation(spin))) = bodies.get(entities[flight.center])
-            && let Some((time, state)) = flight.touchdown(field, radius.0)
-        {
-            let date = field.date + time / DAY;
-            let landed = Landed::touching(state, spin, radius.0, date);
-            course.0 = landed.state_at(spin, field.date + field.step / DAY);
-            next.0 = (field.bodies[flight.center].ends[1] + course.0).into();
-            let ground = Orbits(entities[flight.center]);
-            commands.entity(ship).insert((landed, ground));
-            continue;
-        }
-        let flight = flight.after_any(field, integration.0).from_strongest(field);
+        known.or_else(|| Flight::new((*ship.state).into(), field))
+    }
+
+    /// Notes where a ship is at the end of the step.
+    pub(crate) fn end(&mut self, ship: &mut TravelerItem, flight: Flight) {
+        let Gravity { entities, field } = &*self.gravity;
         let center = field.bodies[flight.center].ends[1];
-        course.0 = flight.state;
-        next.0 = (center + flight.state).into();
-        let strongest = Orbits(entities[flight.center]);
-        if orbits != Some(&strongest) {
-            commands.entity(ship).insert(strongest);
+        ship.course.0 = flight.state;
+        ship.next.0 = (center + flight.state).into();
+        let body = Orbits(entities[flight.center]);
+        if ship.orbits != Some(&body) {
+            self.commands.entity(ship.ship).insert(body);
+        }
+    }
+}
+// ANCHOR_END: voyage
+
+// ANCHOR: contact
+/// The moment in which a flight ends on the ground.
+pub(crate) struct Contact {
+    center: usize,
+    /// The state then, as seen from the body.
+    pub(crate) state: StateVector,
+    pub(crate) date: f64,
+    pub(crate) radius: f64,
+    pub(crate) spin: Spin,
+}
+
+impl Voyage<'_, '_> {
+    /// The flight of a ship at the beginning of the step. If the ship reaches the ground in
+    /// this step, it stands there, and the answer is `None`.
+    pub(crate) fn begin(&mut self, ship: &mut TravelerItem) -> Option<Flight> {
+        let flight = self.flight_of(ship)?;
+        let Some(contact) = self.contact(&flight) else {
+            return Some(flight);
+        };
+        let Contact { state, spin, .. } = contact;
+        let landed = Landed::touching(state, &spin, contact.radius, contact.date);
+        self.stop(ship, &contact, landed);
+        None
+    }
+
+    /// Where a flight reaches the ground in this step.
+    pub(crate) fn contact(&self, flight: &Flight) -> Option<Contact> {
+        let Gravity { entities, field } = &*self.gravity;
+        let (radius, Rotation(spin)) = self.bodies.get(entities[flight.center]).ok()?;
+        let (time, state) = flight.touchdown(field, radius.0)?;
+        Some(Contact {
+            center: flight.center,
+            state,
+            date: field.date + time / DAY,
+            radius: radius.0,
+            spin: *spin,
+        })
+    }
+
+    /// Lets a ship stand on the ground from now on.
+    pub(crate) fn stop(
+        &mut self,
+        ship: &mut TravelerItem,
+        contact: &Contact,
+        landed: Landed,
+    ) {
+        let field = &self.gravity.field;
+        let state = landed.state_at(&contact.spin, field.date + field.step / DAY);
+        let center = contact.center;
+        self.end(ship, Flight { center, state });
+        self.commands.entity(ship.ship).insert(landed);
+    }
+}
+// ANCHOR_END: contact
+
+// ANCHOR: fall
+/// A ship that does not stand on the ground, and is no more than a point.
+type Flying = (With<Ship>, Without<Landed>, Without<Attitude>);
+
+/// Moves all flying ships to the end of the step.
+fn fall(
+    integration: Res<Integration>,
+    mut voyage: Voyage,
+    mut ships: Query<Traveler, Flying>,
+) {
+    for mut ship in &mut ships {
+        if let Some(flight) = voyage.begin(&mut ship) {
+            let field = voyage.field();
+            let flight = flight.after_any(field, integration.0).from_strongest(field);
+            voyage.end(&mut ship, flight);
         }
     }
 }

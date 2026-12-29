@@ -1,95 +1,295 @@
 # Keys, Sticks and Thrusters
 
-> [!NOTE]
-> **Sketch.** This chapter is planned, not written.
-> *Builds on:* Chapters 3 and 4. *Orbiter:* `Src/Orbiter/Keymap.cpp`, `Orbiter.cpp`
-> (`UserInput`), `Vessel.cpp` (thruster groups). *Programs:* `ch05_controls`.
+A ShuttlePB has fourteen small thrusters, and you have two hands. When you press "nose up", four of
+them must fire, two at the front that push up and two at the back that push down. Press "up", and it
+is a different four. Somewhere between the key and the nozzle, somebody has to know this.
 
-A ship has fourteen thrusters, and you have two hands. When you press "nose up", four
-thrusters must fire, two at the front pushing up and two at the back pushing down. Press
-"up", and it is a different four. Between the key and the nozzle there is a small translation,
-and it has to work for a keyboard with a numeric pad, for a joystick, and for a laptop that
-has neither.
+In Chapter 3 the simulator learned to fire a group of thrusters. In this chapter we put a pilot in
+front of it. The way from a finger to a force is short, but it has several stations, and each of
+them should know as little as possible about the others.
 
 **In this chapter you will learn:**
 
-- how thrusters are combined into groups that turn or move the ship
+- how a group of thrusters turns a ship, or moves it
 - the difference between a lever that stays and a key that is held
-- how keys become actions, and why the simulation must not know about keys
+- why the simulation must not know about keys
 - how to read the original's key files
 - how to fly on a keyboard without a numeric pad
 
-## Groups
+## Turning and moving
 
 ![Six of the twelve groups of small thrusters on the ShuttlePB. The arrows show the force on the ship.](../images/ch05-thrusters.svg)
 
-A group is a list of thrusters that get the same command. The original has 15 groups with a
-fixed meaning: main, retro and hover engines, six for turning and six for moving. The arrows of
-a turning group cancel as forces and add up as torques; for a moving group it is the other way
-around. For the ShuttlePB with thrusters of 200 newtons:
+Look at the arrows for "nose up". The two in front push up, and the two behind push down. The forces
+cancel, and the torques add up. For "up", all four push in the same direction, and now it is the
+torques that cancel. The same eight thrusters do both, and "nose down", "down" and the two banks as
+well.
 
-| Group | Thrusters | Force | Torque |
-|---|---|---|---|
-| nose up, nose down | 4, lever arm 3 m | 0 | 2400 N m |
-| nose left, nose right | 2, lever arm 3 m | 0 | 1200 N m |
-| bank left, bank right | 4, lever arm 1 m | 0 | 800 N m |
-| up, down | 4 | 800 N | 0 |
-| left, right | 2 | 400 N | 0 |
-| forward, back | 1 | 200 N | 0 |
+The program of this chapter lets each group of the ShuttlePB fire with full thrust and adds up its
+forces and torques:
 
-One thruster can belong to several groups. Its level is the sum of what they ask for, and it
-never exceeds one.
+```text
+{{#include ../../code/output/ch05_controls.txt:1:15}}
+```
 
-## Levers and keys
+Every line has a zero in one of the two columns. This is what makes a ship easy to fly: a hand on
+the stick does one thing at a time.
+
+The numbers also say how the ship will feel. To raise the nose, four thrusters of 200 newtons push
+with an arm of 3 meters, which makes 2400 newton meters. A full ShuttlePB has a moment of inertia of
+$1250 \cdot 2.28 = 2850$ kg m² about this axis, so in one second it gets a spin of 48 degrees per
+second. That is a lot. If you hold the key for a second, the ship makes a full turn every seven and
+a half seconds from then on, until somebody stops it. Beginners always press too long. In space, a
+tap is a command, and it has to be taken back with an equal tap to the other side.
+
+## Two kinds of commands
+
+There are two ways to tell an engine what to do.
+
+A **lever** stays where you put it. You raise the main lever a little, take your hand away, and the
+engine burns on. This is right for long burns.
+
+A **key** counts as long as you hold it. When you let go, the engine stops. This is right for short
+pushes, and for everything that must not be forgotten.
+
+The simulator has both, in the two fields of the `Throttle` from Chapter 3. The level of an engine
+is the lever plus the key, and never more than 1:
 
 ![The level of the main engine. A lever is moved and stays. A key gives full thrust as long as it is held.](../images/ch05-levers.svg)
 
-The level of a thruster has two parts. The *permanent* part is a lever: `Ctrl` with `+` on the
-numeric pad moves it by 0.2 per second. The *override* is a key that is held, and it is set to
-zero after every step. Their sum is cut off at 0 and 1. The small thrusters have only the
-override, with full thrust, or a tenth of it while `Ctrl` is held.
+The main engines can be commanded in both ways: `Ctrl` with `+` moves the lever, and `+` alone
+is full thrust. The small thrusters have no lever. If a small thruster could stay on, the ship would
+spin faster and faster while you look out of the window.
 
-The main and the retro engines share a lever: whoever pushes the main engine up first takes
-back the retro engine. The speed of the lever counts in *simulated* time, so at a time warp of
-10 it moves ten times as fast. That is a detail of the original that every pilot notices once.
+Now, what can a pilot do with the hands? We write it down:
 
-## Actions
+```rust
+{{#include ../../../crates/orbiter-sim/src/pilot.rs:control}}
+```
 
-The core of the design is an enum. The simulation receives `Action::PitchUp` with a strength
-between 0 and 1 and never learns whether a key, a stick, a script or a test sent it. A second,
-separate table connects actions with keys. The original does the same with "logical keys" in
-`Keymap.cpp`, 105 of them, stored as lines of text like this:
+There are only four kinds of things. You can fire a group, raise a lever, lower it, or cut the main
+engines at once. `Pilot` is a component of the ship. Before each step, somebody notes in it what the
+hands do, and how strongly.
+
+Notice what is *not* there. The word "key" does not appear in the code. This module belongs to
+`orbiter-sim`, which runs without a window. A test can be a pilot, or a script, a joystick, or
+somebody on the other side of a network. The simulation cannot tell the difference, and this is a
+promise that we will use often: in the last chapter of this volume, a program flies a whole mission.
+
+## One key, two meanings
+
+The numeric pad has not enough keys for twelve groups. So the original gives the small thrusters a
+mode. In one mode the keys turn the ship, and in the other they move it, and `Num /` changes between
+them:
+
+```rust
+{{#include ../../../crates/orbiter-sim/src/pilot.rs:mode}}
+```
+
+The key `Num 2` asks for both, "nose up" and "up". The mode decides which wish is heard:
+
+```rust
+{{#include ../../code/examples/ch05_controls.rs:modes}}
+```
+
+```text
+{{#include ../../code/output/ch05_controls.txt:27:30}}
+```
+
+The numbers in the table are those of the `Push` during the last step, of which the program keeps a
+copy. The main engines do not care about the mode. The scenario files store it as `RCSMODE`, where
+RCS stands for *reaction control system*, the usual name for all small thrusters of a ship together.
+
+## The ship obeys
+
+Now the ship has to do what its pilot wants:
+
+```rust
+{{#include ../../../crates/orbiter-sim/src/pilot.rs:obey}}
+```
+
+This system runs in the phase `Thrust::Command`, before the engines burn. The call of `drain`
+empties the list, so nothing that was held once is held forever.
+
+A lever needs 5 seconds from zero to full thrust. These are seconds of the *simulated* time, because
+`clock.step()` is the length of the step. At a time warp of 10, the lever is ten times as fast:
+
+```text
+{{#include ../../code/output/ch05_controls.txt:32:35}}
+```
+
+The original does it in the same way, and every pilot is surprised by it once. It is not wrong: at a
+time warp of 10, a burn is over ten times as fast as well.
+
+The main lever has a peculiarity. It is one lever for two groups of engines. Push it forward, and
+the main engines burn. Pull it back beyond the middle, and it is the turn of the retro engines:
+
+```rust
+{{#include ../../../crates/orbiter-sim/src/engines.rs:levers}}
+```
+
+If one side is still open, `shift_main` closes it first. It never goes through the middle in one
+step. That is a kindness for the pilot, who can pull the lever back without looking and finds the
+engines off.
+
+The example flies with these commands, for 12 seconds:
+
+```rust
+{{#include ../../code/examples/ch05_controls.rs:program}}
+```
+
+```text
+{{#include ../../code/output/ch05_controls.txt:17:25}}
+```
+
+The key "nose up" does not disturb the main engine, and "main key" does not move the lever, which
+stands at 0.6 all the time. The key adds a full level, but the engine cannot do more than 30
+kilonewtons. When it is released, 18 are left, as before.
+
+## From keys to actions
+
+Everything that is about keys belongs to `orbiter-view`, on the other side of the border. Volume 1
+needed a keymap for the camera, a list of actions and their keys. Now it becomes longer. A key is
+held, alone or together with others:
+
+```rust
+{{#include ../../../crates/orbiter-view/src/input.rs:chord}}
+```
+
+The original has the same idea. It calls the actions *logical keys*, and there are 105 of them. The
+file `keymap.cfg` connects them with the 95 real keys that it knows, one line for each action:
 
 ```text
 RCSPitchUp = NUMPAD2
 LPRCSPitchUp = NUMPAD2 CTRL
 ```
 
-The names in the file and the rule for modifiers are those of the original, so a pilot can
-bring along a changed keymap. Its keys are places on the keyboard, not letters, and Bevy's
-`KeyCode` means the same. On a German keyboard the prograde key `[` is therefore `Ü`.
+`LPRCS` is for *low power*: with `Ctrl`, the small thrusters push with a tenth of their force. Our
+keymap uses the same names and the same format, so pilots who have their own file can bring it
+along. This is how a line is read. `NAMES` is the table of the 95 names and their keys:
+
+```rust
+{{#include ../../../crates/orbiter-view/src/input.rs:read_chord}}
+```
+
+What a held key means for the ship is a question of a few lines:
+
+```rust
+{{#include ../../../crates/orbiter-view/src/input.rs:hands}}
+```
+
+And in the program, one small system carries the message over the border:
+
+```rust
+{{#include ../../../crates/orbiter-app/src/control.rs:fly}}
+```
+
+The resource `Focus` says which ship the person at the keyboard flies. A scenario names it, and
+`F3` changes to the next one. The system first takes the hands of *all* pilots off everything. When
+you change the ship while you hold a key, the old ship must not fly on with it.
 
 ## Without a numeric pad
 
-Nearly every flying key of the original is on the numeric pad, and a MacBook has none. Appendix D
-has a plan: while the left thumb holds the space bar, the letters under the right hand are the pad,
-as they were on the laptops of the 1990s.
+Nearly every key for flying is on the numeric pad, and a small laptop has none. The first Orbiter
+came out in 2000, when a computer was a box under a desk with a large keyboard. But already the
+laptops of that time had to do without the pad, and they hid it under the right hand: the keys
+`7`, `8`, `9`, `U`, `I`, `O`, `J`, `K`, `L` and `M` lie nearly like the numbers
+of a pad, and a special key turned them into it.
+
+We do the same. As long as the left thumb holds the **space bar**, the keys under the right hand are
+the pad:
+
+![The pad for keyboards that have none. While the space bar is held, the colored keys are the pad.](../images/appd-compact.svg)
+
+A short tap on the space bar locks the pad, and another one releases it. Behind this is a table and
+a system that copies the keyboard:
+
+```rust
+{{#include ../../../crates/orbiter-view/src/pad.rs:layer}}
+```
+
+```rust
+{{#include ../../../crates/orbiter-view/src/pad.rs:translate}}
+```
+
+The keymap looks only at the copy. It cannot know whether a `Num 2` was a real one, and it does not
+have to. So the compact pad works with every keymap, also with one that somebody brings along.
 
 ## In Orbiter
 
-Two functions read the keyboard: `KbdInputImmediate_OnRunning` looks at keys that are held,
-and `KbdInputBuffered_OnRunning` at keys that were pressed. In between, dialogs, the displays, and the
-ship's module may take a key. All this happens at the end of a frame, so a command acts in the
-next one. The joystick has a dead zone and its own axes: bank and pitch on the stick, yaw on
-the twist or with the third button, and the throttle for the main engine.
+Two functions of `Orbiter.cpp` read the keyboard while the time runs. `KbdInputImmediate_OnRunning`
+looks at the keys that are held, and `KbdInputBuffered_OnRunning` at those that have been pressed.
+Open dialogs and plugins may take a key away before them. The first thing that both functions do is
+to offer the keys to the module of the ship. Keys with `Shift` go to the displays. In our port, the
+kind is a part of the action: `Action::Hold` is asked for in every frame, and
+`Action::ChangeThrusterMode` once.
 
-## At work
+The original also reads a joystick. Forward and back is the pitch, left and right is the bank, or
+the yaw if a third button is held, and the throttle moves the main lever.
 
-`ch05_controls` flies a short program of actions without a window and prints levels, torques
-and the resulting spin. With a window, the simulator shows the active thrusters as arrows.
+> [!NOTE]
+> **Different from the original.** In Orbiter, a key acts in the frame after the one in which it was
+> read, because the keyboard is asked at the end of a frame. Here it acts at once. The original can
+> also tell the left `Ctrl` from the right one in a keymap. We read `LCTRL` and `RCTRL`, and mean
+> both.
 
-## Open questions
+## How we know
 
-- Is the layout of Appendix D good? It has to be flown, not discussed.
-- Gamepads: Bevy supports them, the original does not know them. A default mapping would be a
-  gift to beginners.
+We have compared all keys of our keymap with the table in `Keymap.cpp` once. That is a check for the
+day on which we wrote it. A test looks for something that can happen every day, when somebody adds
+an action: two actions on the same key.
+
+```rust
+{{#include ../../../crates/orbiter-view/src/input.rs:test_keys}}
+```
+
+There is exactly one good reason for sharing a key, and the test knows it: one action turns the
+ship, and the other one moves it.
+
+The common lever is tested with a Delta-glider, because the ShuttlePB has no retro engines:
+
+```rust
+{{#include ../../../crates/orbiter-sim/src/pilot.rs:test_lever}}
+```
+
+And a test types on a keyboard that does not exist, to see whether the space bar does its work:
+
+```rust
+{{#include ../../../crates/orbiter-view/src/pad.rs:test_pad}}
+```
+
+## What it leaves out
+
+- Joysticks and gamepads. Bevy reports them, and Exercise 5 shows how little is missing.
+- Rudders, trim and wheel brakes have to wait for the air and the ground in Volume 3.
+- The program reads a keymap, but you cannot change it with the mouse. The option `--keys` prints
+  all keys in the format of the file. Change the lines that you do not like, and save them as
+  `keymap.cfg` in the folder with the original's files.
+- A ship's own keys, such as `G` for the landing gear, come with the ships in Volume 4.
+
+## Summary
+
+- A turning group has a torque and no force. A moving group has a force and no torque.
+- A lever stays, and a key counts as long as it is held. Their sum is the level, from 0 to 1.
+- The simulation knows `Control` and `Pilot`. Only the program with the window knows keys.
+- One mode decides whether the small thrusters turn or move the ship.
+- Levers move in simulated time.
+- The space bar turns the letters under the right hand into a numeric pad.
+
+## Exercises
+
+1. A full ShuttlePB drifts in space without any spin. You tap "nose up" for a tenth of a second,
+   wait, and tap "nose down" for a tenth of a second. How long do you have to wait until the nose
+   has risen by 90 degrees? *Hint:* the spin between the taps is constant.
+2. Hold `Num 2` and `Num 4` together. Which thrusters of the ShuttlePB fire, and with which level?
+   What is the torque? *Hint:* thruster 1 is in both groups, and a level is never more than 1. What
+   do the four thrusters do that get a wish from only one group?
+3. The main lever of a Delta-glider stands at 0.7, and you hold the key for full retro thrust. Which
+   engines burn while you hold it, and which ones when you let it go? *Hint:* find the lines in
+   `obey` that say so. How can an engine be held at $-1$?
+4. At a time warp of 100 and 60 frames per second, by how much does a lever move in one frame? What
+   does this mean for a pilot who wants half thrust? *Hint:* the lever moves by 0.2 per simulated
+   second.
+5. Write a system for a gamepad: the left stick turns the nose, and the right trigger is the key for
+   the main engines. *Hint:* `Query<&Gamepad>` gives you the gamepads, and `Pilot::hold` wants a
+   strength from 0 to 1. A stick never comes to rest exactly in the middle.

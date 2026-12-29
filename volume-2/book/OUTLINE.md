@@ -1,15 +1,15 @@
 # Outline of Volume 2 · Ships
 
-The scope of every chapter. The sketches in `src/` have the details; this page is for seeing the
+The scope of every chapter. The chapters in `src/` have the details; this page is for seeing the
 volume as a whole, and for deciding where something belongs.
 
 **The reader can afterward** describe the attitude and rotation of a body, compute what a
 maneuver costs and when to burn, plan a rendezvous, dock, and say how the instruments get
 their numbers.
 
-**The program can afterward** fly a ShuttlePB and a Delta-glider in space with keyboard or
-joystick, autopilots, head-up display and multifunction displays, bring them to the ISS, dock them,
-and send them to the Moon. This is milestone M3 (`ROADMAP.md`).
+**The program can afterward** fly a ShuttlePB and a Delta-glider in space with keyboard, autopilots,
+head-up display and multifunction displays, bring them to the ISS, dock them, and send them to the
+Moon. This is milestone M3 (`ROADMAP.md`).
 
 | Chapter | Physics | Program | Original |
 |---|---|---|---|
@@ -34,6 +34,6 @@ and send them to the Moon. This is milestone M3 (`ROADMAP.md`).
 | 19 From Low Orbit to the ISS | everything | a mission as a test | scenario `DG ISS Approach` |
 
 Not here: launch, air and landing (Volume 3), contact with the ground and collisions between ships
-(Volume 3, Chapters 10 and 11), the large ships, panels and virtual cockpits, plugins (Volume 4).
-The surface instruments (Surface, HSI, VOR/VTOL and Map MFD) are listed in Appendix C and explained in
-Volume 3, Chapter 13.
+(Volume 3, Chapters 10 and 11), joysticks, the large ships, panels and virtual cockpits, plugins
+(Volume 4). The surface instruments (Surface, HSI, VOR/VTOL and Map MFD) are listed in Appendix C
+and explained in Volume 3, Chapters 5 and 13.

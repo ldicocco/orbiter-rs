@@ -1,0 +1,50 @@
+BEGIN_DESC
+Volume 2, Chapter 14: a Delta-glider 250 meters before the first docking port of the Space Station. It is not on the path to the port, and it does not look at it either.
+END_DESC
+
+BEGIN_ENVIRONMENT
+  System Sol
+  Date MJD 61561.25
+END_ENVIRONMENT
+
+BEGIN_FOCUS
+  Ship GL-01
+END_FOCUS
+
+BEGIN_CAMERA
+  TARGET GL-01
+  MODE Cockpit
+  FOV 60.00
+END_CAMERA
+
+BEGIN_HUD
+  TYPE Docking
+  NAV 0
+END_HUD
+
+BEGIN_MFD Left
+  TYPE Docking
+  NAV 0
+END_MFD
+
+BEGIN_MFD Right
+  TYPE COM/NAV
+END_MFD
+
+BEGIN_SHIPS
+GL-01:DeltaGlider
+  STATUS Orbiting Earth
+  RPOS -2242677.805 3438179.294 5390289.518
+  RVEL -6099.35809 2333.63198 -4025.58546
+  AROT 149.700 43.233 -135.429
+  PRPLEVEL 0:0.4 1:1
+  NOSECONE 1 1.0000
+  NAVFREQ 588 466 0 0
+END
+ISS:ProjectAlpha_ISS
+  STATUS Orbiting Earth
+  RPOS -2242889.597 3438276.600 5390141.638
+  RVEL -6099.35809 2333.63198 -4025.58546
+  AROT -30.093 -52.657 146.925
+END
+END_SHIPS

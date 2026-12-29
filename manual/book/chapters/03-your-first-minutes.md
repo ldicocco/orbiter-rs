@@ -1,10 +1,10 @@
 # Chapter 3 · Your First Minutes
 
 > [!NOTE]
-> **Status.** The first half of this chapter works today: a flight through the solar system with the
-> camera. The second half, a first flight around the Space Station, is planned for milestone M3.
+> **Status.** This chapter works today, except for two things in the first flight: there is only one of
+> the three cockpits, and the program cannot save yet.
 
-## Today: a look around the solar system
+## A look around the solar system
 
 Start the program as in Chapter 2, with `cargo run --release` in its folder. A window opens.
 
@@ -77,21 +77,29 @@ It *is* empty. Sixty Earth radii of nothing lie between the two. This emptiness 
 reason for much of what follows in this manual. You cannot steer by eye toward something that is a
 dot, so there are instruments, and you do not want to wait for days, so there is time warp.
 
-## Planned: your first flight
+## Your first flight
 
 This tour takes a quarter of an hour. You will not go anywhere in particular, but you will have
-touched everything once. The keys are those of the original Orbiter, so you can try it there today.
+touched everything once. The keys are those of the original Orbiter, so it works there, too. If your
+keyboard has no numeric keypad, hold the space bar: then `7` to `9`, `U`, `I`, `O`, `J`, `K` and `L`
+are its nine digits, and the key `/` beside the right `Shift` is `Numpad /` (Chapter 10).
 
-**1. Take a seat.** On the launchpad, open the folder *Delta-glider*, choose *Docked at ISS*, and press
-*Launch* (Chapter 4). You sit in a Delta-glider that is docked to the International Space Station.
-Both fly around the Earth at 7.7 kilometers per second, and yet nothing seems to move.
+**1. Take a seat.** Start the program with a scenario:
+
+```sh
+cargo run --release -- --scenario "Delta-glider/Docked at ISS"
+```
+
+You sit in a Delta-glider that is docked to the International Space Station. Both fly around the Earth
+at 7.7 kilometers per second, and yet nothing seems to move.
+
+![A screenshot of the first second: the station fills the window, the left display says DOCKED, and the right one shows the orbit.](../images/screens/ch03-docked.png)
 
 **2. Look around.** Hold the **right** mouse button and move the mouse: that turns your head. Press
 `F1` and you are outside. The right button now moves the camera around the ship, and the wheel
 changes the distance. `F1` again brings you back to your seat (Chapter 6).
 
-**3. Change the cockpit.** Press `F8` a few times. The same ship has up to three cockpits: a simple
-one with only the instruments, a flat panel, and a room in which you can turn around (Chapter 7).
+**3. Look at the instruments.** Green lines and numbers lie over the view ahead: the head-up display. In the lower corners are two screens, and above the right one a box says how high and how fast you are, and what your engines do. With `F8` you will change to a cockpit with switches one day. Today there is only this one (Chapter 7).
 
 **4. Make time run.** Press `T`: time runs ten times faster, and once more, a hundred times. The
 Earth rolls by under you, and night falls. A revolution takes 92 minutes, now less than one. Press `R`
@@ -100,11 +108,11 @@ twice to return to normal (Chapter 5).
 **5. Undock.** Press `Ctrl`+`D`. Springs push the two apart at 20 centimeters per second. Watch
 patiently from outside. Nothing holds you now.
 
-**6. Move back.** Press `Numpad /` until the display of the thrusters says `LIN`. Now the small
+**6. Move back.** Press `Numpad /`, until the box with your ship says `Thrusters move`. Now the small
 thrusters move the ship instead of turning it. Hold `Numpad 9` for three seconds. You drift
 backward, and you go on drifting after you let go of the key.
 
-**7. Turn.** Press `Numpad /` again, for `ROT`. Touch `Numpad 1` for a moment. The nose begins to
+**7. Turn.** Press `Numpad /` again, for `Thrusters turn`. Touch `Numpad 1` for a moment. The nose begins to
 turn to the left, and it does not stop.
 
 **8. Stop turning.** Press `Numpad 5`. The first autopilot fires thrusters against the rotation and
@@ -115,8 +123,8 @@ most often.
 which it flies, and stays like that all the way around the Earth (Chapter 11). Press the key again
 to switch the autopilot off.
 
-**10. Keep it.** Press `Ctrl`+`S`. This moment is saved and waits on the launchpad, in the folder
-*Quicksave*. `Ctrl`+`Q` ends the flight.
+**10. Leave.** Close the window, and the flight is over. Later, `Ctrl`+`S` will save the moment for the
+next time. That is planned for milestone M5.
 
 ![Ten keys that get you through the first flights; Num stands for the numeric keypad.](../images/ch03-ten-keys.svg)
 

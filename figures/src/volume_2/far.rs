@@ -1,13 +1,21 @@
 //! To the Moon and to Mars (Chapters 17 and 18).
 
 use std::collections::BTreeMap;
-use std::f64::consts::{PI, SQRT_2, TAU};
+use std::f64::consts::{PI, TAU};
 
 use orbiter_core::bodies::{Body, find};
 use orbiter_core::constants::DAY;
+use orbiter_core::elements::Orbit;
+use orbiter_core::flight::{Attractor, Field};
+use orbiter_core::forecast::{Forecast, Visit, aim};
 use orbiter_core::glam::{DMat3, DVec2, DVec3};
+use orbiter_core::gravity::StateVector;
+use orbiter_core::lambert::Passage;
+use orbiter_core::maneuvers::{Escape, Leap};
+use orbiter_core::mfd::transfer::{self, Burn, Facts, Path};
 
 use crate::canvas::{Anchor, Canvas, Color, ring, steps, unit, v};
+use crate::instruments::display;
 use crate::orbit::{Ellipse, eccentric_anomaly, fall};
 use crate::plot::{Axis, Plot};
 use crate::shapes::{heading, planet, sun};
@@ -18,8 +26,7 @@ fn body(name: &str) -> &'static Body {
 
 /// The burn from a circular orbit to a hyperbola with the speed `excess` far away.
 fn leave(body: &Body, altitude: f64, excess: f64) -> f64 {
-    let circular = body.circular_speed(altitude);
-    excess.hypot(circular * SQRT_2) - circular
+    Escape::new(body.mu(), body.radius + altitude, excess).burn
 }
 
 /// The Earth, the Moon and a small ship, seen in the frame that turns with the Moon.
@@ -231,26 +238,22 @@ pub fn days_to_the_moon() -> Canvas {
     let circular = earth.circular_speed(400e3);
     let cheapest = circular * (2.0 * distance / (radius + distance)).sqrt();
     let moon_speed = ((earth.mu() + moon.mu()) / distance).sqrt();
-    let flight = |speed: f64| {
+    let flight = |days: f64| {
+        let Leap { speed, .. } = Leap::new(earth.mu(), radius, distance, days * DAY);
         let axis = 1.0 / (2.0 / radius - speed.powi(2) / earth.mu());
-        let e = 1.0 - radius / axis;
-        let angle = ((1.0 - distance / axis) / e).clamp(-1.0, 1.0).acos();
-        let days = (axis.powi(3) / earth.mu()).sqrt() * (angle - e * angle.sin()) / DAY;
         let sideways = radius * speed / distance;
         let square = earth.mu() * (2.0 / distance - 1.0 / axis);
         let outward = (square - sideways.powi(2)).max(0.0).sqrt();
         let excess = outward.hypot(sideways - moon_speed);
         (days, speed, leave(moon, 100e3, excess))
     };
-    let (_, _, capture) = flight(cheapest);
-    let fastest = circular * SQRT_2;
-    // Closer together near the slowest flight, where the time changes quickly.
-    let flights: Vec<_> = steps(0.0, 0.999, 300)
-        .map(|part| flight(cheapest + (fastest - cheapest) * part.powi(3)))
-        .collect();
+    let slowest = Leap::new(earth.mu(), radius, distance, 10.0 * DAY).time / DAY;
+    let (_, _, capture) = flight(slowest);
+    let flights: Vec<_> = steps(2.0, slowest, 300).map(flight).collect();
+
     for (which, color, name, at) in [
-        (0, Color::Orbit, "leaving the Earth", [2.15, 112.0]),
-        (1, Color::Frame, "braking at the Moon", [2.12, 170.0]),
+        (0, Color::Orbit, "leaving the Earth", [2.12, 105.0]),
+        (1, Color::Frame, "braking at the Moon", [2.12, 148.0]),
         (2, Color::Motion, "both", [2.62, 262.0]),
     ] {
         let points = flights.iter().map(|&(days, speed, burn)| {
@@ -262,6 +265,152 @@ pub fn days_to_the_moon() -> Canvas {
         plot.label(at, DVec2::ZERO, name, (Anchor::Left, color));
     }
     plot.finish()
+}
+
+/// The Earth and the Moon, on circles around their common center of mass.
+fn sky(days: f64) -> Vec<StateVector> {
+    let [earth, moon] = ["Earth", "Moon"].map(body);
+    let distance = moon.orbit.expect("an orbit").semi_major_axis;
+    let sum = earth.mu() + moon.mu();
+    let rate = (sum / distance.powi(3)).sqrt();
+    let (sin, cos) = (rate * days * DAY).sin_cos();
+    let shares = [-moon.mu() / sum, earth.mu() / sum];
+    let states = shares.map(|share| StateVector {
+        position: share * distance * DVec3::new(cos, 0.0, sin),
+        velocity: share * rate * distance * DVec3::new(-sin, 0.0, cos),
+    });
+    states.to_vec()
+}
+
+/// A ship that leaves a circle 265 kilometers high for the Moon, `angle` before the
+/// direction of the Moon.
+struct Departure {
+    burn: f64,
+    angle: f64,
+}
+
+impl Departure {
+    const ALTITUDE: f64 = 265e3;
+
+    /// A flight of three days that passes the Moon 100 kilometers above the ground.
+    fn new() -> Self {
+        let goal = body("Moon").radius + 100e3;
+        let burn = 3_137.0;
+        let angle = aim(2.3, 0.01, 10.0, |angle| {
+            // Around the Moon against its own sense of motion.
+            Self { burn, angle }.visit().miss(goal, DVec3::NEG_Y)
+        });
+        Self {
+            burn,
+            angle: angle.expect("a way to the Moon"),
+        }
+    }
+
+    /// The motion on the circle at the moment of the burn.
+    fn before(&self) -> StateVector {
+        let earth = body("Earth");
+        let (sin, cos) = (-self.angle).sin_cos();
+        StateVector {
+            position: (earth.radius + Self::ALTITUDE) * DVec3::new(cos, 0.0, sin),
+            velocity: earth.circular_speed(Self::ALTITUDE) * DVec3::new(-sin, 0.0, cos),
+        }
+    }
+
+    fn forecast(&self) -> Forecast {
+        let mut ship = self.before();
+        ship.velocity += self.burn * ship.velocity.normalize();
+        let bodies = ["Earth", "Moon"].map(body).into_iter().zip(sky(0.0));
+        let bodies = bodies.map(|(body, state)| Attractor {
+            mu: body.mu(),
+            ends: [state; 2],
+            lumps: None,
+        });
+        let field = Field {
+            bodies: bodies.collect(),
+            ..Field::default()
+        };
+        Forecast::new(sky(0.0)[0] + ship, field).expect("two bodies")
+    }
+
+    fn visit(&self) -> Visit {
+        let moon = body("Moon");
+        self.forecast().visit((1, moon.radius), 10.0, sky)
+    }
+}
+
+pub fn aiming() -> Canvas {
+    let mut plot = Plot::new(
+        Axis::linear("seconds later than planned", [-40.0, 40.0], 10.0),
+        Axis::linear("1000 km", [-10.0, 10.0], 5.0),
+    );
+    let [earth, moon] = ["Earth", "Moon"].map(body);
+    let plan = Departure::new();
+    // In a second the ship goes on by this angle.
+    let radius = earth.radius + Departure::ALTITUDE;
+    let rate = earth.circular_speed(Departure::ALTITUDE) / radius;
+    let visits: Vec<_> = steps(-40.0, 40.0, 160)
+        .map(|seconds| {
+            let angle = plan.angle - rate * seconds;
+            (seconds, Departure { angle, ..plan }.visit())
+        })
+        .collect();
+    let goal = moon.radius + 100e3;
+    let altitudes = visits.iter().map(|(seconds, visit)| {
+        let altitude = visit.orbit.periapsis_distance() - moon.radius;
+        (*seconds, altitude / 1e6)
+    });
+    plot.curve(altitudes, Color::Motion);
+    let misses = visits
+        .iter()
+        .map(|(seconds, visit)| (*seconds, visit.miss(goal, DVec3::NEG_Y) / 1e6));
+    plot.curve(misses, Color::Orbit);
+    plot.dot(0.0, 0.0, Color::Orbit);
+    let right = (Anchor::Right, Color::Motion);
+    plot.label([-24.0, 7.6], DVec2::ZERO, "lowest altitude", right);
+    let left = (Anchor::Left, Color::Orbit);
+    plot.label([-20.0, -6.6], DVec2::ZERO, "distance from the goal", left);
+    plot.finish()
+}
+
+/// The instrument five minutes before the burn, with the plan and the path.
+pub fn transfer_mfd() -> Canvas {
+    let mut c = Canvas::points(440.0, 292.0);
+    let [earth, moon] = ["Earth", "Moon"].map(body);
+    let plan = Departure::new();
+    let early = -300.0;
+    let own = Orbit::from_state(plan.before(), earth.mu()).state_at(early);
+    let own = Orbit::from_state(own, earth.mu());
+    let bodies = sky(early / DAY);
+    let target = bodies[1] - bodies[0];
+    let mut forecast = plan.forecast();
+    let nearest = plan.visit().orbit.periapsis_distance();
+    let mut points = vec![forecast.seen_from(0).position];
+    while points.len() < 2_000 {
+        forecast.go_on(10.0, sky);
+        points.push(forecast.seen_from(0).position);
+    }
+    let path = Path {
+        points,
+        time: forecast.date() * DAY,
+        nearest: Some(nearest),
+    };
+    let screen = transfer::draw(&Facts {
+        reference: earth.name,
+        source: None,
+        own,
+        target: Some((moon.name, Orbit::from_state(target, earth.mu() + moon.mu()))),
+        burn: Some(Burn {
+            longitude: (-plan.angle).rem_euclid(TAU),
+            change: plan.burn,
+        }),
+        path: Some(&path),
+    });
+    let buttons = [
+        "REF", "SRC", "TGT", "NT", "HTO", "NUM", "UPD", "STP", "EJ-", "EJ+", "DV-",
+        "DV+",
+    ];
+    display(&mut c, v(92.0, 26.0), &screen, &buttons);
+    c
 }
 
 pub fn to_mars() -> Canvas {
@@ -388,54 +537,6 @@ pub fn escape() -> Canvas {
     c
 }
 
-/// Lambert's problem with the universal variable: the velocities at the start and at the
-/// end of the flight from one place to another in a given time, less than one revolution.
-fn lambert(
-    mu: f64,
-    [from, to]: [DVec3; 2],
-    time: f64,
-    north: DVec3,
-) -> Option<[DVec3; 2]> {
-    let [r1, r2] = [from.length(), to.length()];
-    let cos = (from.dot(to) / (r1 * r2)).clamp(-1.0, 1.0);
-    let sin = (1.0 - cos * cos).sqrt() * from.cross(to).dot(north).signum();
-    let a = sin * (r1 * r2 / (1.0 - cos)).sqrt();
-    // The functions C and S of Stumpff.
-    let stumpff = |z: f64| {
-        if z > 1e-6 {
-            let root = z.sqrt();
-            ((1.0 - root.cos()) / z, (root - root.sin()) / root.powi(3))
-        } else if z < -1e-6 {
-            let root = (-z).sqrt();
-            ((1.0 - root.cosh()) / z, (root.sinh() - root) / root.powi(3))
-        } else {
-            (0.5, 1.0 / 6.0)
-        }
-    };
-    let height = |z: f64| {
-        let (c, s) = stumpff(z);
-        r1 + r2 + a * (z * s - 1.0) / c.sqrt()
-    };
-    let flight = |z: f64| {
-        let y = height(z);
-        let (c, s) = stumpff(z);
-        (y > 0.0).then(|| ((y / c).powf(1.5) * s + a * y.sqrt()) / mu.sqrt())
-    };
-    let [mut low, mut high] = [-60.0, 4.0 * PI * PI - 1e-6];
-    for _ in 0..70 {
-        let middle = f64::midpoint(low, high);
-        // Where y is negative there is no flight, and z must grow.
-        if flight(middle).is_none_or(|t| t < time) {
-            low = middle;
-        } else {
-            high = middle;
-        }
-    }
-    let y = height(high);
-    let [f, g, g_dot] = [1.0 - y / r1, a * (y / mu).sqrt(), 1.0 - y / r2];
-    (g.abs() > 1e-9).then(|| [(to - from * f) / g, (to * g_dot - from) / g])
-}
-
 pub fn lambert_arcs() -> Canvas {
     let mut c = Canvas::new(v(-2.2, -1.0), v(5.2, 3.35), 88.0);
     let from = v(1.0, 0.0);
@@ -450,11 +551,12 @@ pub fn lambert_arcs() -> Canvas {
         (3.6, Color::Orbit, v(1.4, 1.15), Anchor::Left),
         (6.0, Color::Frame, v(1.4, 1.4), Anchor::Left),
     ] {
-        let Some([start, _]) = lambert(1.0, [flat(from), flat(to)], time, DVec3::Z)
-        else {
+        // Against the hands of a clock, as seen from the reader.
+        let ends = [flat(from), flat(to)];
+        let Some(passage) = Passage::new(1.0, ends, time, DVec3::NEG_Z) else {
             continue;
         };
-        let velocity = v(start.x, start.y);
+        let velocity = v(passage.departure.x, passage.departure.y);
         let step = 0.01;
         let path = fall(from, velocity, step).map(|[r, _]| r);
         c.curve(path.take((time / step) as usize + 1), color);
@@ -599,10 +701,10 @@ pub fn porkchop() -> Canvas {
     let costs = |start: f64, arrival: f64| -> Option<[f64; 2]> {
         let [from, moving] = planet_state(EARTH, start);
         let [to, waiting] = planet_state(MARS, arrival);
-        let [departure, end] =
-            lambert(1.0, [from, to], (arrival - start) * day, DVec3::Z)?;
-        let excess = (departure - moving).length() * unit_speed;
-        let rest = (end - waiting).length() * unit_speed;
+        let time = (arrival - start) * day;
+        let passage = Passage::new(1.0, [from, to], time, DVec3::NEG_Z)?;
+        let excess = (passage.departure - moving).length() * unit_speed;
+        let rest = (passage.arrival - waiting).length() * unit_speed;
         Some([leave(earth, 400e3, excess) / 1e3, rest / 1e3])
     };
     let grid: Vec<Vec<[f64; 2]>> = (0..=80)

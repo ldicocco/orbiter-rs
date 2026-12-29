@@ -1,9 +1,9 @@
 # The Keyboard and the Joystick
 
 > [!NOTE]
-> **Status.** The keys for the camera and for time work today (Appendix A). Those for ships are
-> planned for milestone M3, and so are the joystick and the file with your own keys. The layout for
-> keyboards without a numeric keypad is a plan too, and its details may change.
+> **Status.** The keyboard works today, with the file for your own keys and the layout for keyboards
+> without a numeric keypad. Appendix A marks the keys whose functions are still missing. Joysticks do not
+> work yet, and neither does the page for the keys, which is planned for M5.
 
 You can fly everything in this manual with a keyboard. A joystick is pleasant in air and
 unnecessary in space. This chapter explains how the keys are arranged, how to change them, what
@@ -58,15 +58,13 @@ possibilities.
 **A keypad to plug in.** They cost little and are the best solution if you want to fly regularly. The program does not care whether the
 keypad is part of the keyboard.
 
-**The compact layout.** It is planned for orbiter-rs, and Orbiter does not have it. While you hold the
-space bar with your left thumb, a block of letters on the right side becomes the keypad.
+**The compact layout.** Orbiter does not have it. While you hold the space bar with your left thumb, a block of letters on the right side becomes the keypad.
 
-![The plan for keyboards without a numeric keypad: a block of letter keys stands in for it.](../images/ch10-laptop.svg)
+![The layout for keyboards without a numeric keypad: a block of letter keys stands in for it.](../images/ch10-laptop.svg)
 
 Old laptops had this block printed on their keys, so some hands still know it. The block has the same shape as a
 keypad: `I` is the `5` in the middle, and around it lie the others. When you release the space bar, the letters are letters
-again. A short tap on it is meant to lock the keypad, and another tap to release it, so that your thumb can rest. All of
-this has to prove itself in flight first.
+again. A short tap on the space bar locks the keypad, and another tap releases it, so that your thumb can rest. While it is locked, `;` is the main engine and `L` turns the nose to the right. So release it before you press a key for an autopilot.
 
 **Your own keys.** You can assign every function to another key, as the next section shows. This is also
 the way for people who can only use one hand, or who have a keyboard with an unusual shape.
@@ -86,7 +84,7 @@ To the left stands the name of the function, to the right the name of the key, a
 `SHIFT`, `CTRL`, `ALT`, or one side only, such as `LSHIFT` and `RCTRL`.
 
 1. Quit the program. It reads the file when it starts.
-2. Make a copy of the file.
+2. If there is no such file in the folder with the original's files, let the program write one: `cargo run --release -- --keys > data/keymap.cfg`. Otherwise make a copy of the file.
 3. Change the line that you want, and save.
 4. Start the program and try the key.
 
@@ -149,8 +147,7 @@ lever, move it once. You can switch this off with *Ignore throttle setting on la
 
 ## Practice
 
-Ten minutes that are worth it, as soon as there is a ship. Take a scenario in which the ship is in
-free space, such as one in orbit around the Earth.
+Ten minutes that are worth it. Take a scenario in which the ship is in free space, such as `Delta-glider/Glass cockpit`.
 
 1. Press `Numpad 5` and wait until nothing moves.
 2. Tap `Numpad 2` for a moment. Watch the horizon. Stop with `Numpad 8`, by feeling. Then press `Numpad 5` to see how

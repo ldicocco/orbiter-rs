@@ -1,8 +1,8 @@
 # The Align Planes and Sync Orbit MFDs
 
 > [!NOTE]
-> **Status.** Planned for milestone M3. Today none of it works. The screens are drawings of
-> the instruments as they will look, not screenshots; the numbers on them are computed.
+> **Status.** Both instruments work in orbit. The simulator's own code has drawn their screens in
+> this chapter, with other colors and numbered marks. The launch clock follows with milestone M4.
 
 To meet another ship you have to agree with it about three things: the *plane* of the orbit,
 its *shape*, and the *time*. This chapter is about the instruments for the first and the last.
@@ -32,18 +32,17 @@ degree**. That is much. This is why it pays to launch into the right plane from 
 
 Key on the mode page: `A`.
 
-![A drawing of the Align Planes MFD as it will look, not a screenshot: the plane of the ship differs from that of the space station by 0.62 degrees, and the next node comes in 861 seconds.](../images/ch18-align.svg)
+![The Align Planes MFD: the plane of the ship differs from that of the space station by 0.62 degrees, and the next node comes in 861 seconds.](../images/ch18-align.svg)
 
 | | On the screen | Meaning |
 |---|---|---|
 | 1 | Ref Earth, Tgt ISS | the reference body and the target |
-| 2 | Auto Orbit | the way of computing: here chosen by the instrument itself (Auto), and it has chosen Orbit |
-| 3 | Current, Target, Relative | inclination and longitude of the ascending node of both planes, always measured from the ecliptic. **RInc**, the *relative inclination*, is the angle between the planes; R says how fast it changes |
-| 4 | Node encounter | dA: the angle from you to each node; TtN: the *time to the node*, in s |
-| 5 | line to P | your ship on its orbit |
-| 6 | yellow line AN–DN | the line of nodes |
-| 7 | Thrust 320.0kN | the force of your main engine, from which the length of the burn is computed |
-| 8 | the last lines | the burn: Dir, the direction; dV, how much the speed must change, in m/s; BT, the *burn time* in s; TtB, the *time to burn*, in s |
+| 2 | Current, Target, Relative | inclination and longitude of the ascending node of both planes, always measured from the ecliptic. **RInc**, the *relative inclination*, is the angle between the planes; R says how fast it changes |
+| 3 | Node encounter | dA: the angle from you to each node; TtN: the *time to the node*, in s |
+| 4 | line to P | your ship on its orbit |
+| 5 | yellow line AN–DN | the line of nodes |
+| 6 | Thrust 320.0kN | the force of your main engine, from which the length of the burn is computed |
+| 7 | the last lines | the burn: Dir, the direction; dV, how much the speed must change, in m/s; BT, the *burn time* in s; TtB, the *time to burn*, in s |
 
 **RInc is the number that counts.** The aim is 0.
 
@@ -53,16 +52,18 @@ node and half after it. When it is time, the word *[BURN]* appears in the line.
 | Button | Key | What it does |
 |---|---|---|
 | `REF` | `R` | choose the reference body |
-| `AR` | `A` | the body that pulls most strongly |
+| `AR` | `A` | follow the body that pulls most strongly |
 | `TGT` | `T` | choose a target |
-| `ELS` | `E` | enter a plane without a target: inclination and longitude of the ascending node, both ecliptic |
-| `MOD` | `M` | Auto, Orbit, Ballist (after launch, before the orbit is complete) or Surface |
+
+With milestone M4 two more will come: `ELS` (`E`) for a plane without a target, given by its
+inclination and its longitude of the ascending node, and `MOD` (`M`) for the time before and
+during a launch.
 
 ### Before the launch
 
-On the ground the instrument is a launch clock. The Earth carries you around, and with you your
-future orbit. Twice a day the launch site passes through the target's plane. A launch at such a moment
-needs no expensive correction later.
+On the ground the instrument will be a launch clock (milestone M4). The Earth carries you around,
+and with you your future orbit. Twice a day the launch site passes through the target's plane. A
+launch at such a moment needs no expensive correction later.
 
 ![The rotation of the Earth carries the launch site through the plane of the target's orbit twice a day.](../images/ch18-launch.svg)
 
@@ -84,8 +85,8 @@ instrument then shows CE, the *closest encounter*, the moment with the smallest 
    gone on too long.
 7. For large angles, divide the work over several nodes.
 
-**Reading the drawing.** The planes differ by 0.62°. The next node is the AN, in 861 seconds. The burn
-goes toward NML−, needs 83.17 m/s, takes 3.8 seconds and begins in 859 seconds.
+**Reading the screen.** The planes differ by 0.62°. The next node is the AN, in 861 seconds. The
+burn goes toward NML−, needs 83.17 m/s, takes 3.8 seconds and begins in 859 seconds.
 
 ## The Sync Orbit MFD
 
@@ -101,7 +102,7 @@ higher.
 The Sync Orbit MFD chooses one place, the *reference axis*, and lists when you will be there, and
 when the target will be there. You have to make two of these times equal.
 
-![A drawing of the Sync Orbit MFD as it will look, not a screenshot: the table with the arrival times of the ship and of the space station at the reference axis.](../images/ch18-sync.svg)
+![The Sync Orbit MFD: the table with the arrival times of the ship and of the space station at the reference axis.](../images/ch18-sync.svg)
 
 | | On the screen | Meaning |
 |---|---|---|
@@ -120,7 +121,7 @@ when the target will be there. You have to make two of these times equal.
 |---|---|---|
 | `TGT` | `T` | choose the target |
 | `MOD` | `M` | the axis: Intersect 1 or 2 (where the two orbits cross), the periapsis or apoapsis of the ship (Sh) or of the target (Tg), or Manual |
-| `LEN` | `N` | how many revolutions the table lists |
+| `LEN` | `N` | how many revolutions the table lists: 5, 10, 15 or 20 |
 | `R-`, `R+` | `,`, `.` | turn the axis, in the mode Manual |
 
 ### Which axis?
@@ -158,16 +159,16 @@ burn prograde at the axis in row 0, you can choose when to meet:
 Patience is a fuel. And a strong burn is paid twice, because you have to brake again at the
 meeting.
 
-One thing is still wrong in the drawing: at your periapsis the station flies some 55 km
-above you. For a real meeting, change the axis to *Intersect 1* first, and do the same with the
-times that you find there.
+One thing is still wrong on this screen: at your periapsis the station flies some 55 km above you.
+For a real meeting, change the axis to *Intersect 1* first, and do the same with the times that you
+find there.
 
 ### Using it
 
 1. Choose the target, and check RInc. Above 1°, return to the first half of this chapter.
-2. Choose the axis with `MOD`, and four or five lines with `LEN`.
-3. Coast to the axis. When the time in the first row is near zero, burn slowly and watch **DTmin**. It
-   falls while the best pair moves together. Stop when it is below 1 second.
+2. Choose the axis with `MOD`. If five lines are not enough, take more with `LEN`.
+3. Coast to the axis. When the time in the first row is near zero, burn slowly and watch **DTmin**.
+   It falls while the best pair moves together. Stop when it is below 1 second.
 4. Wait for the revolution in yellow. Check DTmin on the way, and correct at the axis with the small
    thrusters.
 5. Near the axis, watch Dist, and stop relative to the target when it is close: Chapter 23.

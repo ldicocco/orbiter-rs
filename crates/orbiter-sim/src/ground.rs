@@ -67,6 +67,27 @@ impl Landed {
 }
 // ANCHOR_END: landed
 
+impl Landed {
+    /// A ship at a place that is fixed to the axes of the body, on the ground or above it.
+    // New: a ship can hang on another one that stands.
+    pub(crate) fn held(place: DVec3, radius: f64) -> Self {
+        let above = Place::from(place);
+        let position = [above.longitude, above.latitude].map(f64::to_degrees);
+        let spot = Spot {
+            position: Some(position),
+            altitude: Some(above.radius - radius),
+            ..default()
+        };
+        Self { spot, place }
+    }
+
+    /// The place of another ship that is so far away from this one, in the axes of the body.
+    pub(crate) fn beside(&self, away: DVec3) -> Self {
+        let ground = self.place.length() - self.spot.altitude.unwrap_or(0.0);
+        Self::held(self.place + away, ground)
+    }
+}
+
 // ANCHOR: land
 /// Puts a ship onto the ground of a body. Returns `None` if there is no such body.
 pub fn land(

@@ -1,12 +1,12 @@
 # Appendix B · Tables of Delta-v
 
 What does it cost to go somewhere, and what can the ships pay? The tables are the output of one
-program, `appb_delta_v`, which uses the bodies of Volume 1, Appendix B. A test compares every
-number with the saved output.
+program, `appb_delta_v`, which uses the bodies of Volume 1, Appendix B. A test compares every number
+with the saved output.
 
-All tables make the same assumptions: burns are sudden, orbits are circles in one plane, there is
-no air, and flights between two bodies are put together from conic sections. Real flights cost a
-little more. Use the numbers for plans and for checks, and keep some percent in the tank.
+All tables make the same assumptions: burns are sudden, orbits are circles in one plane, there is no
+air, and flights between two bodies are put together from conic sections. Real flights cost a little
+more. Use the numbers for plans and for checks, and keep some percent in the tank.
 
 ## The map
 
@@ -16,8 +16,8 @@ The way down costs as much as the way up if there is no air. Where there is air,
 nothing: from Mars or the Moon back to the Earth only the start has to be paid.
 
 The first step is an ideal number. A real rocket needs about 9.2 to 9.5 kilometers per second from
-the ground into a low orbit around the Earth, because it fights gravity for some minutes and
-pushes through the air. The rotation of the Earth gives back up to 0.46.
+the ground into a low orbit around the Earth, because it fights gravity for some minutes and pushes
+through the air. The rotation of the Earth gives back up to 0.46.
 
 ## Raising an orbit
 
@@ -42,16 +42,18 @@ orbit, and the last line is the distance of the Moon, without the Moon.
 ![The two burns of a transfer in units of the first circular speed. The sum has a maximum at a ratio of 15.6. Beyond it, going farther is cheaper.](../images/appb-costs.svg)
 
 ```rust
-/// A flight between two circular orbits along half an ellipse.
-struct Hohmann {
+/// A flight between two circular orbits along half an ellipse, with a burn at each end.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Hohmann {
     /// The changes of speed at the start and at the end, in m/s: positive is forward.
-    burns: [f64; 2],
+    pub burns: [f64; 2],
     /// The time from one burn to the other, in seconds.
-    time: f64,
+    pub time: f64,
 }
 
 impl Hohmann {
-    fn new(mu: f64, from: f64, to: f64) -> Self {
+    /// From a circle with the radius `from` to one with the radius `to`, in meters.
+    pub fn new(mu: f64, from: f64, to: f64) -> Self {
         let axis = (from + to) / 2.0;
         let circular = |radius: f64| (mu / radius).sqrt();
         let on_ellipse = |radius: f64| (mu * (2.0 / radius - 1.0 / axis)).sqrt();
@@ -83,8 +85,8 @@ Degrees      Earth 400    Earth 35793       Moon 100       Mars 300
    90.0          10851           4348           2310           4818
 ```
 
-The angle 28.5° is the latitude of Cape Canaveral, and 51.6° is the inclination of the ISS. A ship on
-the way from an orbit with 28.5° to the geostationary orbit turns the plane together with the
+The angle 28.5° is the latitude of Cape Canaveral, and 51.6° is the inclination of the ISS. A ship
+on the way from an orbit with 28.5° to the geostationary orbit turns the plane together with the
 second burn. That costs 1825 meters per second instead of 1457 + 1514.
 
 ## Low orbits
@@ -108,8 +110,8 @@ Triton         100     992    153.4          5.86      411              1063
 - *1 m/s moves far side* is the change of the altitude on the opposite side of the orbit for a push
   of one meter per second forward or backward. For the Earth, remember 3.5 kilometers.
 - *Leave* is the burn from the circle to the speed of escape.
-- *Ground to orbit* is the ideal way from the surface: a start with circular speed at the
-  height zero, half an ellipse, and a second burn.
+- *Ground to orbit* is the ideal way from the surface: a start with circular speed at the height
+  zero, half an ellipse, and a second burn.
 
 The Moon's numbers are close to those of the landings: Apollo's lunar module needed about 1.85
 kilometers per second for the ascent.
@@ -129,12 +131,12 @@ Days     Leave   Arrive with   Capture, any   Circle at 100 km      Sum
 2.50      3136          1346            364               1040     4176
 ```
 
-*Arrive with* is the speed relative to the Moon before the Moon pulls, *capture* is the burn
-100 kilometers above the Moon that is just enough to stay, and *circle* is the burn into a round
-orbit at this altitude.
+*Arrive with* is the speed relative to the Moon before the Moon pulls, *capture* is the burn 100
+kilometers above the Moon that is just enough to stay, and *circle* is the burn into a round orbit
+at this altitude.
 
-The table takes the mean distance of the Moon. When it is near or far, the first burn changes
-by four meters per second.
+The table takes the mean distance of the Moon. When it is near or far, the first burn changes by
+about five meters per second.
 
 ## To the planets
 
@@ -153,11 +155,11 @@ Uranus      7980     4659       548       6270     5857        111.3            
 Neptune     8251     4054       379       6672    11182        113.2            367
 ```
 
-A negative lead angle means that the planet is behind the Earth at the start. The orbits are taken as
-circles, so the real windows differ, for Mars between 3.5 and 3.9 kilometers per second for the
-first burn. Nobody flies to Neptune in thirty years. Voyager 2 took twelve, with three
-planets on the way that helped. And 17 kilometers per second for a low orbit around Jupiter is one
-reason why probes there stay on long ellipses.
+A negative lead angle means that the planet is behind the Earth at the start. The orbits are taken
+as circles, so the real windows differ, for Mars between 3.5 and 3.9 kilometers per second for the
+first burn. Nobody flies to Neptune in thirty years. Voyager 2 took twelve, with three planets on
+the way that helped. And 17 kilometers per second for a low orbit around Jupiter is one reason why
+probes there stay on long ellipses.
 
 ```rust
 /// The burn that leaves a circular orbit so that `excess` m/s remain far away. The same
@@ -180,14 +182,14 @@ Shuttle-A        15.7       71.50    30.00     51.44   24.4   135.6       4.1  2
 Atlantis, OMS    77.6       13.45     3.10      0.50    0.6     0.7     167.7 2890.0
 ```
 
-The masses and engines are those of the original's ships. *Acceleration* is that of the main
-engines in m/s², with full and with empty tanks. The last columns are the burn time and the
-propellant for 100 meters per second with full tanks.
+The masses and engines are those of the original's ships. *Acceleration* is that of the main engines
+in m/s², with full and with empty tanks. The last columns are the burn time and the propellant for
+100 meters per second with full tanks.
 
 Four of the five ships are science fiction. Their engines have exhaust speeds of 30 to 50 kilometers
 per second and at the same time the thrust of a jet. Real engines have one or the other: chemical
 ones reach 4.5 kilometers per second, ion engines 30 to 50 with the push of a sheet of paper.
 Atlantis has the real numbers, and with 500 meters per second, planning begins to matter.
 
-The propellant of the attitude thrusters is counted as part of the empty mass. The Delta-glider S has
-a second kind of propellant for its ramjets, which is counted in the same way.
+The propellant of the attitude thrusters is counted as part of the empty mass. The Delta-glider S
+has a second kind of propellant for its ramjets, which is counted in the same way.

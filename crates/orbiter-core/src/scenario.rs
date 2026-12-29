@@ -22,6 +22,8 @@ pub struct Scenario {
     pub date: Option<f64>,
     /// The ships, in the order of the file.
     pub ships: Vec<Ship>,
+    /// The name of the ship in which the pilot sits. C++: `Orbiter::g_focusobj`.
+    pub focus: Option<String>,
 }
 
 /// A ship at the beginning.
@@ -35,6 +37,8 @@ pub struct Ship {
     pub place: Whereabouts,
     /// The ships to which it is docked or attached.
     pub partners: Vec<String>,
+    /// Everything else that the file says about it.
+    pub notes: Notes,
 }
 
 /// Where a ship is.
@@ -110,6 +114,10 @@ impl Scenario {
             }
         }
         scenario.ships = ships(config.list("SHIPS").unwrap_or_default())?;
+        let focus = config.list("FOCUS").unwrap_or_default().iter();
+        let mut focus = focus.map(|line| line.entry());
+        let ship = focus.find(|entry| entry.is("Ship"));
+        scenario.focus = ship.map(|entry| entry.value.to_owned());
         Ok(scenario)
     }
 }
@@ -130,6 +138,102 @@ fn date(entry: Item) -> Result<Option<f64>, Mistake> {
         None
     })
 }
+
+// ANCHOR: notes
+/// Lines about a ship that are not about its place: a word, and what follows it. Whoever
+/// knows the word reads the rest.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Notes(Vec<Note>);
+
+#[derive(Clone, Debug)]
+struct Note {
+    /// The number of the line, for messages. New notes have none.
+    line: Option<usize>,
+    key: String,
+    value: String,
+}
+
+/// Where a note stands does not matter.
+impl PartialEq for Note {
+    fn eq(&self, other: &Self) -> bool {
+        self.key.eq_ignore_ascii_case(&other.key) && self.value == other.value
+    }
+}
+
+impl Notes {
+    fn find(&self, key: &str) -> Option<&Note> {
+        self.0
+            .iter()
+            .find(|note| note.key.eq_ignore_ascii_case(key))
+    }
+
+    /// What follows a word, if the word is there.
+    pub fn get(&self, key: &str) -> Option<&str> {
+        self.find(key).map(|note| &*note.value)
+    }
+
+    /// Asks a question about what follows a word, if the word is there. The answer may be
+    /// that the line is wrong.
+    pub fn read<T>(
+        &self,
+        key: &str,
+        question: impl FnOnce(Item) -> Result<T, Mistake>,
+    ) -> Result<Option<T>, Mistake> {
+        let answer = |note: &Note| {
+            let text = format!("{} {}", note.key, note.value);
+            let number = note.line.unwrap_or(0);
+            let line = Line {
+                number,
+                text: &text,
+            };
+            question(line.entry())
+        };
+        self.find(key).map(answer).transpose()
+    }
+
+    /// Writes a note, or exchanges what it says.
+    pub fn set(&mut self, key: &str, value: impl fmt::Display) {
+        let value = value.to_string();
+        let is_it = |note: &&mut Note| note.key.eq_ignore_ascii_case(key);
+        match self.0.iter_mut().find(is_it) {
+            Some(note) => note.value = value,
+            None => self.0.push(Note {
+                line: None,
+                key: key.to_owned(),
+                value,
+            }),
+        }
+    }
+
+    /// Forgets all notes with this word.
+    pub fn remove(&mut self, key: &str) {
+        self.0.retain(|note| !note.key.eq_ignore_ascii_case(key));
+    }
+}
+
+impl<'a> FromIterator<Item<'a>> for Notes {
+    fn from_iter<I: IntoIterator<Item = Item<'a>>>(entries: I) -> Self {
+        let note = |entry: Item| Note {
+            line: Some(entry.line.number),
+            key: entry.key.to_owned(),
+            value: entry.value.to_owned(),
+        };
+        Self(entries.into_iter().map(note).collect())
+    }
+}
+
+impl fmt::Display for Note {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(f, "  {}", format!("{} {}", self.key, self.value).trim_end())
+    }
+}
+
+impl fmt::Display for Notes {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.iter().try_for_each(|note| note.fmt(f))
+    }
+}
+// ANCHOR_END: notes
 
 // ANCHOR: ships
 /// Every ship begins with a line `Name:Class` and ends with `END`.
@@ -154,6 +258,11 @@ fn ships(lines: &[Line]) -> Result<Vec<Ship>, Mistake> {
                 partners: rest
                     .iter()
                     .flat_map(|line| partners(line.entry()))
+                    .collect(),
+                notes: rest
+                    .iter()
+                    .filter(|line| !line.is_about_places())
+                    .map(|line| line.entry())
                     .collect(),
             })
         })
@@ -235,24 +344,16 @@ impl Whereabouts {
             Self::Orbiting { relative, .. } => relative.is_some(),
         }
     }
-
-    fn is_landed(&self) -> bool {
-        matches!(self, Self::Landed { .. })
-    }
 }
 
 impl Line<'_> {
-    /// Whether the line says where a ship is. How it is turned means one thing in space and
-    /// another one on the ground, so these lines count if a ship changes from one to the
-    /// other.
-    fn is_about_places(self, turned: bool) -> bool {
+    /// Whether the line says where a ship is.
+    fn is_about_places(self) -> bool {
         const PLACES: [&str; 8] = [
             "STATUS", "RPOS", "RVEL", "ELEMENTS", "BASE", "POS", "HEADING", "ALT",
         ];
-        const TURNS: [&str; 2] = ["AROT", "VROT"];
         let entry = self.entry();
         PLACES.into_iter().any(|key| entry.is(key))
-            || turned && TURNS.into_iter().any(|key| entry.is(key))
     }
 }
 
@@ -356,8 +457,8 @@ impl fmt::Display for Spot {
 // ANCHOR: write
 impl Scenario {
     /// Writes this scenario into the text of an older one, and changes only what is not the
-    /// same any more: the date, and the places of the ships that have moved. Every other
-    /// line stays as it is, also those that nobody here understands.
+    /// same any more: the date, the places of the ships that have moved, and the notes about
+    /// them. Every other line stays as it is, also those that nobody here understands.
     // DIVERGES: the original writes a new file from everything that it knows.
     pub fn write_into(&self, text: &str) -> Result<String, Mistake> {
         let config = Config::parse(text);
@@ -380,32 +481,63 @@ impl Scenario {
             }
         }
 
+        if let Some(focus) = self.focus.as_ref().filter(|_| self.focus != old.focus) {
+            let line = format!("  Ship {focus}\n");
+            let block = config.list("FOCUS").unwrap_or_default();
+            match block.iter().find(|line| line.entry().is("Ship")) {
+                Some(old) => page.replace(*old, &line),
+                None => page.end += &format!("BEGIN_FOCUS\n{line}END_FOCUS\n"),
+            }
+        }
+
         let ships = config.list("SHIPS").unwrap_or_default();
         let blocks = ships.split_inclusive(|line| line.is("END"));
         for (before, block) in old.ships.iter().zip(blocks) {
             let now = self.ships.iter().find(|ship| ship.name == before.name);
-            if let Some(now) = now {
-                if now.place != before.place {
-                    let turned = before.place.is_landed() != now.place.is_landed();
-                    let about_places = |line: &&Line| line.is_about_places(turned);
-                    for line in block.iter().skip(1).filter(about_places) {
-                        page.replace(*line, "");
-                    }
-                    page.append(block[0], &now.place.to_string());
-                }
-            } else {
+            let Some(now) = now else {
                 for line in block {
                     page.replace(*line, "");
                 }
+                continue;
+            };
+            let [first, inside @ .., last] = block else {
+                continue;
+            };
+            let mut new = now.notes.0.clone();
+            for line in inside {
+                let entry = line.entry();
+                if line.is_about_places() {
+                    if now.place != before.place {
+                        page.replace(*line, "");
+                    }
+                    continue;
+                }
+                let note = new
+                    .iter()
+                    .position(|note| entry.is(&note.key))
+                    .map(|index| new.remove(index));
+                match note {
+                    Some(note) if note.value == entry.value => {}
+                    Some(note) => page.replace(*line, &note.to_string()),
+                    None => page.replace(*line, ""),
+                }
             }
+            if now.place != before.place {
+                page.append(*first, &now.place.to_string());
+            }
+            page.insert(*last, &Notes(new).to_string());
         }
 
         let is_new = |ship: &&Ship| old.ships.iter().all(|old| old.name != ship.name);
         let new = self.ships.iter().filter(is_new).map(|ship| {
             let Ship {
-                name, class, place, ..
+                name,
+                class,
+                place,
+                notes,
+                ..
             } = ship;
-            format!("{name}:{class}\n{place}END\n")
+            format!("{name}:{class}\n{place}{notes}END\n")
         });
         let new: String = new.collect();
         match ships.last() {
@@ -437,6 +569,11 @@ impl Page {
 
     fn replace(&mut self, line: Line, new: &str) {
         self.lines[line.number - 1] = new.replace('\n', self.line_end);
+    }
+
+    fn insert(&mut self, line: Line, new: &str) {
+        let new = new.replace('\n', self.line_end);
+        self.lines[line.number - 1].insert_str(0, &new);
     }
 
     fn append(&mut self, line: Line, new: &str) {
@@ -510,6 +647,11 @@ END_SHIPS
             ("Probe", "Probe")
         );
         assert_eq!(glider.partners, ["ISS", "GL-02"]);
+        assert_eq!(glider.notes.get("Seat"), Some("warm"));
+        let turned = glider.notes.read("AROT", |line| line.numbers());
+        assert_eq!(turned, Ok(Some([1.0, 2.0, 3.0])));
+        let wrong = glider.notes.read("SEAT", |line| line.number());
+        assert_eq!(wrong.map_err(|mistake| mistake.line), Err(21));
         assert_eq!(
             probe.place,
             Whereabouts::Orbiting {
@@ -573,18 +715,21 @@ END_SHIPS
             class: "Class".to_owned(),
             place: place(2.0),
             partners: Vec::new(),
+            notes: Notes::default(),
         });
+        // Notes come, change and go.
+        flight.ships[0].notes.set("arot", "0.5 0 0");
+        flight.ships[0].notes.set("PRPLEVEL", "0:1");
+        flight.ships[1].notes.remove("AROT");
         for text in [FLIGHT, &FLIGHT.replace('\n', "\r\n"), ""] {
             let written = flight.write_into(text).expect("a flight");
             let ends = |end| written.matches(end).count();
             let windows = text.contains('\r');
             assert_eq!(ends("\r\n"), if windows { ends("\n") } else { 0 });
-            if text.is_empty() {
-                flight.ships[1].partners.clear();
-            }
             assert_eq!(read(&written), flight);
-            // What we do not understand is still there.
-            assert_eq!(written.contains("SEAT warm ;"), !text.is_empty());
+            // What we do not understand is still there, with its comment.
+            assert!(written.contains("SEAT warm"));
+            assert_eq!(written.contains("; and more"), !text.is_empty());
         }
     }
     // ANCHOR_END: test_laws

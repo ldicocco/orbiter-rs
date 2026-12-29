@@ -1,10 +1,10 @@
 # Chapter 27 · Bases and Stations
 
 > [!NOTE]
-> **Status.** The stations of a scenario fly along their orbits, but you see only their marks. Their
-> shapes and docking ports are planned for milestone M3, the bases with their runways and radio
-> beacons for M4. Positions, frequencies and orbits on these pages are read from the files of the
-> original simulator; where those differ from the real places, the files count here.
+> **Status.** The stations work today, with their shapes, docking ports and transmitters. The bases
+> with their runways and radio beacons are planned for M4. Positions, frequencies and orbits on
+> these pages are read from the files of the original simulator; where those differ from the real
+> places, the files count here.
 
 Where can you start, and where can you land? This chapter is the address book: all bases of the
 standard installation, their runways and frequencies, and the stations above them. Keep it next to

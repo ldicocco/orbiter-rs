@@ -2,10 +2,13 @@
 
 use std::f64::consts::{FRAC_PI_2, PI};
 
-use orbiter_core::glam::DVec2;
+use orbiter_core::docking::Approach;
+use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::mfd::docking;
+use orbiter_core::radio::Channel;
 
 use super::glass::{
-    self, CH, CW, GREEN, GREY, Glass, WHITE, YELLOW, callout, four, good_or_bad, number,
+    self, CH, CW, GREEN, GREY, Glass, WHITE, YELLOW, callout, cell, four, good_or_bad,
 };
 use crate::canvas::{Anchor, Canvas, Color, rectangle, steps, unit, v};
 use crate::instruments::SCREEN;
@@ -123,146 +126,37 @@ fn share(value: f64, first: f64) -> f64 {
     ((value.abs().log10() - first) / 4.0).clamp(0.0, 1.0)
 }
 
-/// The small arrow before a number, in the blank between its name and its value.
-fn small_arrow(g: &mut Glass, at: DVec2, toward: DVec2) {
-    let ahead = v(toward.x, -toward.y);
-    let center = at + v(CW / 2.0, CH / 2.0);
-    let half = CW / 2.0;
-    let tip = center + ahead * half;
-    g.line(center - ahead * half, tip, GREEN);
-    let side = ahead.perp() * half;
-    g.stroke(
-        [tip - ahead * half + side, tip, tip - ahead * half - side],
-        GREEN,
-        1.1,
-        "",
-    );
-}
-
-/// Names of a pair of values, and the directions of their arrows if they are positive.
-const PAIRS: [(&str, DVec2); 2] = [("h", DVec2::X), ("v", DVec2::Y)];
-
-const DOCKING_BUTTONS: [&str; 12] = [
-    "NAV", "VIS", "TGT", "SCL", "HUD", "", "", "", "", "", "", "",
-];
-
-fn docking_dial(g: &mut Glass, dials: &Dials, d: &Docking) {
-    dials.rings(g);
-    let circle = dials.radius;
-    for tens in -3..=3 {
-        let angle = FRAC_PI_2 - (f64::from(tens) * 10.0).to_radians();
-        g.thin(
-            dials.at(unit(angle), 1.0),
-            dials.at(unit(angle), 1.05),
-            GREY,
-        );
-    }
-    for (ring, exponent) in (1..=4).map(f64::from).zip(-1..) {
-        let step = circle * ring / 4.0;
-        let x = dials.center.x - 2.0;
-        let up = (exponent + 1).to_string();
-        g.small(v(x, dials.center.y - step + 5.0), &up, Anchor::Right, GREEN);
-        let down = exponent.to_string();
-        g.small(
-            v(x, dials.center.y + step - 5.0),
-            &down,
-            Anchor::Right,
-            YELLOW,
-        );
-    }
-    let mut degree = |x: f64, y: f64, text: &str| {
-        g.small(dials.center + v(x, y) * circle, text, Anchor::Center, WHITE);
-    };
-    degree(0.0, -1.11, "0°");
-    degree(0.5, 0.075, "10°");
-    degree(1.0, 0.075, "20°");
-    degree(-0.54, -0.96, "30°");
-    degree(0.54, -0.96, "30°");
-
-    // The approach path, the cone around it, and the drift, on scales of powers of ten.
-    let away = d.path.length();
-    let cone = 0.0875 * d.distance + 0.3;
-    let color = good_or_bad(away < cone);
-    g.circle(dials.center, share(cone, -1.0) * circle, color, 1.2);
-    let cross = dials.at(d.path, share(away, -1.0));
-    let arm = circle / 2.0;
-    g.line(cross - v(arm, 0.0), cross + v(arm, 0.0), color);
-    g.line(cross - v(0.0, arm), cross + v(0.0, arm), color);
-    dials.arrow(g, d.drift, share(d.drift.length(), -2.0));
-
-    // The attitude, on a linear scale.
-    let error = d.turn.length();
-    let center = dials.at(d.turn, error / 20.0);
-    let arm = circle / 2.83;
-    let color = if error < 2.5 { WHITE } else { Color::Red };
-    g.line(center - arm, center + arm, color);
-    g.line(center - v(arm, -arm), center + v(arm, -arm), color);
-    let color = if d.roll.abs() < 2.5 {
-        WHITE
-    } else {
-        Color::Red
-    };
-    let angle = FRAC_PI_2 - d.roll.to_radians();
-    let inner = 1.0 - CH / circle;
-    g.area(
-        [
-            dials.at(unit(angle), 1.0),
-            dials.at(unit(angle - 0.07), inner),
-            dials.at(unit(angle + 0.07), inner),
-        ],
-        color,
-        1.0,
-    );
-}
+pub const DOCKING_BUTTONS: [&str; 6] = ["DCK", "NAV", "VIS", "TGT", "SCL", "HUD"];
 
 pub fn docking() -> Canvas {
     let d = &DOCKING;
-    glass::screen(DOCKING_BUTTONS, |g| {
-        g.title("APPR/DOCK");
-        g.tag(v(13.0 * CW, 1.0), " IDS ");
-        g.text(v(SCREEN - 15.0 * CW, 0.0), "NAV1 108.10MHz", GREEN);
-        g.text(v(CW / 2.0, CH), "IDS D-02 ISS", GREEN);
+    let approach = Approach {
+        way: d
+            .path
+            .extend((d.distance.powi(2) - d.path.length_squared()).sqrt()),
+        offset: d.path,
+        velocity: d.drift.extend(d.closing),
+        aim: d.turn * PI / 180.0,
+        roll: d.roll.to_radians(),
+        spin: DVec3::ZERO,
+    };
+    let screen = docking::draw(&docking::Facts {
+        port: Some((1, 1)),
+        receiver: Channel::new(2).map(|channel| (1, channel)),
+        target: Some((
+            "IDS D-02 ISS",
+            docking::Source::Beam,
+            docking::View::Port(approach),
+        )),
+        is_docked: false,
+        is_fine: false,
+    });
+    glass::live(&DOCKING_BUTTONS, &screen, |g| {
         let dials = Dials::new(2.0 * CH, SCREEN - 7.5 * CH, Anchor::Right);
-        docking_dial(g, &dials, d);
-
-        for ((name, way), column) in PAIRS.into_iter().zip([0.5, 11.5]) {
-            let rows = [("D", d.path, 4, 2.5), ("V", d.drift, 5, 3.5)];
-            for (letter, vector, digits, row) in rows {
-                let value = vector.dot(way);
-                let at = v(column * CW, row * CH);
-                let text = format!("{name}{letter} {}", number(value.abs(), digits));
-                g.text(at, &text, GREEN);
-                small_arrow(g, at + v(2.5 * CW, 0.0), way * value.signum());
-            }
-        }
-        let turns = [
-            ("Y", d.turn.x, DVec2::X),
-            ("P", d.turn.y, DVec2::Y),
-            ("B", d.roll, DVec2::X),
-        ];
-        for ((name, value, way), column) in turns.into_iter().zip([0.5, 11.5, 22.5]) {
-            let at = v(column * CW, SCREEN - 1.5 * CH);
-            g.text(at, &format!("{name}  {:.1}", value.abs()), GREEN);
-            small_arrow(g, at + v(1.5 * CW, 0.0), way * value.signum());
-        }
         let [distance, closing] = dials.bars;
-        dials.bar(g, distance, share(d.distance, -1.0), GREEN, -1);
-        dials.bar(g, closing, share(d.closing, -2.0), YELLOW, -2);
-        for (left, name, value) in [
-            (distance, "DST", four(d.distance)),
-            (closing, "CVEL", four(d.closing)),
-        ] {
-            let middle = left + dials.width / 2.0;
-            let mut write = |text: &str, row: f64| {
-                let half = text.len() as f64 / 2.0;
-                g.text(v(middle - half * CW, row * CH), text, GREEN);
-            };
-            write(name, 2.5);
-            write(value.trim(), 3.5);
-        }
         for (mark, at) in [
-            (1, v(20.0 * CW, 1.6 * CH)),
-            (2, v(12.0, 5.2 * CH)),
+            (1, cell(20.5, 1.0)),
+            (2, cell(1.4, 4.4)),
             (3, dials.center + v(65.0, 20.0)),
             (4, dials.center + v(34.0, -22.0)),
             (5, dials.center + v(17.0, 16.0)),
@@ -270,7 +164,7 @@ pub fn docking() -> Canvas {
             (7, dials.center + v(17.0, -63.0)),
             (8, v(distance + 18.0, dials.bottom - 60.0)),
             (9, v(closing + 18.0, dials.bottom - 60.0)),
-            (10, v(30.7 * CW, SCREEN - CH)),
+            (10, cell(31.8, 19.3)),
         ] {
             g.mark(mark, at);
         }

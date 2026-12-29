@@ -2,10 +2,11 @@
 
 > [!NOTE]
 > **Status.** The program opens Orbiter's scenarios from the command line; see the end of this
-> chapter. It puts the planets and the ships in their places and points the camera, but the ships
-> are marks with names, and their fuel, engines and cockpits are not read yet. Without a scenario it
-> shows the solar system at this moment. The launchpad with its pages is planned for M5, and saving
-> from the program for M3. The drawings show the plan, and it follows the original.
+> chapter. It reads the places of the ships, their fuel and engines, gear and nose cones, what is
+> docked to what, the camera, the head-up display and the instruments. You can fly the Delta-glider
+> and the ShuttlePB. Other ships are there to look at. Without a scenario the program shows the solar
+> system at this moment. The launchpad with its pages is planned for M5, and so is saving from the
+> program. The drawings show the plan, and it follows the original.
 
 Every flight begins on the **launchpad**, the window in which you choose what to do before the
 simulation starts. In the original it is a window of its own. In orbiter-rs it is planned as the

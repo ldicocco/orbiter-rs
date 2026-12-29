@@ -1,0 +1,21 @@
+Exercise 1: level, to the east
+  right    [0, 0, -1]
+  up       [0, 1, 0]
+  forward  [1, 0, 0]
+
+Exercise 2: left without yaw
+  difference: 0.0°
+
+Exercise 3: the missing part of a full turn, in degrees
+  steps   as in the original   repaired
+     10           11.1881102   0.4405689308
+    100            0.1183652   0.0000467289
+   1000            0.0011843   0.0000000047
+
+Exercise 4: from the station to the Shuttle
+  180.0° about [0.000, 1.000, 0.000]
+
+Exercise 5: ten million steps
+  right side and nose: 3e-11 radians from 90°
+  the matrix makes a meter longer by 3e-10 m
+  length of the quaternion: 1 and 4e-10

@@ -119,7 +119,7 @@ fn bands(orbiter: &Installation, name: &str) -> Result<Vec<[u8; 4]>, FileError> 
 impl Installation {
     /// Reads a picture. A file that does not exist is no mistake, but one that cannot be read
     /// is.
-    fn read_picture(
+    pub(crate) fn read_picture(
         &self,
         path: &str,
         read: impl FnOnce(&[u8]) -> Option<Picture>,

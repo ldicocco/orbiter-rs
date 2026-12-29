@@ -168,6 +168,14 @@ static void init_rb (RigidBody &rb, const Vector &pos, const Vector &vel,
     rb.cvel.Set (vel);
 }
 
+// The integrators expect the accelerations of the moment at which they begin.
+static void init_moments (RigidBody &rb, double dt)
+{
+    Vector tau;
+    rb.GetIntermediateMoments (rb.acc, tau, *rb.S0(), 0.0, dt);
+    rb.arot.Set (rb.EulerInv_full (tau, rb.S0()->AngVel()));
+}
+
 typedef void (RigidBody::*LinAngPropagator)(double, int, int);
 
 static LinAngPropagator method_fn (int m)
@@ -268,6 +276,7 @@ static void section_linang ()
             double simdt = 2.0;
             RigidBody rb;
             init_rb (rb, pos0, vel0, omega0, rot0, pmi0, tidaldamp);
+            init_moments (rb, simdt/nsub);
             if (!first) printf(",");
             first = false;
             printf("\n{");
@@ -343,6 +352,7 @@ static void section_update_dynamic ()
         RigidBody rb;
         init_rb (rb, pos0, vel0, omega0, rot0, pmi0, 20.0);
         double simdt = simdts[c];
+        init_moments (rb, simdt);
         int nsteps = 10;
         int plevel = 0, nsub = 1;
         if (c) printf(",");

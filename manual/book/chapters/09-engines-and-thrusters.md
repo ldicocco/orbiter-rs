@@ -1,9 +1,9 @@
 # Chapter 9 · Engines and Thrusters
 
 > [!NOTE]
-> **Status.** Planned for milestone M3, the first flight in space. Today there is no ship and no engine
-> in the program. Keys and numbers in this chapter are those of Orbiter, which the simulator will
-> follow.
+> **Status.** This chapter works today, in space. Not yet there are the levers for the mouse, the switch
+> for *limited fuel*, *refuel on pad*, and the pressure of the air, which comes with M4. The box with
+> your ship says `Thrusters turn`, `move` or `off` instead of `ROT`, `LIN` and `OFF`.
 
 A ship has two kinds of machinery for moving. **Engines** are strong and change where you go. **Thrusters**
 are weak and change where you look. This chapter is about both, with the Delta-glider as the example,

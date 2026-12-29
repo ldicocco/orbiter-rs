@@ -783,6 +783,8 @@ pub struct Scenario {
     pub date: Option<f64>,
     /// The ships, in the order of the file.
     pub ships: Vec<Ship>,
+    /// The name of the ship in which the pilot sits. C++: `Orbiter::g_focusobj`.
+    pub focus: Option<String>,
 }
 
 /// A ship at the beginning.
@@ -796,6 +798,8 @@ pub struct Ship {
     pub place: Whereabouts,
     /// The ships to which it is docked or attached.
     pub partners: Vec<String>,
+    /// Everything else that the file says about it.
+    pub notes: Notes,
 }
 
 /// Where a ship is.
@@ -862,6 +866,11 @@ fn ships(lines: &[Line]) -> Result<Vec<Ship>, Mistake> {
                     .iter()
                     .flat_map(|line| partners(line.entry()))
                     .collect(),
+                notes: rest
+                    .iter()
+                    .filter(|line| !line.is_about_places())
+                    .map(|line| line.entry())
+                    .collect(),
             })
         })
         .collect()
@@ -870,8 +879,9 @@ fn ships(lines: &[Line]) -> Result<Vec<Ship>, Mistake> {
 
 `collect` into a `Result<Vec<Ship>, Mistake>` ends at the first mistake and returns it. `partners`
 finds the names of the ships to which this one is docked, and Chapter 19 will ask them for the place
-of `GL-02`. Everything else in the block, such as tanks and engines, is skipped for now. The same
-chapter shows how to save it nevertheless.
+of `GL-02`. Everything else in the block, such as tanks and engines, goes into the `notes`: a list
+of words, each with the rest of its line. Nobody reads them in this volume. They wait for the
+chapters that know what a tank is.
 
 ## At work
 

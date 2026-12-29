@@ -1,4 +1,4 @@
-// harness: run data last-digits=18-24,31-32
+// harness: run data last-digits=19-26,33-34
 //! Chapter 19: a flight of the original, loaded, flown for an hour and saved.
 
 use bevy::prelude::*;

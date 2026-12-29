@@ -2,167 +2,69 @@
 
 use std::f64::consts::{PI, TAU};
 
-use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::bodies::find;
+use orbiter_core::constants::ASTRONOMICAL_UNIT;
+use orbiter_core::glam::{DQuat, DVec2, DVec3};
+use orbiter_core::gravity::StateVector;
+use orbiter_core::mfd::orbit::{Facts, Frame, From, Settings, Share, Show, View, draw};
 
 use super::flight::{self, Elements, Plane, earth};
-use super::glass::{self, CH, CW, GREEN, GREY, Glass, WHITE, YELLOW, four};
-use crate::canvas::{Anchor, Canvas, Color, rectangle, ring, steps, v};
+use super::glass::{self, GREEN, GREY, YELLOW, cell};
+use crate::canvas::{Anchor, Canvas, Color, ring, steps, v};
 use crate::instruments::SCREEN;
 use crate::orbit::{Ellipse, Projection};
 use crate::shapes::{heading, planet};
 
-const BUTTONS: [&str; 12] = [
-    "REF", "AR", "TGT", "NT", "MOD", "FRM", "PRJ", "DST", "HUD", "", "", "",
-];
-/// The left end of the right column.
-const RIGHT: f64 = SCREEN - 11.5 * CW;
+pub const BUTTONS: [&str; 9] =
+    ["REF", "AR", "TGT", "NT", "MOD", "FRM", "PRJ", "DST", "HUD"];
 
-/// The lines of the list, with the distances above the surface or from the center.
-fn list(orbit: &Elements, above_surface: bool) -> Vec<String> {
-    let (names, ground) = if above_surface {
-        (["PeA", "ApA", "Alt"], earth().radius)
-    } else {
-        (["PeR", "ApR", "Rad"], 0.0)
-    };
-    let closed = |text: String| {
-        if orbit.is_closed() {
-            text
-        } else {
-            " N/A".to_owned()
-        }
-    };
-    let angle = |name: &str, angle: f64| format!("{name} {:6.2}°", angle.to_degrees());
-    let mean = if orbit.is_closed() {
-        angle("MnA", orbit.mean_anomaly())
-    } else {
-        format!("MnA{}°", four(orbit.mean_anomaly().to_degrees()))
-    };
-    vec![
-        format!("SMa{}", four(orbit.a)),
-        format!("SMi{}", four(orbit.b())),
-        format!("{}{}", names[0], four(orbit.lowest() - ground)),
-        format!("{}{}", names[1], closed(four(orbit.highest() - ground))),
-        format!("{}{}", names[2], four(orbit.radius() - ground)),
-        format!("Ecc {:.4}", orbit.e),
-        format!("T  {}", closed(four(orbit.period()))),
-        format!("PeT{}", four(orbit.time_to_lowest())),
-        format!("ApT{}", closed(four(orbit.time_to_highest()))),
-        format!("Vel{}", four(orbit.speed())),
-        angle("Inc", orbit.inclination),
-        angle("LAN", orbit.node),
-        angle("LPe", orbit.longitude_of_periapsis()),
-        angle("AgP", orbit.periapsis),
-        angle("TrA", orbit.true_anomaly),
-        angle("TrL", orbit.true_longitude()),
-        mean,
-        if orbit.is_closed() {
-            angle("MnL", orbit.mean_longitude())
-        } else {
-            "MnL N/A".to_owned()
-        },
-    ]
-}
-
-/// How a graph is drawn: around which point of the glass, on which plane, in which scale.
-#[derive(Clone, Copy)]
-struct Graph {
-    center: DVec2,
-    plane: Plane,
-    /// Points per meter.
-    scale: f64,
-    /// The width of the lines.
-    width: f64,
-}
-
-impl Graph {
-    fn place(&self, point: DVec3) -> DVec2 {
-        let on_plane = self.plane.place(point) * self.scale;
-        self.center + v(on_plane.x, -on_plane.y)
-    }
-
-    fn surface(&self, g: &mut Glass) {
-        g.circle(self.center, earth().radius * self.scale, GREY, 1.0);
-    }
-
-    /// The orbit with its marks: radius vector, apsides and nodes.
-    fn orbit(&self, g: &mut Glass, orbit: &Elements, color: Color) {
-        let at = |anomaly: f64| self.place(orbit.position_at(anomaly));
-        g.stroke(steps(0.0, TAU, 128).map(at), color, self.width, "");
-        g.stroke([self.center, at(orbit.true_anomaly)], color, self.width, "");
-        let box_at = |middle: DVec2| rectangle(middle - 3.0, middle + 3.0);
-        g.disc(at(0.0), 3.2, color);
-        g.circle(at(PI), 3.2, color, 1.1);
-        let [ascending, descending] = [0.0, PI].map(|node| at(node - orbit.periapsis));
-        g.area(box_at(ascending), color, 1.0);
-        g.frame(descending - 3.0, descending + 3.0, color);
-        g.dashed(ascending, descending, color);
-    }
-}
-
-fn header(g: &mut Glass, projection: &str) {
-    g.title("Orbit: Earth");
-    g.text(v(SCREEN - 15.0 * CW, 1.0), "Frm", GREY);
-    g.text(v(RIGHT, 1.0), "ECL", WHITE);
-    g.text(v(SCREEN - 7.0 * CW, 1.0), "Prj", GREY);
-    g.text(v(SCREEN - 3.5 * CW, 1.0), projection, WHITE);
-}
-
-fn footer(g: &mut Glass, share: f64) {
-    let at = v((SCREEN - 6.0 * CW) / 2.0, SCREEN - 1.5 * CH);
-    g.text(at, &format!("G {share:.2}"), GREEN);
-}
-
-/// The Earth's part of the gravity near it, compared with the Sun's and the Moon's, as the
-/// original counts it: its own acceleration divided by the sum of all.
-fn share(radius: f64) -> f64 {
+/// What the instrument sees from a ship near the Earth.
+pub fn facts(ship: StateVector, target: Option<StateVector>) -> Facts<'static> {
     let pull = |name: &str, distance: f64| {
-        orbiter_core::bodies::find(name)
-            .map_or(0.0, |body| body.mu() / distance.powi(2))
+        find(name).map_or(0.0, |body| body.mu() / distance.powi(2))
     };
-    let own = pull("Earth", radius);
-    own / (own
-        + pull("Sun", orbiter_core::constants::ASTRONOMICAL_UNIT)
-        + pull("Moon", 3.844e8))
+    let pulls = [
+        pull("Earth", ship.position.length()),
+        pull("Sun", ASTRONOMICAL_UNIT),
+        pull("Moon", 3.844e8),
+    ];
+    Facts {
+        reference: "Earth",
+        radius: earth().radius,
+        mu: earth().mu(),
+        // All these screens show angles against the ecliptic.
+        equator: DQuat::IDENTITY,
+        share: Share::new(pulls[0], pulls),
+        ship,
+        target: target.map(|target| ("ISS", target)),
+    }
 }
+
+pub const SETTINGS: Settings = Settings {
+    show: Show::Both,
+    frame: Frame::Ecliptic,
+    view: View::Ship,
+    from: From::Surface,
+};
 
 /// The usual display: graph and lists.
 pub fn screen() -> Canvas {
-    let [ship, station] = [flight::ship(), flight::station()].map(Elements::from);
-    glass::screen(BUTTONS, |g| {
-        header(g, "SHP");
-        let graph = Graph {
-            center: DVec2::splat(SCREEN / 2.0),
-            plane: Plane::of(&ship),
-            scale: SCREEN * 4.0 / 9.0 / ship.highest().max(station.highest()),
-            width: 0.7,
-        };
-        graph.surface(g);
-        graph.orbit(g, &ship, GREEN);
-        graph.orbit(g, &station, YELLOW);
-        g.text(v(CW / 2.0, 1.5 * CH), "--OSC.EL.--", GREEN);
-        g.lines(v(CW / 2.0, 2.5 * CH), list(&ship, true), GREEN);
-        g.text(v(RIGHT, 1.5 * CH), "----ISS----", YELLOW);
-        g.lines(v(RIGHT, 2.5 * CH), list(&station, true), YELLOW);
-        footer(g, share(ship.radius()));
-        marks(g);
-        g.mark(1, v(14.4 * CW, 1.0 + CH / 2.0));
-        g.mark(2, v(SCREEN - 16.4 * CW, 1.0 + CH / 2.0));
-        g.mark(12, v(RIGHT - 1.4 * CW, 2.0 * CH));
-        g.mark(13, v(SCREEN / 2.0 + 4.8 * CW, SCREEN - CH));
+    let facts = facts(flight::ship().into(), Some(flight::station().into()));
+    glass::live(&BUTTONS, &draw(&SETTINGS, &facts), |g| {
+        g.mark(1, cell(14.3, 0.0));
+        g.mark(2, cell(19.8, 0.0));
+        // At the lines of the list that they explain.
+        let lines = [0.5, 3.0, 5.0, 7.0, 9.0, 10.5, 12.5, 14.5, 16.5];
+        for (number, line) in (3..).zip(lines) {
+            g.mark(number, cell(12.7, line + 2.0));
+        }
+        g.mark(12, cell(23.0, 1.5));
+        g.mark(13, cell(22.6, 19.2));
     })
-}
-
-/// Callouts 3 to 11, at the lines of the list they explain.
-fn marks(g: &mut Glass) {
-    let lines = [0.5, 3.0, 5.0, 7.0, 9.0, 10.5, 12.5, 14.5, 16.5];
-    for (number, line) in (3..).zip(lines) {
-        g.mark(number, v(13.0 * CW, (line + 3.0) * CH));
-    }
 }
 
 /// The graph alone, of a ship in an orbit where every mark is in a place of its own.
 pub fn graph() -> Canvas {
-    let ship = Elements::from(flight::ship());
     let ship = Elements {
         a: 1.05e7,
         e: 0.32,
@@ -170,28 +72,23 @@ pub fn graph() -> Canvas {
         node: 2.6,
         periapsis: 1.9,
         true_anomaly: 2.1,
-        ..ship
+        ..Elements::from(flight::ship())
     };
-    glass::screen(BUTTONS, |g| {
-        header(g, "SHP");
-        let graph = Graph {
-            center: DVec2::splat(SCREEN / 2.0),
-            plane: Plane::of(&ship),
-            scale: SCREEN * 4.0 / 9.0 / ship.highest(),
-            width: 1.2,
-        };
-        graph.surface(g);
-        graph.orbit(g, &ship, GREEN);
-        footer(g, share(ship.radius()));
+    let settings = Settings {
+        show: Show::Drawing,
+        ..SETTINGS
+    };
+    let facts = facts(ship.state().into(), None);
+    glass::live(&BUTTONS, &draw(&settings, &facts), |g| {
+        let center = DVec2::splat(SCREEN / 2.0);
+        let plane = Plane::of(&ship);
+        let scale = SCREEN * 4.0 / 9.0 / ship.highest();
         let at = |anomaly: f64, away: f64| {
-            let point = graph.place(ship.position_at(anomaly));
-            point + (point - graph.center).normalize() * away
+            let point = plane.place(ship.position_at(anomaly)) * v(scale, -scale);
+            center + point + point.normalize() * away
         };
-        let halfway = graph.center.lerp(at(ship.true_anomaly, 0.0), 0.55);
-        g.mark(
-            1,
-            graph.center + v(0.0, earth().radius * graph.scale - 13.0),
-        );
+        let halfway = center.lerp(at(ship.true_anomaly, 0.0), 0.55);
+        g.mark(1, center + v(0.0, earth().radius * scale - 13.0));
         g.mark(2, at(0.9, 11.0));
         g.mark(3, halfway + v(10.0, 8.0));
         g.mark(4, at(ship.true_anomaly, 11.0));
@@ -199,7 +96,7 @@ pub fn graph() -> Canvas {
         g.mark(6, at(PI, -14.0));
         g.mark(7, at(-ship.periapsis, 13.0));
         g.mark(8, at(PI - ship.periapsis, 13.0));
-        let on_nodes = at(-ship.periapsis, 0.0).lerp(graph.center, 0.5);
+        let on_nodes = at(-ship.periapsis, 0.0).lerp(center, 0.5);
         g.mark(9, on_nodes + v(9.0, -9.0));
     })
 }
@@ -208,7 +105,6 @@ pub fn graph() -> Canvas {
 pub fn escape() -> Canvas {
     let lowest = earth().radius + 300e3;
     let excess = 2_950.0_f64;
-    let ship = Elements::from(flight::ship());
     let a = -earth().mu() / excess.powi(2);
     let ship = Elements {
         a,
@@ -217,25 +113,10 @@ pub fn escape() -> Canvas {
         node: 0.2,
         periapsis: 2.9,
         true_anomaly: 1.9,
-        ..ship
+        ..Elements::from(flight::ship())
     };
-    glass::screen(BUTTONS, |g| {
-        header(g, "SHP");
-        let graph = Graph {
-            center: DVec2::splat(SCREEN / 2.0),
-            plane: Plane::of(&ship),
-            scale: SCREEN * 4.0 / 9.0 / ship.radius().max(2.0 * lowest),
-            width: 1.2,
-        };
-        graph.surface(g);
-        let at = |anomaly: f64| graph.place(ship.position_at(anomaly));
-        g.stroke(steps(-1.95, 1.95, 96).map(at), GREEN, 1.2, "");
-        g.line(graph.center, at(ship.true_anomaly), GREEN);
-        g.disc(at(0.0), 3.2, GREEN);
-        g.text(v(CW / 2.0, 1.5 * CH), "--OSC.EL.--", GREEN);
-        g.lines(v(CW / 2.0, 2.5 * CH), list(&ship, true), GREEN);
-        footer(g, share(ship.radius()));
-    })
+    let facts = facts(ship.state().into(), None);
+    glass::live(&BUTTONS, &draw(&SETTINGS, &facts), |_| ())
 }
 
 /// The lengths of an ellipse, and the difference between radius and altitude.

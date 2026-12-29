@@ -47,3 +47,4 @@
 - [Tables of Delta-v](app-b-tables-of-delta-v.md)
 - [HUD and MFD Modes](app-c-hud-and-mfd-modes.md)
 - [The Keyboard](app-d-the-keyboard.md)
+- [Answers to the Exercises](app-e-answers-to-the-exercises.md)

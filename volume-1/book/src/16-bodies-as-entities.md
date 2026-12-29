@@ -181,9 +181,11 @@ goes through a list of entities and looks up each one. Then the program gives th
 {{#include ../../code/output/ch16_world.txt:38:45}}
 ```
 
-The ship is pulled by exactly the same bodies at exactly the same places. But the Sun is now the
-last to be added, and the last digit has changed. Chapter 3 explained why: every sum is rounded, so
-$(a + b) + c$ is not always $a + (b + c)$.
+The query begins with the table of the planets that have moons, and the Sun comes later. Its sum
+already differs from that of the catalogue in the last digit. After the click the Sun is the last to
+be added, and the last digit has changed again, although the ship is pulled by exactly the same
+bodies at exactly the same places. Chapter 3 explained why: every sum is rounded, so $(a + b) + c$
+is not always $a + (b + c)$. Only the order of the catalogue gives the same number twice.
 
 One unit in the last digit is nothing for a pilot. It is a disaster for a simulator that wants to
 repeat a flight. In Chapter 14 we saw paths on which an error grows by a factor of ten every few

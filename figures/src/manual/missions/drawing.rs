@@ -1,6 +1,8 @@
 //! What the figures of the missions have in common: screens with readings, timelines.
 
 use orbiter_core::glam::DVec2;
+use orbiter_core::mfd::CELL;
+use orbiter_core::sketch::Sketch;
 
 use super::flight::Shape;
 use crate::canvas::{Anchor, Canvas, Color, Font, Text, ring, steps, unit, v};
@@ -14,6 +16,10 @@ const LINE: f64 = 12.7;
 #[derive(Clone, Copy)]
 pub struct Screen {
     corner: DVec2,
+    /// The first letter of the first line, from the upper left corner, y downward.
+    first: DVec2,
+    /// The width of a letter and the height of a line.
+    cell: DVec2,
 }
 
 impl Screen {
@@ -25,12 +31,30 @@ impl Screen {
         buttons: [&[&'static str]; 2],
     ) -> (Canvas, Self) {
         let mut c = Canvas::points(560.0, SCREEN + 46.0);
+        let screen = Self::new(&mut c, Self::beside(remarks), title, buttons);
+        (c, screen)
+    }
+
+    /// The same with what the simulator itself draws.
+    pub fn live(remarks: Anchor, labels: &[&str], sketch: &Sketch) -> (Canvas, Self) {
+        let mut c = Canvas::points(560.0, SCREEN + 46.0);
+        let corner = Self::beside(remarks);
+        instruments::display(&mut c, corner, sketch, labels);
+        let screen = Self {
+            corner,
+            first: v(0.0, CELL.y / 2.0),
+            cell: CELL,
+        };
+        (c, screen)
+    }
+
+    /// The lower left corner of a screen with room for remarks.
+    fn beside(remarks: Anchor) -> DVec2 {
         let left = match remarks {
             Anchor::Left => 560.0 - 38.0 - SCREEN,
             _ => 38.0,
         };
-        let screen = Self::new(&mut c, v(left, 31.0), title, buttons);
-        (c, screen)
+        v(left, 31.0)
     }
 
     pub fn new(
@@ -42,15 +66,20 @@ impl Screen {
         let column = |labels: &[&'static str]| {
             std::array::from_fn(|i| labels.get(i).copied().unwrap_or_default())
         };
-        instruments::mfd(c, corner, column(buttons[0]), column(buttons[1]));
-        let screen = Self { corner };
+        instruments::frame(c, corner, column(buttons[0]), column(buttons[1]));
+        let screen = Self {
+            corner,
+            first: v(4.0, 9.0),
+            cell: v(LETTER, LINE),
+        };
         screen.text(c, [0.0, 0.0], title, Color::Paper);
         screen
     }
 
     /// The left end of a line of text.
     pub fn place(self, [column, line]: [f64; 2]) -> DVec2 {
-        self.corner + v(4.0 + column * LETTER, SCREEN - 9.0 - line * LINE)
+        let at = self.first + v(column, line) * self.cell;
+        self.corner + v(at.x, SCREEN - at.y)
     }
 
     /// A point of the glass, in points from its middle.
@@ -73,14 +102,6 @@ impl Screen {
         for (text, row) in lines.iter().zip((0..).map(f64::from)) {
             self.text(c, [column, line + row], text.as_ref(), color);
         }
-    }
-
-    /// Dark text on a yellow ground, as the instruments show a warning.
-    pub fn alert(self, c: &mut Canvas, at: [f64; 2], text: &str) {
-        let low = self.place(at) - v(2.0, 6.5);
-        let size = v(text.chars().count() as f64 * LETTER + 4.0, 13.0);
-        c.panel(low, low + size, Color::Amber, Color::Amber);
-        self.text(c, at, text, Color::Glass);
     }
 
     /// A remark beside the frame, with a thin line to a reading.

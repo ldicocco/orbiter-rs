@@ -1,0 +1,21 @@
+Exercise 1
+   40°,  5 times around:  -58.1 m/s,   205 km,  7.5 h
+ -320°,  5 times around:  386.5 m/s,  1969 km,  9.1 h
+ -320°, 15 times around:  143.0 m/s,   937 km, 24.5 h
+  -20°,  1 times around:  134.6 m/s,   905 km,  1.6 h
+
+Exercise 2
+942 km, 8.0 degrees
+
+Exercise 3
+639 s, 422 m forward, 442 m up
+
+Exercise 4
+toward the Earth  0.11 m/s, then as near as 100 m
+  a revolution later -100 m forward
+backward          0.02 m/s, then as near as 73 m
+  a revolution later 300 m forward
+
+Exercise 5
+0.1°: 12 km, 13 m/s
+1.0°: 118 km, 134 m/s

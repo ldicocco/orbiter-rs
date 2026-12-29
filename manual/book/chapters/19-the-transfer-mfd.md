@@ -1,9 +1,9 @@
 # Chapter 19 · The Transfer MFD
 
 > [!NOTE]
-> **Status.** Planned for milestone M3. Today none of it works. The screens are drawings of
-> the instrument as it will look, not screenshots; the flight on them is computed for a real
-> position of the Moon.
+> **Status.** This instrument works. The simulator's own code has drawn its screen in this chapter,
+> with other colors and numbered marks. The flight on it is computed for a real position of the
+> Moon.
 
 The Moon is a moving target. It covers one kilometer per second, and a ship needs three to
 four days to get to its distance. So you do not fly to the place where the Moon is. You fly to
@@ -32,7 +32,7 @@ this the *hypothetical transfer orbit*, HTO.
 
 ## The screen
 
-![A drawing of the Transfer MFD as it will look, not a screenshot: a ship 300 kilometers above the Earth, with a finished plan for a flight to the Moon.](../images/ch19-transfer.svg)
+![The Transfer MFD: a ship 300 kilometers above the Earth, with a finished plan for a flight to the Moon.](../images/ch19-transfer.svg)
 
 All directions are given as **true longitudes**: angles around the center of the reference
 body, all counted from the same fixed direction. So you can compare those of the ship with
@@ -40,14 +40,14 @@ those of the target directly.
 
 | | On the screen | Meaning |
 |---|---|---|
-| 1 | Ref: Earth | the body in the middle |
-| 2 | Src self, TrL | the *source*, which flies the transfer: here your own ship; and its true longitude now |
+| 1 | [Ref: Earth] | the body in the middle |
+| 2 | Src [self], TrL | the *source*, which flies the transfer: here your own ship; and its true longitude now |
 | 3 | HTO, SMa | the planned transfer orbit, and its semi-major axis: 224,500 km |
 | 4 | TLe, DTe | the *longitude of the ejection*, the place of the burn; and the time until you are there: 72.33 s |
 | 5 | Dv | the strength of the burn: 3,120 m/s |
 | 6 | TLi, DTi | the *longitude of the intersection*, where the transfer orbit reaches the Moon's orbit; and the time until then: 333,000 s, or 3.9 days |
 | 7 | Tgt Moon, TrL, TLi | the target, its longitude now, and *its* longitude at the time DTi |
-| 8 | RInc | the angle between your orbital plane and the target's: green below 1°, yellow above |
+| 8 | RInc | the angle between your orbital plane and the target's: green below 1°, red above |
 | 9 | green line | the direction to your ship |
 | 10 | dashed green line | the direction to the place of the burn |
 | 11 | yellow line | the direction to the Moon now |
@@ -57,18 +57,18 @@ The circle in yellow is the orbit of the Moon. The dashed green ellipse is the t
 own orbit is there too, but at this scale it is a dot in the middle.
 
 **The whole art is in number 12.** If the grey and the dashed yellow line coincide, or, which is the
-same, if TLi on the left equals TLi on the right, you and the Moon will meet. In the drawing both are 278.53°, so
-that only one line can be seen.
+same, if TLi on the left equals TLi on the right, you and the Moon will meet. On the screen both are
+278.53°, so that only one line can be seen.
 
-If the ellipse does not reach the target's orbit, *No intersection* blinks in the middle, and
-TLi is N/A.
+If the ellipse does not reach the target's orbit, *No intersection* appears in the middle, and TLi
+is N/A.
 
 ## The buttons
 
 | Button | Key | What it does |
 |---|---|---|
 | `REF` | `R` | the body in the middle: the Earth for the Moon, the Sun for the planets |
-| `SRC` | `S` | the source: `x` for your ship, or a planet to start from |
+| `SRC` | `S` | the source: your ship, which is the first in the list, or a planet to start from |
 | `TGT` | `T` | the target |
 | `NT` | `N` | no target |
 | `HTO` | `X` | switches the planned transfer orbit on and off |
@@ -76,8 +76,7 @@ TLi is N/A.
 | `DV-`, `DV+` | `-`, `=` | change the strength by 1 m/s; faster, by 10 m/s, when you hold them |
 | `NUM` | `M` | switches the numerical trajectory on and off |
 | `UPD` | `U` | computes it again |
-| `STP` | `Z` | the number of its steps; 2000 at the beginning |
-| `ST-`, `ST+` | `F`, `G` | half or double the size of the steps; on the second page of buttons (`Shift`+`F2`) |
+| `STP` | `Z` | makes its steps twice as long, so that it reaches twice as far; the fifth time, they are as short as at the beginning |
 
 Without HTO, the lines and TLi belong to the orbit that you are on *now*. This is useful after the
 burn: the two lines then show whether you are on the right way.
@@ -97,8 +96,8 @@ burn: the two lines then show whether you are on the right way.
 
 > [!TIP]
 > More strength than necessary makes the flight shorter, but you arrive faster and need more
-> propellant to brake. The cheapest way takes about five days, a plan like the one in the
-> drawing about four.
+> propellant to brake. The cheapest way takes about five days, a plan like the one on the screen
+> about four.
 
 ## The numerical trajectory
 
@@ -108,10 +107,19 @@ gravity of *all* bodies, and draws it as a bright yellow line.
 
 ![The planned ellipse and the numerical trajectory of the same burn, computed with the gravity of the Moon: the ship passes in front of the Moon and is thrown back toward the Earth.](../images/ch19-numerical.svg)
 
-Three more lines appear at the right: *Num orbit*, *Stp* with the number of steps computed so
-far, and *T* with the time that they cover. If T is shorter than DTi, the path ends before the Moon:
-double the step size with `ST+`, or ask for more steps with `STP`. The path is not updated by itself. After
-each change of the plan press `UPD`.
+Four more lines appear at the right: *Num orbit*, *Stp* with the number of steps computed so far,
+*T* with the time that they cover, and *Min* with the smallest distance from the center of the
+target. For the Moon, whose radius is 1,738 km, a Min of 1.838M is a pass 100 km above the ground,
+and a Min below 1.738M is a crash. If T is shorter than DTi, the path ends before the Moon: press
+`STP`.
+
+The computer needs a moment for the whole path, and you can watch it grow. After each change of the
+plan it begins again by itself. When time has passed, press `UPD` to begin again from where you are
+now.
+
+> [!NOTE]
+> **Different from the original.** There, the path waits for `UPD` after each change, the line Min
+> does not exist, and two more buttons on a second page change the length of the steps.
 
 The drawing also shows a famous trick. A ship that passes *in front of* the Moon is turned
 around by it and comes back toward the Earth without another burn. The first Apollo flights to the Moon
@@ -145,7 +153,7 @@ Mars. The instrument then plans the transfer orbit of the *planet Earth*, as if 
 The Transfer MFD makes a good first plan for such flights, not a precise one. The original's add-on
 TransX was made for the rest. Volume 2, Chapter 18 explains the physics.
 
-## Reading it: the drawing
+## Reading it: the screen
 
 You are at 98.11°, and the burn is planned at 102.91°, less than 5° ahead. This is 72 seconds from now, and it is time to
 hurry. The burn of 3,120 m/s leads to an orbit that crosses the Moon's at 278.53°, almost
@@ -159,9 +167,11 @@ revolution, 90 minutes later. By then the Moon has moved on by 0.8°, so press `
 
 - **A large RInc.** The instrument draws everything in one plane. With 5° between the planes, the
   lines coincide, and you still pass 30,000 km above the Moon.
-- **Tuning in time warp.** While you turn the lines, the ship flies past the place of the burn. Tune in real time.
+- **Tuning in time warp.** While you turn the lines, the ship flies past the place of the burn. Tune
+  in real time.
 - **Aiming at the center of the Moon.** Lines that coincide perfectly mean a crash. Use `NUM`, and
   pass the Moon at a distance.
-- **Forgetting UPD.** The bright yellow line is a photograph of the last computation.
+- **Forgetting UPD.** After a burn, the bright yellow line still shows the path from before. It
+  begins again only when you change the plan or press `UPD`.
 - **Comparing TLi with TrL.** The Moon's TrL is where it is now. Compare TLi with TLi.
 - **Burning Dv for a planet in a low orbit.** See above: the burn is another number.

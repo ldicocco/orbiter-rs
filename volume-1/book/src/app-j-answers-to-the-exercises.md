@@ -877,8 +877,9 @@ from the way in which moons grow in the disk around a young planet.
 {{#include ../../code/output/appj_chapter_16.txt:14:15}}
 ```
 
-Nereid was the last row of this table, and has filled the gap. So a satellite of the Moon changes
-the place of a moon of Neptune. This is the reason why a query promises nothing.
+The Moon now stands in the table of the planets with moons, behind Neptune. Nereid was the last row
+of its old table, and has filled the gap. So a satellite of the Moon changes the place of a moon of
+Neptune. This is the reason why a query promises nothing.
 
 **4.** A component, a system, and a place in the schedule:
 

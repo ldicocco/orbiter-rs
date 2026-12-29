@@ -1,8 +1,8 @@
 # Chapter 11 · Autopilots
 
 > [!NOTE]
-> **Status.** Planned for milestone M3, together with the first ship. The behavior described here is that of
-> Orbiter, which the simulator will follow.
+> **Status.** All seven work today. The buttons for them are planned for M5. Until then the box with
+> your ship names the programs that are working.
 
 The autopilots of Orbiter are modest. None of them flies you to the Moon. They do one thing
 each: they hold the ship in a direction, or at a height, better than your fingers can. The
@@ -23,8 +23,7 @@ the instruments and wait for the right moment.
 | `L` | level horizon | wings and nose level with the horizon |
 | `A` | hold altitude | holds the height with the hover engines |
 
-A second press of the same key switches an autopilot off. The buttons in the cockpit do the same, and show
-which one is active.
+A second press of the same key switches an autopilot off. In the original, buttons in the cockpit do the same and show which one is active.
 
 Only one of the first six can be active, because a nose can point to one place only. If you choose another, the
 first one ends. There is one exception: `Numpad 5` does not switch *level horizon* off. *Hold altitude* is
@@ -63,8 +62,7 @@ minute in a low orbit. That is why you should switch it on again shortly before 
 two things when you do:
 
 - It needs a little fuel all the time.
-- At high time warp it can only act once per picture, and it starts to swing. Switch it off for long waits,
-  and on again when you are back at `10x` or less.
+- At high time warp it can only act once per picture. In the original it starts to swing. In orbiter-rs it stays calm, but it needs time to find its direction again. Switch it off for long waits, and on again when you are back at `10x` or less.
 
 ## How they turn
 

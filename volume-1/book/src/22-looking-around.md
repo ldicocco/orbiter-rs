@@ -270,8 +270,9 @@ who the target is, and to what the camera is tied.
 ```
 
 An `enum` with data is exactly right here. A camera follows, or it stands. If it stands, there is a
-planet and a place. If it follows, there is a tracker. The original has one class with the fields
-for all cases, and a comment next to them says when they are valid.
+planet and a place. If it follows, there is a tracker. (The third way is the seat of a pilot, in
+Volume 2.) The original has one class with the fields for all cases, and a comment next to them says
+when they are valid.
 
 A journey remembers where it began:
 
@@ -297,8 +298,9 @@ rotate to the left. Between the two stands the **keymap**, a list of actions and
 {{#include ../../../crates/orbiter-view/src/input.rs:holds}}
 ```
 
-The comparison at the end is easy to forget. `X` makes the field of view wider, and `Ctrl`+`X`
-takes a full step of ten degrees. Without `==`, the second one would do both.
+The comparisons in `fits` are easy to forget. `X` makes the field of view wider, and `Ctrl`+`X`
+takes a full step of ten degrees. If `fits` asked only for the keys that it needs, and not also that
+the others are free, the second one would do both.
 
 Most keys of a camera come in pairs, and the code wants a number from them:
 

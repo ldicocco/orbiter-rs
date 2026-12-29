@@ -1,7 +1,7 @@
 //! The camera: what it follows, and how keys, mouse and trackpad move it.
 //!
 //! Port of: Src/Orbiter/Camera.cpp, Src/Orbiter/Orbiter.cpp
-//! Not ported: the camera in a cockpit (Volume 2)
+//! Not ported: the panels of a cockpit and the seats of its passengers (Volume 4)
 //!
 //! The geometry is in `orbiter_core::camera`.
 
@@ -9,6 +9,7 @@ use std::f64::consts::PI;
 
 use bevy::camera::{Exposure, Hdr};
 use bevy::core_pipeline::tonemapping::Tonemapping;
+use bevy::ecs::query::QueryData;
 use bevy::ecs::system::SystemParam;
 use bevy::input::gestures::PinchGesture;
 use bevy::input::mouse::{
@@ -17,11 +18,15 @@ use bevy::input::mouse::{
 use bevy::post_process::bloom::Bloom;
 use bevy::prelude::*;
 use orbiter_core::camera::{
-    Aperture, GroundObserver, JOURNEY, Stop, Target, TrackMode, Tracker, View, journey,
+    Aperture, GroundObserver, Head, JOURNEY, Stop, Target, TrackMode, Tracker, View,
+    journey,
 };
 use orbiter_core::glam::{DQuat, DVec3};
 use orbiter_core::sunlight::illuminance;
 use orbiter_sim::celestials::{Celestial, Orbits, Radius, Rotation};
+use orbiter_sim::ships::Ship;
+use orbiter_sim::turning::Attitude;
+use orbiter_sim::vessels::Hull;
 use orbiter_sim::{Clock, State};
 
 use crate::input::{Action, Controls, Keymap};
@@ -34,6 +39,8 @@ pub struct Observer {
     target: Option<Entity>,
     /// How the camera follows.
     pub tie: Tie,
+    /// How it follows after the pilot has left the cockpit.
+    outside: Tie,
     /// The field of view.
     pub aperture: Aperture,
     departure: Option<Departure>,
@@ -47,6 +54,8 @@ pub enum Tie {
     Track(Tracker, Option<Entity>),
     /// It stands on this body.
     Ground(Entity, GroundObserver),
+    /// It is the pilot of its target.
+    Cockpit(Head),
 }
 // ANCHOR_END: tie
 
@@ -96,11 +105,34 @@ impl Observer {
                 elapsed: 0.0,
             });
         }
-        // On the ground of one planet we cannot follow another.
-        if let Tie::Ground(..) = self.tie {
+        // On the ground of one planet we cannot follow another, nor in a cockpit.
+        if let Tie::Ground(..) | Tie::Cockpit(_) = self.tie {
             self.tie = Tie::default();
         }
     }
+
+    // ANCHOR: sit_down
+    /// The ship in whose cockpit the camera is.
+    pub fn cockpit(&self) -> Option<Entity> {
+        self.target.filter(|_| matches!(self.tie, Tie::Cockpit(_)))
+    }
+
+    /// Goes into the cockpit of a ship, and looks ahead.
+    pub fn sit_down(&mut self, ship: Entity) {
+        if self.cockpit().is_none() {
+            self.outside = self.tie;
+        }
+        self.jump_to(ship);
+        self.tie = Tie::Cockpit(Head::default());
+    }
+
+    /// Leaves the cockpit, and looks at the ship as before.
+    pub fn stand_up(&mut self) {
+        if self.cockpit().is_some() {
+            self.tie = self.outside;
+        }
+    }
+    // ANCHOR_END: sit_down
 }
 
 /// The view of this frame, relative to the center of the target.
@@ -118,34 +150,45 @@ impl Default for CurrentView {
 // ANCHOR_END: observer
 
 // ANCHOR: targets
+/// What the camera has to know about a planet, a moon or a ship.
+#[derive(QueryData)]
+struct Sight {
+    state: &'static State,
+    planet: Option<(&'static Rotation, &'static Radius)>,
+    ship: Option<(&'static Attitude, &'static Hull)>,
+}
+
 /// Everything that a camera can look at.
 #[derive(SystemParam)]
 pub(crate) struct Targets<'w, 's> {
     clock: Res<'w, Clock>,
-    bodies: Query<
-        'w,
-        's,
-        (
-            &'static State,
-            Option<&'static Rotation>,
-            Option<&'static Radius>,
-        ),
-    >,
+    bodies: Query<'w, 's, Sight>,
 }
 
 impl Targets<'_, '_> {
     /// A body as the camera sees it.
     fn get(&self, body: Entity) -> Option<Target> {
-        /// The size of a ship, as long as we know nothing about its class.
-        const SHIP: f64 = 10.0;
-        let (state, rotation, radius) = self.bodies.get(body).ok()?;
-        let attitude = rotation.map(|spin| spin.0.attitude_at(self.clock.date()));
+        let sight = self.bodies.get(body).ok()?;
+        let (attitude, radius) = match (sight.planet, sight.ship) {
+            (Some((rotation, radius)), _) => {
+                (rotation.0.attitude_at(self.clock.date()), radius.0)
+            }
+            (None, Some((attitude, hull))) => (attitude.0.attitude, hull.size),
+            (None, None) => return None,
+        };
+        let ground = sight.planet.is_some();
         Some(Target {
-            position: state.position,
-            attitude: attitude.unwrap_or(DQuat::IDENTITY),
-            radius: radius.map_or(SHIP, |radius| radius.0),
-            ground: radius.is_some(),
+            position: sight.state.position,
+            attitude,
+            radius,
+            ground,
         })
+    }
+
+    /// The seat of the pilot, if the body is a ship.
+    fn seat(&self, body: Entity) -> Option<DVec3> {
+        let (_, hull) = self.bodies.get(body).ok()?.ship?;
+        Some(hull.seat)
     }
 }
 // ANCHOR_END: targets
@@ -165,7 +208,9 @@ fn follow(
         tie,
         aperture,
         departure,
+        ..
     } = &mut *observer;
+    let seat = target.and_then(|target| targets.seat(target));
     let Some(target) = target.and_then(|target| targets.get(target)) else {
         return;
     };
@@ -176,6 +221,7 @@ fn follow(
             Some(planet) => observer.view(&planet, target.position),
             None => return,
         },
+        Tie::Cockpit(head) => head.view(&target, seat.unwrap_or_default()),
     };
 
     // On a journey: from the old body, wherever it is now, to the new one.
@@ -367,9 +413,41 @@ fn steer(
                 ground.walk(steps.map(|step| step * WALK), &view, &planet);
             }
         }
+        // ANCHOR: look_around
+        Tie::Cockpit(head_of_pilot) => {
+            let looks = [
+                controls.balance([LookLeft, LookRight]),
+                controls.balance([LookDown, LookUp]),
+            ];
+            // DIVERGES: in the original the arrow keys need `Alt` here, because without it
+            // they move the instrument panel. There is none yet.
+            let keys = [looks[0] + head[0], looks[1] + head[1]];
+            let [right, up] =
+                pace.approach(keys.map(|key| key.clamp(-1.0, 1.0)), seconds);
+            let [across, along] = gesture.turn;
+            head_of_pilot.turn(across - right, along + up);
+            if controls.asks_for(LookAhead) {
+                *head_of_pilot = Head::default();
+            }
+        } // ANCHOR_END: look_around
     }
 }
 // ANCHOR_END: steer
+
+/// Whoever sits inside does not see the outside of the own ship.
+fn hide_own_ship(
+    observer: Res<Observer>,
+    mut ships: Query<(Entity, &mut Visibility), With<Ship>>,
+) {
+    let own = observer.cockpit();
+    for (ship, mut visibility) in &mut ships {
+        visibility.set_if_neq(if own == Some(ship) {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        });
+    }
+}
 
 // ANCHOR: expose
 /// Opens or closes the camera until a white surface that faces the Sun here is just white in
@@ -416,9 +494,17 @@ pub fn plugin(app: &mut App) {
         .init_resource::<CurrentView>()
         .init_resource::<PointerIsTaken>()
         .init_resource::<Keymap>()
+        .add_plugins((
+            crate::pad::plugin,
+            crate::hud::plugin,
+            crate::displays::plugin,
+        ))
         .add_systems(Startup, spawn_camera)
         .add_systems(Update, steer)
-        .add_systems(PostUpdate, (follow, expose).chain().in_set(crate::Look));
+        .add_systems(
+            PostUpdate,
+            ((follow, expose).chain(), hide_own_ship).in_set(crate::Look),
+        );
 }
 
 /// The name of a mode, as the original writes it into the corner of the window.

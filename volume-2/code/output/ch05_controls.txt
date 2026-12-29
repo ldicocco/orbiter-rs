@@ -1,0 +1,35 @@
+group       thrusters         force, N         torque, N m
+main                1    [0, 0, 30000]           [0, 0, 0]
+hover               1    [0, 15000, 0]           [0, 0, 0]
+nose up             4        [0, 0, 0]        [2400, 0, 0]
+nose down           4        [0, 0, 0]       [-2400, 0, 0]
+bank left           4        [0, 0, 0]        [0, 0, -800]
+bank right          4        [0, 0, 0]         [0, 0, 800]
+up                  4      [0, 800, 0]           [0, 0, 0]
+down                4     [0, -800, 0]           [0, 0, 0]
+nose left           2        [0, 0, 0]        [0, 1200, 0]
+nose right          2        [0, 0, 0]       [0, -1200, 0]
+left                2     [-400, 0, 0]           [0, 0, 0]
+right               2      [400, 0, 0]           [0, 0, 0]
+forward             1      [0, 0, 200]           [0, 0, 0]
+back                1     [0, 0, -200]           [0, 0, 0]
+
+hands            time  lever  force, N  torque, N m
+main lever up     3 s   0.60     18000            0
+nothing           4 s   0.60     18000            0
+main key          5 s   0.60     30000            0
+nothing           6 s   0.60     18000            0
+nose up           8 s   0.60     18000         2400
+nothing           9 s   0.60     18000            0
+nose down        11 s   0.60     18000        -2400
+engines off      12 s   0.00         0            0
+
+the key for nose up, held for a second in each mode
+  Turn      0 N up  2400 N m
+  Move    800 N up     0 N m
+  Off       0 N up     0 N m
+
+a lever at a time warp of 10
+  frame 1 of 0.1 s: 0.2
+  frame 2 of 0.1 s: 0.4
+  frame 3 of 0.1 s: 0.6

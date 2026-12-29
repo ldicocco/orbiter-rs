@@ -4,10 +4,13 @@ use std::f64::consts::{PI, TAU};
 
 use orbiter_core::bodies;
 use orbiter_core::constants::{DAY, MJD_J2000};
+use orbiter_core::elements::Orbit;
 use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::mfd::transfer;
+use orbiter_core::sketch::Sketch;
 
 use super::flight::{DATE, Elements, Plane, State, earth};
-use super::glass::{self, CH, CW, DIM, GREEN, GREY, Glass, YELLOW, four};
+use super::glass::{self, DIM, GREY, cell};
 use crate::canvas::{Anchor, Canvas, Color, steps, v};
 use crate::instruments::SCREEN;
 use crate::shapes::{heading, planet};
@@ -120,6 +123,23 @@ impl Plan {
         self.target.later(self.to_target).true_longitude()
     }
 
+    /// What the instrument shows of it.
+    fn sketch(&self) -> Sketch {
+        let orbit =
+            |orbit: &Elements| Orbit::from_state(orbit.state().into(), orbit.mu);
+        transfer::draw(&transfer::Facts {
+            reference: "Earth",
+            source: None,
+            own: orbit(&self.ship),
+            target: Some(("Moon", orbit(&self.target))),
+            burn: Some(transfer::Burn {
+                longitude: self.eject,
+                change: self.dv,
+            }),
+            path: None,
+        })
+    }
+
     fn meeting_longitude(&self) -> f64 {
         (self.transfer.longitude_of_periapsis() + self.meeting).rem_euclid(TAU)
     }
@@ -175,114 +195,60 @@ fn plan() -> Plan {
     Plan::new(ship, target, 0.0, 3_120.0).tuned()
 }
 
-struct Dial {
-    plane: Plane,
-    scale: f64,
+/// The same plan for a burn from a circle at an altitude, some seconds before the burn.
+pub fn before_burn(altitude: f64, dv: f64, seconds: f64) -> Sketch {
+    let target = moon();
+    let ship = Elements {
+        mu: earth().mu(),
+        a: earth().radius + altitude,
+        e: 0.0004,
+        inclination: target.inclination + 0.42_f64.to_radians(),
+        node: target.node,
+        periapsis: 0.0,
+        true_anomaly: 0.0,
+    };
+    let angle = seconds / earth().circular_period(altitude) * TAU;
+    let plan = (0..20).fold(Plan::new(ship, target, 0.0, dv), |plan, _| {
+        let true_anomaly = plan.eject - ship.longitude_of_periapsis() - angle;
+        let ship = Elements {
+            true_anomaly: true_anomaly.rem_euclid(TAU),
+            ..ship
+        };
+        Plan::new(ship, target, plan.eject, dv).tuned()
+    });
+    plan.sketch()
 }
 
-impl Dial {
-    const RIM: f64 = SCREEN * 4.0 / 9.0;
-    const CENTER: DVec2 = DVec2::splat(SCREEN / 2.0);
-
-    fn new(plan: &Plan) -> Self {
-        Self {
-            plane: Plane::of(&plan.ship),
-            scale: Self::RIM / plan.ship.highest().max(plan.target.highest()),
-        }
-    }
-
-    fn place(&self, point: DVec3) -> DVec2 {
-        let p = self.plane.place(point) * self.scale;
-        Self::CENTER + v(p.x, -p.y)
-    }
-
-    fn orbit(&self, g: &mut Glass, orbit: &Elements, color: Color, dashes: &str) {
-        let curve = steps(0.0, TAU, 256).map(|a| self.place(orbit.position_at(a)));
-        g.stroke(curve, color, 0.9, dashes);
-    }
-
-    /// A line from the center to the rim, toward a point of an orbit. Returns its end.
-    fn radius(
-        &self,
-        g: &mut Glass,
-        point: DVec3,
-        (color, dashes): (Color, &str),
-    ) -> DVec2 {
-        let end = Self::CENTER
-            + (self.place(point) - Self::CENTER).normalize_or_zero() * Self::RIM;
-        g.stroke([Self::CENTER, end], color, 1.0, dashes);
-        end
-    }
-}
-
-fn longitude(name: &str, angle: f64) -> String {
-    format!("{name}{:7.2}°", angle.rem_euclid(TAU).to_degrees())
-}
+pub const BUTTONS: [&str; 12] = [
+    "REF", "SRC", "TGT", "NT", "HTO", "NUM", "UPD", "STP", "EJ-", "EJ+", "DV-", "DV+",
+];
 
 pub fn screen() -> Canvas {
-    let labels = [
-        "REF", "SRC", "TGT", "NT", "HTO", "NUM", "UPD", "STP", "EJ-", "EJ+", "DV-",
-        "DV+",
-    ];
     let plan = plan();
-    glass::screen(labels, |g| {
-        let dial = Dial::new(&plan);
-        dial.orbit(g, &plan.ship, DIM, "");
-        dial.orbit(g, &plan.target, Color::Sun, "");
-        dial.orbit(g, &plan.transfer, DIM, "4 3");
-        let now = dial.radius(g, plan.ship.position(), (DIM, ""));
-        let target = dial.radius(g, plan.target.position(), (Color::Sun, ""));
-        let burn = dial.radius(g, plan.transfer.position(), (DIM, "4 3"));
-        let meeting = plan.transfer.position_at(plan.meeting);
-        let meeting = dial.radius(g, meeting, (GREY, ""));
-        let then = plan.target.later(plan.to_target).position();
-        dial.radius(g, then, (Color::Sun, "4 3"));
-
-        g.title("Transfer");
-        g.text(v(9.5 * CW, 1.0), "[Ref: Earth]", GREY);
-        let x = CW / 2.0;
-        let top = 1.0 + 1.5 * CH;
-        let left = [
-            "Src [self]".to_owned(),
-            longitude("TrL", plan.ship.true_longitude()),
-            String::new(),
-            "HTO".to_owned(),
-            format!("SMa{}", four(plan.transfer.a)),
-            longitude("TLe", plan.eject),
-            format!("DTe{}", four(plan.to_eject)),
-            format!("Dv {}", four(plan.dv)),
-            longitude("TLi", plan.meeting_longitude()),
-            format!("DTi{}", four(plan.to_target)),
-        ];
-        g.lines(v(x, top), &left, GREEN);
-        let right = [
-            "Tgt Moon".to_owned(),
-            longitude("TrL", plan.target.true_longitude()),
-            longitude("TLi", plan.target_then()),
-        ];
-        g.lines(v(SCREEN - 12.0 * CW, top), &right, YELLOW);
-        let tilt = plan.ship.normal().angle_between(plan.target.normal());
-        let tilt = format!("RInc{:7.2}°", tilt.to_degrees());
-        g.text(v(x, SCREEN - 1.5 * CH), &tilt, DIM);
-
-        let row = |row: f64| top + (row + 0.5) * CH;
-        let along = |end: DVec2, share: f64, aside: f64| {
-            let line = end - Dial::CENTER;
-            Dial::CENTER + line * share + line.normalize().perp() * aside
+    glass::live(&BUTTONS, &plan.sketch(), |g| {
+        let plane = Plane::of(&plan.ship);
+        // Beside the line from the middle toward a point.
+        let along = |point: DVec3, share: f64, aside: f64| {
+            let line = plane.place(point).normalize() * v(1.0, -1.0);
+            let rim = SCREEN * 4.0 / 9.0;
+            DVec2::splat(SCREEN / 2.0) + line * rim * share + line.perp() * aside
         };
         for (mark, at) in [
-            (1, v(23.6 * CW, 0.8 * CH)),
-            (2, v(13.2 * CW, row(0.5))),
-            (3, v(13.2 * CW, row(4.0))),
-            (4, v(13.2 * CW, row(5.5))),
-            (5, v(13.2 * CW, row(7.0))),
-            (6, v(13.2 * CW, row(8.5))),
-            (7, v(SCREEN - 14.2 * CW, row(1.0))),
-            (8, v(14.2 * CW, SCREEN - CH)),
-            (9, along(now, 0.6, 9.0)),
-            (10, along(burn, 0.6, -9.0)),
-            (11, along(target, 0.6, 9.0)),
-            (12, along(meeting, 0.72, 9.0)),
+            (1, cell(23.6, 0.0)),
+            (2, cell(12.6, 2.0)),
+            (3, cell(12.6, 5.5)),
+            (4, cell(12.6, 7.0)),
+            (5, cell(12.6, 8.5)),
+            (6, cell(12.6, 10.0)),
+            (7, cell(22.8, 2.5)),
+            (8, cell(13.6, 19.8)),
+            (9, along(plan.ship.position(), 0.6, 9.0)),
+            (10, along(plan.transfer.position(), 0.6, -9.0)),
+            (11, along(plan.target.position(), 0.6, 9.0)),
+            (
+                12,
+                along(plan.transfer.position_at(plan.meeting), 0.72, 9.0),
+            ),
         ] {
             g.mark(mark, at);
         }

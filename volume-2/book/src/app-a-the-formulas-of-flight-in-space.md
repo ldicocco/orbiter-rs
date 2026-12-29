@@ -1,9 +1,9 @@
 # The Formulas of Flight in Space
 
-This appendix continues Volume 1, Appendix E, which has the formulas of undisturbed orbits.
-Here are the engines, the maneuvers, the motion near another ship, and the turning of the ship
-itself. All burns are sudden unless the text says otherwise, and $\mu = GM$ belongs to the body
-in whose field the ship flies. Appendix B has numbers.
+This appendix continues Volume 1, Appendix E, which has the formulas of undisturbed orbits. Here are
+the engines, the maneuvers, the motion near another ship, and the turning of the ship itself. All
+burns are sudden unless the text says otherwise, and $\mu = GM$ belongs to the body in whose field
+the ship flies. Appendix B has numbers.
 
 ## The rocket
 
@@ -18,8 +18,8 @@ in whose field the ship flies. Appendix B has numbers.
 | the same, for small burns | $t_b \approx m_0\,\Delta v/F$ |
 | several stages | $\Delta v = \sum_i v_{e,i} \ln\frac{m_{0,i}}{m_{1,i}}$ |
 
-Orbiter's configuration files call $v_e$ the "Isp" and give it in meters per second. For values
-in seconds multiply by $g_0$.
+Orbiter's configuration files call $v_e$ the "Isp" and give it in meters per second. For values in
+seconds multiply by $g_0$.
 
 A thruster that pushes at the point $\mathbf{r}$ (from the center of mass) with the force
 $\mathbf{F}$ gives the acceleration $\mathbf{F}/m$ and a torque (see "Turning" below).
@@ -74,8 +74,8 @@ $$
 \cos i = \cos i_1 \cos i_2 + \sin i_1 \sin i_2 \cos(\Omega_1 - \Omega_2)
 $$
 
-A launch site at the latitude $\varphi$ can reach every inclination $i \ge \lvert\varphi\rvert$ directly. The
-direction of flight at the launch, from north toward east, without the rotation of the
+A launch site at the latitude $\varphi$ can reach every inclination $i \ge \lvert\varphi\rvert$
+directly. The direction of flight at the launch, from north toward east, without the rotation of the
 Earth:
 
 $$
@@ -91,8 +91,8 @@ $$
 \frac{\Delta v\,(n\,t_b)^2}{24}
 $$
 
-compared with a sudden push. A ship that follows its velocity loses less, for small burns much
-less (Chapter 12).
+compared with a sudden push. A ship that follows its velocity loses less, for small burns much less
+(Chapter 12).
 
 ## Leaving and arriving
 
@@ -103,8 +103,8 @@ $$
 \Delta v = \sqrt{v_\infty^2 + \frac{2\mu}{r_p}} - \sqrt{\frac{\mu}{r_p}}
 $$
 
-The same formula gives the burn that catches a ship into the circle. To enter only an ellipse with the
-semi-major axis $a$:
+The same formula gives the burn that catches a ship into the circle. To enter only an ellipse with
+the semi-major axis $a$:
 
 $$
 \Delta v = \sqrt{v_\infty^2 + \frac{2\mu}{r_p}} - \sqrt{\mu\left(\frac{2}{r_p} - \frac{1}{a}\right)}
@@ -120,8 +120,8 @@ $$
 
 ## Meeting a moving target
 
-With circular orbits around the same body and angular speeds $n_1$ and $n_2$. A negative angle
-means "behind".
+With circular orbits around the same body and angular speeds $n_1$ and $n_2$. A negative angle means
+"behind".
 
 | Quantity | Formula |
 |---|---|
@@ -142,8 +142,7 @@ $$
 \ddot x = -2n\dot y + a_x, \qquad \ddot y = 3n^2 y + 2n\dot x + a_y, \qquad \ddot z = -n^2 z + a_z
 $$
 
-Without engines, from the place $x_0, y_0, z_0$ and the velocity $u_0, v_0, w_0$, with
-$\tau = nt$:
+Without engines, from the place $x_0, y_0, z_0$ and the velocity $u_0, v_0, w_0$, with $\tau = nt$:
 
 $$
 x = x_0 - 6(\tau - \sin\tau)\,y_0 + \frac{4\sin\tau - 3\tau}{n}\,u_0 - \frac{2(1-\cos\tau)}{n}\,v_0
@@ -185,8 +184,8 @@ The $2nd$ in the last line are for holding the ship on the straight line.
 | speed in proportion to the distance, $v = d/k$: time from $d_1$ to $d_2$ | $k \ln\frac{d_1}{d_2}$ |
 | brake needed for it | $a = \frac{d}{k^2}$ |
 
-For two docking ports, $A$ on the ship and $B$ on the target, with the points $\mathbf{p}$, the approach
-directions $\mathbf{d}$ and the up directions $\mathbf{u}$, all in one frame:
+For two docking ports, $A$ on the ship and $B$ on the target, with the points $\mathbf{p}$, the
+approach directions $\mathbf{d}$ and the up directions $\mathbf{u}$, all in one frame:
 
 | Error | Formula |
 |---|---|
@@ -214,9 +213,9 @@ $$
 
 ## Turning
 
-These are in the convention of the original, in the ship's frame with $x$ right, $y$ up and $z$
-forward, a left-handed system. A positive $w_x$ lifts the nose, a positive $w_y$ turns it to the left, a
-positive $w_z$ lowers the right wing. The vector product is the usual formula for the
+These are in the convention of the original, in the ship's frame with $x$ right, $y$ up and
+$z$ forward, a left-handed system. A positive $w_x$ lifts the nose, a positive $w_y$ turns it to
+the left, a positive $w_z$ lowers the right wing. The vector product is the usual formula for the
 components. The textbook has the factors of every product the other way around.
 
 | Quantity | Original | Textbook |
@@ -225,8 +224,8 @@ components. The textbook has the factors of every product the other way around.
 | torque of a force | $\mathbf{F}\times\mathbf{r}$ | $\mathbf{r}\times\mathbf{F}$ |
 | Euler's equations | $J\dot{\mathbf{w}} + (J\mathbf{w})\times\mathbf{w} = \mathbf{T}$ | $J\dot{\mathbf{w}} + \mathbf{w}\times(J\mathbf{w}) = \mathbf{T}$ |
 
-Here $J$ are the moments of inertia per kilogram, which Orbiter calls PMI, in m², and
-$\mathbf{T}$ is the torque per kilogram. In components, for the original:
+Here $J$ are the moments of inertia per kilogram, which Orbiter calls PMI, in m², and $\mathbf{T}$
+is the torque per kilogram. In components, for the original:
 
 $$
 J_x\dot w_x = T_x - (J_y - J_z)\,w_y w_z
@@ -246,15 +245,15 @@ $$
 2E = J_x w_x^2 + J_y w_y^2 + J_z w_z^2, \qquad L^2 = J_x^2 w_x^2 + J_y^2 w_y^2 + J_z^2 w_z^2
 $$
 
-A turn about the axis with the middle moment is unstable. With $J_1 < J_2 < J_3$ and the spin
-$w$, a small error grows as $e^{\lambda t}$:
+A turn about the axis with the middle moment is unstable. With $J_1 < J_2 < J_3$ and the spin $w$,
+a small error grows as $e^{\lambda t}$:
 
 $$
 \lambda = w\sqrt{\frac{(J_3 - J_2)(J_2 - J_1)}{J_1 J_3}}
 $$
 
-The torque of gravity at the distance $r$ from the planet, with the unit vector $\mathbf{e}$ toward
-it in the ship's frame, in the original's convention:
+The torque of gravity at the distance $r$ from the planet, with the unit vector $\mathbf{e}$
+toward it in the ship's frame, in the original's convention:
 
 $$
 \mathbf{T} = \frac{3\mu}{r^3}\,(J\mathbf{e})\times\mathbf{e}
@@ -278,8 +277,8 @@ $$
 I' = I + m\left(d^2\,\mathbf{1} - \mathbf{d}\mathbf{d}^T\right)
 $$
 
-A body with the moments $J_x, J_y, J_z$ can be replaced by six points with a sixth of the mass
-each, at $\pm s_x$, $\pm s_y$ and $\pm s_z$ on the axes:
+A body with the moments $J_x, J_y, J_z$ can be replaced by six points with a sixth of the mass each,
+at $\pm s_x$, $\pm s_y$ and $\pm s_z$ on the axes:
 
 $$
 s_x = \sqrt{\frac{3}{2}(J_y + J_z - J_x)}
@@ -317,15 +316,15 @@ The original's rules, with their numbers, are in Chapter 8.
 
 ## Lambert's problem
 
-Given $\mathbf{r}_1$, $\mathbf{r}_2$, the time $t$ and the angle $\Delta\nu$ between the places, for less
-than a whole revolution. With the Stumpff functions
+Given $\mathbf{r}_1$, $\mathbf{r}_2$, the time $t$ and the angle $\Delta\nu$ between the places,
+for less than a whole revolution. With the Stumpff functions
 
 $$
 C(z) = \frac{1 - \cos\sqrt z}{z}, \qquad S(z) = \frac{\sqrt z - \sin\sqrt z}{\sqrt{z^3}}
 $$
 
-for $z > 0$ (for $z < 0$ with cosh and sinh of $\sqrt{-z}$, and $C(0) = \frac12$,
-$S(0) = \frac16$), compute
+for $z > 0$ (for $z < 0$ with cosh and sinh of $\sqrt{-z}$, and $C(0) = \frac12$, $S(0) = \frac16$),
+compute
 
 $$
 A = \sin\Delta\nu\,\sqrt{\frac{r_1 r_2}{1 - \cos\Delta\nu}}, \qquad y(z) = r_1 + r_2 + A\,\frac{z S(z) - 1}{\sqrt{C(z)}}

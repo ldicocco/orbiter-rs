@@ -6,10 +6,12 @@ went. It goes through the headers in `Orbitersdk/include` at the commit named in
 the source files.
 
 > [!NOTE]
-> **A plan.** Of the names on the right, only `State`, `NextState`, `Mass`, `Radius`, `Landed`,
-> `Clock` and `StepPhase` exist so far. The others show the shape that is planned, and may be
-> called something else in the end. "Not planned" means that nothing takes the function's place,
-> or that nobody needs it any more.
+> **Partly a plan.** What a ship needs in space exists since Volume 2: its state, tanks, engines,
+> ports, attachments, radios, autopilots, the head-up display and the instruments. The names in
+> these rows are those of the crate `orbiter-sim`. Air, ground, cockpits, commands, events and
+> plugins are still missing. Their rows show the shape that is planned, and the names may be
+> different in the end. "Not planned" means that nothing takes the function's place, or that nobody
+> needs it any more.
 
 ## The idea
 
@@ -50,7 +52,7 @@ In a sentence: what a ship *is* moves into data, and what it *does* no longer be
 | `clbkPostStep` | a system after `StepPhase::Publish` |
 | `clbkGetRadiationForce` | the component `RadiationPressure`, or a system in `StepPhase::Forces` |
 | `clbkNavProcess` | a system in the set of the autopilots |
-| `clbkRCSMode`, `clbkADCtrlMode`, `clbkNavMode`, `clbkHUDMode`, `clbkMFDMode` | change detection: a query with `Changed<AttitudeMode>` and others |
+| `clbkRCSMode`, `clbkADCtrlMode`, `clbkNavMode`, `clbkHUDMode`, `clbkMFDMode` | change detection: a query with `Changed<Pilot>` and others |
 | `clbkFocusChanged`, `clbkDockEvent` | events `FocusChanged`, `Docked`, `Undocked` |
 | `clbkPlaybackEvent` | the recorded command itself (Chapter 8) |
 | `clbkAnimate` | a system in `Update` that moves `Transform`s |
@@ -88,10 +90,10 @@ In a sentence: what a ship *is* moves into data, and what it *does* no longer be
 
 | `MFD`, `MFD2`, `GraphMFD`, `ExternMFD` | In the port |
 |---|---|
-| `Update` | the trait `Instrument`, function `draw`, with a canvas |
+| `Update` | the trait `Instrument`, function `draw`, which returns a `Sketch` |
 | `ButtonLabel`, `ButtonMenu` | `Instrument::buttons` |
-| `ConsumeButton`, `ConsumeKeyBuffered`, `ConsumeKeyImmediate` | `Instrument::press` |
-| `ReadStatus`, `WriteStatus` | `Serialize` and `Deserialize` |
+| `ConsumeButton`, `ConsumeKeyBuffered`, `ConsumeKeyImmediate` | `Instrument::press`, and `choose` for lists |
+| `ReadStatus`, `WriteStatus` | `Instrument::read`; writing is planned |
 | `StoreStatus`, `RecallStatus` | not needed: an instrument keeps its state when it is hidden |
 | the diagrams of `GraphMFD` | functions of the canvas |
 | `ExternMFD` with `clbkUpdate`, `clbkRefreshDisplay`, `clbkRefreshButtons`, `clbkFocusChanged`, `SetVessel` | the same instrument in a window |
@@ -109,14 +111,14 @@ component, reading it replaces the function that begins with `Get`, and writing 
 | `Version`, `GetHandle`, `GetEditorModule` | not needed |
 | `GetName`, `GetClassName` | `Name`, `VesselClass` |
 | `GetFlightModel`, `GetDamageModel` | the resource `Settings` |
-| `GetEnableFocus`, `SetEnableFocus` | a marker, `Pilotable` |
-| `GetSize`, `SetSize` | `Radius` |
-| `GetEmptyMass`, `SetEmptyMass` | `EmptyMass` |
-| `GetPMI`, `SetPMI` | `Inertia` |
+| `GetEnableFocus`, `SetEnableFocus` | the component `Pilot`: a ship without it listens to nobody |
+| `GetSize`, `SetSize` | `Hull`, field `size` |
+| `GetEmptyMass`, `SetEmptyMass` | `Hull`, field `empty_mass` |
+| `GetPMI`, `SetPMI` | `Rigid` |
 | `GetCrossSections`, `SetCrossSections` | `CrossSections` |
 | `GetTouchdownPoint`, `SetTouchdownPoints`, `GetTouchdownPointCount`, `GetCOG_elev` | `TouchdownPoints` |
 | `SetSurfaceFrictionCoeff` | `Friction` |
-| `GetGravityGradientDamping`, `SetGravityGradientDamping` | a field of `Inertia` |
+| `GetGravityGradientDamping`, `SetGravityGradientDamping` | a field of `Rigid` |
 | `GetClipRadius`, `SetClipRadius`, `SetVisibilityLimit`, `SetAlbedoRGB` | not planned: Bevy computes bounds, and the light of a distant ship comes from its material |
 
 ### State
@@ -127,8 +129,8 @@ component, reading it replaces the function that begins with `Get`, and writing 
 | `GetFlightStatus`, `GroundContact` | the presence of `Landed`; the event `TouchedDown` |
 | `GetMass` | `Mass`, the sum over ship and tanks |
 | `GetGlobalPos`, `GetGlobalVel`, `GetRelativePos`, `GetRelativeVel` | `State` |
-| `GetAngularVel`, `SetAngularVel`, `GetGlobalOrientation`, `SetGlobalOrientation`, `GetRotationMatrix`, `SetRotationMatrix` | `State` |
-| `GetAngularAcc`, `GetLinearMoment`, `GetAngularMoment` | `Forces`: the sums of the last step |
+| `GetAngularVel`, `SetAngularVel`, `GetGlobalOrientation`, `SetGlobalOrientation`, `GetRotationMatrix`, `SetRotationMatrix` | `Attitude` |
+| `GetAngularAcc`, `GetLinearMoment`, `GetAngularMoment` | `Push`: the force and the torque of a step |
 | `OrbitStabilised`, `NonsphericalGravityEnabled` | `Integration` |
 | `GetADCtrlMode`, `SetADCtrlMode` | `ControlSurfaces` |
 | `ActivateNavmode`, `DeactivateNavmode`, `ToggleNavmode`, `GetNavmodeState`, `GetHoverHoldAltitude`, `SetHoverHoldAltitude` | `Autopilot` |
@@ -152,8 +154,8 @@ component, reading it replaces the function that begins with `Get`, and writing 
 | `CreateControlSurface`, `CreateControlSurface2`, `CreateControlSurface3`, `DelControlSurface`, `ClearControlSurfaceDefinitions`, `SetControlSurfaceLevel`, `GetControlSurfaceLevel` | child entities with `ControlSurface` |
 | `CreateVariableDragElement`, `ClearVariableDragElements` | child entities with `DragElement` |
 | `GetCW`, `SetCW`, `GetWingAspect`, `SetWingAspect`, `GetWingEffectiveness`, `SetWingEffectiveness`, `GetRotDrag`, `SetRotDrag`, `GetPitchMomentScale`, `SetPitchMomentScale`, `GetYawMomentScale`, `SetYawMomentScale`, `GetTrimScale`, `SetTrimScale`, `SetLiftCoeffFunc` | `SimpleAerodynamics`, the older model |
-| `GetLift`, `GetDrag`, `GetSideForce`, `GetWeightVector`, `GetThrustVector`, `GetLiftVector`, `GetDragVector`, `GetSideForceVector`, `GetForceVector`, `GetTorqueVector` | `Forces`, by cause |
-| `AddForce` | a system in `StepPhase::Forces` that adds to `Forces` |
+| `GetLift`, `GetDrag`, `GetSideForce`, `GetWeightVector`, `GetThrustVector`, `GetLiftVector`, `GetDragVector`, `GetSideForceVector`, `GetForceVector`, `GetTorqueVector` | planned: the forces of a step by their causes; today only their sum, `Push` |
+| `AddForce` | a system in `StepPhase::Forces` that adds to `Push` |
 | `GetCollisionDebugData`, `GetCollisionPointCloud`, `GetCollisionHullIndices`, `IsConvexCollider`, `GetCollisionClearZones`, `GetCollisionClearZoneHullIndices`, `GetCollisionClearZoneHullIndicesByState`, `GetCollisionClearZonesByState`, `GetDockingCollisionDebug`, `GetDockClearCylinderParams` | `Collider`, and lines drawn for developers (Volume 3, Chapter 11) |
 
 ### Tanks and engines
@@ -165,13 +167,13 @@ component, reading it replaces the function that begins with `Get`, and writing 
 | `GetTotalPropellantMass`, `GetTotalPropellantFlowrate` | sums over the tanks |
 | `SetDefaultPropellantResource`, `GetDefaultPropellantResource`, `GetMaxFuelMass`, `SetMaxFuelMass`, `GetFuelMass`, `SetFuelMass`, `GetFuelRate` | not planned: name the tank |
 | `CreateThruster`, `DelThruster`, `ClearThrusterDefinitions`, `GetThrusterCount`, `GetThrusterHandleByIndex` | child entities with `Thruster` |
-| `GetThrusterResource`, `SetThrusterResource` | the relation `FedBy(tank)` |
+| `GetThrusterResource`, `SetThrusterResource` | the component `FedBy(tank)` |
 | `GetThrusterRef`, `SetThrusterRef`, `GetThrusterDir`, `SetThrusterDir`, `GetThrusterMax0`, `SetThrusterMax0`, `GetThrusterMax`, `GetThrusterIsp0`, `GetThrusterIsp`, `SetThrusterIsp`, `GetThrusterMoment`, `GetISP`, `SetISP` | fields and functions of `Thruster` |
 | `GetThrusterLevel`, `SetThrusterLevel`, `IncThrusterLevel` | `Throttle` |
-| `SetThrusterLevel_SingleStep`, `IncThrusterLevel_SingleStep`, `IncThrusterGroupLevel_SingleStep` | a second field of `Throttle` that is cleared after each step |
-| `CreateThrusterGroup`, `DelThrusterGroup`, `GetThrusterGroupHandle`, `GetUserThrusterGroupHandleByIndex`, `GetUserThrusterGroupCount`, `GetGroupThrusterCount`, `GetGroupThruster`, `ThrusterGroupDefined` | the relation `InGroup`, with the enum `ThrusterGroup` |
-| `SetThrusterGroupLevel`, `IncThrusterGroupLevel`, `GetThrusterGroupLevel`, `GetManualControlLevel` | the command `SetThrottle` for a group |
-| `GetAttitudeMode`, `SetAttitudeMode`, `ToggleAttitudeMode`, `GetAttitudeRotLevel`, `SetAttitudeRotLevel`, `GetAttitudeLinLevel`, `SetAttitudeLinLevel` | `AttitudeMode`, `AttitudeInput` |
+| `SetThrusterLevel_SingleStep`, `IncThrusterLevel_SingleStep`, `IncThrusterGroupLevel_SingleStep` | `Throttle::held`, which is cleared after each step |
+| `CreateThrusterGroup`, `DelThrusterGroup`, `GetThrusterGroupHandle`, `GetUserThrusterGroupHandleByIndex`, `GetUserThrusterGroupCount`, `GetGroupThrusterCount`, `GetGroupThruster`, `ThrusterGroupDefined` | child entities with `ThrusterGroup`, which has a kind and a list of thrusters |
+| `SetThrusterGroupLevel`, `IncThrusterGroupLevel`, `GetThrusterGroupLevel`, `GetManualControlLevel` | `Throttle::lever` of all thrusters of a group |
+| `GetAttitudeMode`, `SetAttitudeMode`, `ToggleAttitudeMode`, `GetAttitudeRotLevel`, `SetAttitudeRotLevel`, `GetAttitudeLinLevel`, `SetAttitudeLinLevel` | `Pilot`, with `SmallThrusters` and `Control` |
 | `SetNosewheelSteering`, `GetNosewheelSteering`, `SetMaxWheelbrakeForce`, `SetWheelbrakeLevel`, `GetWheelbrakeLevel` | `Wheels` |
 
 ### Docking and attachments
@@ -179,21 +181,21 @@ component, reading it replaces the function that begins with `Get`, and writing 
 | Methods | In the port |
 |---|---|
 | `CreateDock`, `DelDock`, `ClearDockDefinitions`, `SetDockParams`, `GetDockParams`, `MoveDock`, `DockCount`, `GetDockHandle`, `GetDockIndex`, `SetDockMode` | child entities with `DockingPort` |
-| `GetDockStatus`, `DockingStatus` | the relation `DockedTo` between two ports |
-| `Dock`, `Undock` | the commands of the same name |
-| `GetProxyDock`, `GetTargetDockAlignment` | functions of the docking plugin |
-| `GetSupervessel`, `GetSupervesselCG`, `GetSuperstructureCG` | the entity of the composite (Volume 2, Chapter 15) |
-| `CreateAttachment`, `DelAttachment`, `ClearAttachments`, `SetAttachmentParams`, `GetAttachmentParams`, `GetAttachmentId`, `AttachmentCount`, `GetAttachmentIndex`, `GetAttachmentHandle` | child entities with `AttachmentPoint` |
-| `GetAttachmentStatus`, `AttachChild`, `DetachChild` | the relation `AttachedTo`, the commands `Attach` and `Detach` |
+| `GetDockStatus`, `DockingStatus` | `DockedTo`, which both ports have |
+| `Dock`, `Undock` | the functions `dock` and `undock` |
+| `GetProxyDock`, `GetTargetDockAlignment` | `Approach` in `orbiter-core` |
+| `GetSupervessel`, `GetSupervesselCG`, `GetSuperstructureCG` | one of the ships leads, and the others have `FliesWith` (Volume 2, Chapter 15) |
+| `CreateAttachment`, `DelAttachment`, `ClearAttachments`, `SetAttachmentParams`, `GetAttachmentParams`, `GetAttachmentId`, `AttachmentCount`, `GetAttachmentIndex`, `GetAttachmentHandle` | child entities with `Attachment` |
+| `GetAttachmentStatus`, `AttachChild`, `DetachChild` | the component `AttachedTo`, the functions `attach` and `release` |
 | `ShiftCentreOfMass`, `ShiftCG` | a command; loads need neither, because mass follows from the parts |
 
 ### Radio, lamps and flames
 
 | Methods | In the port |
 |---|---|
-| `InitNavRadios`, `GetNavCount`, `SetNavChannel`, `GetNavChannel`, `GetNavRecvFreq`, `GetNavSource` | `NavRadios` |
-| `EnableTransponder`, `SetTransponderChannel`, `GetTransponder`, `EnableIDS`, `SetIDSChannel`, `GetIDS` | `Transponder`; for a port, `DockingBeacon` |
-| `AddBeacon`, `DelBeacon`, `ClearBeacons`, `GetBeacon` | child entities with `Beacon` |
+| `InitNavRadios`, `GetNavCount`, `SetNavChannel`, `GetNavChannel`, `GetNavRecvFreq`, `GetNavSource` | `Receivers` |
+| `EnableTransponder`, `SetTransponderChannel`, `GetTransponder`, `EnableIDS`, `SetIDSChannel`, `GetIDS` | `Transponder`; for a port, `Beacon` |
+| `AddBeacon`, `DelBeacon`, `ClearBeacons`, `GetBeacon` | child entities with a component for a flashing lamp |
 | `AddPointLight`, `AddSpotLight`, `LightEmitterCount`, `GetLightEmitter`, `DelLightEmitter`, `ClearLightEmitters` | Bevy's `PointLight` and `SpotLight` |
 | `AddExhaust`, `DelExhaust`, `GetExhaustCount`, `GetExhaustSpec`, `GetExhaustLevel` | `Exhaust`, on the thruster's entity |
 | `AddParticleStream`, `AddExhaustStream`, `AddReentryStream`, `DelExhaustStream`, `SetReentryTexture` | `ParticleStream`, `ReentryGlow` (Volume 3, Chapter 16) |
@@ -202,19 +204,19 @@ component, reading it replaces the function that begins with `Get`, and writing 
 
 | Methods | In the port |
 |---|---|
-| `AddMesh`, `InsertMesh`, `DelMesh`, `ClearMeshes`, `ShiftMesh`, `ShiftMeshes`, `GetMeshOffset`, `GetMeshCount`, `GetMesh`, `GetMeshName` | child entities with a model and a `Transform` |
+| `AddMesh`, `InsertMesh`, `DelMesh`, `ClearMeshes`, `ShiftMesh`, `ShiftMeshes`, `GetMeshOffset`, `GetMeshCount`, `GetMesh`, `GetMeshName` | `Shape`, which names the meshes and their places |
 | `GetMeshVisibilityMode`, `SetMeshVisibilityMode` | `VisibleFrom`: outside, cockpit, or both |
 | `GetDevMesh`, `GetMeshTemplate`, `CopyMeshFromTemplate`, `MeshModified`, `MeshgroupTransform` | not planned: a mesh is an asset, and its parts are entities |
-| `CreateAnimation`, `DelAnimation`, `AddAnimationComponent`, `DelAnimationComponent` | `Moves`, on the entities of the parts |
-| `SetAnimation`, `GetAnimation`, `GetAnimPtr` | the component that the animation shows, such as `Gear` |
+| `CreateAnimation`, `DelAnimation`, `AddAnimationComponent`, `DelAnimationComponent` | `Shape`, field `animations` |
+| `SetAnimation`, `GetAnimation`, `GetAnimPtr` | `AnimationStates` |
 | `RegisterAnimation`, `UnregisterAnimation` | not needed |
-| the class `AnimState` | a number between 0 and 1 with a speed, in `Moves` |
+| the class `AnimState` | `Progress`, with a number between 0 and 1 |
 
 ### The pilot and the cockpit
 
 | Methods | In the port |
 |---|---|
-| `SetCameraOffset`, `GetCameraOffset`, `SetCameraDefaultDirection`, `GetCameraDefaultDirection`, `SetCameraCatchAngle`, `SetCameraRotationRange`, `SetCameraShiftRange`, `SetCameraMovement` | `Seat`: place, direction, limits |
+| `SetCameraOffset`, `GetCameraOffset`, `SetCameraDefaultDirection`, `GetCameraDefaultDirection`, `SetCameraCatchAngle`, `SetCameraRotationRange`, `SetCameraShiftRange`, `SetCameraMovement` | `Hull`, field `seat`; direction and limits are planned |
 | `TriggerPanelRedrawArea`, `TriggerRedrawArea` | not needed: what has changed is drawn again |
 | `SetPanelBackground`, `SetPanelScaling`, `RegisterPanelMFDGeometry`, `RegisterPanelArea` | the panel description |
 | `RegisterMFDMode`, `UnregisterMFDMode` | an instrument with a condition on the ship |
@@ -244,7 +246,7 @@ in the table: `GetSimTime` stands for `oapiGetSimTime`.
 | `GetObjectByIndex`, `GetVesselByIndex`, `GetGbodyByIndex`, `GetBaseByIndex`, `GetObjectCount`, `GetVesselCount`, `GetGbodyCount`, `GetBaseCount` | iterate over a query |
 | `GetObjectType`, `GetObjectParam`, `IsVessel`, `GetObjectName`, `GetObjectFileName` | the components of the entity |
 | `GetGbodyParent`, `GetGbodyChild` | the relation `Orbits` |
-| `GetFocusObject`, `SetFocusObject`, `GetFocusInterface`, `GetVesselInterface`, `GetCelbodyInterface` | the marker `Focused`, the command `Focus` |
+| `GetFocusObject`, `SetFocusObject`, `GetFocusInterface`, `GetVesselInterface`, `GetCelbodyInterface` | the resource `Focus` |
 | `CreateVessel`, `CreateVesselEx`, `DeleteVessel` | the commands `SpawnVessel` and `RemoveVessel` |
 | `GetDisabledCollisionPairCount`, `GetDisabledCollisionPair` | layers of `Collider` |
 | `GetBarycentre` | the function of the same name for a system of bodies |
@@ -254,12 +256,12 @@ in the table: `GetSimTime` stands for `oapiGetSimTime`.
 | Functions | In the port |
 |---|---|
 | `GetSize`, `GetMass`, `GetGlobalPos`, `GetGlobalVel`, `GetRelativePos`, `GetRelativeVel` | `Radius`, `Mass`, `State` |
-| `GetEmptyMass`, `SetEmptyMass`, `GetFuelMass`, `GetMaxFuelMass`, `GetPropellantHandle`, `GetPropellantMass`, `GetPropellantMaxMass` | `EmptyMass`, `Tank` |
+| `GetEmptyMass`, `SetEmptyMass`, `GetFuelMass`, `GetMaxFuelMass`, `GetPropellantHandle`, `GetPropellantMass`, `GetPropellantMaxMass` | `Hull`, `Tank` |
 | `GetDockHandle`, `GetDockStatus`, `GetDockOwner`, `SetAutoCapture` | `DockingPort`, `DockedTo` |
 | `GetAltitude`, `GetPitch`, `GetBank`, `GetHeading`, `GetEquPos`, `GetGroundspeed`, `GetGroundspeedVector` | `OverGround` |
 | `GetAirspeed`, `GetAirspeedVector`, `GetAtm`, `GetInducedDrag`, `GetWaveDrag` | `AirData`; the last two are functions of `orbiter-core` |
-| `GetEngineStatus`, `SetEngineLevel`, `GetAttitudeMode`, `SetAttitudeMode`, `ToggleAttitudeMode` | `Throttle`, `AttitudeMode` |
-| all of these with `Focus` in their name, such as `GetFocusAltitude` | the same components, with the marker `Focused` |
+| `GetEngineStatus`, `SetEngineLevel`, `GetAttitudeMode`, `SetAttitudeMode`, `ToggleAttitudeMode` | `Throttle`, `Pilot` |
+| all of these with `Focus` in their name, such as `GetFocusAltitude` | the same components of the ship in `Focus` |
 
 ### Planets, bases and radio
 
@@ -294,9 +296,9 @@ in the table: `GetSimTime` stands for `oapiGetSimTime`.
 
 | Functions | In the port |
 |---|---|
-| `SetHUDMode`, `GetHUDMode`, `ToggleHUDColour`, `GetHUDIntensity`, `SetHUDIntensity`, `IncHUDIntensity`, `DecHUDIntensity`, `RenderHUD` | the resource `Hud` |
-| `OpenMFD`, `ToggleMFD_on`, `GetMFDMode`, `SetMFDRefreshIntervalMultiplier`, `BroadcastMFDMessage`, `SendMFDKey`, `RefreshMFDButtons`, `ProcessMFDButton`, `MFDButtonLabel` | the component `Mfd` and commands to it |
-| `RegisterMFDMode`, `UnregisterMFDMode`, `DisableMFDMode`, `GetMFDModeSpecEx` | `app.register_instrument(…)` |
+| `SetHUDMode`, `GetHUDMode`, `ToggleHUDColour`, `GetHUDIntensity`, `SetHUDIntensity`, `IncHUDIntensity`, `DecHUDIntensity`, `RenderHUD` | the resource `HeadUp` |
+| `OpenMFD`, `ToggleMFD_on`, `GetMFDMode`, `SetMFDRefreshIntervalMultiplier`, `BroadcastMFDMessage`, `SendMFDKey`, `RefreshMFDButtons`, `ProcessMFDButton`, `MFDButtonLabel` | the resource `Displays`, with one `Mfd` for each screen |
+| `RegisterMFDMode`, `UnregisterMFDMode`, `DisableMFDMode`, `GetMFDModeSpecEx` | planned: `app.register_instrument(…)` |
 | `RegisterMFD`, `RegisterExternMFD`, `UnregisterExternMFD`, `RegisterPanelBackground`, `RegisterPanelArea`, `SetPanelNeighbours`, `SetDefNavDisplay`, `SetDefRCSDisplay`, `GetPanelScale`, `GetPanel2DScale`, `SetPanelBlink`, `BltPanelAreaBackground` | the panel description |
 | `SwitchPanel`, `SetPanel` | commands |
 | `VCRegisterMFD`, `VCRegisterArea`, `VCSetAreaClickmode_Spherical`, `VCSetAreaClickmode_Quadrilateral`, `VCSetNeighbours`, `VCTriggerRedrawArea`, `VCRegisterHUD` | the same description, with places in the cockpit |

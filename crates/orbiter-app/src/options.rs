@@ -10,6 +10,7 @@ use std::path::PathBuf;
 
 use orbiter_core::camera::Aperture;
 use orbiter_core::dates::{Date, utc_to_tt};
+use orbiter_core::hud::Mode;
 use orbiter_core::time::SimClock;
 
 // ANCHOR: options
@@ -34,10 +35,18 @@ pub(crate) struct Options {
     pub(crate) distance: Option<f64>,
     /// Two angles around the body, in degrees.
     pub(crate) direction: Option<[f64; 2]>,
+    /// Whether to begin in the cockpit.
+    pub(crate) cockpit: bool,
+    /// What the head-up display shows.
+    pub(crate) hud: Option<Mode>,
+    /// Whether a port catches another one only if the pilot has flown well.
+    pub(crate) strict_docking: bool,
     /// The field of view.
     pub(crate) aperture: Option<Aperture>,
     /// Whether lines and names are shown.
     pub(crate) planetarium: bool,
+    /// Whether to print the keymap instead of flying.
+    pub(crate) keys: bool,
 }
 
 /// What `--help` answers.
@@ -53,8 +62,12 @@ orbiter-rs, a space flight simulator
   --from NAME           ... from the direction of another body
   --distance RADII      ... from this distance, in radii of the body
   --direction AZ,EL     ... in this direction, two angles in degrees
+  --cockpit             sit in the cockpit of the ship
+  --hud MODE            ... with the head-up display for orbit, surface or docking
+  --strict-docking      ports catch only what comes slowly and straight
   --fov DEGREES         the field of view, from 10 to 90
   --planetarium         show lines and names in the sky
+  --keys                print the keys, as they can stand in the file keymap.cfg
   --help                show this text
 ";
 // ANCHOR_END: options
@@ -102,7 +115,14 @@ impl Options {
             match option {
                 "--help" | "-h" => return Ok(None),
                 "--paused" | "-P" => options.paused = true,
+                "--cockpit" => options.cockpit = true,
+                "--hud" => {
+                    options.cockpit = true;
+                    options.hud = Some(parse(option, &text()?)?);
+                }
+                "--strict-docking" => options.strict_docking = true,
                 "--planetarium" => options.planetarium = true,
+                "--keys" => options.keys = true,
                 "--data" => options.data = Some(value()?.into()),
                 "--scenario" | "-S" => options.scenario = Some(text()?),
                 "--look-at" => options.look_at = Some(text()?),

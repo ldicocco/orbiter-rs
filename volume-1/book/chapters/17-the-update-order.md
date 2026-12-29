@@ -411,52 +411,76 @@ impl Flight {
 Earth for the Moon, this answer changes on the way, and the ship then describes the same flight as
 seen from the Moon. The path has no bend there. The change is a change of words.
 
-The system is the part that knows the ECS:
+The rest is the part that knows the ECS. What a ship and its flight look like there is written once,
+and every system that moves ships can use it. Volume 2 will have a second one:
 
 ```rust
-/// A ship that does not stand on the ground.
-type Flying = (With<Ship>, Without<Landed>);
+/// A ship on its way, and what changes when it moves.
+#[derive(QueryData)]
+#[query_data(mutable)]
+pub(crate) struct Traveler {
+    ship: Entity,
+    state: &'static State,
+    course: &'static mut Course,
+    next: &'static mut NextState,
+    orbits: Option<&'static Orbits>,
+}
 
-/// Moves all flying ships to the end of the step.
-fn fall(
-    gravity: Res<Gravity>,
-    integration: Res<Integration>,
-    bodies: Query<(&Radius, &Rotation)>,
-    mut ships: Query<
-        (Entity, &State, &mut Course, &mut NextState, Option<&Orbits>),
-        Flying,
-    >,
-    mut commands: Commands,
-) {
-    let Gravity { entities, field } = &*gravity;
-    for (ship, state, mut course, mut next, orbits) in &mut ships {
-        let known = orbits.and_then(|orbits| {
+/// What a system needs to move ships.
+#[derive(SystemParam)]
+pub(crate) struct Voyage<'w, 's> {
+    gravity: Res<'w, Gravity>,
+    bodies: Query<'w, 's, (&'static Radius, &'static Rotation)>,
+    commands: Commands<'w, 's>,
+}
+
+impl Voyage<'_, '_> {
+    /// Everything that pulls during the step.
+    pub(crate) fn field(&self) -> &Field {
+        &self.gravity.field
+    }
+
+    /// The flight of a ship at the beginning of the step. `None` if there is no body at all.
+    pub(crate) fn flight_of(&self, ship: &TravelerItem) -> Option<Flight> {
+        let Gravity { entities, field } = &*self.gravity;
+        let known = ship.orbits.and_then(|orbits| {
             let center = entities.iter().position(|&body| body == orbits.0)?;
-            let state = course.0;
+            let state = ship.course.0;
             Some(Flight { center, state })
         });
         // A ship that has just come, or whose planet is gone, looks around.
-        let Some(flight) = known.or_else(|| Flight::new((*state).into(), field)) else {
-            continue;
-        };
-        if let Ok((radius, Rotation(spin))) = bodies.get(entities[flight.center])
-            && let Some((time, state)) = flight.touchdown(field, radius.0)
-        {
-            let date = field.date + time / DAY;
-            let landed = Landed::touching(state, spin, radius.0, date);
-            course.0 = landed.state_at(spin, field.date + field.step / DAY);
-            next.0 = (field.bodies[flight.center].ends[1] + course.0).into();
-            let ground = Orbits(entities[flight.center]);
-            commands.entity(ship).insert((landed, ground));
-            continue;
-        }
-        let flight = flight.after_any(field, integration.0).from_strongest(field);
+        known.or_else(|| Flight::new((*ship.state).into(), field))
+    }
+
+    /// Notes where a ship is at the end of the step.
+    pub(crate) fn end(&mut self, ship: &mut TravelerItem, flight: Flight) {
+        let Gravity { entities, field } = &*self.gravity;
         let center = field.bodies[flight.center].ends[1];
-        course.0 = flight.state;
-        next.0 = (center + flight.state).into();
-        let strongest = Orbits(entities[flight.center]);
-        if orbits != Some(&strongest) {
-            commands.entity(ship).insert(strongest);
+        ship.course.0 = flight.state;
+        ship.next.0 = (center + flight.state).into();
+        let body = Orbits(entities[flight.center]);
+        if ship.orbits != Some(&body) {
+            self.commands.entity(ship.ship).insert(body);
+        }
+    }
+}
+```
+
+```rust
+/// A ship that does not stand on the ground, and is no more than a point.
+type Flying = (With<Ship>, Without<Landed>, Without<Attitude>);
+
+/// Moves all flying ships to the end of the step.
+fn fall(
+    integration: Res<Integration>,
+    mut voyage: Voyage,
+    mut ships: Query<Traveler, Flying>,
+) {
+    for mut ship in &mut ships {
+        if let Some(flight) = voyage.begin(&mut ship) {
+            let field = voyage.field();
+            let flight = flight.after_any(field, integration.0).from_strongest(field);
+            voyage.end(&mut ship, flight);
         }
     }
 }
@@ -464,11 +488,12 @@ fn fall(
 
 A new ship has no `Orbits`. Neither has a ship whose planet has been removed, because Bevy took the
 component away. For both, `Flight::new` looks for the strongest body, and the flight goes on. If the
-reference has changed, the system does not write into the world but into a list of `Commands`. Bevy
-executes them before the next phase begins. The part with `touchdown` turns a ship that hits the
-ground into one that stands there. You can skip it now, because the ground comes in Chapter 19. The
-system calls `after_any` and not `after`, which makes a difference only for very long steps. They
-have a chapter of their own, the next one.
+reference has changed, `end` does not write into the world but into a list of `Commands`. Bevy
+executes them before the next phase begins. `begin` calls `flight_of`. If the ship hits the ground
+in this step, it also turns it into one that stands there. That is why it can answer `None`, and the
+ground comes in Chapter 19. `Without<Attitude>` leaves out all ships that can turn. There are none
+in this volume. The system calls `after_any` and not `after`, which makes a difference only for very
+long steps. They have a chapter of their own, the next one.
 
 And to put a ship into the world:
 

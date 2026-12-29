@@ -1,10 +1,10 @@
 # Scenario Files
 
 > [!NOTE]
-> **Status.** The program reads the date, the system, the camera, and the places of all ships, in
-> orbit, docked or on the ground. It keeps the other lines but does not use them yet. Saving works
-> in the library and comes into the program with M3. The format is that of Orbiter, and stays that
-> way: a scenario that works there is meant to work here.
+> **Status.** The program reads the date, the system, the camera, the head-up display, the screens,
+> and the ships with their places, fuel, engines, radios and docking ports. It keeps the other lines
+> but does not use them yet. Saving comes into the program with M5. The format is that of Orbiter,
+> and stays that way: a scenario that works there is meant to work here.
 
 A scenario is a text file that describes one moment: the date, the ships and where they are, the camera, and
 what the screens show. The launchpad reads it to begin a flight, and saving a flight writes one (Chapter 4). You can
@@ -212,7 +212,7 @@ reference body, or `REF AUTO`; the last one has `NAV` with the number of a radio
 | `Docking` | `NAV n`, `VIS`, or `TARGET ship port` |
 | `OAlign` | `REF body`, and `TARGET object` or `TGTELS inclination node` |
 | `OSync` | `TARGET object`; `MODE` such as `Intersect 1` or `Sh periapsis`; `LISTLEN` lines in the list |
-| `Transfer` | `REF body`, `SOURCE object`, `TARGET object` |
+| `Transfer` | `REF body`, `SOURCE object`, `TARGET object`; `SIMORBIT longitude dv SHOW`, the planned burn: its place in radians and its strength in m/s, with `SHOW` if it is on the screen; new here is `NUMERIC n`, the numerical path, whose steps are `n` times doubled |
 | `COM/NAV` | none |
 | `User` | `MODE name`, for a display from an extension |
 

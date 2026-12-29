@@ -1,9 +1,10 @@
 # The Cockpit
 
 > [!NOTE]
-> **Status.** Planned. The simple glass cockpit comes with the first ship in milestone M3, the panels
-> and the virtual cockpit with M5. Today there is no cockpit. The drawings show the original's
-> layout, which the port follows.
+> **Status.** The glass cockpit works today, with the head-up display and both screens. The bars and
+> buttons for the state of the ship and the autopilots are still a box with words. `F8`, the panels
+> and the virtual cockpit are planned for M5. The drawings show the original's layout, which the
+> port follows.
 
 The cockpit is where you spend the flight. Its instruments tell you what your eyes cannot: how high, how
 fast, in which direction, and what will become of it. This chapter is about finding your way in it.
@@ -31,6 +32,14 @@ dragged.
 ## The glass cockpit
 
 ![A drawing of the glass cockpit, with the proportions of the original on a screen of 1280 by 800 pixels.](../images/ch07-glass.svg)
+
+And this is what it looks like today:
+
+![A screenshot of the glass cockpit in a low orbit: the head-up display shows the way ahead, the left screen the plan for a meeting with the station, and the right one how to turn the orbit into its plane.](../images/screens/ch07-cockpit.png)
+
+The box above the right screen does the work of the bars and buttons that are not there yet: height and
+speed, the lowest and the highest point of the orbit, the thrust of the main engines, the fuel, what
+the small thrusters do, and which autopilots are working. Outside, you find it in the lower right corner.
 
 **In the middle: the head-up display**, HUD. Its lines and numbers lie over the outside
 world, because they belong to directions: the horizon, the way in which you fly, the way to the

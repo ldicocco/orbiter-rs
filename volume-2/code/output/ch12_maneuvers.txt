@@ -1,0 +1,18 @@
+Align
+tilt 0.715°, Ascending node in 1488 s, 96.5 m/s in 4.0 s
+burned 96.6 m/s in 4.0 s, tilt 0.001°
+a sudden push would be 96.5 m/s
+
+Climb
+planned 30.3 m/s, 30.2 m/s, 2744 s
+before        297.6 km ×  303.9 km    7728.8 m/s
+first burn    301.2 km ×  407.3 km    7759.5 m/s
+second burn   406.1 km ×  407.3 km    7668.1 m/s
+flown   30.7 m/s, 30.0 m/s, 2690 s
+
+Weak engines: up to 2000 km
+thrust      Δv     time   lost
+  100%   424.3      18s    0.0
+   10%   424.7     176s    0.4
+    3%   428.3     592s    4.0
+    1%   466.0    1932s   41.6

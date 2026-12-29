@@ -1,0 +1,36 @@
+              wait, s  place, °     m/s  altitude, km       days
+two pieces    912.608    220.98  3140.6   -1037.2 ahead    2.858
+search        918.604    221.38  3140.6     100.0 ahead    2.886
+
+days  leave, m/s  brake, m/s  above the Earth again, km   days
+1.98      3229.6      1293.1                     147493  13.73
+2.44      3168.5      1049.4                      10526   6.00
+2.89      3140.6       930.1                        -90   5.64
+3.31      3127.2       871.2                      51825   6.23
+3.70      3121.0       843.6                     118250   6.78
+aimed at the Moon and at the Earth:
+2.89      3140.5       929.7                         50   5.64
+
+what an error of the burn does
+   1 s    0 m/s     318.7 ahead    2.891
+  -1 s    0 m/s    -112.0 ahead    2.881
+   0 s    1 m/s     705.2 ahead    2.876
+   0 s   -1 m/s    -464.6 ahead    2.896
+
+with whole degrees and whole meters per second
+219°  3160 m/s      20.5 ahead    2.545
+220°  3150 m/s     119.8 ahead    2.698
+221°  3143 m/s     221.2 ahead    2.834
+222°  3137 m/s    -187.2 ahead    2.967
+223°  3133 m/s    -148.5 ahead    3.084
+
+what                  days  Earth km  Moon km      kg  altitude, km       days
+after the burn       0.012     6689   394531   17747   -1467.2 ahead    2.832
+pushed 7.36 m/s      0.100    41022   349336   17743     100.3 ahead    2.723
+on the way           1.000   207816   199238   17743     100.3 ahead    1.823
+on the way           2.000   313878    91026   17743     100.3 ahead    0.823
+on the way           2.800   379845     4197   17743     100.4 ahead    0.023
+
+leaving: 3140.6 m/s in 181 s
+braking: 942.3 m/s in 52 s
+around the Moon: 96.9 to 103.1 km high, 1633 m/s, 117.8 minutes, 17330 kg left

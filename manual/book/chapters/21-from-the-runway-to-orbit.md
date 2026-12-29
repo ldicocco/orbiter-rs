@@ -1,10 +1,10 @@
 # Chapter 21 · From the Runway to Orbit
 
 > [!NOTE]
-> **Status.** Planned for milestone M4. Today the simulator cannot fly this mission: there are
-> no ships, engines or air yet. The numbers in this chapter come from a computed flight with
-> the Delta-glider's masses, engines and wings, and will be compared with a real one as soon
-> as there is one.
+> **Status.** Planned for milestone M4. Today the simulator cannot fly this mission: there are ships
+> and engines, but no runway and no air yet. The numbers in this chapter come from a computed flight
+> with the Delta-glider's masses, engines and wings, and will be compared with a real one as soon as
+> there is one.
 
 In this mission you take the Delta-glider from the runway of the Kennedy Space Center into an
 orbit 360 kilometers high, in the plane of the International Space Station. It takes twelve

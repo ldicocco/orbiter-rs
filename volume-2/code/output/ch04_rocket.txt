@@ -1,0 +1,27 @@
+a sledge that throws away 60 % of its mass
+     1 pieces  0.6000
+     3 pieces  0.7833
+    10 pieces  0.8729
+   100 pieces  0.9118
+  1000 pieces  0.9158
+  a rocket     0.9163
+
+ShuttlePB, a full tank: 45814.54 m/s
+  step, s     ours   original
+      0.1    0.000     +4.200
+        1    0.000    -17.995
+       16    0.000   +552.277
+      100    0.000  +1160.477
+
+ship                       start   end    ratio  exhaust    gain   time
+ShuttlePB                   1250    500    2.50    50000   45815   1250
+Delta-glider               24500  11600    2.11    40000   29907   1612
+with a Shuttle's engines   24500  11600    2.11     4442    3321    179
+
+Delta-glider, 90 m/s more
+  55.1 kg in 6.883 s, with the simple formula 6.891 s
+
+the main engines of the Delta-glider in air
+  space   320.0 kN with 8 kg/s
+  Mars    319.6 kN with 8 kg/s
+  Earth   256.0 kN with 8 kg/s

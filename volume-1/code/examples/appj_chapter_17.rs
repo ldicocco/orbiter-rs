@@ -214,7 +214,7 @@ fn main() -> Result {
     println!("  careless: {}", races(anywhere())?);
     println!(
         "  with an order: {}",
-        races(anywhere().before(StepPhase::Vessels))?
+        races(anywhere().before(StepPhase::Composites))?
     );
     let anywhere = careful
         .after(StepPhase::Celestials)

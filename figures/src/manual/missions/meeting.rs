@@ -4,7 +4,8 @@
 use std::f64::consts::{PI, TAU};
 
 use orbiter_core::constants::{DAY, MJD_J2000};
-use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::glam::{DVec2, DVec3, Vec3Swizzles};
+use orbiter_core::gravity::StateVector;
 
 use super::drawing::digits;
 use super::flight::{Moment, Shape, earth};
@@ -79,6 +80,15 @@ impl State {
         let longitude =
             (p.y.atan2(p.x) - earth_angle(self.date) + PI).rem_euclid(TAU) - PI;
         [longitude.to_degrees(), p.z.asin().to_degrees()]
+    }
+}
+
+/// The same in the axes of the simulator, where y points to the north.
+impl From<State> for StateVector {
+    fn from(state: State) -> Self {
+        let [position, velocity] =
+            [state.position, state.velocity].map(Vec3Swizzles::xzy);
+        Self { position, velocity }
     }
 }
 

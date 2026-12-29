@@ -1,0 +1,17 @@
+Exercise 1
+  0.140 m/s, one revolution takes 5545 s
+  after that 2323 m away
+Exercise 2
+  common center [0.00, 2.48, -0.64] m
+  torque [74.4, -0.0, 0.0] kN·m
+Exercise 3
+  [0.0, 6.0]: 90°, 0°
+  [-2.7, 2.6]: 85°, 103°
+  [0.5, 0.0]: -85°, 170°
+  [5.0, 4.0]: too far
+Exercise 4
+  the load gets 0.02 m/s
+  the ship gets 0.08 m/s
+Exercise 5
+  above: at [0.0, 3.1, -0.8], its top looks to [0, 1, 0]
+  below: at [0.0, -2.9, -0.8], its top looks to [0, -1, 0]

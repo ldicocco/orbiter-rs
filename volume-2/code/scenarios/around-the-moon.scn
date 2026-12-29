@@ -1,0 +1,31 @@
+BEGIN_DESC
+Volume 2, Chapter 17: the Delta-glider has arrived. It is in an orbit 100 kilometers above the Moon, and the Earth rises in front of it.
+END_DESC
+
+BEGIN_ENVIRONMENT
+  System Sol
+  Date MJD 61503.2
+END_ENVIRONMENT
+
+BEGIN_FOCUS
+  Ship GL-01
+END_FOCUS
+
+BEGIN_CAMERA
+  TARGET GL-01
+  MODE Extern
+  POS 4.2 21.0 -11.0
+  TRACKMODE TargetRelative
+  FOV 32.00
+END_CAMERA
+
+BEGIN_SHIPS
+GL-01:DeltaGlider
+  STATUS Orbiting Moon
+  RPOS 1384104.425 1374.805 -1209337.442
+  RVEL -1070.33073 -144.24971 -1225.17319
+  AROT -173.285 40.946 94.455
+  VROT -0.05093 0 0
+  PRPLEVEL 0:0.444 1:0.99
+END
+END_SHIPS

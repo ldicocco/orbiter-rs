@@ -1,0 +1,33 @@
+Two quarter turns, from level flight to the north:
+  nose up, then nose left: the nose points west, the back south
+  nose left, then nose up: the nose points up, the back east
+
+A loop to the north, with the left wing 6 degrees low:
+  turned  heading  pitch   bank
+       0      0.0    0.0    6.0
+      45    354.0   44.7    8.5
+      80    329.3   78.4   31.2
+      85    309.9   82.2   50.3
+      90    270.0   84.0   90.0
+      95    230.1   82.2  129.7
+     100    210.7   78.4  148.8
+     135    186.0   44.7  171.5
+     180    180.0    0.0  174.0
+
+A full turn in steps of the same size:
+  steps   angle of a step   missing, as in the original   with a turn
+     10         36.000°                   11.1881102°    0.0000000°
+    100          3.600°                    0.1183652°    0.0000000°
+   1000          0.360°                    0.0011843°    0.0000000°
+  10000          0.036°                    0.0000118°    0.0000000°
+
+Where the ships of `ISS.scn` point:
+  ISS, AROT [110.0, -10.0, 80.0]
+    nose       103.9° from the Earth, 165.9° from the flight
+    back       166.1° from the Earth,  76.2° from the flight
+    right side  89.4° from the Earth,  92.5° from the flight
+  STS-101, AROT [-70.0, 10.0, 100.0]
+    nose        76.1° from the Earth,  14.1° from the flight
+    back       166.1° from the Earth,  76.2° from the flight
+    right side  90.6° from the Earth,  87.5° from the flight
+    in the axes of the station, it is at x = 0.1 m, y = -20.3 m, z = 6.6 m

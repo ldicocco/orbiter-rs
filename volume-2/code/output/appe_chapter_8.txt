@@ -1,0 +1,10 @@
+Exercise 1
+  ShuttlePB     48.2 23.8 46.4 degrees per second in a second
+  Delta-glider   6.0  3.2  9.1 degrees per second in a second
+Exercise 2
+  400 km: 0.0649 degrees per second, 0.260 degrees behind
+  2000 km: 0.0472 degrees per second, 0.189 degrees behind
+Exercise 3
+  0.189 degrees behind, and with foresight 0.000
+Exercise 5
+  1.623 m/s², 2.43 kg in the first minute, 7.8 hours

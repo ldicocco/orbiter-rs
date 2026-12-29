@@ -1,35 +1,30 @@
-//! What the pilot looks at: the head-up display and the displays (Chapters 9 to 11
-//! and 14).
+//! What the pilot looks at: the head-up display and the displays (Chapters 9 to 14).
 
-use std::f64::consts::{PI, TAU};
+use std::f64::consts::PI;
 
 use orbiter_core::bodies::find;
-use orbiter_core::glam::{DMat3, DQuat, DVec2, DVec3};
+use orbiter_core::camera::View;
+use orbiter_core::canvas::Canvas as Pixels;
+use orbiter_core::docking::{Approach, Site};
+use orbiter_core::elements::{Elements, Orbit};
+use orbiter_core::frames;
+use orbiter_core::glam::{DQuat, DVec2, DVec3};
+use orbiter_core::gravity::StateVector;
+use orbiter_core::hud;
+use orbiter_core::mfd;
+use orbiter_core::mfd::orbit::{Facts, Frame, Settings, Share, Show};
+use orbiter_core::mfd::{align, docking, sync};
+use orbiter_core::radio::Channel;
+use orbiter_core::rendezvous::Phasing;
+use orbiter_core::rigid::Turning;
+use orbiter_core::sketch::{Ink, Sketch};
+use orbiter_core::vessel::Port;
 
 use super::model::turned;
-use crate::canvas::{
-    Anchor, Canvas, Color, Font, Text, rectangle, ring, steps, unit, v,
-};
-use crate::instruments::{SCREEN, mfd, reading};
-use crate::orbit::Ellipse;
+use crate::canvas::{Anchor, Canvas, Color, rectangle, steps, v};
+use crate::instruments::{SCREEN, WINDOW, display, glass, show, show_glass};
 use crate::plot::{Axis, Plot};
 use crate::shapes::{heading, ship_side};
-
-/// A number as the instruments write it: four digits and a prefix.
-fn four_digits(value: f64) -> String {
-    let (scaled, prefix) = match value.abs() {
-        size if size < 1e3 => (value, ""),
-        size if size < 1e6 => (value / 1e3, "k"),
-        size if size < 1e9 => (value / 1e6, "M"),
-        _ => (value / 1e9, "G"),
-    };
-    let decimals = match scaled.abs() {
-        size if size < 10.0 && !prefix.is_empty() => 3,
-        size if size < 100.0 => 2,
-        _ => 1,
-    };
-    format!("{scaled:.decimals$}{prefix}")
-}
 
 pub fn pinhole() -> Canvas {
     let mut c = Canvas::new(v(-0.7, -1.4), v(9.6, 4.6), 46.0);
@@ -70,189 +65,77 @@ pub fn pinhole() -> Canvas {
     c
 }
 
-/// Text on the glass of a head-up display.
-fn glass_text(c: &mut Canvas, at: DVec2, text: &str, anchor: Anchor, color: Color) {
-    let style = Text {
-        anchor,
-        color,
-        font: Font::Mono,
-        size: 11.0,
-        ..Text::default()
-    };
-    c.text(at, text, style);
-}
-
-/// A window with a picture of the world on it.
-struct Window {
-    /// The ship's axes, seen from the outside.
-    attitude: DQuat,
-    center: DVec2,
-    /// The distance of the eye from the glass, in points.
-    focus: f64,
-}
-
-impl Window {
-    /// The place of a direction on the glass, if it is in front of the eye.
-    fn place(&self, direction: DVec3) -> Option<DVec2> {
-        let seen = self.attitude.inverse() * direction;
-        (seen.z > 0.0).then(|| self.center + v(seen.x, seen.y) * self.focus / seen.z)
-    }
-}
-
-const HUD: DVec2 = v(440.0, 300.0);
-
+/// The marks of the simulator's own display.
 pub fn orbit_hud() -> Canvas {
-    let mut c = Canvas::points(HUD.x, HUD.y).with_background(Color::Glass);
+    let mut c = Canvas::points(WINDOW.x, WINDOW.y).with_background(Color::Glass);
     let earth = find("Earth").expect("a body");
-    let radius = earth.radius + 400e3;
-    // The scene: prograde is z, away from the planet is y, and x is antinormal.
-    let [heading, pitch, bank] = [-7.0, 6.0, 9.0].map(f64::to_radians);
-    let attitude =
-        turned(DVec3::Y, heading) * turned(DVec3::X, pitch) * turned(DVec3::Z, -bank);
-    let window = Window {
-        attitude,
-        center: HUD / 2.0,
-        focus: 150.0 / f64::to_radians(25.0).tan(),
+    // The scene: prograde is z, away from the planet is x, and the normal is y.
+    let motion = StateVector {
+        position: DVec3::X * (earth.radius + 400e3),
+        velocity: DVec3::Z * earth.circular_speed(400e3),
     };
-    let color = Color::Phosphor;
-    // The original's ladder: equal steps of tan 10° along the ship's vertical, tilted by
-    // the bank angle, and not a true projection.
-    let step = window.focus * f64::to_radians(10.0).tan();
-    let (sin, cos) = bank.sin_cos();
-    let along = v(cos, -sin);
-    let up = v(sin, cos);
-    for bar in -1i32..=2 {
-        let degrees = bar * 10;
-        let at = window.center
-            + up * (f64::from(degrees) - pitch.to_degrees()) / 10.0 * step;
-        if !(45.0..HUD.y - 62.0).contains(&at.y) {
-            continue;
-        }
-        for side in [-1.0, 1.0] {
-            let from = at + along * side * 42.0;
-            let to = at + along * side * 92.0;
-            c.line(from, to, color);
-            if degrees != 0 {
-                c.line(to, to - up * f64::from(degrees.signum()) * 7.0, color);
-            }
-            let number = degrees.to_string();
-            glass_text(
-                &mut c,
-                to + along * side * 16.0,
-                &number,
-                Anchor::Center,
-                color,
-            );
-        }
-    }
-    // Prograde: a circle with a cross.
-    if let Some(at) = window.place(DVec3::Z) {
-        c.stroke(ring(at, 8.0), color, 1.4, "");
-        c.line(at - v(8.0, 0.0), at + v(8.0, 0.0), color);
-        c.line(at - v(0.0, 8.0), at + v(0.0, 8.0), color);
-    }
-    // The ship's own axis.
-    for side in [-1.0, 1.0] {
-        c.line(
-            window.center + v(side * 5.0, 0.0),
-            window.center + v(side * 14.0, 0.0),
-            color,
-        );
-    }
-    let boxes = [
-        (36.0, "OS", four_digits(earth.circular_speed(400e3))),
-        (348.0, "RAD", four_digits(radius)),
-    ];
-    for (x, name, value) in boxes {
-        c.stroke(
-            rectangle(v(x, 246.0), v(x + 56.0, 262.0))
-                .into_iter()
-                .chain([v(x, 246.0)]),
-            color,
-            1.2,
-            "",
-        );
-        glass_text(&mut c, v(x + 28.0, 254.0), &value, Anchor::Center, color);
-        let (at, anchor) = if name == "OS" {
-            (v(x - 4.0, 254.0), Anchor::Right)
-        } else {
-            (v(x + 60.0, 254.0), Anchor::Left)
-        };
-        glass_text(&mut c, at, name, anchor, color);
-    }
-    glass_text(&mut c, v(12.0, 285.0), "ORBIT [Earth]", Anchor::Left, color);
+    let [right, up, bank] = [7.0, 6.0, 9.0].map(f64::to_radians);
+    let attitude =
+        turned(DVec3::Y, -right) * turned(DVec3::X, up) * turned(DVec3::Z, bank);
+    let glass = glass(View {
+        position: motion.position,
+        attitude,
+    });
+    show_glass(&mut c, &hud::orbit(&glass, motion, earth.name));
     c
 }
 
+/// The marks on the way to a port, from 245 meters in front of it, to the right of the path
+/// and too low. The ship drifts away from it.
 pub fn docking_hud() -> Canvas {
-    let mut c = Canvas::points(HUD.x, HUD.y).with_background(Color::Glass);
-    // The port looks along -z; the ship is 420 m in front of it, too far left and low.
-    let port = DVec3::new(38.0, 16.0, 420.0);
-    let window = Window {
-        attitude: turned(DVec3::Y, f64::to_radians(-5.0)),
-        center: HUD / 2.0 + v(0.0, -10.0),
-        focus: 150.0 / f64::to_radians(20.0).tan(),
+    let mut c = Canvas::points(WINDOW.x, WINDOW.y).with_background(Color::Glass);
+    let nose = turned(DVec3::Y, f64::to_radians(-4.0));
+    let glass = glass(View {
+        position: DVec3::ZERO,
+        attitude: nose,
+    });
+    let port = frames::Frame {
+        origin: DVec3::new(-14.0, 8.0, 245.0),
+        rotation: turned(DVec3::Y, PI),
     };
-    let color = Color::Phosphor;
-    // Ten gates, 14 m wide and 10 m high, every 50 m; the bar on top shows the way up.
-    for gate in 1..=10 {
-        let middle = port - DVec3::Z * 50.0 * f64::from(gate);
-        let corners = [(7.0, 5.0), (-7.0, 5.0), (-7.0, -5.0), (7.0, -5.0)]
-            .map(|(x, y)| window.place(middle + DVec3::new(x, y, 0.0)));
-        if let [Some(a), Some(b), Some(d), Some(e)] = corners {
-            c.stroke([a, b, d, e, a], color, 1.1, "");
-        }
-        let bar = [7.0, -7.0].map(|x| window.place(middle + DVec3::new(x, 6.0, 0.0)));
-        if let [Some(a), Some(b)] = bar {
-            c.line(a, b, color);
-        }
-    }
-    let velocity = DVec3::new(-0.09, -0.07, 1.0);
-    if let Some(at) = window.place(velocity) {
-        c.stroke(ring(at, 8.0), color, 1.4, "");
-        c.line(at - v(8.0, 0.0), at + v(8.0, 0.0), color);
-        c.line(at - v(0.0, 8.0), at + v(0.0, 8.0), color);
-        glass_text(&mut c, at + v(0.0, 16.0), "V[ISS]", Anchor::Center, color);
-        glass_text(&mut c, at - v(0.0, 16.0), "2.31", Anchor::Center, color);
-    }
-    let station = port + DVec3::new(-26.0, 14.0, 30.0);
-    if let Some(at) = window.place(station) {
-        let half = v(8.0, 8.0);
-        let mut square = rectangle(at - half, at + half).to_vec();
-        square.push(at - half);
-        c.stroke(square, color, 1.4, "");
-        glass_text(&mut c, at + v(0.0, 17.0), "ISS", Anchor::Center, color);
-        let distance = four_digits(station.length());
-        glass_text(&mut c, at - v(14.0, 0.0), &distance, Anchor::Right, color);
-    }
-    let title = "DOCK [IDS ISS]   NAV1 137.40MHz";
-    glass_text(&mut c, v(12.0, 285.0), title, Anchor::Left, color);
+    let target = hud::Target {
+        name: "ISS",
+        signal: "IDS D-01 ISS",
+        // The port is at the front of the station.
+        way: port.origin + DVec3::new(0.0, 5.8, 15.7),
+        velocity: DVec3::new(0.5, -0.2, 2.0),
+        port: Some(port),
+    };
+    let receiver = Channel::new(588).map(|channel| (1, channel));
+    let sketch = hud::docking(&glass, receiver, Some(target));
+    show_glass(&mut c, &sketch);
     c
 }
 
 pub fn pixels() -> Canvas {
+    const SIZE: [u32; 2] = [20, 10];
     let mut c = Canvas::new(v(-0.5, -1.2), v(43.0, 12.6), 10.4);
-    let slope = 0.37;
-    for (shift, title) in [(0.0, "like GDI: on or off"), (22.0, "by covered area")] {
+    // Down on the screen of the simulator is up here.
+    let ends = [v(1.0, 8.6), v(19.0, 1.94)];
+    let mut line = Sketch::new(Ink([255; 3]));
+    line.line(ends);
+    let mut smooth = Pixels::new(SIZE);
+    smooth.draw(&line, 1.0);
+    let slope = (ends[1].y - ends[0].y) / (ends[1].x - ends[0].x);
+    for (shift, title) in [(0.0, "one pixel in each column"), (22.0, "by covered area")]
+    {
         for (x, y) in (0..20).flat_map(|x| (0..10).map(move |y| (x, y))) {
+            let is_smooth = shift > 0.0;
+            let light = smooth.pixel(x, y).map_or(0, |ink| ink.0[0]);
             let [x, y] = [x, y].map(f64::from);
-            // The part of the pixel under a line 1.2 pixels wide, from 8 × 8 samples.
-            let samples = (0..64).filter(|i| {
-                let [sx, sy] = [i % 8, i / 8].map(|n| (f64::from(n) + 0.5) / 8.0);
-                let distance =
-                    (y + sy - 1.2 - slope * (x + sx)) / f64::hypot(1.0, slope);
-                distance.abs() < 0.6 && (1.0..19.0).contains(&(x + sx))
-            });
-            let covered = f64::from(u32::try_from(samples.count()).unwrap_or(0)) / 64.0;
-            let nearest = ((1.2 + slope * (x + 0.5)).floor() - y).abs() < 0.5;
-            let shade = if shift > 0.0 {
-                covered
-            } else if nearest && (1.0..19.0).contains(&(x + 0.5)) {
-                1.0
+            let middle = ends[0].y + slope * (x + 0.5 - ends[0].x);
+            let is_on = middle.floor() == y && (1.0..19.0).contains(&x);
+            let shade = if is_smooth {
+                f64::from(light) / 255.0
             } else {
-                0.0
+                f64::from(u8::from(is_on))
             };
-            let low = v(shift + x, y);
+            let low = v(shift + x, 9.0 - y);
             let pixel = rectangle(low, low + v(1.0, 1.0));
             c.fill(pixel, Color::Glass, 1.0);
             if shade > 0.0 {
@@ -303,123 +186,123 @@ pub fn refresh() -> Canvas {
     plot.finish()
 }
 
-/// Lines of text on an MFD, from the top, 11.4 points apart.
-fn column(
-    c: &mut Canvas,
-    corner: DVec2,
-    x: f64,
-    first: f64,
-    lines: &[String],
-    color: Color,
-) {
-    for (line, row) in lines.iter().zip((0..).map(f64::from)) {
-        let at = corner + v(x, SCREEN - 11.4 * (first + row));
-        reading(c, at, line, color);
+/// A ship and a station around the Earth, as the Orbit MFD sees them: distances in meters from
+/// the center, and angles in degrees.
+fn two_orbits(orbits: [([f64; 2], [f64; 4]); 2]) -> Facts<'static> {
+    let earth = find("Earth").expect("a body");
+    let [ship, target] = orbits.map(|([low, high], angles)| {
+        let [inclination, node, argument, anomaly] = angles.map(f64::to_radians);
+        let elements = Elements {
+            semi_major_axis: (low + high) / 2.0,
+            eccentricity: (high - low) / (high + low),
+            inclination,
+            node,
+            periapsis: node + argument,
+            mean_longitude: 0.0,
+        };
+        Orbit::new(elements, earth.mu()).state_at_true_anomaly(anomaly)
+    });
+    Facts {
+        reference: "Earth",
+        radius: earth.radius,
+        mu: earth.mu(),
+        // The angles are those against the equator already.
+        equator: DQuat::IDENTITY,
+        share: Share {
+            part: 1.0,
+            is_largest: true,
+        },
+        ship,
+        target: Some(("ISS", target)),
     }
 }
 
-/// The lines of the Orbit MFD for an orbit around the Earth.
-fn element_list(
-    title: &str,
-    orbit: Ellipse,
-    anomaly: f64,
-    angles: [f64; 3],
-) -> Vec<String> {
-    let earth = find("Earth").expect("a body");
-    let mu = earth.mu();
-    let radius = orbit.radius(anomaly);
-    let period = TAU * (orbit.a.powi(3) / mu).sqrt();
-    let eccentric = 2.0
-        * ((1.0 - orbit.e).sqrt() * (anomaly / 2.0).sin())
-            .atan2((1.0 + orbit.e).sqrt() * (anomaly / 2.0).cos());
-    let mean = (eccentric - orbit.e * eccentric.sin()).rem_euclid(TAU);
-    let since = mean / TAU * period;
-    let speed = (mu * (2.0 / radius - 1.0 / orbit.a)).sqrt();
-    let [inclination, node, argument] = angles;
-    let degrees = |angle: f64| format!("{:7.2}°", angle.rem_euclid(360.0));
-    let half = (period / 2.0 - since).rem_euclid(period);
-    [
-        title.to_owned(),
-        format!("SMa {}", four_digits(orbit.a)),
-        format!("SMi {}", four_digits(orbit.b())),
-        format!("PeR {}", four_digits(orbit.a * (1.0 - orbit.e))),
-        format!("ApR {}", four_digits(orbit.a * (1.0 + orbit.e))),
-        format!("Rad {}", four_digits(radius)),
-        format!("Ecc {:.4}", orbit.e),
-        format!("T   {}", four_digits(period)),
-        format!("PeT {}", four_digits(period - since)),
-        format!("ApT {}", four_digits(half)),
-        format!("Vel {}", four_digits(speed)),
-        format!("Inc{}", degrees(inclination)),
-        format!("LAN{}", degrees(node)),
-        format!("LPe{}", degrees(node + argument)),
-        format!("AgP{}", degrees(argument)),
-        format!("TrA{}", degrees(anomaly.to_degrees())),
-        format!("TrL{}", degrees(node + argument + anomaly.to_degrees())),
-        format!("MnA{}", degrees(mean.to_degrees())),
-        format!("MnL{}", degrees(node + argument + mean.to_degrees())),
-    ]
-    .to_vec()
-}
-
+/// The screen of the simulator for a ship on its way to a station in the same plane.
 pub fn orbit_mfd() -> Canvas {
     let mut c = Canvas::points(440.0, 292.0);
-    let corner = v(92.0, 26.0);
-    mfd(
-        &mut c,
-        corner,
-        ["REF", "AR", "TGT", "NT", "MOD", "FRM"],
-        ["PRJ", "DST", "HUD", "", "", ""],
-    );
     let earth = find("Earth").expect("a body").radius;
-    // The ship climbs to the station's orbit in the same plane.
-    let own = Ellipse::between(earth + 220e3, earth + 408e3);
-    let target = Ellipse::between(earth + 406e3, earth + 414e3);
-    let [place, target_place] = [2.35, 2.75f64];
-    let scale = SCREEN * 0.45 / (earth + 414e3);
-    let center = corner + v(SCREEN, SCREEN) / 2.0;
-    let turn = |p: DVec2, by: f64| center + unit(by).rotate(p) * scale;
-    c.stroke(ring(center, earth * scale), Color::Ground, 1.0, "");
-    for (orbit, by, anomaly, color) in [
-        (target, 0.9, target_place, Color::Amber),
-        (own, 0.6, place, Color::Phosphor),
-    ] {
-        c.stroke(orbit.points().map(|p| turn(p, by)), color, 1.2, "");
-        c.stroke([center, turn(orbit.at_true(anomaly), by)], color, 1.2, "");
-        let [low, high] = [0.0, PI].map(|angle| turn(orbit.at_true(angle), by));
-        c.disc(low, 3.0, color);
-        c.stroke(ring(high, 3.0), color, 1.2, "");
-        // The nodes: a filled and an empty square, joined by a line.
-        let [up, down] = [-0.7, PI - 0.7].map(|angle| turn(orbit.at_true(angle), by));
-        c.stroke([up, down], color, 0.7, "2 3");
-        c.fill(rectangle(up - v(2.5, 2.5), up + v(2.5, 2.5)), color, 1.0);
-        c.fill(
-            rectangle(down - v(2.5, 2.5), down + v(2.5, 2.5)),
-            Color::Glass,
-            1.0,
-        );
-        c.fill(
-            rectangle(down - v(2.5, 2.5), down + v(2.5, 2.5)),
-            color,
-            0.1,
-        );
-    }
-    let argument = 0.7f64.to_degrees();
-    let list = element_list("--OSC.EL.--", own, place, [51.62, 126.0, argument]);
-    column(&mut c, corner, 4.0, 1.9, &list, Color::Phosphor);
-    let list = element_list(
-        "----ISS----",
-        target,
-        target_place,
-        [51.62, 126.0, argument + 17.2],
-    );
-    column(&mut c, corner, SCREEN - 74.0, 1.9, &list, Color::Amber);
-    let line = |c: &mut Canvas, x: f64, row: f64, text: &str, color: Color| {
-        reading(c, corner + v(x, SCREEN - 11.4 * row), text, color);
+    let facts = two_orbits([
+        (
+            [220e3, 408e3].map(|height| earth + height),
+            [51.62, 126.0, 40.1, 134.6],
+        ),
+        (
+            [406e3, 414e3].map(|height| earth + height),
+            [51.62, 126.0, 57.3, 157.6],
+        ),
+    ]);
+    let settings = Settings {
+        frame: Frame::Equator,
+        view: mfd::orbit::View::Ship,
+        ..Settings::default()
     };
-    line(&mut c, 4.0, 0.8, "Orbit: Earth", Color::Paper);
-    line(&mut c, 118.0, 0.8, "Frm EQU Prj SHP", Color::Faint);
-    line(&mut c, 108.0, 21.6, "G 1.00", Color::Phosphor);
+    let buttons = ["REF", "AR", "TGT", "NT", "MOD", "FRM", "PRJ", "DST", "HUD"];
+    let screen = mfd::orbit::draw(&settings, &facts);
+    display(&mut c, v(92.0, 26.0), &screen, &buttons);
+    c
+}
+
+/// The instrument for planes, some minutes before the burn at the ascending node.
+pub fn align_mfd() -> Canvas {
+    let mut c = Canvas::points(440.0, 292.0);
+    let earth = find("Earth").expect("a body");
+    let place = |inclination: f64, node: f64, along: f64| {
+        let elements = Elements {
+            semi_major_axis: earth.radius + 300e3,
+            eccentricity: 0.0005,
+            inclination: inclination.to_radians(),
+            node: node.to_radians(),
+            periapsis: (node + 30.0).to_radians(),
+            mean_longitude: (node + along).to_radians(),
+        };
+        Orbit::new(elements, earth.mu()).state_at(0.0)
+    };
+
+    let facts = align::Facts {
+        reference: "Earth",
+        radius: earth.radius,
+        mu: earth.mu(),
+        time: 0.0,
+        ship: place(36.0, 60.34, 87.0),
+        mass: 1250.0,
+        thrust: 30_000.0,
+        target: Some(("ISS", place(36.27, 59.22, 150.0))),
+    };
+    let plan = align::Plan::new(&facts, None);
+    let screen = align::draw(&facts, plan.as_ref());
+    display(&mut c, v(92.0, 26.0), &screen, &["REF", "AR", "TGT"]);
+    c
+}
+
+/// The instrument for a meeting, four minutes after the ship has braked. It was 40 degrees
+/// behind the station, and will have caught up after five revolutions.
+pub fn sync_mfd() -> Canvas {
+    let mut c = Canvas::points(440.0, 292.0);
+    let earth = find("Earth").expect("a body");
+    let (mu, radius) = (earth.mu(), earth.radius + 407e3);
+    let lead = 40_f64.to_radians();
+    let burn = Phasing::new(mu, radius, lead, 5).burn;
+    let state = |angle: f64, burn: f64| {
+        let (sin, cos) = angle.sin_cos();
+        let speed = earth.circular_speed(407e3) + burn;
+        let state = StateVector {
+            position: radius * DVec3::new(cos, 0.0, sin),
+            velocity: speed * DVec3::new(-sin, 0.0, cos),
+        };
+        Orbit::from_state(state, mu).state_at(240.0)
+    };
+    let settings = sync::Settings {
+        axis: sync::Axis::OwnApoapsis,
+        ..sync::Settings::default()
+    };
+    let target = Some(("ISS", state(lead, 0.0)));
+    let screen = sync::draw(&settings, mu, state(0.0, burn), target);
+    display(
+        &mut c,
+        v(92.0, 26.0),
+        &screen,
+        &["TGT", "MOD", "LEN", "R-", "R+"],
+    );
     c
 }
 
@@ -455,160 +338,83 @@ pub fn gravity_shares() -> Canvas {
     plot.finish()
 }
 
+/// The same two orbits, onto two planes.
 pub fn planes_on_a_screen() -> Canvas {
-    let mut c = Canvas::points(440.0, 206.0);
+    const SCALE: f64 = 0.78;
+    let mut c = Canvas::points(440.0, 226.0);
     let earth = find("Earth").expect("a body").radius;
-    let own = Ellipse::between(earth + 300e3, earth + 6000e3);
-    let other = Ellipse::between(earth + 5000e3, earth + 5200e3);
-    let tilt = |angle: f64| {
-        let rotation = DMat3::from_rotation_x(angle);
-        move |p: DVec2| rotation * DVec3::new(p.x, p.y, 0.0)
-    };
-    let scale = 74.0 / (earth + 6000e3);
-    // Seen from above the equator, and from above the ship's own orbit.
+    let facts = two_orbits([
+        (
+            [300e3, 6000e3].map(|height| earth + height),
+            [60.0, 20.0, 60.0, 105.0],
+        ),
+        (
+            [5000e3, 5200e3].map(|height| earth + height),
+            [6.0, 20.0, 100.0, 250.0],
+        ),
+    ]);
     for (x, title, view) in [
-        (110.0, "Prj FRM: onto the equator", 0.0f64),
-        (330.0, "Prj SHP: onto the ship's orbit", -1.05),
+        (10.0, "Prj EQU: onto the equator", mfd::orbit::View::Frame),
+        (
+            230.0,
+            "Prj SHP: onto the ship's orbit",
+            mfd::orbit::View::Ship,
+        ),
     ] {
-        let center = v(x, 92.0);
-        c.panel(
-            center - v(92.0, 84.0),
-            center + v(92.0, 84.0),
-            Color::Glass,
-            Color::Glass,
-        );
-        c.stroke(ring(center, earth * scale), Color::Ground, 1.0, "");
-        for (orbit, inclination, color) in
-            [(other, 0.1, Color::Amber), (own, 1.05, Color::Phosphor)]
-        {
-            let place = tilt(inclination + view);
-            let flat = |p: DVec2| {
-                let p = place(p);
-                center + v(p.x, p.y) * scale
-            };
-            c.stroke(orbit.points().map(flat), color, 1.3, "");
-            c.disc(flat(orbit.at_true(0.0)), 3.0, color);
-            c.stroke([center, flat(orbit.at_true(1.9))], color, 1.2, "");
-        }
-        heading(&mut c, v(x, 191.0), title);
+        let side = SCREEN * SCALE;
+        let corner = v(x, 4.0);
+        c.panel(corner, corner + v(side, side), Color::Glass, Color::Glass);
+        let settings = Settings {
+            show: Show::Drawing,
+            frame: Frame::Equator,
+            view,
+            ..Settings::default()
+        };
+        let screen = mfd::orbit::draw(&settings, &facts);
+        show(&mut c, corner + v(0.0, side), SCALE, &screen);
+        heading(&mut c, v(x + side / 2.0, side + 13.0), title);
     }
     c
 }
 
+/// The instrument sixty meters before a port.
 pub fn docking_mfd() -> Canvas {
     let mut c = Canvas::points(440.0, 292.0);
-    let corner = v(92.0, 26.0);
-    mfd(
+    let port = |direction| Port {
+        place: DVec3::ZERO,
+        direction,
+        up: DVec3::Y,
+        channel: None,
+    };
+    // The path to the port goes along z.
+    let state = |position, velocity| StateVector { position, velocity };
+    let start = state(DVec3::new(-2.4, 1.1, 0.0), DVec3::new(-0.05, 0.03, 0.42));
+    let [right, up, bank] = [3.1, 1.2, 6.0].map(f64::to_radians);
+    let attitude =
+        turned(DVec3::Y, -right) * turned(DVec3::X, up) * turned(DVec3::Z, bank);
+    let turning = Turning {
+        attitude,
+        spin: DVec3::ZERO,
+    };
+    let own = Site::new(&port(DVec3::Z), start, turning);
+    let goal = state(DVec3::Z * 61.6, DVec3::ZERO);
+    let other = Site::new(&port(DVec3::NEG_Z), goal, Turning::default());
+    let screen = docking::draw(&docking::Facts {
+        port: Some((1, 1)),
+        receiver: Channel::new(588).map(|channel| (1, channel)),
+        target: Some((
+            "IDS D-01 ISS",
+            docking::Source::Beam,
+            docking::View::Port(Approach::new(&own, &other)),
+        )),
+        is_docked: false,
+        is_fine: false,
+    });
+    display(
         &mut c,
-        corner,
-        ["DCK", "NAV", "VIS", "TGT", "SCL", "HUD"],
-        [""; 6],
+        v(92.0, 26.0),
+        &screen,
+        &["DCK", "NAV", "VIS", "TGT", "SCL", "HUD"],
     );
-    let at = |x: f64, y: f64| corner + v(x, SCREEN - y);
-    let middle = at(85.0, 147.0);
-    let size = 79.0;
-    // The state: distances in meters, speeds in m/s, angles in degrees.
-    let [away, up, distance] = [2.4, -1.1, 61.6f64];
-    let [vx, vy, closing] = [-0.05, 0.03, 0.42f64];
-    let [yaw, pitch, bank] = [-3.1, 1.2, 6.0f64];
-    for part in 1..=4 {
-        let radius = size * f64::from(part) / 4.0;
-        c.stroke(ring(middle, radius), Color::Neutral, 0.9, "");
-    }
-    for axis in [v(size, 0.0), v(0.0, size)] {
-        c.stroke([middle - axis, middle + axis], Color::Neutral, 0.9, "");
-    }
-    let logarithmic =
-        |value: f64, low: f64| ((value.log10() - low) / 4.0).clamp(0.0, 1.0);
-    // The cone of 5 degrees around the approach path, and the cross that marks the path.
-    let cone = 0.0875 * distance + 0.3;
-    let offset = v(away, up);
-    let inside = offset.length() < cone;
-    let color = if inside { Color::Phosphor } else { Color::Red };
-    c.stroke(ring(middle, size * logarithmic(cone, -1.0)), color, 1.3, "");
-    let cross = middle + offset.normalize() * size * logarithmic(offset.length(), -1.0);
-    for axis in [v(size / 2.0, 0.0), v(0.0, size / 2.0)] {
-        c.stroke([cross - axis, cross + axis], color, 1.3, "");
-    }
-    // Sideways speed: an arrow from the center.
-    let drift = v(vx, vy);
-    let tip = middle + drift.normalize() * size * logarithmic(drift.length(), -2.0);
-    c.arrow(middle, tip, Color::Amber);
-    // Attitude: an X, white when it is better than 2.5 degrees.
-    let good = f64::hypot(yaw, pitch) < 2.5;
-    let color = if good { Color::Paper } else { Color::Red };
-    let aim = middle + v(-yaw, pitch) / 20.0 * size;
-    let arm = size / 2.83;
-    c.stroke([aim - v(arm, arm), aim + v(arm, arm)], color, 1.3, "");
-    c.stroke([aim - v(arm, -arm), aim + v(arm, -arm)], color, 1.3, "");
-    // Bank: an arrowhead on the rim.
-    let color = if bank.abs() < 2.5 {
-        Color::Paper
-    } else {
-        Color::Red
-    };
-    let rim = |angle: f64, radius: f64| middle + v(angle.sin(), angle.cos()) * radius;
-    let angle = -bank.to_radians();
-    c.fill(
-        [
-            rim(angle, size),
-            rim(angle - 0.07, size - 11.0),
-            rim(angle + 0.07, size - 11.0),
-        ],
-        color,
-        1.0,
-    );
-    for (x, name, value, unit, low, color) in [
-        (177.0, "DST", distance, "", -1.0, Color::Phosphor),
-        (222.0, "CVEL", closing, "", -2.0, Color::Amber),
-    ] {
-        let (foot, height) = (at(x, 226.0), 128.0);
-        let filled = height * logarithmic(value, low);
-        c.fill(rectangle(foot, foot + v(11.0, filled)), color, 1.0);
-        let mut frame = rectangle(foot, foot + v(11.0, height)).to_vec();
-        frame.push(foot);
-        c.stroke(frame, Color::Neutral, 1.0, "");
-        let small = Text {
-            anchor: Anchor::Right,
-            color,
-            font: Font::Mono,
-            size: 8.5,
-            ..Text::default()
-        };
-        for mark in 0..=4 {
-            let y = height * f64::from(mark) / 4.0;
-            let label = format!("{}", f64::from(mark) + low);
-            c.text(foot + v(-4.0, y), &label, small);
-        }
-        let shown = format!("{}{unit}", four_digits(value));
-        for (text, y) in [(name, 74.0), (shown.as_str(), 86.0)] {
-            glass_text(&mut c, at(x + 5.0, y), text, Anchor::Center, color);
-        }
-    }
-    let text = |c: &mut Canvas, x: f64, y: f64, text: &str, color: Color| {
-        reading(c, at(x, y), text, color);
-    };
-    text(&mut c, 4.0, 9.0, "APPR/DOCK", Color::Paper);
-    text(&mut c, 80.0, 9.0, "IDS", Color::Amber);
-    text(&mut c, 158.0, 9.0, "NAV1 137.40MHz", Color::Phosphor);
-    text(&mut c, 4.0, 21.0, "IDS D-01 ISS", Color::Phosphor);
-    for (row, [first, second]) in [
-        (
-            34.0,
-            [format!("hD {away:.2}"), format!("vD {:.2}", f64::abs(up))],
-        ),
-        (
-            46.0,
-            [format!("hV {:.3}", f64::abs(vx)), format!("vV {vy:.3}")],
-        ),
-    ] {
-        text(&mut c, 4.0, row, &first, Color::Phosphor);
-        text(&mut c, 80.0, row, &second, Color::Phosphor);
-    }
-    let angles = [("Y", yaw), ("P", pitch), ("B", bank)];
-    for ((name, value), x) in angles.into_iter().zip([4.0, 80.0, 156.0]) {
-        let line = format!("{name}  {:.1}", value.abs());
-        text(&mut c, x, 247.0, &line, Color::Phosphor);
-    }
     c
 }

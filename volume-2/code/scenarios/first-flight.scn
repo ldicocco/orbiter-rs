@@ -1,0 +1,51 @@
+BEGIN_DESC
+Volume 2, Chapter 7: a ShuttlePB in a circular orbit, 2000 kilometers high, with its nose in the
+direction of flight and the Earth below. It turns once per orbit, so this stays so until you
+touch the keys. The station Mir is 200 meters ahead and 40 meters to the right.
+END_DESC
+
+BEGIN_ENVIRONMENT
+  System Sol
+  Date MJD 61516.5
+END_ENVIRONMENT
+
+BEGIN_FOCUS
+  Ship PB-01
+END_FOCUS
+
+BEGIN_CAMERA
+  TARGET PB-01
+  MODE Extern
+  POS 5 20 -20
+  TRACKMODE TargetRelative
+  FOV 50.00
+END_CAMERA
+
+BEGIN_HUD
+  TYPE Orbit
+  REF AUTO
+END_HUD
+
+BEGIN_MFD Left
+  TYPE Orbit
+  PROJ Ship
+  FRAME Equator
+  ALT
+  REF Earth
+  TARGET Mir
+END_MFD
+
+BEGIN_SHIPS
+PB-01:ShuttlePB
+  STATUS Orbiting Earth
+  ELEMENTS 8371010 0 0 0 0 71 61516.5
+  AROT 0 71 90
+  VROT -0.04723 0 0
+  PRPLEVEL 0:1
+END
+Mir:Mir
+  STATUS Orbiting Earth
+  ELEMENTS 8371010 0 0.000274 161 161 71.001369 61516.5
+  AROT 0 71 90
+END
+END_SHIPS

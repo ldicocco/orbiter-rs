@@ -11,9 +11,15 @@ publish.workspace = true
 [lib]
 path = "lib.rs"
 
-# The examples need them, the empty library does not.
-[dev-dependencies]
+[dependencies]
+bevy.workspace = true
 orbiter-core.workspace = true
+orbiter-sim.workspace = true
+
+# Only the examples need these.
+[dev-dependencies]
+orbiter-golden.workspace = true
+png = "0.18"
 
 [lints]
 workspace = true
