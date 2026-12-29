@@ -1,11 +1,10 @@
 # Chapter 1 · What Orbiter-rs Is
 
 > [!NOTE]
-> **Status.** Today the program shows the Earth with its atmosphere, the Moon and the Sun, and you
-> can move the camera around the Earth. There are no ships, no scenarios and no time yet. In a
-> terminal, a small program already tells where all planets, moons and the ships of a scenario are
-> on any day; the README of the repository shows how to start it. The first ship that you can fly is
-> planned for milestone M3. This chapter describes the whole plan.
+> **Status.** Milestone M2 is reached. Today the program shows the Sun, the planets and their moons
+> where they are on any date, with a clock, time warp and a camera that goes everywhere. It opens
+> Orbiter's scenarios, and their ships move along their orbits as marks with names. The first ship
+> that you can fly is planned for milestone M3. This chapter describes the whole plan.
 
 Orbiter-rs is a space flight simulator for one person at a computer. It puts you into the seat of a
 spacecraft somewhere in the solar system and leaves you there. What happens next is decided by the
@@ -107,7 +106,7 @@ the differences.
 
 The program grows in five steps.
 
-![The five milestones of the simulator, with what a pilot gets from each of them; today it is before the first one.](../images/ch01-milestones.svg)
+![The five milestones of the simulator, with what a pilot gets from each of them; the second one is reached.](../images/ch01-milestones.svg)
 
 | Milestone | For you as a pilot | In this manual |
 |---|---|---|

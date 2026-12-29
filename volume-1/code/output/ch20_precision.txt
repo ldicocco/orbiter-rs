@@ -1,0 +1,20 @@
+25600 corners of a ship, 100 m from the camera
+the ship is near           origin in the Sun  origin in the camera
+the Earth                          1, 3.6 km        25600, 6.83 µm
+Saturn                            1, 23.9 km       25600, 54.60 µm
+Neptune                           1, 78.7 km      25600, 218.39 µm
+
+The same distance in the world and on the screen
+          100.00 m: one f32 is    7.63 µm, one pixel     86.35 mm
+          400.0 km: one f32 is   31.25 mm, one pixel     345.41 m
+       384400.0 km: one f32 is    32.00 m, one pixel     331.9 km
+  149.6 million km: one f32 is    16.4 km, one pixel  129182.7 km
+
+What must be behind this distance to have another depth
+          distance       usual depth    reversed depth
+            1.00 m           0.36 µm           0.06 µm
+          100.00 m           7.25 mm           6.89 µm
+           10.0 km           46.24 m           1.16 mm
+         1000.0 km          677.7 km          59.37 mm
+       384400.0 km             never           39.25 m
+  149.6 million km             never            9.6 km

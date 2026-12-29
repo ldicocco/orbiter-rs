@@ -1,9 +1,10 @@
 # Appendix C · Configuration Files
 
 > [!NOTE]
-> **Status.** Today the program has no settings and reads no files. The planetary system is read
-> from milestone M2 on. Most settings will arrive with the launchpad in M5. The files of ships,
-> planets and bases are the same as in Orbiter; the file with the settings gets a new format.
+> **Status.** The program reads the original's files of planets and moons and the options of the
+> command line that are marked below. It has no file with settings yet; most settings will arrive
+> with the launchpad in M5. The files of ships, planets and bases are the same as in Orbiter; the
+> file with the settings gets a new format.
 
 You can fly for years without opening one of these files, because the launchpad changes the settings
 for you (Chapter 4). This appendix is for people who like to look behind the panel: who want to
@@ -240,8 +241,39 @@ END_OBJECTLIST
 
 ## The command line
 
-For people who start the program from a terminal. In Orbiter, a value stands behind `=` in the long
-form and behind a space in the short one. The last column is the plan for orbiter-rs.
+For people who start the program from a terminal. `cargo run --release --` starts it, and everything
+behind the two dashes goes to the simulator. These options work today:
+
+| Option | Meaning |
+|---|---|
+| `--data <folder>` | where the original's files are; without it, `data` in the current folder |
+| `--scenario <name>`, `-S` | start this scenario |
+| `--date <date>` | begin at this date in universal time, such as `2026-08-12` or `2026-08-12T17:46` |
+| `--warp <factor>` | begin with this time warp, from 0.1 to 100,000 |
+| `--paused`, `-P` | begin with a pause |
+| `--look-at <name>` | look at a planet, a moon or a ship |
+| `--from <name>` | ... from the direction of another body: the mode *target from* |
+| `--distance <radii>` | ... from this distance, in radii of the body, counted from its center |
+| `--direction <a>,<b>` | ... in this direction, two angles in degrees |
+| `--fov <degrees>` | the field of view, from 10 to 90 |
+| `--planetarium` | show the lines and names in the sky |
+| `--help`, `-h` | list the options |
+
+A value stands behind a space or behind `=`. A name with spaces needs quotation marks. For example,
+this starts a flight in a pause:
+
+```sh
+cargo run --release -- --scenario "Delta-glider/Docked at ISS" --paused
+```
+
+And this shows Saturn as it looks with the Sun behind you:
+
+```sh
+cargo run --release -- --look-at Saturn --from Sun
+```
+
+If you know Orbiter, this is what happens to its options. The last column is the plan for those that
+do not work yet.
 
 | Orbiter | Short | Meaning | orbiter-rs |
 |---|---|---|---|
@@ -263,12 +295,6 @@ form and behind a space in the short one. The last column is the plan for orbite
 | `--plugin=<name>` | `-p` | switch on an extension for this time | – |
 | `--keeplog` | `-l` | continue the log file and do not begin a new one | the same |
 | `--fastexit` | `-x` | end quickly after a flight | not needed |
-
-A name with spaces needs quotation marks. For example, this starts a flight in a pause:
-
-```sh
-orbiter-rs --scenario "Delta-glider/Docked at ISS" --paused
-```
 
 ## The log
 

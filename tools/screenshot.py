@@ -12,7 +12,9 @@ at `--frame` and then sends `AppExit`. The program itself needs no changes.
     tools/screenshot.py -p some-package --example ch21_spheres
     tools/screenshot.py --name x -- --scenario y             arguments for the program
 
-The display must be on: macOS draws nothing into the window of a sleeping screen.
+The simulator draws into an image, so the display may be dark or locked. Examples draw into
+their window, and so does the simulator with `--window`: then the display must be on, because
+macOS draws nothing into the window of a sleeping screen.
 """
 
 from __future__ import annotations
@@ -39,6 +41,7 @@ def main() -> int:
     p.add_argument("--out", help="output PNG path (default: <book>/book/images/screens/<name>.png)")
     p.add_argument("--timeout", type=int, default=90, help="seconds before the run is stopped")
     p.add_argument("--max-size", type=int, default=1600, help="shrink so that the longest side is at most this")
+    p.add_argument("--window", action="store_true", help="photograph the window and not an image")
     p.add_argument("--realtime", action="store_true",
                    help="do not fix the frame time (by default each frame advances time by 1/60 s)")
     argv, extra = sys.argv[1:], []
@@ -61,9 +64,14 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="bevy-shot-") as tmp:
         setup = "" if a.realtime else "setup: (fixed_frame_time: Some(0.0166667)), "
         config = Path(tmp) / "ci.ron"
-        config.write_text(f'({setup}events: [({a.frame}, NamedScreenshot("capture")), '
+        # `Custom` is for `offscreen.rs` in the simulator, and `NamedScreenshot` for a window.
+        offscreen = a.package == "orbiter-app" and not a.example and not a.window
+        event = "Custom" if offscreen else "NamedScreenshot"
+        config.write_text(f'({setup}events: [({a.frame}, {event}("capture")), '
                           f"({a.frame + 30}, AppExit)])\n")
         env = {**os.environ, "CI_TESTING_CONFIG": str(config)}
+        if offscreen:
+            env["ORBITER_OFFSCREEN"] = "1"
         try:
             done = subprocess.run([str(executable), *extra], cwd=tmp, env=env, timeout=a.timeout)
         except subprocess.TimeoutExpired:

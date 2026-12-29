@@ -1,0 +1,37 @@
+A camera looks at the Earth, four radii away
+                          among the   above the ground   axis leans
+                          stars       east   north       right
+at midnight                  6    -3       -90     0       0
+six hours later
+  tied to the target        98   -23       -90     0       0
+  absolute direction         6    -3       180     0       0
+  global frame               6    -3       180     0      23
+  target to the Moon       -12     2       161    -2       0
+  target from the Moon     168    -2       -19     2       0
+
+The Moon from Berlin
+   UT   height   direction
+ 0:00       23         117
+ 3:00       39         165
+ 6:00       32         220
+ 9:00        9         260
+12:00      -18         295
+
+The Earth, always equally large in a picture with 900 lines, and the Moon
+field of view   distance   Earth    Moon
+                in radii  pixels  pixels
+           90        3.0     300     4.0
+           50        6.4     300     8.1
+           20       17.0     300    18.4
+           10       34.3     300    30.2
+
+From the Earth to Jupiter in three seconds
+time     to the Earth    to Jupiter
+   s               km            km
+ 0.0            25484     694415529
+ 0.5            61038     694344129
+ 1.0          2681097     691720358
+ 1.5        160992708     533408676
+ 2.0        665783428      28618849
+ 2.5        693463576        966153
+ 3.0        694245977        279644

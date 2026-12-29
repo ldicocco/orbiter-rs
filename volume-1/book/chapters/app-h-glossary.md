@@ -4,6 +4,7 @@ The words of this volume. The User Manual, Appendix E explains the words of pilo
 
 | Term | Meaning |
 |---|---|
+| **albedo** | the part of the light that a surface sends back |
 | **anomaly** | an angle that says where on its orbit a body is: true, eccentric or mean (Chapter 6) |
 | **apoapsis** | the highest point of an orbit; *apogee* at the Earth, *aphelion* at the Sun |
 | **argument of periapsis** | the angle from the ascending node to the periapsis, in the plane of the orbit |
@@ -24,10 +25,14 @@ The words of this volume. The User Manual, Appendix E explains the words of pilo
 | **epoch** | the date to which an element or a frame belongs |
 | **equinox, vernal** | the direction from the Earth to the Sun at the beginning of spring; the first axis of the global frame |
 | **escape speed** | the speed that is just enough to leave forever |
+| **exposure** | how much of the light a camera turns into brightness in the picture |
+| **field of view** | the angle between the lower and the upper edge of a picture |
 | **flight-path angle** | the angle between the velocity and the horizon |
+| **floating origin** | drawing the world relative to the camera, so that small numbers are near and large ones far away |
 | **frame** | an origin and three axes; also one picture of an animation |
 | **frozen orbit** | an orbit whose shape survives the waves of the field of gravity (Chapter 15) |
 | **geoid** | the height at which the sea would stand if nothing but gravity and rotation moved it |
+| **gimbal lock** | the loss of one of three angles when a rotation passes a pole |
 | **golden vector** | input and output of the original, stored for a test |
 | **gravitational parameter** | $\mu = GM$ |
 | **ground track** | the path of the point below a satellite |
@@ -40,12 +45,17 @@ The words of this volume. The User Manual, Appendix E explains the words of pilo
 | **Jacobi's constant** | the energy of a small body in the frame that turns with two large ones; it does not change |
 | **kick** | the part of a symplectic step that changes only velocities |
 | **Lagrange point** | a place where a small body can keep up with two large ones |
+| **lux** | the unit for the light that falls on a surface |
+| **magnitude** | the brightness of a star; five magnitudes less are a hundred times more light |
 | **mascon** | a place under the surface of the Moon with too much mass |
 | **mean motion** | the average angular speed, $n = 2\pi/T$ |
+| **mesh** | the corners and triangles of a surface |
 | **MJD** | Modified Julian Date, days since midnight on 17 November 1858 |
 | **obliquity** | the tilt of a planet's axis |
 | **order** | how fast the error shrinks with the step: order 4 means 16 times with half the step |
+| **orrery** | a machine that shows the motion of the planets |
 | **osculating** | touching: the orbit that a body would follow if all disturbances stopped now |
+| **penumbra** | the outer part of a shadow, from which a part of the Sun is still visible |
 | **periapsis** | the lowest point of an orbit; *perigee* at the Earth, *perihelion* at the Sun |
 | **perturbation** | any force besides the pull of the central body |
 | **precession** | the slow turn of an axis or of the plane of an orbit |
@@ -55,6 +65,7 @@ The words of this volume. The User Manual, Appendix E explains the words of pilo
 | **schedule** | an ordered set of systems |
 | **semi-latus rectum** | the distance $p$ at a right angle to the periapsis |
 | **semi-major axis** | half of the longest diameter of an ellipse; it determines the period |
+| **shader** | a program that runs on the graphics card, for every corner or pixel |
 | **sidereal** | relative to the stars |
 | **solar day** | from noon to noon |
 | **sphere of influence** | the region in which a moon or planet is the better center for a description |
@@ -65,6 +76,8 @@ The words of this volume. The User Manual, Appendix E explains the words of pilo
 | **system** | a function that Bevy calls with parts of the world |
 | **tide** | the difference between the pull on a body and the pull on what it goes around |
 | **time warp** | how many times faster than real time the simulation runs |
+| **transit** | the passage of a small body in front of a large one |
+| **umbra** | the inner part of a shadow, from which the Sun cannot be seen |
 | **vessel** | the original's word for a ship |
 | **VSOP87** | a theory of the motion of the planets by Bretagnon and Francou |
 | **zero-velocity curve** | a border that a body with a given energy cannot cross in the restricted three-body problem |

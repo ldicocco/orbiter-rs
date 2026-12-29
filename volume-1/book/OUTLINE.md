@@ -1,16 +1,16 @@
 # Outline of Volume 1 · Orbits
 
-Chapters 1 to 15 are written (milestone M1), the others are sketches.
+All chapters are written (milestones M1 and M2).
 
-The scope of every chapter. The sketches in `src/` have the details; this page is for seeing the
-volume as a whole, and for deciding where something belongs.
+The scope of every chapter. This page is for seeing the volume as a whole, and for deciding where
+something belongs.
 
 **The reader can afterward** compute where a body is and will be, judge how exact the result is,
 load a solar system from Orbiter's files, run it as an ECS world, and look at it.
 
 **The program can afterward** show the Sun, planets and moons at any date between about 1000
-and 3000, with time warp and all camera modes, and read the ships of a scenario without flying
-them. This is milestone M2 (`ROADMAP.md`).
+and 3000, with time warp and all camera modes, and
+let the ships of a scenario fall on their orbits without flying them. This is milestone M2 (`ROADMAP.md`).
 
 | Chapter | Physics | Program | Original |
 |---|---|---|---|
@@ -31,7 +31,7 @@ them. This is milestone M2 (`ROADMAP.md`).
 | 15 Lumpy Planets | J2, gravity fields | Pines's method | `PinesGrav` |
 | 16 Bodies as Entities | – | components, relations | `Body`, `Celbody` |
 | 17 The Update Order | – | custom schedule, two states | `Psys::Update` |
-| 18 Time Warp and Stable Orbits | Encke | stabilized mode | `Rigidbody` |
+| 18 Time Warp and Stable Orbits | Encke | the ellipse as a reference for long steps | `Rigidbody` |
 | 19 Loading a Scenario | – | parse, spawn, save | `State` |
 | 20 A Million Kilometers in f32 | – | floating origin, depth | – |
 | 21 Spheres, Sunlight and Stars | radiometry, magnitudes | first renderer | `CelSphereAPI` |
@@ -39,4 +39,4 @@ them. This is milestone M2 (`ROADMAP.md`).
 | 23 An Orrery You Can Trust | eclipses as tests | the application | – |
 
 Not here: attitude and rotation of ships (Volume 2, Chapters 1 and 2), atmospheres (Volume 3),
-terrain (Volume 3), user interface beyond a bar for the time (Volume 4).
+terrain (Volume 3), user interface beyond a list of bodies and a bar for the time (Volume 4).

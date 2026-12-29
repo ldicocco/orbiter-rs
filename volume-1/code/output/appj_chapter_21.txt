@@ -1,0 +1,19 @@
+1. The light of all stars of the catalogue
+117955 stars: 156 of magnitude 0
+those that we can see: 84
+half of all: 0.00020 lux, the full Moon 0.32 lux: 1617 times more
+
+2. The new moons, with the travel time of light
+light travels: false  on average    48 s later than the observatory
+light travels: true   on average    10 s later than the observatory
+
+3. The disk of the Sun
+Mercury     868003 lux from 4.54e-4 of the sky: 1.91e9 cd/m²
+Earth       130000 lux from 6.80e-5 of the sky: 1.91e9 cd/m²
+Neptune        144 lux from 7.52e-8 of the sky: 1.91e9 cd/m²
+
+4. How long the shadow of the Moon is, in km
+in January, Moon near  368133, 170 km wide on the ground
+in July, Moon near     380866, 281 km wide on the ground
+in January, Moon far   368133, ends 32196 km above the ground
+in July, Moon far      380866, ends 19463 km above the ground

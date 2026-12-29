@@ -130,7 +130,9 @@ fn run() -> Result<(), Box<dyn Error>> {
         let name = &ship.name;
         match &ship.place {
             Whereabouts::Unknown => println!("{name:<14}somewhere"),
-            Whereabouts::Landed(body) => println!("{name:<14}on the ground of {body}"),
+            Whereabouts::Landed { body, .. } => {
+                println!("{name:<14}on the ground of {body}")
+            }
             Whereabouts::Orbiting {
                 body,
                 relative: None,

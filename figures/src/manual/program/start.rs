@@ -166,28 +166,29 @@ pub fn milestones() -> Canvas {
         c.dot(v(x, 60.0), Color::Orbit);
         title(&mut c, v(x - 9.0, 151.0), name);
     }
-    c.dot(v(22.0, 60.0), Color::Motion);
-    c.arrow(v(22.0, 30.0), v(22.0, 54.0), Color::Motion);
+    // Behind the second milestone.
+    let today = 80.0 + 1.5 * 79.6;
+    c.dot(v(today, 60.0), Color::Motion);
+    c.arrow(v(today, 30.0), v(today, 54.0), Color::Motion);
     lines(
         &mut c,
-        v(8.0, 21.0),
-        &["today: a view of the Earth, the Moon and the Sun"],
-        Anchor::Left,
+        v(today, 21.0),
+        &["today: a camera flies through the solar system"],
+        Anchor::Center,
         Color::Motion,
     );
     c
 }
 
-/// What the mouse does in today's program.
+/// What the mouse does outside.
 pub fn dragging() -> Canvas {
     let mut c = Canvas::points(440.0, 292.0);
     let center = v(168.0, 146.0);
     let radius = 38.0;
     let distance = 3.2 * radius;
-    let limit = 0.98 * PI / 2.0;
     planet(&mut c, center, radius, 0.5);
     c.stroke(
-        steps(-limit, limit, 60).map(|a| center + crate::canvas::unit(a) * distance),
+        steps(-PI, PI, 120).map(|a| center + crate::canvas::unit(a) * distance),
         Color::Faint,
         1.6,
         "",
@@ -204,7 +205,7 @@ pub fn dragging() -> Canvas {
     lines(
         &mut c,
         v(300.0, 262.0),
-        &["drag: the camera moves", "around the Earth"],
+        &["drag: the camera moves", "around the planet"],
         Anchor::Left,
         Color::Motion,
     );
@@ -215,24 +216,10 @@ pub fn dragging() -> Canvas {
             "scroll: the distance",
             "changes, from just",
             "above the ground to",
-            "100 Earth radii",
+            "as far as you like",
         ],
         Anchor::Left,
         Color::Frame,
-    );
-    c.note(
-        center + v(-6.0, 134.0),
-        "it stops just before the poles",
-        Anchor::Right,
-        Color::Neutral,
-    );
-    c.dot(
-        center + crate::canvas::unit(limit) * distance,
-        Color::Neutral,
-    );
-    c.dot(
-        center + crate::canvas::unit(-limit) * distance,
-        Color::Neutral,
     );
     c.note(
         center - v(0.0, radius + 13.0),
@@ -268,18 +255,14 @@ pub fn true_scale() -> Canvas {
         &format!("{:.0} Earth radii", distance / earth),
         Color::Orbit,
     );
-    for (radii, name) in [(3.2, "start"), (100.0, "farthest")] {
-        let at = v(x(radii * earth), y);
-        c.line(at - v(0.0, 6.0), at + v(0.0, 34.0), Color::Motion);
-        let anchor = if radii < 50.0 {
-            Anchor::Left
-        } else {
-            Anchor::Right
-        };
-        let side = if radii < 50.0 { 4.0 } else { -4.0 };
-        let text = format!("the camera's {name} distance");
-        c.note(at + v(side, 38.0), &text, anchor, Color::Motion);
-    }
+    let start = v(x(4.0 * earth), y);
+    c.line(start - v(0.0, 6.0), start + v(0.0, 34.0), Color::Motion);
+    c.note(
+        start + v(4.0, 38.0),
+        "here the camera is at the start",
+        Anchor::Left,
+        Color::Motion,
+    );
     let point = 0.0254 / 72.0;
     let sun_away = ASTRONOMICAL_UNIT * scale * point;
     let sun_size = 2.0 * body("Sun").radius * scale * point;

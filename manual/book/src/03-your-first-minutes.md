@@ -1,57 +1,81 @@
 # Your First Minutes
 
 > [!NOTE]
-> **Status.** The first half of this chapter works today: a view of the Earth, the Moon and the Sun
-> that you control with the mouse. The second half, a first flight around the Space Station, is
-> planned for milestone M3.
+> **Status.** The first half of this chapter works today: a flight through the solar system with the
+> camera. The second half, a first flight around the Space Station, is planned for milestone M3.
 
-## Today: a look at the Earth
+## Today: a look around the solar system
 
 Start the program as in Chapter 2, with `cargo run --release` in its folder. A window opens.
 
-![A screenshot of today's program: the Earth in sunlight with its thin shell of air, and the Moon as a small gray dot at the upper left.](../images/screens/ch03-first-light.png)
+![A screenshot of the program: the Earth in sunlight, with the Moon, Mars and Jupiter as names in the sky behind it.](../images/screens/ch03-solar-system.png)
 
-The large ball is the Earth. It is painted in one blue color, because the pictures of its surface
-come later, but the **light** on it is computed: the bright side faces the Sun, and the thin bright
-rim is the atmosphere, 100 kilometers high, lit from behind the edge. The small gray dot is the
-Moon. Everything has its true size and its true distance.
+The large ball is the Earth, as it is lit by the Sun at this moment. The planets around it stand
+where they really are.
 
-There are two things to do.
+- **Upper left:** what the camera looks at, how it follows, its field of view, and its distance.
+- **Upper right:** the date and the time in Greenwich, and the seconds since the start.
+- **Left:** a list of everything to which you can go. The moons of a planet appear when you are
+  there.
+- **Bottom:** the bar for the time, and three switches for orbits, names and lines in the sky.
 
-![Dragging moves the camera around the Earth, and scrolling changes its distance.](../images/ch03-dragging.svg)
+A small ring with a name means: here is something that is too small to see. The lines are orbits. A
+line is brightest where the planet has just been.
 
-1. Hold the **left mouse button** and move the mouse. The camera moves around the Earth and always
-   looks at its center. Up and down it stops just before the poles.
-2. Turn the **wheel**, or slide two fingers over the trackpad. The distance changes, from 1.05 to
-   100 Earth radii, counted from the center. The program starts at 3.2.
+| You want to | Do this |
+|---|---|
+| look from another side | hold the left mouse button and move |
+| go closer or away | turn the wheel, or slide two fingers over the trackpad; `PgDn` and `PgUp` |
+| go to another body | click its name in the list, or its ring in the sky |
+| make the time run faster or slower | `T` and `R`, or `>>` and `<<` |
+| stop the time | `Ctrl`+`P`, or the button with two bars |
+| jump to another date | `-` and `+` beside *year*, *month*, *day* and *hour*; *now* brings you back |
+| zoom | `Z` and `X` |
+| see the constellations | `F9`, or *sky* |
 
-To end the program, close its window. No key does anything yet.
+![Dragging moves the camera around the planet, and scrolling changes its distance.](../images/ch03-dragging.svg)
 
-### Five things to look for
+To end the program, close its window.
 
-1. **The edge of the night.** Move around until the dark side comes toward you. The border between
-   day and night is not sharp. Air scatters sunlight around the corner, and that is dusk.
-2. **The blue ring.** Go to the night side, with the Sun behind the Earth. The atmosphere shines as a
-   thin ring. It really is that thin: if the Earth were an apple, the air would be its skin.
-3. **The ground.** Scroll in as far as it goes. At 1.05 radii you are 320 kilometers high, a little
-   lower than the Space Station. The horizon is a gentle curve. That is what low orbits look like;
-   the marble that you know from photographs was seen from much farther away.
-4. **The Moon.** Scroll out as far as you can and look for it. It moves against the Earth as you turn,
-   but it hardly grows, because it is so far away.
-5. **The Sun.** Turn until it appears next to the Earth. It is half a degree wide, as in the sky at
-   home.
+### Five trips
+
+1. **A day in nine seconds.** Look at the Earth and press `T` until the box in the upper right
+   corner says `10000x`. Watch the border between day and night. It hardly moves, and the Earth
+   turns under it.
+2. **The Moon.** Click *Moon* in the list. The camera flies there in three seconds. Turn until the
+   Earth appears in the background, small and blue.
+3. **Jupiter.** Click *Jupiter*, turn the wheel until you see the orbits of its four large moons,
+   and set the time to `10000x`. Io needs 15 seconds for one revolution, and Ganymede a minute.
+4. **Saturn.** Look at its rings from above. The planet throws a sharp shadow over them.
+5. **An eclipse.** End the program and start it with a date:
+
+```sh
+cargo run --release -- --look-at Earth --date 2026-08-12T17:30
+```
+
+The dark spot near the upper edge of the Earth is the shadow of the Moon. Press `T` twice and watch
+it cross the sea between Greenland and Spain.
+
+![Jupiter with the orbits of its moons. Io and Ganymede are too small to see from here, so they have a ring and a name.](../images/screens/ch03-jupiter.png)
+
+### Without the original's files
+
+If you have skipped the third step of Chapter 2, the program looks like this:
+
+![A screenshot of the program without the original's files: the Earth in sunlight with its thin shell of air, and the Moon as a small gray dot at the upper left.](../images/screens/ch03-first-light.png)
+
+You can drag and scroll, and that is all. But this picture has something that the other one does not
+have yet: air. The bright rim is the atmosphere, 100 kilometers high, and if the Earth were an
+apple, it would be the skin.
 
 ### Why everything is so small and so far
 
-![Earth and Moon at their true sizes and distance, with the range of today's camera.](../images/ch03-true-scale.svg)
+![Earth and Moon at their true sizes and distance, with the camera's first place.](../images/ch03-true-scale.svg)
 
 Pictures in books put the Moon right next to the Earth, because otherwise the page would be empty.
 It *is* empty. Sixty Earth radii of nothing lie between the two. This emptiness is the
 reason for much of what follows in this manual. You cannot steer by eye toward something that is a
 dot, so there are instruments, and you do not want to wait for days, so there is time warp.
-
-Nothing moves today. The program has no clock yet: the Earth does not turn, and the Moon stands
-still. That changes with milestone M2.
 
 ## Planned: your first flight
 

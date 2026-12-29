@@ -1,0 +1,413 @@
+//! Maps of planets: the picture formats of the original's textures.
+//!
+//! New: the original leaves this to Windows and to its graphics clients. The formats are
+//!   those of Microsoft; the order of the tiles was found by comparing them with each other
+//!   (Volume 1, Chapter 21).
+
+use std::borrow::Cow;
+
+// ANCHOR: picture
+/// A picture in memory.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Picture {
+    /// How many pixels a row has.
+    pub width: usize,
+    /// The number of rows.
+    pub height: usize,
+    /// Red, green, blue and opacity, row by row from the top left corner.
+    pub pixels: Vec<[u8; 4]>,
+}
+// ANCHOR_END: picture
+
+/// The number with two or four bytes at a place, the smallest byte first.
+fn number(bytes: &[u8], at: usize, size: usize) -> Option<usize> {
+    let bytes = bytes.get(at..at + size)?.iter().rev();
+    Some(bytes.fold(0, |number, byte| (number << 8) | usize::from(*byte)))
+}
+
+/// Unpacks rows in which equal bytes are written as their number and their value.
+fn run_lengths(mut packed: &[u8], row: usize, height: usize) -> Vec<u8> {
+    let mut pixels = vec![0; row * height];
+    let [mut x, mut y] = [0, 0];
+    let mut put = |x: &mut usize, y: usize, bytes: &mut dyn Iterator<Item = u8>| {
+        for byte in bytes {
+            if let Some(pixel) = pixels.get_mut(y * row + *x) {
+                *pixel = byte;
+            }
+            *x += 1;
+        }
+    };
+    while let [count, value, rest @ ..] = packed {
+        packed = rest;
+        match (*count, *value) {
+            // A number of 0 has a special meaning: the end of a row, the end of the picture,
+            // a jump, or bytes that are not packed.
+            (0, 0) => [x, y] = [0, y + 1],
+            (0, 1) => break,
+            (0, 2) => {
+                let [right, up, rest @ ..] = packed else {
+                    break;
+                };
+                [x, y] = [x + usize::from(*right), y + usize::from(*up)];
+                packed = rest;
+            }
+            (0, count) => {
+                let count = usize::from(count);
+                put(&mut x, y, &mut packed.iter().copied().take(count));
+                packed = packed.get(count.next_multiple_of(2)..).unwrap_or_default();
+            }
+            (count, value) => {
+                let equal = std::iter::repeat_n(value, usize::from(count));
+                put(&mut x, y, &mut { equal });
+            }
+        }
+    }
+    pixels
+}
+
+impl Picture {
+    // ANCHOR: bmp
+    /// Reads a Windows bitmap with 24 bits per pixel or a table of up to 256 colors. For
+    /// anything else the answer is `None`.
+    pub fn bmp(bytes: &[u8]) -> Option<Self> {
+        /// The two headers, after which the table of colors begins.
+        const HEADERS: usize = 14 + 40;
+        if !bytes.starts_with(b"BM") {
+            return None;
+        }
+        let [width, height] = [number(bytes, 18, 4)?, number(bytes, 22, 4)?];
+        if width.max(height) > 1 << 14 {
+            return None;
+        }
+        let pixels = bytes.get(number(bytes, 10, 4)?..)?;
+        let [bits, compression] = [number(bytes, 28, 2)?, number(bytes, 30, 4)?];
+        // Every row is filled up to a multiple of four bytes.
+        let row = (width * bits / 8).next_multiple_of(4);
+        let pixels = match (bits, compression) {
+            (8 | 24, 0) => Cow::Borrowed(pixels),
+            (8, 1) => Cow::Owned(run_lengths(pixels, row, height)),
+            _ => return None,
+        };
+        let color = |bytes: &[u8]| {
+            // Blue comes first.
+            let color = bytes.first_chunk::<3>()?;
+            Some([color[2], color[1], color[0], 255])
+        };
+        // The lowest row is the first.
+        let places = (0..height)
+            .rev()
+            .flat_map(|y| (0..width).map(move |x| y * row + x * bits / 8));
+        let pixels = places.map(|place| {
+            let pixel = pixels.get(place..)?;
+            if bits == 24 {
+                color(pixel)
+            } else {
+                let entry = usize::from(*pixel.first()?);
+                color(bytes.get(HEADERS + 4 * entry..)?)
+            }
+        });
+        Some(Self {
+            width,
+            height,
+            pixels: pixels.collect::<Option<_>>()?,
+        })
+    }
+    // ANCHOR_END: bmp
+
+    // ANCHOR: dds
+    /// Reads a compressed picture of the kinds DXT1 and DXT3 from the beginning of `bytes`,
+    /// and returns the rest.
+    pub fn dds(bytes: &[u8]) -> Option<(Self, &[u8])> {
+        const HEADER: usize = 128;
+        if !bytes.starts_with(b"DDS ") {
+            return None;
+        }
+        let [height, width] = [number(bytes, 12, 4)?, number(bytes, 16, 4)?];
+        // DXT3 has eight more bytes in front of every block, with the opacity.
+        let opacity = match bytes.get(84..88)? {
+            b"DXT1" => 0,
+            b"DXT3" => 8,
+            _ => return None,
+        };
+        let too_large = width.max(height) > 1 << 14;
+        if too_large || width % 4 != 0 || height % 4 != 0 {
+            return None;
+        }
+        let size = width * height / 16 * (8 + opacity);
+        let (blocks, rest) = bytes.get(HEADER..)?.split_at_checked(size)?;
+        let mut pixels = vec![[0; 4]; width * height];
+        for (index, block) in blocks.chunks_exact(8 + opacity).enumerate() {
+            let (alpha, colors) = block.split_at(opacity);
+            let [left, top] = [index % (width / 4) * 4, index / (width / 4) * 4];
+            for (inside, mut color) in block_colors(colors, opacity == 0).enumerate() {
+                if let Some(two) = alpha.get(inside / 2) {
+                    // Four bits per pixel: 0 to 15 become 0 to 255.
+                    color[3] = ((two >> (inside % 2 * 4)) & 15) * 17;
+                }
+                pixels[(top + inside / 4) * width + left + inside % 4] = color;
+            }
+        }
+        let picture = Self {
+            width,
+            height,
+            pixels,
+        };
+        Some((picture, rest))
+    }
+    // ANCHOR_END: dds
+}
+
+// ANCHOR: block
+/// The 16 colors of a block of 4 × 4 pixels. It has two colors in 16 bits each, and two bits
+/// per pixel that say where between the two its color lies.
+fn block_colors(block: &[u8], may_be_clear: bool) -> impl Iterator<Item = [u8; 4]> {
+    let word = |at: usize| u32::from(block[at]) | u32::from(block[at + 1]) << 8;
+    let [first, second] = [word(0), word(2)];
+    // Five bits for red, six for green, five for blue.
+    let color = |word: u32| {
+        [(word >> 11, 31), (word >> 5 & 63, 63), (word & 31, 31)]
+            .map(|(part, largest)| part * 255 / largest)
+    };
+    let [a, b] = [first, second].map(color);
+    let mix = |[p, q]: [u32; 2]| -> [u8; 4] {
+        let part = |i: usize| ((a[i] * p + b[i] * q) / (p + q)) as u8;
+        [part(0), part(1), part(2), 255]
+    };
+    let palette = if first > second || !may_be_clear {
+        [[1, 0], [0, 1], [2, 1], [1, 2]].map(mix)
+    } else {
+        // The order of the two colors says that the last one is transparent.
+        [mix([1, 0]), mix([0, 1]), mix([1, 1]), [0; 4]]
+    };
+    let places = word(4) | word(6) << 16;
+    (0..16).map(move |pixel| palette[(places >> (2 * pixel) & 3) as usize])
+}
+// ANCHOR_END: block
+
+// ANCHOR: globe
+/// How many tiles go around the globe in each row from the pole to the equator, for the
+/// levels from the fifth on.
+const ROWS: [&[usize]; 4] = [
+    &[4],
+    &[4, 8],
+    &[6, 12, 16, 16],
+    &[6, 12, 18, 24, 28, 30, 32, 32],
+];
+
+impl Picture {
+    /// Reads the map of a whole globe from a texture file of the original (`.tex`). Such a
+    /// file has the same map in several sizes, each cut into more tiles than the one before.
+    /// The result has the finest level that is not larger than `largest`.
+    ///
+    /// The left edge is at 180 degrees west, and the top at the north pole.
+    pub fn globe(bytes: &[u8], largest: usize) -> Option<Self> {
+        let tiles: Vec<_> =
+            std::iter::successors(Self::dds(bytes), |(_, rest)| Self::dds(rest))
+                .map(|(tile, _)| tile)
+                .collect();
+        // The first three levels have one picture each. The fourth one has two, for the west
+        // and the east, and all others have two halves, for the north and the south.
+        let mut begin = 5;
+        let mut finest = None;
+        for rows in ROWS.into_iter().take(largest.saturating_sub(4)) {
+            let count = rows.iter().sum::<usize>();
+            let Some(level) = tiles.get(begin..begin + 2 * count) else {
+                break;
+            };
+            begin += 2 * count;
+            finest = Some((rows, level.split_at(count)));
+        }
+        if let Some((rows, (north, south))) = finest {
+            let north = Self::half(north, rows);
+            // The southern half is made like the northern one and stands on its head.
+            let south = Self::half(south, rows).pixels.into_iter().rev();
+            return Some(Self {
+                height: 2 * north.height,
+                pixels: north.pixels.into_iter().chain(south).collect(),
+                ..north
+            });
+        }
+        match tiles.get(3..5) {
+            Some(sides) if largest >= 4 => Some(Self::half(sides, &[2])),
+            _ => tiles.into_iter().take(largest.min(3)).next_back(),
+        }
+    }
+
+    /// Puts the tiles of a hemisphere together. Near the pole there are fewer of them, and
+    /// they are stretched.
+    fn half(tiles: &[Self], rows: &[usize]) -> Self {
+        let size = tiles[0].width;
+        let width = size * rows.last().copied().unwrap_or(1);
+        let mut pixels = Vec::with_capacity(width * size * rows.len());
+        let mut begin = 0;
+        for &around in rows {
+            let row = &tiles[begin..begin + around];
+            begin += around;
+            for y in 0..size {
+                pixels.extend((0..width).map(|x| {
+                    let across = x * around * size / width;
+                    row[across / size].pixels[y * size + across % size]
+                }));
+            }
+        }
+        Self {
+            width,
+            height: size * rows.len(),
+            pixels,
+        }
+    }
+    // ANCHOR_END: globe
+
+    // ANCHOR: halved
+    /// The same picture in half the size. Every pixel is the mean of four.
+    pub fn halved(&self) -> Self {
+        let [width, height] = [self.width, self.height].map(|size| (size / 2).max(1));
+        let pixel = |x: usize, y: usize| {
+            self.pixels[y.min(self.height - 1) * self.width + x.min(self.width - 1)]
+        };
+        let pixels = (0..height).flat_map(|y| (0..width).map(move |x| (2 * x, 2 * y)));
+        let pixels = pixels.map(|(x, y)| {
+            let four = [(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)];
+            let four = four.map(|(x, y)| pixel(x, y));
+            std::array::from_fn(|part| {
+                let sum: u16 = four.iter().map(|pixel| u16::from(pixel[part])).sum();
+                (sum / 4) as u8
+            })
+        });
+        Self {
+            width,
+            height,
+            pixels: pixels.collect(),
+        }
+    }
+    // ANCHOR_END: halved
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const RED: [u8; 4] = [255, 0, 0, 255];
+    const BLUE: [u8; 4] = [0, 0, 255, 255];
+
+    /// The headers of a bitmap.
+    fn header(width: u32, height: u32, bits: u16, start: u32) -> Vec<u8> {
+        let mut bytes = b"BM".to_vec();
+        bytes.extend([0; 8]);
+        for number in [start, 40, width, height] {
+            bytes.extend(number.to_le_bytes());
+        }
+        bytes.extend([1, 0]);
+        bytes.extend(bits.to_le_bytes());
+        bytes.resize(54, 0);
+        bytes
+    }
+
+    #[test]
+    fn a_bitmap_has_its_lowest_row_first() {
+        let mut bytes = header(1, 2, 24, 54);
+        // Blue, green, red, and one byte to fill the row.
+        bytes.extend([255, 0, 0, 0]);
+        bytes.extend([0, 0, 255, 0]);
+        let picture = Picture::bmp(&bytes).expect("a bitmap");
+        assert_eq!((picture.width, picture.height), (1, 2));
+        assert_eq!(picture.pixels, [RED, BLUE]);
+
+        // The same with a table of colors.
+        let mut bytes = header(1, 2, 8, 62);
+        bytes.extend([0, 0, 255, 0, 255, 0, 0, 0]);
+        bytes.extend([1, 0, 0, 0, 0, 0, 0, 0]);
+        assert_eq!(Picture::bmp(&bytes), Some(picture));
+        assert_eq!(Picture::bmp(&bytes[..64]), None);
+    }
+
+    #[test]
+    fn equal_bytes_may_be_counted() {
+        let packed = [
+            3, 7, 0, 3, 1, 2, 3, 0, 0,
+            0, // Three times 7, then 1 2 3, and the row ends.
+            0, 2, 4, 0, 2, 9, 0, 1, 5,
+            5, // Four to the right, twice 9, and the end.
+        ];
+        let rows = [[7, 7, 7, 1, 2, 3, 0, 0], [0, 0, 0, 0, 9, 9, 0, 0]];
+        assert_eq!(run_lengths(&packed, 8, 2), rows.concat());
+        // A file that ends too early or runs over the edge is no reason to stop.
+        assert_eq!(run_lengths(&[0], 4, 1), [0; 4]);
+        assert_eq!(run_lengths(&[9, 1, 0, 9, 1], 4, 1), [1; 4]);
+    }
+
+    /// A tile of 4 × 4 pixels. The first pixel is red, and the others are blue.
+    fn tile(kind: &[u8; 4]) -> Vec<u8> {
+        let mut bytes = b"DDS ".to_vec();
+        bytes.resize(128, 0);
+        bytes[12] = 4;
+        bytes[16] = 4;
+        bytes[84..88].copy_from_slice(kind);
+        if kind == b"DXT3" {
+            bytes.extend([0xf8, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]);
+        }
+        // Red is 0b11111_000000_00000 and blue 0b11111. Two bits per pixel choose.
+        bytes.extend([0x00, 0xf8, 0x1f, 0x00, 0b0101_0100, 0x55, 0x55, 0x55]);
+        bytes
+    }
+
+    #[test]
+    fn a_block_has_two_colors_and_what_lies_between() {
+        let bytes = [tile(b"DXT1"), tile(b"DXT3")].concat();
+        let (first, rest) = Picture::dds(&bytes).expect("a picture");
+        let mut expected = vec![BLUE; 16];
+        expected[0] = RED;
+        assert_eq!(first.pixels, expected);
+        let (second, rest) = Picture::dds(rest).expect("another one");
+        expected[0][3] = 8 * 17;
+        assert_eq!(second.pixels, expected);
+        assert!(rest.is_empty());
+        assert_eq!(Picture::dds(rest), None);
+
+        // 0 0 1 1, 2 2 3 3: the colors in between.
+        let block = [0x00, 0xf8, 0x1f, 0x00, 0b0101_0000, 0b1111_1010, 0, 0];
+        let colors: Vec<_> = block_colors(&block, true).collect();
+        assert_eq!(colors[..4], [RED, RED, BLUE, BLUE]);
+        let [near_red, near_blue] = [[170, 0, 85, 255], [85, 0, 170, 255]];
+        assert_eq!(colors[4..8], [near_red, near_red, near_blue, near_blue]);
+    }
+
+    #[test]
+    fn the_south_stands_on_its_head() {
+        // Levels one to four, and four tiles for each half in the fifth.
+        let bytes = tile(b"DXT1").repeat(5 + 8);
+        let globe = Picture::globe(&bytes, 8).expect("a globe");
+        assert_eq!((globe.width, globe.height), (16, 8));
+        let red: Vec<_> = globe
+            .pixels
+            .iter()
+            .enumerate()
+            .filter(|(_, pixel)| **pixel == RED)
+            .map(|(index, _)| (index % 16, index / 16))
+            .collect();
+        let top = [0, 4, 8, 12].map(|x| (x, 0));
+        let bottom = [3, 7, 11, 15].map(|x| (x, 7));
+        assert_eq!(red, [top, bottom].concat());
+        // Smaller ones if we want no more, or if there is no more.
+        let width = |tiles, largest| {
+            Picture::globe(&tile(b"DXT1").repeat(tiles), largest)
+                .map(|globe| globe.width)
+        };
+        assert_eq!([width(13, 4), width(5, 8)], [Some(8), Some(8)]);
+        assert_eq!([width(13, 3), width(2, 8)], [Some(4), Some(4)]);
+        assert_eq!(width(0, 8), None);
+    }
+
+    #[test]
+    fn half_the_size_has_the_same_mean() {
+        let picture = Picture {
+            width: 2,
+            height: 2,
+            pixels: vec![RED, BLUE, BLUE, RED],
+        };
+        let half = picture.halved();
+        assert_eq!((half.width, half.height), (1, 1));
+        assert_eq!(half.pixels, [[127, 0, 127, 255]]);
+        assert_eq!(half.halved(), half);
+    }
+}

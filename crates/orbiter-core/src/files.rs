@@ -34,14 +34,40 @@ impl Installation {
             })
     }
 
+    /// The names of the files in a folder that end with `.extension`, sorted. A folder that
+    /// does not exist has none.
+    pub fn names(&self, folder: &str, extension: &str) -> Vec<String> {
+        let entries = self.find(folder).and_then(|path| {
+            fs::read_dir(&path).map_err(|error| FileError {
+                path,
+                problem: FileProblem::Unreadable(error),
+            })
+        });
+        let mut names: Vec<_> = entries
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
+            .filter(|name| {
+                name.rsplit_once('.')
+                    .is_some_and(|(_, end)| end.eq_ignore_ascii_case(extension))
+            })
+            .collect();
+        names.sort();
+        names
+    }
+
     /// Reads a text file.
     pub fn read(&self, path: &str) -> Result<TextFile, FileError> {
+        let (path, bytes) = self.read_bytes(path)?;
+        let text = decode(&bytes).into_owned();
+        Ok(TextFile { path, text })
+    }
+
+    /// Reads any file, and says where it was.
+    pub fn read_bytes(&self, path: &str) -> Result<(PathBuf, Vec<u8>), FileError> {
         let path = self.find(path)?;
         match fs::read(&path) {
-            Ok(bytes) => Ok(TextFile {
-                text: decode(&bytes).into_owned(),
-                path,
-            }),
+            Ok(bytes) => Ok((path, bytes)),
             Err(error) => Err(FileError {
                 path,
                 problem: FileProblem::Unreadable(error),
@@ -136,6 +162,8 @@ pub enum FileProblem {
     Wrong(Mistake),
     /// Something that must be there is not.
     Without(&'static str),
+    /// It is not a picture of a kind that we know.
+    NotAPicture,
 }
 
 impl fmt::Display for FileError {
@@ -146,6 +174,7 @@ impl fmt::Display for FileError {
             FileProblem::Unreadable(error) => error.fmt(f),
             FileProblem::Wrong(mistake) => mistake.fmt(f),
             FileProblem::Without(key) => write!(f, "there is no `{key}`"),
+            FileProblem::NotAPicture => f.write_str("not a picture that can be read"),
         }
     }
 }
@@ -173,6 +202,13 @@ mod tests {
                 .text
                 .contains("fn here")
         );
+    }
+
+    #[test]
+    fn the_names_of_a_folder_are_sorted() {
+        let names = here().names("SRC", "RS");
+        assert!(names.is_sorted() && names.iter().any(|name| name == "files.rs"));
+        assert!(here().names("nowhere", "rs").is_empty());
     }
 
     #[test]

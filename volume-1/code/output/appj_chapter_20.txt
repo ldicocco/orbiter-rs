@@ -1,0 +1,19 @@
+1. How far the grid is finer than
+a millimeter        16.4 km
+a centimeter       131.1 km
+a meter           8388.6 km
+
+2. A ship drifts by 5 cm per frame. How far has the picture moved it?
+origin in the Sun: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+origin in the center of the Earth: 0.0 0.0 0.0 0.0 0.0 0.0 0.5 0.5 0.5 0.5 0.5 0.5
+
+4. The next depth behind 10 km
+near plane 0.01 m: usual   485.760 m, reversed 0.00116 m
+near plane  0.1 m: usual    46.237 m, reversed 0.00116 m
+near plane    1 m: usual     4.303 m, reversed 0.00098 m
+
+5. The height from which the ground of a globe looks quiet
+Moon     grid  0.12 m,     0.1 km
+Earth    grid  0.50 m,     0.3 km
+Jupiter  grid  8.00 m,     4.6 km
+Sun      grid 64.00 m,    37.1 km

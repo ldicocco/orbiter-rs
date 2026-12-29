@@ -3,7 +3,10 @@
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use orbiter_core::bodies::find;
-use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::camera::{JOURNEY, Stop, View, journey};
+use orbiter_core::glam::{DQuat, DVec2, DVec3};
+use orbiter_core::stars::{Star, StarBrightness, light as starlight};
+use orbiter_core::sunlight::covered;
 
 use crate::canvas::{Anchor, Canvas, Color, ring, steps, unit, v};
 use crate::orbit::Projection;
@@ -47,6 +50,39 @@ pub fn precision() -> Canvas {
             &text,
             (Anchor::Right, Color::Motion),
         );
+    }
+    plot.finish()
+}
+
+/// What must be behind a surface to have another depth, for two ways to store it.
+pub fn depth() -> Canvas {
+    const NEAR: f64 = 0.1;
+    let mut plot = Plot::new(
+        Axis::log("distance from the camera, in meters", [0, 12]),
+        Axis::log("smallest distance between two surfaces, in m", [-8, 8]),
+    );
+    // Between 0.5 and 1 the numbers are 2⁻²⁴ apart.
+    let usual = |distance: f64| {
+        let depth = 1.0 - NEAR / distance + 2_f64.powi(-24);
+        if depth < 1.0 {
+            NEAR / (1.0 - depth) - distance
+        } else {
+            f64::NAN
+        }
+    };
+    let reversed = |distance: f64| {
+        let depth = NEAR / distance;
+        NEAR / (depth - spacing(depth)) - distance
+    };
+    plot.function(usual, Color::Motion);
+    plot.function(reversed, Color::Orbit);
+    plot.dashed([(1.0, 1.0), (1e12, 1.0)], Color::Frame);
+    for (at, text, color) in [
+        ([1.5e2, 1e5], "usual: 1 is far away", Color::Motion),
+        ([2e8, 4e-1], "reversed: 0 is far away", Color::Orbit),
+        ([1.5, 6.0], "a meter", Color::Frame),
+    ] {
+        plot.label(at, DVec2::ZERO, text, (Anchor::Left, color));
     }
     plot.finish()
 }
@@ -162,6 +198,185 @@ pub fn suns() -> Canvas {
         x += radius + 0.95 - radius.min(0.35);
     }
     c
+}
+
+/// The light of stars, and how bright they are drawn.
+pub fn stars() -> Canvas {
+    let mut plot = Plot::new(
+        Axis::linear("magnitude", [-2.0, 10.0], 2.0),
+        Axis::log("light, or brightness on the screen", [-4, 1]),
+    );
+    let drawn = StarBrightness::default();
+    let on_screen = |magnitude| {
+        let star = Star {
+            direction: DVec3::X,
+            magnitude,
+            // A white star.
+            spectrum: 28,
+        };
+        drawn.color(&star)[0]
+    };
+    plot.function(starlight, Color::Frame);
+    plot.curve(
+        steps(-2.0, drawn.faintest, 200)
+            .map(|magnitude| (magnitude, on_screen(magnitude))),
+        Color::Orbit,
+    );
+    plot.label(
+        [3.4, starlight(3.4)],
+        v(-8.0, -14.0),
+        "the light that arrives",
+        (Anchor::Right, Color::Frame),
+    );
+    plot.label(
+        [5.0, on_screen(5.0)],
+        v(8.0, 10.0),
+        "the brightness on the screen",
+        (Anchor::Left, Color::Orbit),
+    );
+    for (name, magnitude) in [
+        ("Sirius", -1.44),
+        ("Polaris", 1.97),
+        ("the faintest\u{a0}for\u{a0}our\u{a0}eyes", 6.0),
+    ] {
+        plot.dot(magnitude, starlight(magnitude), Color::Frame);
+        plot.label(
+            [magnitude, starlight(magnitude)],
+            v(8.0, 6.0),
+            name,
+            (Anchor::Left, Color::Frame),
+        );
+    }
+    plot.finish()
+}
+
+/// How much of the Sun is covered.
+pub fn cover() -> Canvas {
+    let mut plot = Plot::new(
+        Axis::linear(
+            "distance between the two centers, in radii of the Sun",
+            [0.0, 5.0],
+            1.0,
+        ),
+        Axis::linear("part of the Sun that is covered", [0.0, 1.0], 0.2),
+    );
+    for (front, name, at, color) in [
+        (0.5, "half as wide as the Sun", 0.6, Color::Other),
+        (1.0, "as wide as the Sun", 0.45, Color::Orbit),
+        (3.0, "three times as wide", 2.5, Color::Frame),
+    ] {
+        plot.function(|apart| covered(apart, 1.0, front), color);
+        plot.label(
+            [at, covered(at, 1.0, front)],
+            v(9.0, 5.0),
+            name,
+            (Anchor::Left, color),
+        );
+    }
+    plot.finish()
+}
+
+/// The distances from both planets on a journey, and what a journey in meters would be.
+pub fn travel() -> Canvas {
+    const WAY: f64 = 6.94e11;
+    let mut plot = Plot::new(
+        Axis::linear("time, in seconds", [0.0, JOURNEY], 0.5),
+        Axis::log("distance from the camera, in meters", [7, 12]),
+    );
+    let stop = |x: f64, scale: f64| Stop {
+        view: View {
+            position: DVec3::X * x,
+            attitude: DQuat::IDENTITY,
+        },
+        scale,
+    };
+    let [earth, jupiter] = [2.55e7, 2.8e8];
+    let (from, to) = (stop(earth, earth), stop(WAY - jupiter, jupiter));
+    let place = |time: f64| journey(&from, &to, time / JOURNEY).position.x;
+    let in_meters = |time: f64| {
+        let part = time / JOURNEY;
+        earth + part * part * (3.0 - 2.0 * part) * (WAY - jupiter - earth)
+    };
+    plot.dashed(
+        steps(0.0, JOURNEY, 400).map(|time| (time, WAY - in_meters(time))),
+        Color::Faint,
+    );
+    plot.function(place, Color::Frame);
+    plot.function(|time| WAY - place(time), Color::Orbit);
+    plot.label(
+        [0.95, place(0.95)],
+        v(-9.0, 8.0),
+        "to the Earth",
+        (Anchor::Right, Color::Frame),
+    );
+    plot.label(
+        [2.1, WAY - place(2.1)],
+        v(-9.0, -8.0),
+        "to Jupiter",
+        (Anchor::Right, Color::Orbit),
+    );
+    plot.label(
+        [0.6, WAY - in_meters(0.6)],
+        v(0.0, -14.0),
+        "to Jupiter, evenly in meters",
+        (Anchor::Left, Color::Neutral),
+    );
+    plot.finish()
+}
+
+/// The path of the eclipse of 2026, from the table that the program of Chapter 23 prints.
+pub fn eclipse_path() -> Canvas {
+    const TABLE: &str = include_str!("../../../volume-1/code/output/ch23_sky.txt");
+    /// NASA's points of the middle of the path: 17:30 to 18:28.
+    const PUBLISHED: [(f64, f64); 8] = [
+        (-27.79, 73.68),
+        (-26.41, 68.25),
+        (-25.21, 65.17),
+        (-24.29, 63.17),
+        (-21.57, 58.27),
+        (-18.06, 53.37),
+        (-13.05, 48.21),
+        (-6.19, 43.37),
+    ];
+    let mut plot = Plot::new(
+        Axis::linear("longitude, in degrees", [-40.0, 10.0], 10.0),
+        Axis::linear("latitude, in degrees", [40.0, 75.0], 5.0),
+    );
+    let rows = TABLE.lines().skip(3).map_while(|line| {
+        let mut words = line.split_whitespace();
+        let time = words.next()?;
+        let mut number = || words.next()?.parse::<f64>().ok();
+        let (latitude, longitude) = (number()?, number()?);
+        Some((time, -longitude, latitude))
+    });
+    let rows: Vec<_> = rows.collect();
+    plot.curve(rows.iter().map(|(_, x, y)| (*x, *y)), Color::Orbit);
+    for (time, x, y) in rows {
+        plot.dot(x, y, Color::Orbit);
+        let side = if time == "18:28" {
+            (v(9.0, 7.0), Anchor::Left)
+        } else {
+            (v(-9.0, -4.0), Anchor::Right)
+        };
+        plot.label([x, y], side.0, time, (side.1, Color::Orbit));
+    }
+    for (x, y) in PUBLISHED {
+        plot.dot(x, y, Color::Sun);
+    }
+    for (name, x, y) in [
+        ("Reykjavík", -21.94, 64.15),
+        ("A Coruña", -8.41, 43.36),
+        ("London", -0.13, 51.51),
+    ] {
+        plot.dot(x, y, Color::Neutral);
+        let side = if x < -8.0 && y < 50.0 {
+            (v(-8.0, -10.0), Anchor::Right)
+        } else {
+            (v(8.0, 6.0), Anchor::Left)
+        };
+        plot.label([x, y], side.0, name, (side.1, Color::Neutral));
+    }
+    plot.finish()
 }
 
 pub fn camera() -> Canvas {

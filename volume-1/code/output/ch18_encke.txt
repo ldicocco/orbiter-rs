@@ -1,0 +1,17 @@
+The orbit of the ISS around a round Earth: how wrong is it, in meters?
+
+At a warp of 10000
+                              after a step     after a day
+as it is                           52.0707     460722.7591
++ tides instead of pulls            0.0221        277.0442
++ the complete table                0.0001          1.8188
++ the forgotten term                0.0000          0.0000
+only the ellipse                    0.0138         59.5189
+
+At a warp of 100000
+                              after a step     after a day
+as it is                         5206.4496     888511.1122
++ tides instead of pulls            1.4071       1937.8851
++ the complete table                0.1910        903.7742
++ the forgotten term                0.0140         42.7615
+only the ellipse                    0.8212         60.5195

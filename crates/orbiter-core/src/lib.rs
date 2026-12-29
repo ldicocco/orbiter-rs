@@ -58,36 +58,47 @@
 //!
 //! | Question | Modules |
 //! |---|---|
-//! | Where is a ship after some time? | [`kepler`], [`elements`] for one planet; [`gravity`], [`sources`], [`harmonics`], [`integrators`] for everything else |
+//! | Where is a ship after some time? | [`kepler`], [`elements`] for one planet; [`gravity`], [`sources`], [`harmonics`], [`integrators`] for everything else; [`flight`], [`encke`] among moving planets |
 //! | Where are the planets and moons? | [`almanac`] for all of them; [`vsop87`], [`elp82`], [`e15`], [`tass17`] for one theory; [`ephemeris`] to ask it often |
-//! | Which way is up, and what is below? | [`frames`], [`rotation`] |
-//! | What day is it? | [`time`], [`dates`] |
-//! | What is in the original's files? | [`files`], [`config`], [`table`], [`system`], [`scenario`] |
+//! | Which way is up, and what is below? | [`frames`], [`rotation`], [`ground`] |
+//! | What day is it, and how far is that? | [`time`], [`dates`]; [`units`] |
+//! | What is in the original's files? | [`files`], [`config`], [`table`], [`system`], [`scenario`], [`stars`], [`constellations`] |
+//! | What does a body look like, and from where? | [`looks`], [`pictures`], [`sunlight`]; [`camera`] |
 //! | Where does a small body keep up with two large ones? | [`lagrange`] |
 
 pub mod almanac;
 pub mod bodies;
+pub mod camera;
 pub mod config;
 pub mod constants;
+pub mod constellations;
 pub mod dates;
 pub mod e15;
 pub mod elements;
 pub mod elp82;
+pub mod encke;
 pub mod ephemeris;
 pub mod files;
+pub mod flight;
 pub mod frames;
 pub mod gravity;
+pub mod ground;
 pub mod harmonics;
 pub mod integrators;
 pub mod kepler;
 pub mod lagrange;
+pub mod looks;
+pub mod pictures;
 pub mod rotation;
 pub mod scenario;
 pub mod sources;
+pub mod stars;
+pub mod sunlight;
 pub mod system;
 pub mod table;
 pub mod tass17;
 pub mod time;
+pub mod units;
 pub mod vsop87;
 
 pub use glam;

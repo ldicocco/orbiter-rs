@@ -1,12 +1,14 @@
-//! The part of a scenario that says where the ships are.
+//! The part of a scenario that says where the ships are, and how it is changed.
 //!
-//! Port of: Src/Orbiter/State.cpp, Src/Orbiter/Vesselstatus.cpp
-//! Not ported: everything else that a scenario contains (Volume 1, Chapter 19)
+//! Port of: Src/Orbiter/State.cpp, Src/Orbiter/Vesselstatus.cpp, Src/Orbiter/Vessel.cpp
+//! Not ported: what the lines mean that are not about places. They stay as they are
+
+use std::fmt;
 
 use crate::config::{Config, Item, Line, Mistake};
-use crate::constants::MJD_J2000;
+use crate::constants::{DAY, MJD_J2000};
 use crate::dates::epoch_to_mjd;
-use crate::elements::Elements;
+use crate::elements::{Elements, Orbit};
 use crate::gravity::StateVector;
 use crate::system::EpochElements;
 
@@ -31,6 +33,8 @@ pub struct Ship {
     pub class: String,
     /// Where it is.
     pub place: Whereabouts,
+    /// The ships to which it is docked or attached.
+    pub partners: Vec<String>,
 }
 
 /// Where a ship is.
@@ -39,8 +43,13 @@ pub enum Whereabouts {
     /// The file does not say it.
     #[default]
     Unknown,
-    /// On the ground of this body.
-    Landed(String),
+    /// On the ground.
+    Landed {
+        /// The name of the body.
+        body: String,
+        /// The place on it.
+        spot: Spot,
+    },
     /// In space, near a body.
     Orbiting {
         /// The name of the body.
@@ -60,6 +69,33 @@ pub enum Relative {
     Orbit(EpochElements),
 }
 // ANCHOR_END: scenario
+
+// ANCHOR: spot
+/// A place on the ground, as the lines of a scenario give it, with angles in degrees.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Spot {
+    /// `BASE`: a surface base, perhaps with the number of a pad.
+    pub base: Option<String>,
+    /// `POS`: longitude and latitude.
+    pub position: Option<[f64; 2]>,
+    /// `HEADING`: where the nose points, from north to east.
+    pub heading: Option<f64>,
+    /// `ALT`: how high the center of the ship is above the ground, in meters.
+    pub altitude: Option<f64>,
+}
+// ANCHOR_END: spot
+
+impl Relative {
+    /// The state at a date, near a body with the gravitational parameter `mu`.
+    pub fn state_at(self, date: f64, mu: f64) -> StateVector {
+        match self {
+            Self::State(state) => state,
+            Self::Orbit(orbit) => {
+                Orbit::new(orbit.elements, mu).state_at((date - orbit.epoch) * DAY)
+            }
+        }
+    }
+}
 
 impl Scenario {
     /// Reads a scenario from its text.
@@ -115,11 +151,27 @@ fn ships(lines: &[Line]) -> Result<Vec<Ship>, Mistake> {
                 name: name.trim().to_owned(),
                 class: class.trim().to_owned(),
                 place,
+                partners: rest
+                    .iter()
+                    .flat_map(|line| partners(line.entry()))
+                    .collect(),
             })
         })
         .collect()
 }
 // ANCHOR_END: ships
+
+// ANCHOR: partners
+/// The names in `DOCKINFO 0:1,ISS 1:0,GL-02` and in `ATTACHED 0:0,STS-101`.
+fn partners(entry: Item) -> impl Iterator<Item = String> {
+    let connected = entry.is("DOCKINFO") || entry.is("ATTACHED");
+    let connections = if connected { entry.value } else { "" };
+    connections
+        .split_ascii_whitespace()
+        .filter_map(|connection| connection.split_once(','))
+        .map(|(_, name)| name.to_owned())
+}
+// ANCHOR_END: partners
 
 // ANCHOR: place
 impl Whereabouts {
@@ -129,7 +181,10 @@ impl Whereabouts {
             let status = entry.entry();
             let body = status.value.to_owned();
             return Ok(if status.is("Landed") {
-                Self::Landed(body)
+                Self::Landed {
+                    body,
+                    spot: Spot::default(),
+                }
             } else if status.is("Orbiting") {
                 Self::Orbiting {
                     body,
@@ -139,8 +194,13 @@ impl Whereabouts {
                 self
             });
         }
-        let Self::Orbiting { body, relative } = self else {
-            return Ok(self);
+        let (body, relative) = match self {
+            Self::Orbiting { body, relative } => (body, relative),
+            Self::Landed { body, spot } => {
+                let spot = spot.with(entry)?;
+                return Ok(Self::Landed { body, spot });
+            }
+            Self::Unknown => return Ok(self),
         };
         let state = match relative {
             Some(Relative::State(state)) => state,
@@ -166,6 +226,52 @@ impl Whereabouts {
 }
 // ANCHOR_END: place
 
+impl Whereabouts {
+    /// Whether this is enough to find the ship. The place of a docked ship may be missing.
+    pub fn is_complete(&self) -> bool {
+        match self {
+            Self::Unknown => false,
+            Self::Landed { spot, .. } => spot.base.is_some() || spot.position.is_some(),
+            Self::Orbiting { relative, .. } => relative.is_some(),
+        }
+    }
+
+    fn is_landed(&self) -> bool {
+        matches!(self, Self::Landed { .. })
+    }
+}
+
+impl Line<'_> {
+    /// Whether the line says where a ship is. How it is turned means one thing in space and
+    /// another one on the ground, so these lines count if a ship changes from one to the
+    /// other.
+    fn is_about_places(self, turned: bool) -> bool {
+        const PLACES: [&str; 8] = [
+            "STATUS", "RPOS", "RVEL", "ELEMENTS", "BASE", "POS", "HEADING", "ALT",
+        ];
+        const TURNS: [&str; 2] = ["AROT", "VROT"];
+        let entry = self.entry();
+        PLACES.into_iter().any(|key| entry.is(key))
+            || turned && TURNS.into_iter().any(|key| entry.is(key))
+    }
+}
+
+impl Spot {
+    /// What a line of the file adds.
+    fn with(mut self, entry: Item) -> Result<Self, Mistake> {
+        if entry.is("BASE") {
+            self.base = Some(entry.value.to_owned());
+        } else if entry.is("POS") {
+            self.position = Some(entry.numbers()?);
+        } else if entry.is("HEADING") {
+            self.heading = Some(entry.number()?);
+        } else if entry.is("ALT") {
+            self.altitude = Some(entry.number()?);
+        }
+        Ok(self)
+    }
+}
+
 // ANCHOR: elements
 /// Meters, four angles in degrees, and a date: `ELEMENTS a e i Ω ϖ L MJD`.
 fn elements(entry: Item) -> Result<EpochElements, Mistake> {
@@ -184,6 +290,168 @@ fn elements(entry: Item) -> Result<EpochElements, Mistake> {
     })
 }
 // ANCHOR_END: elements
+
+// ANCHOR: display
+/// The lines of a scenario. `{}` writes a number with as many digits as are necessary to
+/// read the same `f64` again. C++: `Vessel::WriteDefault`.
+// DIVERGES: the original writes positions in millimeters.
+impl fmt::Display for Whereabouts {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Unknown => Ok(()),
+            Self::Landed { body, spot } => {
+                writeln!(f, "  STATUS Landed {body}")?;
+                write!(f, "{spot}")
+            }
+            Self::Orbiting { body, relative } => {
+                writeln!(f, "  STATUS Orbiting {body}")?;
+                match relative {
+                    None => Ok(()),
+                    Some(Relative::State(StateVector { position, velocity })) => {
+                        let [x, y, z] = position.to_array();
+                        writeln!(f, "  RPOS {x} {y} {z}")?;
+                        let [x, y, z] = velocity.to_array();
+                        writeln!(f, "  RVEL {x} {y} {z}")
+                    }
+                    Some(Relative::Orbit(EpochElements {
+                        elements, epoch, ..
+                    })) => {
+                        write!(f, "  ELEMENTS {}", elements.semi_major_axis)?;
+                        write!(f, " {}", elements.eccentricity)?;
+                        for angle in [
+                            elements.inclination,
+                            elements.node,
+                            elements.periapsis,
+                            elements.mean_longitude,
+                        ] {
+                            write!(f, " {}", angle.to_degrees())?;
+                        }
+                        writeln!(f, " {epoch}")
+                    }
+                }
+            }
+        }
+    }
+}
+
+impl fmt::Display for Spot {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if let Some(base) = &self.base {
+            writeln!(f, "  BASE {base}")?;
+        }
+        if let Some([longitude, latitude]) = self.position {
+            writeln!(f, "  POS {longitude} {latitude}")?;
+        }
+        if let Some(heading) = self.heading {
+            writeln!(f, "  HEADING {heading}")?;
+        }
+        if let Some(altitude) = self.altitude {
+            writeln!(f, "  ALT {altitude}")?;
+        }
+        Ok(())
+    }
+}
+// ANCHOR_END: display
+
+// ANCHOR: write
+impl Scenario {
+    /// Writes this scenario into the text of an older one, and changes only what is not the
+    /// same any more: the date, and the places of the ships that have moved. Every other
+    /// line stays as it is, also those that nobody here understands.
+    // DIVERGES: the original writes a new file from everything that it knows.
+    pub fn write_into(&self, text: &str) -> Result<String, Mistake> {
+        let config = Config::parse(text);
+        let old = Self::from_config(&config)?;
+        let mut page = Page::new(text);
+
+        if let Some(date) = self.date.filter(|_| self.date != old.date) {
+            let line = format!("  Date MJD {date}\n");
+            let environment = config.list("ENVIRONMENT").unwrap_or_default();
+            if let Some(old) = environment.iter().find(|line| line.entry().is("Date")) {
+                page.replace(*old, &line);
+            } else if let Some(last) = environment.last() {
+                page.append(*last, &line);
+            } else {
+                let system = self.system.iter();
+                let system: String =
+                    system.map(|name| format!("  System {name}\n")).collect();
+                page.end +=
+                    &format!("BEGIN_ENVIRONMENT\n{system}{line}END_ENVIRONMENT\n");
+            }
+        }
+
+        let ships = config.list("SHIPS").unwrap_or_default();
+        let blocks = ships.split_inclusive(|line| line.is("END"));
+        for (before, block) in old.ships.iter().zip(blocks) {
+            let now = self.ships.iter().find(|ship| ship.name == before.name);
+            if let Some(now) = now {
+                if now.place != before.place {
+                    let turned = before.place.is_landed() != now.place.is_landed();
+                    let about_places = |line: &&Line| line.is_about_places(turned);
+                    for line in block.iter().skip(1).filter(about_places) {
+                        page.replace(*line, "");
+                    }
+                    page.append(block[0], &now.place.to_string());
+                }
+            } else {
+                for line in block {
+                    page.replace(*line, "");
+                }
+            }
+        }
+
+        let is_new = |ship: &&Ship| old.ships.iter().all(|old| old.name != ship.name);
+        let new = self.ships.iter().filter(is_new).map(|ship| {
+            let Ship {
+                name, class, place, ..
+            } = ship;
+            format!("{name}:{class}\n{place}END\n")
+        });
+        let new: String = new.collect();
+        match ships.last() {
+            _ if new.is_empty() => {}
+            Some(last) => page.append(*last, &new),
+            None => page.end += &format!("\nBEGIN_SHIPS\n{new}END_SHIPS\n"),
+        }
+        Ok(page.finish())
+    }
+}
+
+/// A text whose lines can be exchanged, by the numbers that [`Config`] has given them.
+struct Page {
+    lines: Vec<String>,
+    /// What comes after the last line.
+    end: String,
+    /// Files from Windows have two characters at the end of a line.
+    line_end: &'static str,
+}
+
+impl Page {
+    fn new(text: &str) -> Self {
+        Self {
+            lines: text.split_inclusive('\n').map(str::to_owned).collect(),
+            end: String::new(),
+            line_end: if text.contains("\r\n") { "\r\n" } else { "\n" },
+        }
+    }
+
+    fn replace(&mut self, line: Line, new: &str) {
+        self.lines[line.number - 1] = new.replace('\n', self.line_end);
+    }
+
+    fn append(&mut self, line: Line, new: &str) {
+        let line = &mut self.lines[line.number - 1];
+        if !line.ends_with('\n') {
+            line.push_str(self.line_end);
+        }
+        line.push_str(&new.replace('\n', self.line_end));
+    }
+
+    fn finish(self) -> String {
+        self.lines.concat() + &self.end.replace('\n', self.line_end)
+    }
+}
+// ANCHOR_END: write
 
 impl Default for EpochElements {
     fn default() -> Self {
@@ -220,6 +488,9 @@ END
 GL-01:DeltaGlider
   STATUS Landed Moon
   POS 0 48
+  AROT 1 2 3
+  DOCKINFO 0:1,ISS 1:0,GL-02
+  SEAT warm ; and more that we do not know
 END
 END_SHIPS
 ";
@@ -238,6 +509,7 @@ END_SHIPS
             (probe.name.as_str(), probe.class.as_str()),
             ("Probe", "Probe")
         );
+        assert_eq!(glider.partners, ["ISS", "GL-02"]);
         assert_eq!(
             probe.place,
             Whereabouts::Orbiting {
@@ -255,7 +527,10 @@ END_SHIPS
         };
         assert_eq!(orbit.epoch, 51982.1);
         assert_eq!(orbit.elements.node, std::f64::consts::PI);
-        assert_eq!(glider.place, Whereabouts::Landed("Moon".to_owned()));
+        let Whereabouts::Landed { body, spot } = glider.place else {
+            panic!("the glider is not on the ground")
+        };
+        assert_eq!((body.as_str(), spot.position), ("Moon", Some([0.0, 48.0])));
     }
 
     #[test]
@@ -264,4 +539,53 @@ END_SHIPS
         let mistake = Scenario::from_config(&Config::parse(&text)).unwrap_err();
         assert_eq!(mistake.line, 14);
     }
+
+    fn read(text: &str) -> Scenario {
+        Scenario::from_config(&Config::parse(text)).expect("a flight")
+    }
+
+    // ANCHOR: test_laws
+    #[test]
+    fn writing_what_was_read_changes_nothing() {
+        let windows = FLIGHT.replace('\n', "\r\n");
+        for text in [FLIGHT, &windows, "", "nothing useful"] {
+            assert_eq!(read(text).write_into(text).as_deref(), Ok(text));
+        }
+    }
+
+    #[test]
+    fn reading_what_was_written_gives_the_same() {
+        let mut flight = read(FLIGHT);
+        flight.date = Some(61_403.123_456_789_01);
+        let place = |state: f64| Whereabouts::Orbiting {
+            body: "Moon".to_owned(),
+            relative: Some(Relative::State(StateVector {
+                position: DVec3::new(state, -0.1, 1e-9),
+                velocity: DVec3::splat(1.0 / 3.0),
+            })),
+        };
+        // One ship moves, one is gone, one takes off, and a new one appears.
+        flight.ships[0].place = place(1.0 / 7.0);
+        flight.ships.remove(1);
+        flight.ships[1].place = place(1e7 / 7.0);
+        flight.ships.push(Ship {
+            name: "New".to_owned(),
+            class: "Class".to_owned(),
+            place: place(2.0),
+            partners: Vec::new(),
+        });
+        for text in [FLIGHT, &FLIGHT.replace('\n', "\r\n"), ""] {
+            let written = flight.write_into(text).expect("a flight");
+            let ends = |end| written.matches(end).count();
+            let windows = text.contains('\r');
+            assert_eq!(ends("\r\n"), if windows { ends("\n") } else { 0 });
+            if text.is_empty() {
+                flight.ships[1].partners.clear();
+            }
+            assert_eq!(read(&written), flight);
+            // What we do not understand is still there.
+            assert_eq!(written.contains("SEAT warm ;"), !text.is_empty());
+        }
+    }
+    // ANCHOR_END: test_laws
 }

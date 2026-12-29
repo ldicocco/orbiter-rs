@@ -12,7 +12,9 @@ use orbiter_core::files::{Installation, decode};
 use orbiter_core::glam::DVec3;
 use orbiter_core::gravity::{StateVector, pull};
 use orbiter_core::harmonics::Harmonics;
+use orbiter_core::looks::Looks;
 use orbiter_core::scenario::{Relative, Scenario, Whereabouts};
+use orbiter_core::stars::Star;
 use orbiter_core::system::System;
 use orbiter_core::tass17::Tass17;
 use orbiter_core::vsop87::Vsop87;
@@ -81,7 +83,7 @@ fn every_scenario_can_be_read() {
         for ship in scenario.ships {
             let body = match &ship.place {
                 Whereabouts::Unknown => continue,
-                Whereabouts::Landed(body) => body,
+                Whereabouts::Landed { body, .. } => body,
                 Whereabouts::Orbiting { body, relative } => {
                     if let Some(Relative::State(state)) = relative {
                         assert!(state.position.length() > 1e3, "{}", ship.name);
@@ -312,4 +314,56 @@ fn the_golden_field_is_that_of_the_original() {
         let place = DVec3::new(0.48, 0.6, 0.64) * body.radius * 1.1;
         assert_eq!(ours.sum(place), golden.sum(place), "{name}");
     }
+}
+
+#[test]
+#[ignore = "needs the original's files: tools/upstream.py fetch, then data"]
+fn every_map_and_every_star_can_be_read() {
+    let orbiter = Installation::new(data());
+    let system = System::read(&orbiter, "Sol").expect("a system");
+    let looks: Vec<_> = system
+        .bodies
+        .iter()
+        .map(|body| {
+            let looks = Looks::read(&orbiter, &body.name);
+            (
+                body.name.as_str(),
+                looks.unwrap_or_else(|error| panic!("{error}")),
+            )
+        })
+        .collect();
+    for (name, looks) in &looks {
+        if let Some(map) = &looks.map {
+            assert_eq!(map.pixels.len(), map.width * map.height, "{name}");
+            assert!((1.9..2.1).contains(&(map.width as f64 / map.height as f64)));
+        }
+    }
+    let with = |has: fn(&Looks) -> bool| -> Vec<_> {
+        let looks = looks.iter().filter(|(_, looks)| has(looks));
+        looks.map(|(name, _)| *name).collect()
+    };
+    assert_eq!(with(|looks| looks.rings.is_some()), ["Saturn", "Uranus"]);
+    let plain = with(|looks| looks.map.is_none());
+    let expected = [
+        "Sun",
+        "Vesta",
+        "Mimas",
+        "Enceladus",
+        "Tethys",
+        "Dione",
+        "Rhea",
+    ];
+    assert_eq!(plain, expected);
+
+    let (_, bytes) = orbiter
+        .read_bytes("Config/CSphere/Data/star.bin")
+        .unwrap_or_else(|error| panic!("{error}"));
+    let stars = Star::read(&bytes);
+    assert_eq!(stars.len(), 117_955);
+    assert!(stars.is_sorted_by_key(|star| star.magnitude));
+    assert!(
+        stars
+            .iter()
+            .all(|star| (star.direction.length() - 1.0).abs() < 1e-12)
+    );
 }

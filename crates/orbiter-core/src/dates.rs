@@ -1,8 +1,9 @@
 //! Dates: the calendar, the count of days, and the two times of a simulator.
 //!
 //! Port of: Src/Orbiter/Astro.h, Src/Orbiter/Astro.cpp
-//! Not ported: `FloatStr`, `SciStr` and `DistStr`, which write numbers for the instruments
-//!   (Volume 2, Chapter 10); `Obliquity`, which nobody calls; the frames (`frames.rs`)
+//! Not ported: `FloatStr` and `SciStr`, which write numbers for the instruments (Volume 2,
+//!   Chapter 10); `DistStr` (`units.rs`); `Obliquity`, which nobody calls; the frames
+//!   (`frames.rs`)
 //!
 //! A date in the simulator is a Modified Julian Date, an `f64` that counts days since
 //! midnight on 17 November 1858. It is in *terrestrial time*, the time of the planets. Only
@@ -10,6 +11,7 @@
 //! one to the other.
 
 use std::fmt;
+use std::str::FromStr;
 
 use crate::constants::{DAY, MJD_J2000};
 
@@ -134,6 +136,24 @@ impl Date {
     }
     // ANCHOR_END: read
 
+    // ANCHOR: months
+    /// The same day and time some months later, or earlier. If that month is too short, it is
+    /// its last day.
+    #[must_use]
+    pub fn plus_months(self, months: i32) -> Self {
+        let first = |months: i32| {
+            let count = 12 * self.year + self.month - 1 + months;
+            Self::new(count.div_euclid(12), count.rem_euclid(12) + 1, 1)
+        };
+        let (first, next) = (first(months), first(months + 1));
+        let length = next.day_number() - first.day_number();
+        Self {
+            day: self.day.min(length),
+            ..first.at(self.hour, self.minute, self.second)
+        }
+    }
+    // ANCHOR_END: months
+
     /// The day of the week, 0 for Sunday.
     fn weekday(self) -> usize {
         // Day 0 was a Wednesday.
@@ -168,6 +188,47 @@ impl fmt::Display for Date {
         )
     }
 }
+
+// ANCHOR: parse
+/// `2026-08-12`, or with a time `2026-08-12T17:46` and `2026-08-12T17:46:30`. A space may
+/// stand for the `T`.
+impl FromStr for Date {
+    type Err = NotADate;
+
+    fn from_str(text: &str) -> Result<Self, NotADate> {
+        let numbers = |text: &str, sign| -> Result<Vec<i32>, _> {
+            let numbers = text.split(sign).map(|part| part.parse::<u16>());
+            numbers
+                .map(|number| number.map(i32::from).map_err(|_| NotADate))
+                .collect()
+        };
+        let (day, time) = text.split_once(['T', ' ']).unwrap_or((text, "00:00"));
+        let date = match numbers(day, '-')?[..] {
+            [year, month @ 1..=12, day @ 1..=31] => Self::new(year, month, day),
+            _ => return Err(NotADate),
+        };
+        match numbers(time, ':')?[..] {
+            [hour @ 0..24, minute @ 0..60] => Ok(date.at(hour, minute, 0)),
+            [hour @ 0..24, minute @ 0..60, second @ 0..60] => {
+                Ok(date.at(hour, minute, second))
+            }
+            _ => Err(NotADate),
+        }
+    }
+}
+
+/// A text is not a date such as `2026-08-12T17:46`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NotADate;
+
+impl fmt::Display for NotADate {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("not a date such as 2026-08-12 or 2026-08-12T17:46")
+    }
+}
+
+impl std::error::Error for NotADate {}
+// ANCHOR_END: parse
 
 // ANCHOR: leap
 /// How many seconds atomic time is ahead of UTC, from the beginning of a month on.
@@ -275,6 +336,40 @@ mod tests {
         let [year, month, day] = ["y", "mo", "d"].map(|key| whole(&case[key]));
         let [hour, minute, second] = ["h", "mi", "s"].map(|key| whole(&case[key]));
         Date::new(year, month, day).at(hour, minute, second)
+    }
+
+    #[test]
+    fn a_month_later_is_the_same_day_or_the_last_one() {
+        let date = Date::new(2027, 1, 31).at(17, 46, 30);
+        assert_eq!(date.plus_months(1), Date::new(2027, 2, 28).at(17, 46, 30));
+        assert_eq!(date.plus_months(13), Date::new(2028, 2, 29).at(17, 46, 30));
+        assert_eq!(date.plus_months(-1), Date::new(2026, 12, 31).at(17, 46, 30));
+        assert_eq!(
+            date.plus_months(-25),
+            Date::new(2024, 12, 31).at(17, 46, 30)
+        );
+    }
+
+    #[test]
+    fn a_date_can_be_read() {
+        let day = Date::new(2026, 8, 12);
+        for (text, date) in [
+            ("2026-08-12", day),
+            ("2026-8-12T17:46", day.at(17, 46, 0)),
+            ("2026-08-12 17:46:30", day.at(17, 46, 30)),
+        ] {
+            assert_eq!(text.parse(), Ok(date));
+        }
+        for text in [
+            "",
+            "today",
+            "2026-13-01",
+            "2026-08",
+            "2026-08-12T24:00",
+            "1-1-1T1",
+        ] {
+            assert_eq!(text.parse::<Date>(), Err(NotADate), "{text}");
+        }
     }
 
     #[test]

@@ -1,0 +1,28 @@
+1. A camera and a satellite
+  4.000 radii: camera  1858 m/s, satellite  3955 m/s
+  6.000 radii: camera  2787 m/s, satellite  3229 m/s
+  6.618 radii: camera  3075 m/s, satellite  3075 m/s
+  7.000 radii: camera  3252 m/s, satellite  2990 m/s
+  the same at 42164 km, 6.618 radii
+
+2. The Moon sets in Berlin
+  its center                 9:58
+  its upper edge, with air  10:04
+
+3. A very long lens
+  field of view   distance in km   Moon : Earth
+           90.0            19113          0.013
+           10.0           218463          0.101
+            1.0          2190136          0.233
+            0.1         21901913          0.268
+  in reality                               0.273
+
+4. Over the pole
+  (190,  80) looks along (0.030, 0.985, -0.171), after a turn of 180 degrees
+  ( 10, 100) looks along (0.030, 0.985, -0.171), after a turn of  20 degrees
+
+5. A key that is held for a second
+  frames per second   per frame   per second
+                 30         8.9         17.7
+                 60        17.0         17.4
+                120        22.8         17.3

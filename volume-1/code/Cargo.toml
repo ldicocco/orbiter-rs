@@ -13,8 +13,10 @@ path = "lib.rs"
 
 # The examples need them, the empty library does not.
 [dev-dependencies]
+bevy.workspace = true
 orbiter-core.workspace = true
 orbiter-golden.workspace = true
+orbiter-sim.workspace = true
 
 [lints]
 workspace = true

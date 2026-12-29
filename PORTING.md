@@ -74,26 +74,44 @@ only file from another source: `tools/horizons.py` asked JPL's Horizons for it.
 <!-- ported:start -->
 | Rust module | Ported from | Not ported |
 |---|---|---|
+| `crates/orbiter-app/src/control.rs` | `Src/Orbiter/Orbiter.cpp` | the wishes that need a ship, a cockpit or a dialog (Volume 2) |
+| `crates/orbiter-app/src/options.rs` | `Src/Orbiter/cmdline.cpp` | the options for settings, logs and extensions; a run without a window |
+| `crates/orbiter-app/src/panel.rs` | `Src/Orbiter/MenuInfoBar.cpp` | the menu, which opens dialogs (Volume 2); the counter of frames |
 | `crates/orbiter-core/src/almanac.rs` | `Src/Orbiter/Celbody.cpp`, `Src/Orbiter/Psys.cpp` | bodies that move by integration, which the original has planned and not finished; the theories of small moons that exist only as programs for 32-bit Windows |
+| `crates/orbiter-core/src/camera.rs` | `Src/Orbiter/Camera.cpp`, `Src/Orbiter/Camera.h` | the views from a cockpit and the list of presets (Volume 2); the height of the ground below an observer (Volume 3); cameras that a plugin controls |
 | `crates/orbiter-core/src/config.rs` | `Src/Orbiter/Config.cpp`, `Src/Orbiter/Util.cpp` | the settings of the program, which are in the same file |
 | `crates/orbiter-core/src/constants.rs` | `Src/Orbiter/Astro.h`, `Orbitersdk/include/OrbiterAPI.h` | the functions of `Astro.h`, which are in `dates.rs` and `frames.rs` |
-| `crates/orbiter-core/src/dates.rs` | `Src/Orbiter/Astro.h`, `Src/Orbiter/Astro.cpp` | `FloatStr`, `SciStr` and `DistStr`, which write numbers for the instruments (Volume 2, Chapter 10); `Obliquity`, which nobody calls; the frames (`frames.rs`) |
+| `crates/orbiter-core/src/constellations.rs` | `Src/Orbiter/CelSphereAPI.cpp` | the borders of the constellations; lists of markers; the drawing |
+| `crates/orbiter-core/src/dates.rs` | `Src/Orbiter/Astro.h`, `Src/Orbiter/Astro.cpp` | `FloatStr` and `SciStr`, which write numbers for the instruments (Volume 2, Chapter 10); `DistStr` (`units.rs`); `Obliquity`, which nobody calls; the frames (`frames.rs`) |
 | `crates/orbiter-core/src/e15.rs` | `Src/Celbody/Galsat/Lieske.cpp`, `Src/Celbody/Galsat/Galsat.cpp` | `barcor`, the way from Jupiter to the barycenter, which follows from the masses of the moons |
 | `crates/orbiter-core/src/elements.rs` | `Src/Orbiter/Element.cpp`, `Src/Orbiter/Element.h` | the values that change with time (`Update`), which are results here and not fields; reading elements from a file (Volume 1, Chapter 10); `PlaneCoeffs`, which is the angular momentum |
 | `crates/orbiter-core/src/elp82.rs` | `Src/Celbody/Moon/ELP82.cpp`, `Src/Celbody/Moon/Moon.cpp` | the terms for the tides, relativity and the pulls of the planets; the original has the first two switched off and never had the third |
+| `crates/orbiter-core/src/encke.rs` | `Src/Orbiter/Rigidbody.cpp`, `Src/Orbiter/BodyIntegrator.cpp` | the original's version of Encke's method, which has mistakes and is switched off (Volume 1, Chapter 18) |
 | `crates/orbiter-core/src/ephemeris.rs` | `Orbitersdk/include/CelBodyAPI.h`, `Src/Celbody/Vsop87/Vsop87.cpp` | the flags that describe the answer in every call; here the type of the answer is always the same |
 | `crates/orbiter-core/src/files.rs` | `Src/Orbiter/Config.cpp` | the settings that move the folders elsewhere |
+| `crates/orbiter-core/src/flight.rs` | `Src/Orbiter/Rigidbody.cpp`, `Src/Orbiter/Psys.cpp`, `Src/Orbiter/Celbody.cpp` | the turn of the ship by gravity (Volume 2, Chapter 2) |
 | `crates/orbiter-core/src/frames.rs` | `Src/Orbiter/Body.h`, `Src/Orbiter/Body.cpp`, `Src/Orbiter/Vesselbase.cpp`, `Src/Orbiter/Vecmat.h`, `Src/Orbiter/Vecmat.cpp`, `Src/Orbiter/Astro.cpp` | vectors, matrices and quaternions, which come from `glam` (`tests/vecmat.rs` compares them with the original's); `Equ2Ecl` and `Ecl2Equ`, which are a [`turn`]; everything in these files that is not geometry |
-| `crates/orbiter-core/src/gravity.rs` | `Src/Orbiter/Psys.cpp`, `Src/Orbiter/Vecmat.h`, `Src/Orbiter/Celbody.cpp` | the positions of the bodies inside a step (`InterpolatePosition`), which come with the world made of entities (Volume 1, Chapter 17) |
+| `crates/orbiter-core/src/gravity.rs` | `Src/Orbiter/Psys.cpp`, `Src/Orbiter/Vecmat.h`, `Src/Orbiter/Celbody.cpp` | the positions of the bodies inside a step (`InterpolatePosition`), which are in `flight.rs` |
+| `crates/orbiter-core/src/ground.rs` | `Src/Orbiter/Planet.cpp`, `Src/Orbiter/Base.cpp` | everything of a base but its place, and ground that is not flat (Volume 3) |
 | `crates/orbiter-core/src/harmonics.rs` | `Src/Orbiter/PinesGrav.cpp`, `Src/Orbiter/Psys.cpp`, `Src/Orbiter/Celbody.cpp` | — |
-| `crates/orbiter-core/src/integrators.rs` | `Src/Orbiter/BodyIntegrator.cpp`, `Src/Orbiter/Rigidbody.cpp` | the rotation, which only needs another [`Motion`] (Volume 2, Chapter 2); Encke's method (Volume 1, Chapter 18); the integrators that the original calls deprecated |
+| `crates/orbiter-core/src/integrators.rs` | `Src/Orbiter/BodyIntegrator.cpp`, `Src/Orbiter/Rigidbody.cpp` | the rotation, which only needs another [`Motion`] (Volume 2, Chapter 2); Encke's method, which is in `encke.rs`; the integrators that the original calls deprecated |
 | `crates/orbiter-core/src/kepler.rs` | `Src/Orbiter/Element.cpp`, `Src/Orbiter/Element.h` | the memory of the last solution (`priv_ea0`), which is an argument here |
+| `crates/orbiter-core/src/looks.rs` | `Src/Orbiter/Body.cpp`, `Src/Orbiter/Planet.cpp` | the horizon, clouds, the lights of cities and all pictures larger than the globe (Volume 3) |
 | `crates/orbiter-core/src/rotation.rs` | `Src/Orbiter/Celbody.cpp` | the turn between the node on the plane of precession and that on the ecliptic (`rotation_off`), which disappears when the turns are multiplied as they are |
-| `crates/orbiter-core/src/scenario.rs` | `Src/Orbiter/State.cpp`, `Src/Orbiter/Vesselstatus.cpp` | everything else that a scenario contains (Volume 1, Chapter 19) |
+| `crates/orbiter-core/src/scenario.rs` | `Src/Orbiter/State.cpp`, `Src/Orbiter/Vesselstatus.cpp`, `Src/Orbiter/Vessel.cpp` | what the lines mean that are not about places. They stay as they are |
 | `crates/orbiter-core/src/sources.rs` | `Src/Orbiter/Psys.cpp`, `Src/Orbiter/Rigidbody.cpp` | the list that a ship keeps and renews every minute; here it is made anew for every step |
+| `crates/orbiter-core/src/stars.rs` | `Src/Orbiter/CelSphereAPI.cpp` | the linear way to choose the brightness; the constellations, which are in `constellations.rs` |
 | `crates/orbiter-core/src/system.rs` | `Src/Orbiter/Psys.cpp`, `Src/Orbiter/Celbody.cpp`, `Src/Orbiter/Element.cpp` | what only the picture needs (Volume 1, Chapter 21); atmospheres (Volume 3); surface bases (Volume 3) |
 | `crates/orbiter-core/src/tass17.rs` | `Src/Celbody/Satsat/Tass17.cpp`, `Src/Celbody/Satsat/Satsat.cpp` | the way from Saturn to the barycenter, which follows from the masses of the moons; `edered`, which is an [`Orbit`] |
 | `crates/orbiter-core/src/time.rs` | `Src/Orbiter/TimeData.h`, `Src/Orbiter/TimeData.cpp` | the counter of frames per second (Bevy measures it) |
+| `crates/orbiter-core/src/units.rs` | `Src/Orbiter/Astro.cpp` | `FloatStr`, `SciStr`, `AngleStr` (Volume 2, Chapter 10) |
 | `crates/orbiter-core/src/vsop87.rs` | `Src/Celbody/Vsop87/Vsop87.cpp`, `Src/Celbody/Vsop87/Vsop87.h` | — |
-| `crates/orbiter-sim/src/lib.rs` | `Src/Orbiter/Psys.cpp`, `Src/Orbiter/Body.h` | everything but the order of an update (`PlanetarySystem::Update`) and its two states (`S0`, `S1`); the bodies and forces come with Volume 1, Part IV |
+| `crates/orbiter-sim/src/celestials.rs` | `Src/Orbiter/Body.h`, `Src/Orbiter/Celbody.cpp`, `Src/Orbiter/Psys.cpp` | bodies that move by integration, which the original has planned and not finished; atmospheres (Volume 3); surface bases (Volume 3) |
+| `crates/orbiter-sim/src/ground.rs` | `Src/Orbiter/Vessel.cpp` | wheels, legs and springs (Volume 3); hills (Volume 3) |
+| `crates/orbiter-sim/src/jump.rs` | `Src/Orbiter/Psys.cpp`, `Src/Orbiter/Vessel.cpp` | the choice between several ways to move the ships (`PROP_ORBITAL_…`) |
+| `crates/orbiter-sim/src/lib.rs` | `Src/Orbiter/Psys.cpp`, `Src/Orbiter/Body.h` | supervessels and the forces of ships (Volume 2) |
+| `crates/orbiter-sim/src/loading.rs` | `Src/Orbiter/Orbiter.cpp`, `Src/Orbiter/Psys.cpp`, `Src/Orbiter/Vessel.cpp` | the blocks for instruments and cockpits (Volumes 2 and 4), which are kept as text |
+| `crates/orbiter-sim/src/ships.rs` | `Src/Orbiter/Rigidbody.cpp`, `Src/Orbiter/Vesselbase.cpp`, `Src/Orbiter/Psys.cpp` | everything that a ship can do by itself (Volume 2) |
+| `crates/orbiter-view/src/camera.rs` | `Src/Orbiter/Camera.cpp`, `Src/Orbiter/Orbiter.cpp` | the camera in a cockpit (Volume 2) |
+| `crates/orbiter-view/src/input.rs` | `Src/Orbiter/Keymap.cpp`, `Src/Orbiter/Keymap.h` | the actions that need a ship, a cockpit or a dialog; reading and writing the file `keymap.cfg` (Volume 2) |
 <!-- ported:end -->

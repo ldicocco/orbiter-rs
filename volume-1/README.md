@@ -43,19 +43,19 @@ integration, planets and moons, the simulated world, and its first pictures.
 
 | | Chapter |
 |---|---|
-| 16 | [Bodies as Entities](book/chapters/16-bodies-as-entities.md) *(sketch)* |
-| 17 | [The Update Order](book/chapters/17-the-update-order.md) *(sketch)* |
-| 18 | [Time Warp and Stable Orbits](book/chapters/18-time-warp-and-stable-orbits.md) *(sketch)* |
-| 19 | [Loading a Scenario](book/chapters/19-loading-a-scenario.md) *(sketch)* |
+| 16 | [Bodies as Entities](book/chapters/16-bodies-as-entities.md) |
+| 17 | [The Update Order](book/chapters/17-the-update-order.md) |
+| 18 | [Time Warp and Stable Orbits](book/chapters/18-time-warp-and-stable-orbits.md) |
+| 19 | [Loading a Scenario](book/chapters/19-loading-a-scenario.md) |
 
 **Part V — Seeing It**
 
 | | Chapter |
 |---|---|
-| 20 | [A Million Kilometers in f32](book/chapters/20-a-million-kilometers-in-f32.md) *(sketch)* |
-| 21 | [Spheres, Sunlight and Stars](book/chapters/21-spheres-sunlight-and-stars.md) *(sketch)* |
-| 22 | [Looking Around](book/chapters/22-looking-around.md) *(sketch)* |
-| 23 | [Capstone: An Orrery You Can Trust](book/chapters/23-an-orrery-you-can-trust.md) *(sketch)* |
+| 20 | [A Million Kilometers in f32](book/chapters/20-a-million-kilometers-in-f32.md) |
+| 21 | [Spheres, Sunlight and Stars](book/chapters/21-spheres-sunlight-and-stars.md) |
+| 22 | [Looking Around](book/chapters/22-looking-around.md) |
+| 23 | [Capstone: An Orrery You Can Trust](book/chapters/23-an-orrery-you-can-trust.md) |
 
 **Appendices**
 
@@ -70,7 +70,7 @@ integration, planets and moons, the simulated world, and its first pictures.
 | G | [From Orbiter to Rust](book/chapters/app-g-from-orbiter-to-rust.md) |
 | H | [Glossary](book/chapters/app-h-glossary.md) |
 | I | [Further Reading](book/chapters/app-i-further-reading.md) |
-| J | [Answers to the Exercises](book/chapters/app-j-answers-to-the-exercises.md) *(sketch)* |
+| J | [Answers to the Exercises](book/chapters/app-j-answers-to-the-exercises.md) |
 <!-- toc:end -->
 
 ## Running the examples

@@ -1,8 +1,9 @@
 # Chapter 10 · The Keyboard and the Joystick
 
 > [!NOTE]
-> **Status.** The keys for ships are planned for milestone M3, and so is the joystick. The layout for keyboards without a
-> numeric keypad is a plan too, and its details may change. Today the program uses the mouse only.
+> **Status.** The keys for the camera and for time work today (Appendix A). Those for ships are
+> planned for milestone M3, and so are the joystick and the file with your own keys. The layout for
+> keyboards without a numeric keypad is a plan too, and its details may change.
 
 You can fly everything in this manual with a keyboard. A joystick is pleasant in air and
 unnecessary in space. This chapter explains how the keys are arranged, how to change them, what

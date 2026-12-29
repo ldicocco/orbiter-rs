@@ -120,13 +120,18 @@ void RigidBody::GetIntermediateMoments (Vector &acc, Vector &tau,
     }
 }
 
-// Copied verbatim from RigidBody::GetIntermediateMoments_pert (Rigidbody.cpp):
-// the NO_GRAV_PERT branch is what upstream ships.
+// The acceleration by engines, which Vessel::GetIntermediateMoments_pert adds to what
+// follows. Zero except in section_encke_push.
+static Vector push (0,0,0);
+
+// Copied from RigidBody::GetIntermediateMoments_pert (Rigidbody.cpp): the NO_GRAV_PERT
+// branch is what upstream ships.
 void RigidBody::GetIntermediateMoments_pert (Vector &acc, Vector &tau,
     const StateVectors &state_rel, double tfrac, double dt, const CelestialBody *cbody)
 {
     acc.Set (0,0,0);
     tau.Set (0,0,0);
+    acc += push;
 }
 
 // Copied verbatim from RigidBody::EulerInv_full (Rigidbody.cpp)
@@ -429,6 +434,45 @@ static void section_encke ()
     }
     printf("]}");
     printf("],\n");
+}
+
+// One stabilised step under a constant push, as from an engine: how far it takes the ship
+// away from the ellipse on which it would be without it.
+static void section_encke_push ()
+{
+    const Vector pos0 (6.9e6, -1.5e5, 2.2e5);
+    const Vector vel0 (-60.0, 0.7e3, 7.52e3);
+    const Vector none (0,0,0);
+    const double simdts[] = {1.0, 10.0, 60.0, 600.0};
+
+    push.Set (0.0, 0.01, 0.0);
+    printf(",\"encke_push\":{");
+    key0("push"); pvec(push);
+    key("pos0"); pvec(pos0);
+    key("vel0"); pvec(vel0);
+    key("mass_body"); pd(M_EARTH);
+    key("cases"); printf("[");
+    for (int i = 0; i < 4; i++) {
+        RigidBody rb;
+        init_rb (rb, pos0, vel0, none, none, Vector(1,1,1), 0.0);
+        Elements el;
+        el.Setup (0.0, M_EARTH, 51544.5);
+        rb.el = &el;
+        td.SimT0 = 0.0;
+        td.SimT1 = td.SimDT = simdts[i];
+        el.Calculate (rb.cpos, rb.cvel, td.SimT0);
+        Vector pos, vel;
+        el.PosVel (pos, vel, td.SimT1);
+        rb.Encke();
+        if (i) printf(",");
+        printf("\n{");
+        key0("simdt"); pd(simdts[i]);
+        key("away"); pvec(rb.cpos - pos);
+        key("faster"); pvec(rb.cvel - vel);
+        printf("}");
+    }
+    printf("]}\n");
+    push.Set (0,0,0);
 }
 
 static void section_pines ()
@@ -918,6 +962,7 @@ int main()
     section_timedata();
     section_propagate();
     section_choice();
+    section_encke_push();
     printf("}\n");
     return 0;
 }

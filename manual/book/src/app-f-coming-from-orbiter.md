@@ -1,10 +1,10 @@
 # Coming from Orbiter
 
 > [!NOTE]
-> **Status.** This appendix describes the plan. Today the program shows the Earth, the Moon and the
-> Sun, standing still; it cannot fly. The computations behind it are further: they read Orbiter's
-> files and know where every planet, every moon and the ships of a scenario are. The list of what
-> has been ported grows with each milestone, and Chapter 1 has its current state.
+> **Status.** This appendix describes the plan. Today the program shows the solar system at any
+> date, with time warp and the camera modes for looking from outside; it opens Orbiter's scenarios
+> and moves their ships along their orbits, but it cannot fly them. Chapter 1 has the current state,
+> and Volume 1, Appendix G says which part of the original went where.
 
 You know the original Orbiter, perhaps for twenty years. Then you know most of orbiter-rs as well:
 the same physics, the same instruments, the same scenarios, nearly the same keys. This appendix says
@@ -34,6 +34,7 @@ what stays, what changes, and what you will miss.
 | Add-ons | DLL modules | Rust plugins and Lua scripts; no DLLs |
 | Graphics | built-in client, D3D9 client | one renderer |
 | Launchpad | a Windows dialog | a screen of the program (M5) |
+| Without a ship | not possible | the solar system, with a list of bodies and a bar for the date |
 | Dialogs | Windows dialogs | windows inside the picture |
 | Keyboard | a keyboard with a numeric keypad | also a compact layout, planned for notebooks without a keypad |
 | Units and numbers in files | the same | the same |
@@ -56,7 +57,7 @@ much of the original's script functions will be there is not decided.
 ### Where the numbers differ on purpose
 
 orbiter-rs does not copy known mistakes. If a result differs from the original on purpose, it is
-written down. Five cases matter for pilots:
+written down. Seven cases matter for pilots:
 
 - **The clock.** If a scenario has no date, the original starts with your computer's time. It adds a
   fixed 66.184 seconds to change it to the uniform time of astronomy. That was right between 2009
@@ -78,6 +79,15 @@ written down. Five cases matter for pilots:
   default without a word. A planet without a mass gets one kilogram. orbiter-rs tells you which file
   and which line are wrong.
 
+- **Long steps.** At a high time warp, both programs move a ship along its perfect ellipse when a step
+  is longer than a hundredth of a revolution. The original also contains the better way, Encke's
+  method, but it is switched off. We found three mistakes in it. One of them is still
+  active: if an engine runs at a high warp, the ship gets the right speed, but it is not where this
+  speed should have brought it. The port
+  has a repaired version, tested but not yet chosen (Volume 1, Chapter 18).
+- **The ground.** The ships of the original stand on springs. As long as ships here have no shape, one
+  that hits the ground simply stays there and turns with the planet.
+
 The rest is too small to notice in the cockpit. We list it for people who compare digits:
 
 - The elements of an orbit are computed with other formulas, which keep more digits for round orbits
@@ -94,6 +104,24 @@ The rest is too small to notice in the cockpit. We list it for people who compar
   numbers, not that of the day on which you start.
 - For planets that are described by the few numbers `JCoeff`, all of them count. The original uses
   the first three at most, and stops at a very small one.
+- During one step, a planet moves along a curve that fits its places and speeds at both ends. The
+  original halves the step several times and uses the places only.
+- A saved scenario keeps every line of the file from which the flight began, also comments and
+  settings that nobody understands, and changes only what is different. The original writes a new
+  file. Positions are saved with all digits and not in millimeters, so a flight that is saved and
+  loaded goes on exactly as it would have.
+- Folders of bases that belong to a certain time or a certain kind of scenario are not told apart yet.
+
+The camera has some differences, too:
+
+- Outside, the left mouse button turns the view as well as the right one, and the arrow keys work
+  without `Ctrl`, because `Ctrl` with an arrow changes between desktops on a Mac.
+- When you go to another target, the camera flies there and turns on the way. The original turns at
+  once and then moves evenly in meters, which would be over in the first instant between planets.
+- With the mode for absolute directions, a jump to another date never turns the picture upside down.
+- How quickly the camera starts to turn does not depend on the speed of your computer.
+
+And the program starts without a ship, and even without the original's files.
 
 One thing is strange, and we have *not* changed it. The real Jupiter turns once in 10 hours. The
 original's classic configuration file says 3 hours 45, with a comment that this is not an accident,

@@ -33,6 +33,10 @@
   `https://www.gutenberg.org/ebooks/46036`. His drawings are the oldest test of our moons.
 - JPL Horizons, `https://ssd.jpl.nasa.gov/horizons/`, computes the position of nearly everything in
   the solar system. Our tests use it as a judge.
+- Fred Espenak's pages at NASA, `https://eclipse.gsfc.nasa.gov`, have the paths of all eclipses and
+  the transits of Mercury and Venus for thousands of years: the judge of Chapter 23.
+- The U.S. Naval Observatory, `https://aa.usno.navy.mil`, computes phases of the Moon, and when the
+  Sun and the Moon rise and set at any place.
 
 ## Numerical integration
 

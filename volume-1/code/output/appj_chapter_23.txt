@@ -1,0 +1,23 @@
+1. The shadow on 2 August 2027
+    UT     north      east   km from NASA's path
+ 09:30     32.28     19.42       25
+ 10:00     26.98     30.84       20
+ 10:06     25.74     32.81       20
+ 10:10     24.88     34.10       20
+
+2. The seconds of darkness
+  the Moon without the light of its valleys: 1354 m less
+                      published   here   with valleys
+2026, near Iceland        138.2  140.6          137.8
+2027, near Luxor          383.2  386.5          382.5
+
+3. The light of Jupiter in 2026
+  nearest   2026-01-09  4.23 AU  35.2 minutes
+  farthest  2026-07-31  6.30 AU  52.4 minutes
+  across the orbit of the Earth 16.6 minutes
+
+4. Venus before the Sun, 2000 to 2130
+  Tue Jun 08 08:13:55 2004 UT  0.66
+  Wed Jun 06 01:22:53 2012 UT  0.59
+  Sat Dec 11 02:45:50 2117 UT  0.74
+  Sat Dec 08 15:58:50 2125 UT  0.76

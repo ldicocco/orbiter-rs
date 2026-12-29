@@ -6,9 +6,10 @@ went. It goes through the headers in `Orbitersdk/include` at the commit named in
 the source files.
 
 > [!NOTE]
-> **A plan.** Of the names on the right, only `State`, `NextState`, `Clock` and `StepPhase` exist
-> so far. The others show the shape that is planned, and may be called something else in the end.
-> "Not planned" means that nothing takes the function's place, or that nobody needs it any more.
+> **A plan.** Of the names on the right, only `State`, `NextState`, `Mass`, `Radius`, `Landed`,
+> `Clock` and `StepPhase` exist so far. The others show the shape that is planned, and may be
+> called something else in the end. "Not planned" means that nothing takes the function's place,
+> or that nobody needs it any more.
 
 ## The idea
 

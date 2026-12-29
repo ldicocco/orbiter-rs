@@ -4,8 +4,8 @@ For everybody who wants to fly: installing, the launchpad and scenarios, time, c
 instrument, five missions from the runway to the Moon and back, and the ships and places. You need neither mathematics nor
 programming.
 
-The manual is ahead of the program. Each chapter begins with a **Status** note that says what works today. At the moment, you can look
-at the Earth, the Moon and the Sun; [Chapter 3](book/chapters/03-your-first-minutes.md) shows how.
+The manual is ahead of the program. Each chapter begins with a **Status** note that says what works today. At the moment, you can fly
+a camera through the solar system at any date; [Chapter 3](book/chapters/03-your-first-minutes.md) shows how.
 
 ## Contents
 

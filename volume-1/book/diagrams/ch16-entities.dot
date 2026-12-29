@@ -1,12 +1,12 @@
 digraph entities {
-  rankdir=LR; nodesep=0.35; ranksep=0.7;
+  rankdir=LR; nodesep=0.35; ranksep=0.9;
   node [shape=record, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.12,0.08"];
   edge [color="#475569", fontname="Helvetica", fontsize=10];
-  sun [label="{Sun|State · NextState|Gravity|Star}"];
-  earth [label="{Earth|State · NextState|Gravity|Ephemeris · Rotation}"];
-  moon [label="{Moon|State · NextState|Gravity|Ephemeris · Rotation}"];
-  ship [label="{GL-01|State · NextState|Mass · Attitude|Propagator}", fillcolor="#fff7ed", color="#c2410c"];
-  earth -> sun [label="orbits"];
-  moon -> earth [label="orbits"];
-  ship -> earth [label="refers to", style=dashed];
+  ship [label="GL-01|State · NextState|Orbits", fillcolor="#fff7ed", color="#c2410c"];
+  moon [label="Moon|State · NextState|Mass · Radius · Rotation|Orbits"];
+  earth [label="Earth|State · NextState|Mass · Radius · Rotation|Orbits · Satellites"];
+  sun [label="Sun|State · NextState|Mass · Radius · Rotation|Satellites"];
+  moon -> earth [label="Orbits"];
+  ship -> earth [label="Orbits"];
+  earth -> sun [label="Orbits"];
 }

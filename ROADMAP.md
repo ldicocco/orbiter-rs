@@ -11,9 +11,7 @@ that explain it.
 | M4 | Air and ground | launch from a runway, reach orbit, come back and land, over real terrain | Volume 3 |
 | M5 | Version 1.0 | use cockpits, the launchpad, recordings, sound, plugins and Lua scripts | Volume 4 |
 
-**M1 is the point at which the repository is meant to become public**: the ephemerides are
-tested against the original and usable as a library, and the first three parts of the book can
-be read.
+M1 and M2 are reached.
 
 The user manual describes the whole program from the beginning and marks what works.
 
@@ -33,8 +31,8 @@ porting.
 
 | System | Physics and world | Window | Date |
 |---|---|---|---|
-| macOS (Apple silicon) | all tests pass | runs | 2026-12-28 |
-| Ubuntu 26.04 (ARM, virtual machine, 2 cores) | all tests pass; outputs, figures and generated chapters are the same as on macOS, except for the last digits of sines in three examples | runs, slowly (Wayland, software rendering, about 4 frames per second) | 2026-12-28 |
+| macOS (Apple silicon) | all tests pass | runs | 2026-12-29 |
+| Ubuntu 26.04 (ARM, virtual machine, 2 cores) | all tests pass, also those with the original's files; all 57 examples print the same as on macOS, except for last digits that depend on the system's sines (11 examples say so in their first lines) | runs, slowly (Wayland, software rendering) | 2026-12-29 |
 | Linux (x86-64, GitHub's machines) | all tests pass, also those with the original's files; figures and generated chapters are the same as on macOS | builds | 2026-12-28 |
 | Windows 11 (x86-64) | not tried | not tried | |
 
@@ -45,11 +43,12 @@ Windows DLLs.
 
 ## Now
 
-**M1 is written.** Volume 1, Chapters 1 to 15 explain how orbits, integrators, the original's files,
-the planets, their moons, their rotation and their gravity are computed, and `orbiter-core` does it.
-Its example `positions` prints the state of the solar system and of a scenario's ships. Before the
-repository becomes public, the automatic tests have to pass on Windows too, and the community around
-the original should hear about it first.
+**M2 is reached, and Volume 1 is complete.** The simulator shows the solar system of the original's
+files at any date, with time warp, light and shadow, stars, orbits, and a camera that goes
+everywhere. It opens Orbiter's scenarios, moves their ships along their orbits, and can save them.
+The shadow of the Moon on 12 August 2026 falls within 20 to 50 kilometers of the path that NASA has
+published (Volume 1, Chapter 23).
 
-Next is M2, the orrery: the bodies become entities (Chapter 16), and at the end a camera flies among
-them (Chapter 23).
+Next is M3, the first flight. It begins with Volume 2: a ship gets an attitude, engines and tanks
+(Chapters 1 to 4), then keys, autopilots and instruments. The automatic tests still have to run on
+Windows.

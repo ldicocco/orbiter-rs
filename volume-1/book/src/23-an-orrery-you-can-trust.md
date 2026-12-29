@@ -1,59 +1,333 @@
 # Capstone: An Orrery You Can Trust
 
-> [!NOTE]
-> **Sketch.** This chapter is planned, not written.
-> *Builds on:* all of Volume 1. *Orbiter:* none; the original has no such view.
-> *Programs:* `orbiter-app`.
-
 An orrery is a machine with brass planets on arms. Turn the crank, and they move at the right
-relative speeds. This last chapter builds one from everything in this volume: real
-positions, real sizes on demand, a clock that you can turn forward and back, and a camera that
-flies from Mercury to Neptune. Then we do what an instrument maker does at the end. We check it
-against the sky.
+relative speeds. The name comes from the Earl of Orrery, for whom one was built at the beginning of
+the eighteenth century, and such machines became a fashion. People turned the crank forward to see
+the next eclipse and back to see the sky of their birthday.
+
+This last chapter of the volume builds one from everything that we have: the real positions, a clock
+that runs forward and jumps back, light and shadow, and a camera that flies from Mercury to Neptune.
+Then we do what a maker of instruments does at the end. We check it against the sky.
 
 **In this chapter you will learn:**
 
-- how to put the parts of the volume together into a program
+- how to put the parts of this volume together into a program that people can use
 - how to show things that are too small to see, without lying
-- how to label and select bodies on the screen
-- how to validate a simulator against observations
-- what the program can do now, and what is still missing for a flight
+- how to give a button, a key and a command line one and the same meaning
+- how to test a simulator with events that everyone can look up
+- what the rest of the error tells you, if you ask it
 
-## The program
+## There is nothing to see
 
-![The outer planets at J2000. The orbits are to scale, the planets are not.](../images/ch23-outer-planets.svg)
+Suppose that you build a true model, and the Sun is a ball of ten centimeters, a grapefruit. How
+large are the planets, and where do they stand?
 
-- **Date and warp** in a small bar: play, pause, faster, slower, a date to jump to.
-- **Bodies** as spheres in true size, with a marker when they are smaller than a pixel.
-- **Orbits** as lines, brighter behind the planet, so that the direction shows.
-- **Grids**: ecliptic, equator, constellations, as in the original's planetarium mode.
+```text
+{{#include ../../code/output/ch23_sky.txt:28:32}}
+```
 
-If planets were drawn in true size and place on a poster, the poster would be white. The
-markers are the honest solution: they say "here" and not "this large".
+The Earth is a grain of sand eleven meters away. Neptune is a peppercorn in the next street, 321
+meters from the grapefruit. Between them there is nothing. No picture in any book has ever shown the
+solar system in its true proportions, because on such a page you would see one dot.
 
-## Trust
+So every picture lies, and the question is only whether it says so. Brass orreries make the planets
+a thousand times too large. We leave them as they are and add things that do not look like planets:
 
-The chapter tests the program with events that everyone can look up:
+- a small **ring** with a name says "it is here", and not "it is this large",
+- a **line** shows the orbit, and it is a line, not a wire in the sky.
 
-- the total solar eclipse of 12 August 2026 over Spain, to the minute
-- the great conjunction of Jupiter and Saturn on 21 December 2020, 6 arcminutes apart
-- the transit of Venus on 6 June 2012
-- an ISS pass over your home (with an orbit from a public catalogue)
+When you come close enough, the ring disappears, and a true globe is in its place.
 
-An eclipse is a strict judge. The Moon's shadow is about 300 kilometers wide in this one, and it
-moves with several thousand kilometers per hour. A mistake of a minute in time, a wrong sign in
-the rotation of the Earth or a frame in the wrong hand would put it on another continent.
+![The solar system in the simulator, from ten astronomical units away. Except for the stars, everything that you see here is a mark.](../images/screens/ch23-orrery.png)
+
+### Which way does it go?
+
+A line does not tell in which direction the planet moves. A drawing can use an arrow or a dark
+piece:
+
+![The outer planets at J2000 seen from the north. The dark lines are the last sixth of their way, and the red points the places closest to the Sun. The orbits are to scale, the planets are not.](../images/ch23-outer-planets.svg)
+
+The simulator does something similar. The orbit is brightest where the planet has just been, and it
+gets fainter along the way back. The planet pulls a trail behind it, all the way around:
+
+```rust
+{{#include ../../../crates/orbiter-view/src/lines.rs:orbits}}
+```
+
+This is Chapter 7 in one screen. Every frame, the program takes the position and velocity of a body,
+computes the six numbers of its orbit, and draws the ellipse. It is the orbit on which the body
+*would* go on if all other bodies disappeared at this moment. For a planet, the line hardly changes
+in a lifetime. For our Moon you can watch it breathe, because the Sun pulls, too (Chapter 14).
+
+The corners of the line are not evenly spaced. Near the body, where the camera may be, they are
+close together, and on the far side they are not. The moons of a distant planet are left out,
+because their orbits would lie on top of each other as one bright spot.
+
+## An eclipse is a strict judge
+
+How does one test an orrery? Our tests check many single things: a day has the right length, a
+planet is where JPL says, a vertical is a right angle away from the horizon. But a program can have
+only right parts and still be wrong, if two of them disagree about which way is left.
+
+We need something in which *everything* takes part. Nature offers it every eighteen months on
+average, somewhere on the Earth: a total eclipse of the Sun. On August 12, 2026, the shadow of the
+Moon crossed Greenland, Iceland and Spain. Where it was at a given moment depends on
+
+- the place of the Earth around the Sun (Chapter 11),
+- the place of the Moon around the Earth (Chapter 12),
+- the angle by which the Earth has turned, the direction of its axis and its precession (Chapter
+  13),
+- three kinds of time (Chapter 3),
+- the sizes of the Sun and the Moon (Chapter 21),
+- and in our picture the camera, the mesh and the map (Chapters 20 to 22).
+
+The shadow was about 130 kilometers wide and ran over the ground with a kilometer per second, like a
+rifle bullet. A mistake of two minutes would move it by its own width. One wrong sign would put it
+on another continent.
+
+To find it, we draw a line through the centers of the Sun and the Moon, and ask where it meets the
+ball of the Earth:
+
+```rust
+{{#include ../../code/examples/ch23_sky.rs:shadow}}
+```
+
+The program for this chapter also looks at two events of a different kind. On June 6, 2012, Venus
+passed in front of the Sun, which it does twice in a century or not at all. And on December 21,
+2020, Jupiter and Saturn were so close to each other in the sky that some people saw them as one
+star.
+
+## In Orbiter
+
+The original has no orrery. It always begins with a ship, and the camera goes where the ship is.
+What it does have is a map of the planets inside an instrument, a mode for names and lines in the
+sky on the key `F9`, and a window that jumps to another date. And it has eclipses: there is a
+folder with scenarios for them. The one for April 8, 2005, lets you stand in the shadow.
+
+We take the two boxes of text in the upper corners from the file `MenuInfoBar.cpp`: on the left what
+the camera looks at, from how far and with which field of view, and on the right the date and the
+speed of the clock. The list of bodies and the bar at the bottom are ours.
+
+## In Rust
+
+### The program
+
+Here is `main`. After all the chapters it is surprisingly short:
+
+```rust
+{{#include ../../../crates/orbiter-app/src/main.rs:main}}
+```
+
+It reads the command line, puts plugins together, loads a world and runs. Each plugin is one of the
+parts of this volume. If the files of the original are missing, the program does not end but shows
+the small scene of Chapter 1, because the first thing that a new reader does should work.
+
+`orrery::load` reads a scenario, or takes an empty one if nobody has named one. This is a nice
+property of Chapter 19: a solar system without ships is only a scenario with nothing in it.
+
+### One wish, many hands
+
+There are many ways to stop the time. You can press `Ctrl`+`P`. You can click the button with the
+two bars. You can start with `--paused`. In a grown program, each of these often has its own piece
+of code, and after a year they differ.
+
+We give the wish a type:
+
+```rust
+{{#include ../../../crates/orbiter-app/src/control.rs:wish}}
+```
+
+and there is one function that fulfills wishes:
+
+```rust
+{{#include ../../../crates/orbiter-app/src/control.rs:grant}}
+```
+
+A key makes a wish, and a button carries one with it. `Wish` is a component, so a button is an
+entity with a text, a box and a wish. When somebody clicks, one observer takes care of all of them:
+
+```rust
+{{#include ../../../crates/orbiter-app/src/panel.rs:widgets}}
+```
+
+With this, the whole bar at the bottom is a table of names and wishes. And we can test it without a
+window. The test makes four wishes and asks the clock for its speed.
+
+`grant` gets the whole `World`. An ordinary system says beforehand what it reads and writes, so that
+Bevy can run others beside it. A jump in time touches everything, so it is honest to ask for
+everything, and to do it alone. It happens only when somebody clicks.
+
+### Dates
+
+What is one month after January 31? The calendar has no good answer, and different programs give
+different ones. Ours stays in February:
+
+```rust
+{{#include ../../../crates/orbiter-core/src/dates.rs:months}}
+```
+
+Everything in the calendar happens in UTC, because this is the time on your wall. The simulation
+needs terrestrial time. `later` goes from one to the other and back, so that a year later is also at
+the same time of day if there was a leap second in between.
+
+### What you read must be true
+
+The two boxes are written again in every frame. `set_if_neq` changes the text only if it is really
+different, and so Bevy does not have to arrange the letters of a text that has not changed. The
+distance uses the four digits of the original, with a letter behind them:
+
+```rust
+{{#include ../../../crates/orbiter-core/src/units.rs:distance}}
+```
+
+"Dst 3.146G" means 3.146 million kilometers. The original writes it like this in all its
+instruments, and pilots get used to it.
 
 ## At work
 
-The capstone is `orbiter-app` itself. From here on it grows, and it will never again be as small
-as now.
+Now the judge. The example program computes the way of the shadow, and we compare it with the table
+that NASA has published for this eclipse. The last two columns are the distance between our shadow
+and NASA's:
 
-## What is missing
+```text
+{{#include ../../code/output/ch23_sky.txt:1:11}}
+```
 
-Everything that flies. In Volume 2 a ship appears, and somebody has to steer it.
+![The way of the shadow on August 12, 2026. Blue is our program, orange the middle of the path from NASA.](../images/ch23-path.svg)
 
-## Open questions
+It crosses the sea west of Iceland at a quarter to six and reaches the coast of Spain at half past.
+The first of our two columns is what the simulator shows. It is wrong by 20 to 50 kilometers, less
+than half the width of the shadow. At each of these eight places, somebody who trusted our program
+would have stood in the dark.
 
-- With the first public version, the orrery is what people download. It needs a build for all
-  three systems (Volume 4, Chapter 14 comes early in this respect).
+And here is the same thing, eight minutes before Spain, with nothing but balls and a Sun:
+
+```sh
+cargo run --release -- --look-at Earth --date 2026-08-12T18:20 --distance 3.4 \
+    --direction=-77.7,-52
+```
+
+![The shadow of the Moon over the Atlantic Ocean on August 12, 2026, eight minutes before it reaches Spain. The Moon is behind the camera.](../images/screens/ch23-eclipse.png)
+
+The large gray spot is the penumbra, where people see a Sun with a piece missing. The small dark
+core is the total eclipse. It is long and thin here because the evening Sun stands low, and the
+shadow falls at a flat angle.
+
+### The other two
+
+```text
+{{#include ../../code/output/ch23_sky.txt:13:26}}
+```
+
+All of it agrees to some minutes. But look at the middle column. The eclipse is 40 seconds late.
+Venus is six minutes early, in all five moments. An error that always has the same sign is not an
+accident. It wants to tell us something.
+
+### Light needs time
+
+The simulator shows every body where it *is*. In the real sky we see everything where it *was* when
+its light left. The light of the Sun is 8.3 minutes old when it arrives, that of Venus was 2.4
+minutes old on that day, and that of the Moon 1.3 seconds. While it travels, the Earth moves on, 30
+kilometers every second.
+
+We can put this in. We compute how long the light needs, look where the body was at that time, and
+do it once more with the better distance:
+
+```rust
+{{#include ../../code/examples/ch23_sky.rs:sky}}
+```
+
+The last columns of all tables above are made in this way. The eclipse is now right to 5 seconds,
+Venus to less than a minute, and the two giant planets met one minute away from the published time.
+The old column was not wrong. It answered another question.
+
+The rest has names, too. Our Venus is some hundred kilometers beside its true place, because the
+files of the original use a shortened theory (Chapter 11). Our Earth is a ball, and the real one is
+flat at the poles by 21 kilometers. And in Chapter 13 we found that our Greenwich is about 14
+kilometers too far west. Near Spain the shadow falls so flat that each of these errors is stretched
+to three to five times its size.
+
+Should the simulator show the sky with old light? The original does not, and neither do we. A ship
+that flies to Jupiter must go where Jupiter is, and the forces of Chapter 14 come from there. An
+image in which bodies are not at their places would need two worlds, one for the eyes and one for
+the engines. But you should know about it when you compare our sky with your own.
+
+### Things to try
+
+An orrery wants to be played with. Everything here starts with `cargo run --release --` and one of
+these:
+
+| Options | What you see |
+|---|---|
+| `--look-at Sun --distance 2200` | the picture at the beginning of this chapter |
+| `--look-at Jupiter --distance 45 --planetarium` | the moons that Galileo found, and the constellations behind them |
+| `--look-at Jupiter --from Earth --distance 200 --fov 10 --date 1610-01-07T17:00` | the same moons in the evening on which he found them (Chapter 12) |
+| `--look-at Saturn --from Sun` | Saturn in full light, with its shadow hidden behind it |
+| `--scenario "Delta-glider/Docked at ISS"` | the space station with a ship at its port, and other ships in orbit |
+
+![Jupiter with the orbits of its four large moons. The brown line is the ecliptic, and the names belong to the constellations.](../images/screens/ch23-moons.png)
+
+Then use the bar at the bottom. `<<` and `>>` change the time warp by a factor of ten, and the
+buttons beside them jump through the calendar. With a warp of 100,000, Io needs a second and a half
+for a revolution.
+
+## How we know
+
+- **The published events.** The path of the eclipse is from Fred Espenak's tables at NASA, and so
+  are the times of the transit. The time of the meeting of the planets is from the public almanacs.
+- **The clocks and wishes** have tests of their own: a month later is the same time of day, the
+  speed does not change during a pause, and what is shown can be hidden.
+- **By hand.** Some things are hard to test with a program. That a drag that begins on the list does
+  not turn the camera, for example, is a thing that we have tried.
+- **What we do not know.** The pictures are correct in place and light, but not in detail. The
+  coasts are from a small drawing, so do not use it to choose your hotel in Spain.
+
+## What it leaves out
+
+- **Light that travels**, as you have seen.
+- **An Earth that is flat at the poles.** The original has a ball. We come back to this in Volume 3.
+- **Ships in motion.** A scenario with ships works, and they fly on their orbits, but they are only
+  marks with names. They have no body and no engines yet.
+- **Dates very far away.** The theory of the planets is good for some thousands of years, that of
+  our Moon for less. And the rotation of the Earth slows down in a way that nobody can predict
+  exactly, so an eclipse in the year 3000 may happen beside the ocean where we show it.
+
+## Summary
+
+- The solar system is empty. A picture of it needs marks, and they should look like marks.
+- An orbit is computed again in every frame from position and velocity. Its brightness shows the
+  direction.
+- Give a wish a type, and let keys, buttons and options make it. Then there is one place that
+  fulfills it.
+- An eclipse tests all parts of a simulator at the same time. Ours is 20 to 50 kilometers from the
+  published path.
+- An error with a constant sign has a reason. Here it was the time that light needs.
+
+## The end of the beginning
+
+This was Volume 1. You began with a ball that falls around the Moon in fifty lines. Now you have a
+solar system with 33 bodies whose places come from the best theories of the 1980s, a clock that can
+run a hundred thousand times faster, ships that stay on their orbits while it does, and a window
+through which you can look at all of it.
+
+But nobody can fly yet. The ships fall, and falling is all they do. In Volume 2 they get engines,
+tanks, a cockpit and instruments. We begin with the question of how to turn around when there is
+nothing to push against.
+
+## Exercises
+
+1. Test the program with an eclipse that has not happened yet: August 2, 2027, over Egypt. According
+   to NASA, the middle of the shadow is at 26°53.3′ N, 31°00.8′ E at 10:00 UT. *Hint:* the function
+   `shadow` of `ch23_sky.rs`.
+2. How long does the darkness last if you stand in the best place? NASA says 138.2 seconds for
+   65°10.3′ N, 25°12.3′ W in 2026, and 383.2 seconds for the place in Exercise 1. *Hint:* go through
+   the time in small steps and ask `covered_by` whether the Sun is gone. If your answer is some
+   seconds too long, think of the mountains of the Moon.
+3. In 1676 Ole Rømer noticed that the eclipses of Jupiter's moon Io come too early when Jupiter is
+   near and too late when it is far away. By how many minutes? What could he conclude? *Hint:* the
+   smallest and the largest distance between the Earth and Jupiter in one year.
+4. When does Venus pass in front of the Sun for the next time after 2012? *Hint:* a transit takes
+   some hours. Search with steps of a day for dates on which Venus is within a few radii of the Sun,
+   and then look closer.
+5. The bar at the bottom can go forward by a year, a month, a day and an hour. Add a week. How many
+   lines do you need, and why no new kind of `Wish`?

@@ -1,0 +1,49 @@
+Sun
+  Mercury         0.4637 AU  39.18 km/s
+  Venus           0.7185 AU  35.26 km/s
+  Earth           0.9834 AU  30.28 km/s
+    Moon          374211 km   1.05 km/s
+  Mars            1.6448 AU  22.28 km/s
+    Phobos          9386 km   2.13 km/s
+    Deimos         23450 km   1.35 km/s
+  Vesta           2.5218 AU  18.11 km/s
+  Jupiter         5.3349 AU  12.74 km/s
+    Io            422747 km  17.30 km/s
+    Europa        674042 km  13.68 km/s
+    Ganymede     1072415 km  10.86 km/s
+    Callisto     1871207 km   8.25 km/s
+  Saturn          9.4077 AU   9.78 km/s
+    Mimas         186990 km  14.21 km/s
+    Enceladus     238882 km  12.59 km/s
+    Tethys        294681 km  11.35 km/s
+    Dione         377953 km  10.01 km/s
+    Rhea          526772 km   8.49 km/s
+    Titan        1237810 km   5.50 km/s
+    Hyperion     1378302 km   5.42 km/s
+    Iapetus      3506037 km   3.31 km/s
+  Uranus         19.4251 AU   6.73 km/s
+    Miranda       129851 km   6.68 km/s
+    Ariel         190974 km   5.51 km/s
+    Umbriel       265992 km   4.67 km/s
+    Titania       436113 km   3.65 km/s
+    Oberon        583753 km   3.15 km/s
+  Neptune        29.8759 AU   5.47 km/s
+    Triton        354861 km   4.39 km/s
+    Proteus       117629 km   7.62 km/s
+    Nereid       2287472 km   2.18 km/s
+
+Ganymede is larger than Mercury
+Titan is larger than Mercury
+
+The pull on a ship, in m/s^2
+  query:     Sun, Mercury, Venus ... Neptune
+             -0.005976010371801061
+  catalogue: -0.005976010371801061
+After the Sun got one more component
+  query:     Mercury, Venus, Moon ... Sun
+             -0.00597601037180106
+  catalogue: -0.005976010371801061
+
+Thirty days without the Earth
+  the Moon orbits: None
+  and is where it would have been: true

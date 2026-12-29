@@ -1,0 +1,7 @@
+The largest error inside a step of 1667 s, in meters
+           straight line        halves   cubic curve
+Earth               2125         40.68        0.0567
+Moon                1003         11.39        0.0006
+Phobos            169374        304.33      517.0704
+Io                246335        549.36       23.7710
+Titan               8601        117.77       14.8900

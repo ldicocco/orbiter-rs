@@ -1,0 +1,28 @@
+1. The warp that makes a step longer than 1 percent of a revolution
+400 km above the Earth                3327
+geostationary                        51698
+100 km above the Moon                 4243
+around the Sun, like Mars         35623851
+
+2. A constant push of 1 m/s² for a second
+it should move by 0.500000 m, and moves by -0.306274 m
+
+3. Where the Earth has 95 percent of all pulls
+toward the Sun         59000 km
+away from the Sun      59000 km
+toward the Moon        59000 km
+
+4. Ten days, by flying and by jumping
+jump               38.88° between the planes     9776 km apart
+jump, and turn      0.15° between the planes    11611 km apart
+a revolution of the first ellipse:   5544.9 s
+155 real revolutions, on average:   5533.2 s
+
+5. Encke's method with more and fewer parts: error after a day
+   8       53.567900 m
+  10        7.201774 m
+  15        0.187171 m
+  20        0.013715 m
+  30        0.000049 m
+  40        0.000667 m
+  60        0.000288 m

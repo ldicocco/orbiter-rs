@@ -2,7 +2,7 @@
 //!
 //! Port of: Src/Orbiter/BodyIntegrator.cpp, Src/Orbiter/Rigidbody.cpp
 //! Not ported: the rotation, which only needs another [`Motion`] (Volume 2, Chapter 2);
-//!   Encke's method (Volume 1, Chapter 18); the integrators that the original calls
+//!   Encke's method, which is in `encke.rs`; the integrators that the original calls
 //!   deprecated
 
 use glam::DVec3;

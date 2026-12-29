@@ -2,15 +2,21 @@
 //! schedule moves them all from one instant to the next.
 //!
 //! Port of: Src/Orbiter/Psys.cpp, Src/Orbiter/Body.h
-//! Not ported: everything but the order of an update (`PlanetarySystem::Update`) and its
-//!   two states (`S0`, `S1`); the bodies and forces come with Volume 1, Part IV
+//! Not ported: supervessels and the forces of ships (Volume 2)
 //!
 //! The crate uses Bevy's ECS without a renderer, so a simulation can run in a test, on a
 //! server or in a terminal.
 
+pub mod celestials;
+pub mod ground;
+pub mod jump;
+pub mod loading;
+pub mod ships;
+
 use bevy::ecs::schedule::ScheduleLabel;
 use bevy::prelude::*;
 use orbiter_core::glam::DVec3;
+use orbiter_core::gravity::StateVector;
 use orbiter_core::time::SimClock;
 
 // ANCHOR: schedule
@@ -58,12 +64,24 @@ pub struct State {
 pub struct NextState(pub State);
 // ANCHOR_END: state
 
+impl From<StateVector> for State {
+    fn from(StateVector { position, velocity }: StateVector) -> Self {
+        Self { position, velocity }
+    }
+}
+
+impl From<State> for StateVector {
+    fn from(State { position, velocity }: State) -> Self {
+        Self { position, velocity }
+    }
+}
+
 /// The clock of the world.
 #[derive(Resource, Deref, DerefMut, Clone, Debug)]
 pub struct Clock(pub SimClock);
 
-/// Sets up the clock and the phases of [`SimStep`]. Bodies and the systems that move them
-/// come from other plugins.
+/// Sets up the clock, the phases of [`SimStep`] and the systems that move bodies. The bodies
+/// themselves come from [`celestials::spawn_system`].
 pub struct SimulationPlugin {
     /// The Modified Julian Date at which the simulation starts.
     pub start: f64,
@@ -79,7 +97,8 @@ impl Plugin for SimulationPlugin {
                 (Celestials, Forces, Composites, Vessels, Publish).chain(),
             )
             .add_systems(SimStep, publish.in_set(Publish))
-            .add_observer(start_with_equal_states);
+            .add_observer(start_with_equal_states)
+            .add_plugins((celestials::plugin, ships::plugin, ground::plugin));
     }
 }
 

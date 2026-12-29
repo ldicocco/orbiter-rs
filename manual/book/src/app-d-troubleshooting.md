@@ -1,8 +1,9 @@
 # Troubleshooting
 
 > [!NOTE]
-> **Status.** The first half, about installing and starting, is for today's program. The second half, about flying, follows from how
-> Orbiter behaves. It will be useful when there are ships to fly, from milestone M3 on.
+> **Status.** The first half, about installing and starting, is for today's program. The second
+> half, about flying, follows from how Orbiter behaves. It will be useful when there are ships to
+> fly, from milestone M3 on.
 
 Find your problem in the bold lines. If it is not here, the last section says how to ask for help.
 
@@ -34,11 +35,17 @@ the version that this program needs. Remove the other one and install Rust as in
 
 **A window opens, but it is black.** Wait a few seconds. If it stays black, the graphics driver is the usual reason. Update it. Then look at the terminal: a line with `wgpu` or `adapter` tells you what the program has found.
 
-**I see the Earth, but no continents.** That is right for today. The planets have no pictures yet, only their color.
+**I see the Earth, but no continents, and there is no list of planets.** The program has not found the original's files. Fetch them as in Chapter 2, and start the program in its own folder, or tell it with `--data` where they are.
 
-**No key does anything.** That is right for today, too. Only the mouse works (Chapter 3).
+**The Earth looks like a drawing.** That is right for today. The original's repository contains only coarse maps of the Earth, the Moon and Mars. The real ones come with milestone M4.
 
-**I cannot find the Moon.** It is very small at its true distance. Chapter 3 shows where to look.
+**`there is no ... in this world`.** The scenario or the command line names a ship or a body that does not exist. Some of the original's scenarios do this. The camera takes the first ship instead.
+
+**I see the names of ships, but no ships.** That is right for today, too. Their shapes come with milestone M3.
+
+**No key does anything.** Click into the window first. Without the original's files, only the mouse works. With them, Appendix A says which keys work today.
+
+**I cannot find the Moon.** It is very small at its true distance. Click its name in the list, and the camera goes there.
 
 ### On a Mac
 

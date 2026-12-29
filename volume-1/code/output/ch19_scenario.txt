@@ -1,0 +1,39 @@
+Scenarios/Delta-glider/Brighton Beach.scn, MJD 52006.7485
+
+GL-01    DeltaGlider      stands on Earth at 23.00° north, -82.40° east
+GL-02    DeltaGlider      stands on Mars at 12.74° north, -135.43° east
+GL-NT    DeltaGlider      stands on Moon at 41.12° north, -33.44° east
+ISS      ProjectAlpha_ISS 360.3 km above Earth, once around in 91.7 min
+Luna-OB1 Wheel            500.0 km above Moon, once around in 158.3 min
+Mir      Mir              301.8 km above Earth, once around in 90.4 min
+PB-01    ShuttlePB        stands on Moon at 41.12° north, -33.44° east
+SH-02    ShuttleA         stands on Moon at 41.12° north, -33.44° east
+
+An hour later, saved:
+-   Date MJD 52006.7485132526
+-   ELEMENTS 6734914.2 0.00090 74.51300 169.03397 328.28777 438.61137 51985.24000440
+-   ELEMENTS 6671000 0.0006 3.5 0 0 0 51544.5
+-   ELEMENTS 2238013.8 0.00000 89.99990 0.00019 0.00019 297.04727 51985.24000440
+
++   Date MJD 52006.79017991926
++   RPOS -505475.3142109482 6486451.154482273 -1732753.5932225252
++   RVEL 7543.404889719321 177.24195391385453 -1511.672951839591
++   RPOS 6648614.88072985 -30213.594447563395 -493988.4610405364
++   RVEL 573.8093019818659 470.8794341019944 7698.81704126753
++   RPOS 765185.0928192011 -2103136.290095647 -32.96773636325747
++   RVEL 1390.847187359895 506.12756801825486 0.00861490904231393
+93 lines before, 96 after
+loaded again: the same, to the last bit
+
+A flight that ends early:
+Stone:Stone
+  STATUS Landed Earth
+  POS -116.51230148290033 2.185580416940974
+  HEADING 60.47898931163588
+END
+
+Flights that cannot begin:
+Brighton Beach.scn: line 42: `ELEMENTS far away 0.00090 74.51300 169.03397 328.28777 438.61137 51985.24000440`: expected 7 numbers, found 0
+the ship `Luna-OB1` is at `Mond`, which does not exist
+nobody says where the ship `GL-02` is
+Solaris.cfg: not found

@@ -9,7 +9,7 @@ autopilots, read every instrument, and fly from a runway to a station, to the Mo
 **The reader needs** no mathematics, no programming and no experience as a pilot. Physics is explained where a maneuver depends on it, in a
 sentence or two, with a reference to the volume that derives it.
 
-**The program can do** little of this today. Every chapter opens with a **Status** note, which names the milestone (`ROADMAP.md`) and says what works. When
+**The program can do** a part of this today: it shows the solar system, opens scenarios and moves through time. Every chapter opens with a **Status** note, which names the milestone (`ROADMAP.md`) and says what works. When
 a milestone is reached, its chapters are read again next to the running program, drawings of windows are replaced by screenshots, and the
 note is changed.
 
@@ -20,15 +20,15 @@ note is changed.
 | Before You Fly | what this is, how to read it, keys and numbers | – | – |
 | 1 What Orbiter-rs Is | space flight without rails, true distances, what comes when | all | – |
 | 2 Installing | building from source on macOS, Linux and Windows; the original's files | today; packages in M5 | – |
-| 3 Your First Minutes | looking at the Earth today; ten keys and a first flight later | today; M3 | Quickstart |
+| 3 Your First Minutes | a tour of the solar system today; ten keys and a first flight later | today; M3 | Quickstart |
 
 ## Part II · The Program
 
 | Chapter | The reader learns | Program | Original |
 |---|---|---|---|
-| 4 The Launchpad and Scenarios | choosing, saving and continuing a situation; the settings that matter | M2, M3, M5 | Launchpad |
-| 5 Time and Time Warp | the clock, how much warp for what, what the computer does in the meantime | M2 | `TimeData`, time dialog |
-| 6 Cameras and Views | cockpit, tracking and ground cameras; field of view; presets | M2, M3 | `Camera`, camera dialog |
+| 4 The Launchpad and Scenarios | choosing, saving and continuing a situation; the settings that matter | in part today; M3, M5 | Launchpad |
+| 5 Time and Time Warp | the clock, how much warp for what, what the computer does in the meantime | today; the dialog in M5 | `TimeData`, time dialog |
+| 6 Cameras and Views | cockpit, tracking and ground cameras; field of view; presets | in part today; M3 | `Camera`, camera dialog |
 | 7 The Cockpit | glass cockpit, 2D panels, virtual cockpit; looking and leaning | M3, M5 | `Panel`, `VCockpit` |
 | 8 Menus, Dialogs and Recordings | info boxes, menu bar, visual helpers, flight recorder, extensions | M5 | `MenuInfoBar`, dialogs, `FlightRecorder` |
 
@@ -77,7 +77,7 @@ note is changed.
 |---|---|---|
 | A All Keys | every key with its name for `keymap.cfg`, ships' keys, notes for a Mac, two keyboards to print | complete |
 | B Scenario Files | every block and line, an example explained, recipes | complete |
-| C Configuration Files | settings, files of ships and bases, command line | complete for the original; the columns for orbiter-rs are a plan |
+| C Configuration Files | settings, files of ships and bases, command line | complete for the original; the command line of today; the other columns for orbiter-rs are a plan |
 | D Troubleshooting | today's problems for each system; problems in flight | grows with every report |
 | E A Pilot's Glossary | words and abbreviations | complete |
 | F Coming from Orbiter | what is the same, what is different, what is missing | grows with the program |

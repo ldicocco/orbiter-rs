@@ -1,9 +1,11 @@
 # Chapter 6 · Cameras and Views
 
 > [!NOTE]
-> **Status.** Today there is one camera. It moves around the Earth with the left mouse button and the
-> wheel (Chapter 3). The modes of this chapter are planned for milestone M2, first for planets, then
-> for ships with M3.
+> **Status.** For planets, moons and the ships of a scenario, the three ways of following work,
+> together with the field of view, the list of bodies, and the keys for them. *Target from*, *target
+> to* and the observer on the ground work when a scenario asks for them. Outside, the left mouse
+> button turns the camera as well as the right one, because there are no switches yet. The dialog,
+> the presets and the cockpit come with the ships in M3 and later.
 
 The camera is not part of the flight. You can put it wherever you like, in the cockpit, a hundred
 meters behind the ship, on a hill next to the runway, or in front of Saturn, and the ship does
@@ -32,7 +34,7 @@ From outside:
 
 | | Keys | Mouse |
 |---|---|---|
-| around the target | `Ctrl` with the arrow keys | right button and move |
+| around the target | arrow keys, with or without `Ctrl` | left or right button and move |
 | closer | `PgDn` | wheel |
 | farther | `PgUp` | wheel |
 
@@ -107,7 +109,9 @@ degrees feel natural. The cockpit and the outside each remember their own angle.
 
 ## Looking at something else
 
-The camera can follow anything: another ship, a base, a planet.
+The camera can follow anything: another ship, a base, a planet. Today you click its name in the list
+on the left, or its mark in the sky, and the camera flies there in three seconds. With the dialog it
+will go like this:
 
 1. Press `Ctrl`+`F1` for the camera dialog, and choose the camera mode *Track*.
 2. Under *Tracking target*, choose an object from the list.

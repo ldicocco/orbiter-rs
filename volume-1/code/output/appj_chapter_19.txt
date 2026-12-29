@@ -1,0 +1,19 @@
+1. A day after saving with the original's digits
+ISS           3.83 m away
+Luna-OB1      4.72 m away
+
+2. A flight of two hours, and the same with a break
+the Earth is 0.01864 m away, and so is the ISS:
+seen from the Earth, it is 0.0000000 m away
+
+3. What is in the scenarios
+5904 lines about ships in 152 files, with 92 words
+2137 of them are about places
+
+4. Who has the focus?
+DeltaGlider
+
+5. A stone falls from a tower at the equator
+    100 m:   4.52 s,   0.022 m to the east
+   1000 m:  14.30 s,   0.695 m to the east
+  10000 m:  45.27 s,  21.998 m to the east

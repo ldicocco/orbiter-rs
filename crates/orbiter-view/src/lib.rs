@@ -3,7 +3,13 @@
 //! New: the original leaves drawing to a graphics client for Direct3D 9. That client has
 //!   another license (LGPL), so nothing here is taken from it.
 
+pub mod camera;
 pub mod frame;
+pub mod globes;
+pub mod input;
+pub mod labels;
+pub mod lines;
+pub mod stars;
 
 use bevy::prelude::*;
 use orbiter_core::glam::DVec3;
@@ -23,9 +29,22 @@ pub struct ViewPlugin;
 impl Plugin for ViewPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Eye>()
-            .add_systems(PostUpdate, place_bodies.before(TransformSystems::Propagate));
+            .configure_sets(
+                PostUpdate,
+                (Look, Place).chain().before(TransformSystems::Propagate),
+            )
+            .add_plugins((globes::plugin, stars::plugin, lines::plugin))
+            .add_systems(PostUpdate, place_bodies.in_set(Place));
     }
 }
+
+/// The systems that decide where the camera is.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Look;
+
+/// The systems that place things in the scene. The camera has its place already.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Place;
 
 fn place_bodies(eye: Res<Eye>, mut bodies: Query<(&State, &mut Transform)>) {
     for (state, mut transform) in &mut bodies {

@@ -17,7 +17,7 @@ Thank you for your interest. The project is young, and the most useful contribut
 cargo fmt --all
 cargo clippy -p orbiter-core -p orbiter-golden -p orbiter-sim -p 'volume-*' -p figures --all-targets
 cargo clippy -p orbiter-view -p orbiter-app --all-targets
-cargo test -p orbiter-core -p orbiter-golden -p orbiter-sim -p 'volume-*' -p orbiter-view
+cargo test -p orbiter-core -p orbiter-golden -p orbiter-sim -p 'volume-*' -p orbiter-view -p orbiter-app
 python3 tools/upstream.py check
 python3 tools/run_examples.py
 python3 tools/build_book.py check

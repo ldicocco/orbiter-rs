@@ -11,10 +11,10 @@ start its engines, reach an orbit, meet a space station, fly to the Moon and lan
 Nothing is scripted. The ship obeys gravity, its engines and the air, and nothing else.
 
 > [!NOTE]
-> **Status.** The simulator is in its early days, and this manual is ahead of it. It describes
-> the program as it will be. Every chapter begins with a note like this one that says what works
-> today. Right now you can look at the Earth, the Moon and the Sun, and Chapter 3 shows how.
-> Nothing can be flown yet.
+> **Status.** The simulator is in its early days, and this manual is ahead of it. It describes the
+> program as it will be. Every chapter begins with a note like this one that says what works today.
+> Right now you can fly a camera through the solar system, at any date and any speed of time, and
+> Chapter 3 shows how. The ships of a scenario move along their orbits, but nobody can fly them yet.
 
 You may ask what a manual for an unfinished program is good for. It tells you what is coming and
 lets you prepare. Everything in it follows Orbiter, down to the keys, so whatever you learn here
@@ -89,4 +89,4 @@ Angles are in degrees. Between planets the instruments use the **astronomical un
 mean distance between the Earth and the Sun. If you think in kilometers per hour, multiply meters
 per second by 3.6. If you think in knots, double them, which is almost right.
 
-Now go and look at the Earth.
+Now go and look at the planets.

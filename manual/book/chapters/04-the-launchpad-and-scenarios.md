@@ -1,9 +1,11 @@
 # Chapter 4 · The Launchpad and Scenarios
 
 > [!NOTE]
-> **Status.** Planned: reading scenarios for milestone M2, starting them from the command line for
-> M3, and the launchpad with its pages for M5. Today the program starts directly with a view of the
-> Earth, without any choice. The drawings show the plan, and it follows the original.
+> **Status.** The program opens Orbiter's scenarios from the command line; see the end of this
+> chapter. It puts the planets and the ships in their places and points the camera, but the ships
+> are marks with names, and their fuel, engines and cockpits are not read yet. Without a scenario it
+> shows the solar system at this moment. The launchpad with its pages is planned for M5, and saving
+> from the program for M3. The drawings show the plan, and it follows the original.
 
 Every flight begins on the **launchpad**, the window in which you choose what to do before the
 simulation starts. In the original it is a window of its own. In orbiter-rs it is planned as the
@@ -118,14 +120,15 @@ explains the first one.
 
 ## Starting without the launchpad
 
-From a terminal, a scenario can be started directly. This is planned for milestone M3, before there is
-a launchpad at all:
+From a terminal, a scenario can be started directly. This works today, before there is a launchpad at all:
 
 ```sh
-orbiter-rs --scenario "Delta-glider/Docked at ISS"
+cargo run --release -- --scenario "Delta-glider/Docked at ISS"
 ```
 
-The original has the same option, together with `--paused` for a paused start. Appendix C lists them.
+The name is that of the file in the folder *Scenarios*, without its ending. You can also give the path
+of a file of your own. `--paused` starts with a pause, as in the original. Appendix C lists the other
+options.
 
 ## Making your own
 

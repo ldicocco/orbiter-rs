@@ -1,8 +1,8 @@
 //! The pull of a round body, and what does not change while a ship falls around it.
 //!
 //! Port of: Src/Orbiter/Psys.cpp, Src/Orbiter/Vecmat.h, Src/Orbiter/Celbody.cpp
-//! Not ported: the positions of the bodies inside a step (`InterpolatePosition`), which come
-//!   with the world made of entities (Volume 1, Chapter 17)
+//! Not ported: the positions of the bodies inside a step (`InterpolatePosition`), which are
+//!   in `flight.rs`
 
 use std::ops::{Add, Mul, Sub};
 

@@ -132,6 +132,28 @@ impl SimClock {
         }
     }
 
+    /// The slowest and the fastest time that the keys lead to.
+    /// C++: `MinWarpLimit`, `MaxWarpLimit`.
+    pub const WARP_LIMITS: [f64; 2] = [0.1, 1e5];
+
+    // ANCHOR: powers
+    /// Changes to the next power of ten. C++: `Orbiter::IncWarpFactor`.
+    pub fn speed_up(&mut self) {
+        self.set_power(|power| (power + 1e-6).floor() + 1.0);
+    }
+
+    /// Changes to the power of ten below. C++: `Orbiter::DecWarpFactor`.
+    pub fn slow_down(&mut self) {
+        self.set_power(|power| (power - 1e-6).ceil() - 1.0);
+    }
+
+    fn set_power(&mut self, next: impl Fn(f64) -> f64) {
+        let [slowest, fastest] = Self::WARP_LIMITS;
+        let warp = 10_f64.powf(next(self.warp().log10()));
+        self.set_warp(warp.clamp(slowest, fastest), 0.0);
+    }
+    // ANCHOR_END: powers
+
     /// Makes every frame count as `seconds`, however long it took; `None` returns to
     /// real time. Runs with a fixed step can be repeated exactly.
     pub fn set_fixed_step(&mut self, seconds: Option<f64>) {
@@ -215,5 +237,23 @@ mod tests {
         // Added to one number, every step would be lost: near 3e9, the next f64 is
         // 4.8e-7 away.
         assert_close(clock.now() - start, 0.01, 1e-4);
+    }
+    #[test]
+    fn the_warp_goes_through_the_powers_of_ten() {
+        let mut clock = SimClock::new(0.0);
+        clock.set_warp(30.0, 0.0);
+        clock.speed_up();
+        assert_close(clock.warp(), 100.0, 1e-14);
+        clock.set_warp(30.0, 0.0);
+        clock.slow_down();
+        assert_close(clock.warp(), 10.0, 1e-14);
+        for _ in 0..9 {
+            clock.speed_up();
+        }
+        assert_close(clock.warp(), 1e5, 1e-14);
+        for _ in 0..9 {
+            clock.slow_down();
+        }
+        assert_close(clock.warp(), 0.1, 1e-14);
     }
 }

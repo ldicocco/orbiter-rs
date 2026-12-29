@@ -1,9 +1,9 @@
 # Appendix A · All Keys
 
 > [!NOTE]
-> **Status.** Today only the mouse does something: drag with the left button turns the view, and the wheel changes the
-> distance (Chapter 3). The keys below are those of Orbiter. They will arrive with the functions that
-> they belong to: cameras and time in milestone M2, ships and instruments in M3, air in M4, dialogs in M5.
+> **Status.** These keys work today: `T`, `R` and `Ctrl`+`P` for time, `F9` for the lines in the
+> sky, and all keys for the camera outside. The others are those of Orbiter and arrive with the
+> functions that they belong to: ships and instruments in milestone M3, air in M4, dialogs in M5.
 
 These are the normal settings. Most of them can be changed, as Chapter 10 explains. The names in the right column
 are the ones to use in the file `keymap.cfg`. Where there is a dash, the key is fixed.
@@ -117,7 +117,7 @@ The letters for each mode are in Chapters 14 to 20.
 | `Ctrl`+`Z`, `Ctrl`+`X` | the same in steps of ten degrees | `StepDecFOV`, `StepIncFOV` |
 | `PgDn` | outside: closer; on the ground: lower | `TrackCamAdvance` |
 | `PgUp` | outside: farther; on the ground: higher | `TrackCamRetreat` |
-| `Ctrl` with an arrow | outside: around the target; on the ground: walk | `TrackCamRotateLeft`, `...Right`, `...Up`, `...Down` |
+| `Ctrl` with an arrow | outside: around the target (here also without `Ctrl`); on the ground: walk | `TrackCamRotateLeft`, `...Right`, `...Up`, `...Down` |
 | arrows | on the ground: turn the camera | `GroundCamTiltLeft`, `...Right`, `...Up`, `...Down` |
 
 ## In the cockpit

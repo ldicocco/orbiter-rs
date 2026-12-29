@@ -1,0 +1,16 @@
+digraph tables {
+  rankdir=TB; nodesep=0.4;
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  a [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#1f5f99">
+    <tr><td bgcolor="#e8f0f8"><b>Name</b></td><td bgcolor="#e8f0f8"><b>State</b></td><td bgcolor="#e8f0f8"><b>Mass</b></td><td bgcolor="#e8f0f8"><b>Orbits</b></td><td bgcolor="#e8f0f8"><b>Satellites</b></td></tr>
+    <tr><td>Earth</td><td>...</td><td>...</td><td>Sun</td><td>Moon</td></tr>
+    <tr><td>Mars</td><td>...</td><td>...</td><td>Sun</td><td>Phobos, Deimos</td></tr>
+    <tr><td>Jupiter</td><td>...</td><td>...</td><td>Sun</td><td>Io, Europa, ...</td></tr></table>>];
+  b [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#1f5f99">
+    <tr><td bgcolor="#e8f0f8"><b>Name</b></td><td bgcolor="#e8f0f8"><b>State</b></td><td bgcolor="#e8f0f8"><b>Mass</b></td><td bgcolor="#e8f0f8"><b>Orbits</b></td></tr>
+    <tr><td>Mercury</td><td>...</td><td>...</td><td>Sun</td></tr>
+    <tr><td>Venus</td><td>...</td><td>...</td><td>Sun</td></tr>
+    <tr><td>Moon</td><td>...</td><td>...</td><td>Earth</td></tr>
+    <tr><td>Phobos</td><td>...</td><td>...</td><td>Mars</td></tr></table>>];
+  {rank=same; b; a}
+}

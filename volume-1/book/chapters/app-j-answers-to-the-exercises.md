@@ -1,8 +1,8 @@
 # Appendix J · Answers to the Exercises
 
-> [!NOTE]
-> **Sketch.** Chapters 1 to 15 are written so far, and this appendix has their answers. The others
-> will come with their chapters.
+Most answers come with a small program. It is in the folder `volume-1/code/examples`, with the name
+`appj_chapter_N`, and what it prints is in `volume-1/code/output`. If your own answer looks
+different and gives the same numbers, it is just as good.
 
 ## Chapter 1
 
@@ -1470,3 +1470,1053 @@ the most at 117°
 
 This is not much. Moon and Sun tilt the orbit by almost one degree per year, and to correct that
 costs about 50 m/s. Most satellites use nearly all of their fuel for it.
+
+## Chapter 16
+
+**1.** Follow `Orbits` until there is none:
+
+```rust
+fn chain(names: Query<(Entity, &Name)>, around: Query<&Orbits>) {
+    let triton = names.iter().find(|(_, name)| name.as_str() == "Triton");
+    let Some((triton, _)) = triton else { return };
+    let mut chain = vec![triton];
+    while let Ok(Orbits(next)) = around.get(chain[chain.len() - 1]) {
+        chain.push(*next);
+    }
+    // Bevy's own way.
+    let ancestors: Vec<Entity> = around.iter_ancestors(triton).collect();
+    assert_eq!(chain[1..], ancestors);
+
+    let chain: Vec<_> = chain
+        .into_iter()
+        .filter_map(|body| Some(names.get(body).ok()?.1.as_str()))
+        .collect();
+    println!("  {}", chain.join(" > "));
+}
+```
+
+The function of Bevy is `iter_ancestors`. It works for every relationship, and it would never end if
+two bodies went around each other.
+
+**2.** Every planet with moons is a row:
+
+```rust
+fn families(planets: Query<(&Name, &Mass, &Satellites)>, masses: Query<&Mass>) {
+    for (name, own, satellites) in &planets {
+        let sum: f64 = masses
+            .iter_many(satellites.iter())
+            .flatten()
+            .map(|mass| mass.0)
+            .sum();
+        let (count, share) = (satellites.iter().count(), sum / own.0);
+        println!("  {name:<9}{count:>2} with {share:.6} of its mass");
+    }
+}
+```
+
+```text
+Sun       9 with 0.001342 of its mass
+Earth     1 with 0.012300 of its mass
+Mars      2 with 0.000000 of its mass
+Jupiter   4 with 0.000207 of its mass
+Saturn    8 with 0.000248 of its mass
+Uranus    5 with 0.000105 of its mass
+Neptune   3 with 0.000209 of its mass
+```
+
+Our Moon has more than one percent of the mass of its planet. For the giants it is about two parts
+in ten thousand, and surprisingly the same for all of them. Nobody planned this. It seems to follow
+from the way in which moons grow in the disk around a young planet.
+
+**3.** The Moon leaves the table of the bodies without satellites:
+
+```text
+Sun, Mercury, Venus, Moon, Phobos, Deimos, Vesta, Io, Europa, Ganymede, Callisto, Mimas
+Sun, Mercury, Venus, Nereid, Phobos, Deimos, Vesta, Io, Europa, Ganymede, Callisto, Mimas
+```
+
+Nereid was the last row of this table, and has filled the gap. So a satellite of the Moon changes
+the place of a moon of Neptune. This is the reason why a query promises nothing.
+
+**4.** A component, a system, and a place in the schedule:
+
+```rust
+/// A path that is an ellipse around the Sun, and the date of its perihelion.
+#[derive(Component)]
+struct Kepler {
+    orbit: Orbit,
+    perihelion: f64,
+}
+
+fn move_comets(
+    clock: Res<Clock>,
+    sun: Single<&NextState, (With<Celestial>, Without<Orbits>)>,
+    mut comets: Query<(&Kepler, &mut NextState), Without<Celestial>>,
+) {
+    for (kepler, mut next) in &mut comets {
+        let time = (clock.next_date() - kepler.perihelion) * DAY;
+        next.0 = (kepler.orbit.state_at(time) + sun.0.into()).into();
+    }
+}
+```
+
+```rust
+let elements = Elements {
+    semi_major_axis: 17.86 * ASTRONOMICAL_UNIT,
+    eccentricity: 0.9679,
+    ..default()
+};
+let sun = GRAVITATIONAL_CONSTANT * system.bodies[0].mass;
+let kepler = Kepler {
+    orbit: Orbit::new(elements, sun),
+    perihelion: Date::new(1986, 2, 9).mjd(),
+};
+let halley = app.world_mut().spawn((kepler, State::default())).id();
+app.add_systems(
+    SimStep,
+    move_comets
+        .after(StepPhase::Celestials)
+        .before(StepPhase::Publish),
+);
+advance(app.world_mut(), 1.0);
+```
+
+The comet moves after the bodies of the catalogue, because it needs the Sun at the end of the step.
+It is 35.0 astronomical units from the center, behind Neptune, and moves at one kilometer per
+second. It was at its aphelion in December 2023. The library did not have to know that there are
+comets.
+
+**5.** `linked_spawn` belongs to the list:
+
+```rust
+#[derive(Component)]
+#[relationship(relationship_target = Tanks)]
+struct PartOf(Entity);
+
+#[derive(Component)]
+#[relationship_target(relationship = PartOf, linked_spawn)]
+struct Tanks(Vec<Entity>);
+```
+
+A tank is a part of the ship and has no life without it. A docked ship was there before, and it will
+fly on if the other one is removed.
+
+## Chapter 17
+
+**1.** The neighbor of a date is 0.63 microseconds away:
+
+```rust
+let date = Date::new(2026, 12, 29).mjd();
+let grain = (date.next_up() - date) * DAY;
+println!("  {:.2} microseconds", grain * 1e6);
+println!("  the Earth: {:.0} mm", grain * 29.8e3 * 1e3);
+println!("  the Moon around it: {:.2} mm", grain * 1.02e3 * 1e3);
+```
+
+```text
+0.63 microseconds
+the Earth: 19 mm
+the Moon around it: 0.64 mm
+```
+
+So the Earth does not glide, it goes in tiny jumps of up to two centimeters around its true place. A
+ship in its orbit is described relative to the Earth, and jumps with it. What it can notice is that
+the Sun and the Moon stand two centimeters beside their places, and no tide is that sensitive. In
+the original, ships are integrated in the global frame, and there the Earth really trembles under
+them, by a billionth of its distance.
+
+**2.** Rotate the list of ships by one in every frame:
+
+```rust
+#[derive(Component)]
+struct Tethered(Entity);
+
+/// The ships take turns in going first.
+fn taking_turns(
+    clock: Res<Clock>,
+    mut frame: Local<usize>,
+    order: Query<Entity, With<Tethered>>,
+    mut ships: Query<(&Tethered, &mut State, &mut NextState)>,
+) {
+    let mut order: Vec<_> = order.iter().collect();
+    let count = order.len();
+    order.rotate_left(*frame % count);
+    *frame += 1;
+    for ship in order {
+        let Ok((tethered, ..)) = ships.get(ship) else {
+            continue;
+        };
+        let Ok([mut own, other]) = ships.get_many_mut([ship, tethered.0]) else {
+            continue;
+        };
+        let ahead = other.1.position.x - own.1.position.x;
+        let pull = 0.01 * (ahead.abs() - 100.0) * ahead.signum();
+        own.1.velocity.x += pull * clock.step();
+        let way = own.1.velocity * clock.step();
+        own.1.position += way;
+        own.2.0 = *own.1;
+    }
+}
+```
+
+```text
+after  2 s: +0.278 m/s, 98.0 m apart
+after  4 s: +0.557 m/s, 92.2 m apart
+after  6 s: +0.835 m/s, 83.0 m apart
+after  8 s: +1.114 m/s, 71.2 m apart
+after 10 s: +1.392 m/s, 57.8 m apart
+```
+
+It is better and still wrong. The pair now gets faster instead of slower, by 1.4 meters per second,
+and on top of this the band pulls the ships together. A mistake that is distributed fairly is still
+a mistake.
+
+**3.** Outside of the phases a system can run before the step or after it:
+
+```text
+now, before   wrong by 0.000 m
+next, before  wrong by 96.015 m
+now, after    wrong by 96.015 m
+next, after   wrong by 0.000 m
+```
+
+```rust
+/// What a black box has written down: times and distances from the center of the Earth.
+#[derive(Resource, Default)]
+struct Tape(Vec<(f64, f64)>);
+
+fn record_now(
+    clock: Res<Clock>,
+    ship: Single<&State, With<Ship>>,
+    mut tape: ResMut<Tape>,
+) {
+    tape.0.push((clock.now(), ship.position.length()));
+}
+
+fn record_next(
+    clock: Res<Clock>,
+    ship: Single<&State, With<Ship>>,
+    mut tape: ResMut<Tape>,
+) {
+    tape.0.push((clock.next(), ship.position.length()));
+}
+```
+
+Before `Publish`, `State` belongs to `now()`. After it, `State` belongs to `next()`, because the
+clock ends its step last. The wrong pairs are wrong by one step, and at a second per step that means
+up to 96 meters in height.
+
+**4.** The careless comet writes `NextState` in no particular order with the ships, and Bevy cannot
+know that no comet is a ship:
+
+```rust
+#[derive(Component)]
+struct Comet;
+
+fn careless(mut comets: Query<&mut NextState, With<Comet>>) {
+    for mut next in &mut comets {
+        next.0.position.x += 1.0;
+    }
+}
+
+fn careful(mut comets: Query<&mut NextState, (With<Comet>, Without<Ship>)>) {
+    for mut next in &mut comets {
+        next.0.position.x += 1.0;
+    }
+}
+```
+
+```rust
+let anywhere = || {
+    careless
+        .after(StepPhase::Celestials)
+        .before(StepPhase::Publish)
+};
+println!("  careless: {}", races(anywhere())?);
+println!(
+    "  with an order: {}",
+    races(anywhere().before(StepPhase::Vessels))?
+);
+let anywhere = careful
+    .after(StepPhase::Celestials)
+    .before(StepPhase::Publish);
+println!("  with a filter: {}", races(anywhere)?);
+```
+
+```text
+careless: true
+with an order: false
+with a filter: false
+```
+
+Both repairs work. The filter is better. It says what we know, and the two systems may even run at
+the same time.
+
+**5.** The bulge changes the period and turns the plane of the orbit:
+
+```text
+96.5 km apart after one revolution
+```
+
+This is why the option for nonspherical gravity matters to somebody who wants to meet a space
+station.
+
+## Chapter 18
+
+**1.** One percent of the period, times 60 frames:
+
+```rust
+for (name, mu, radius) in [
+    ("400 km above the Earth", earth.mu(), earth.radius + 400e3),
+    ("geostationary", earth.mu(), 42_164e3),
+    ("100 km above the Moon", moon.mu(), moon.radius + 100e3),
+    (
+        "around the Sun, like Mars",
+        sun.mu(),
+        1.524 * ASTRONOMICAL_UNIT,
+    ),
+] {
+    let revolution = TAU * (radius.powi(3) / mu).sqrt();
+    println!("{name:<28}{:>14.0}", 0.01 * revolution * 60.0);
+}
+```
+
+```text
+400 km above the Earth                3327
+geostationary                        51698
+100 km above the Moon                 4243
+around the Sun, like Mars         35623851
+```
+
+The original raises the warp by factors of ten. So a ship in a low orbit is stabilized from 10,000
+on, a geostationary satellite only at the highest warp, and a ship between the planets never.
+
+**2.** With a constant acceleration of 1, the speed at a stage should be the time of this stage, and
+is less by the number that was left out. The place at the end is the sum of the speeds with their
+weights:
+
+```rust
+/// The weights of the stages, with their times and the numbers that are left out.
+const STAGES: [(f64, f64, f64); 7] = [
+    (34.0 / 105.0, 0.5, 0.2),
+    (9.0 / 35.0, 5.0 / 6.0, 125.0 / 54.0),
+    (9.0 / 35.0, 1.0 / 6.0, 13.0 / 900.0),
+    (9.0 / 280.0, 2.0 / 3.0, 3.0),
+    (9.0 / 280.0, 1.0 / 3.0, -1.0 / 12.0),
+    (41.0 / 840.0, 0.0, 0.0),
+    (41.0 / 840.0, 1.0, 1.0),
+];
+let right: f64 = STAGES.iter().map(|(weight, time, _)| weight * time).sum();
+let lost: f64 = STAGES.iter().map(|(weight, _, last)| weight * last).sum();
+println!(
+    "it should move by {right:.6} m, and moves by {:.6} m",
+    right - lost
+);
+```
+
+```text
+it should move by 0.500000 m, and moves by -0.306274 m
+```
+
+This is the same number that came out of the original's own code. Two independent ways to the same
+six digits are a proof that we understood the mistake.
+
+**3.** Only 59,000 kilometers, less than a sixth of the way to the Moon:
+
+```text
+toward the Sun         59000 km
+away from the Sun      59000 km
+toward the Moon        59000 km
+```
+
+It is the Sun that sets the limit, in all directions, because its full pull is always there. A ship
+at 100,000 kilometers is therefore integrated at any warp. This does no harm. Its revolution takes
+more than three days, and a step of 28 minutes is short for it.
+
+**4.** Turning the plane is one line, if you get the sign right. The frame is left-handed:
+
+```rust
+let time = 10.0 * DAY;
+let jumped = start.along_ellipse(earth.mu(), time).state;
+let mean = (earth.mu() / radius.powi(3)).sqrt();
+let drift = -1.5 * mean * J2 * (earth.radius / radius).powi(2) * tilt.cos();
+// Seen from the north, the node moves clockwise, and our frame is left-handed.
+let turned = DQuat::from_rotation_y(-drift * time) * jumped;
+```
+
+```text
+jump               38.88° between the planes     9776 km apart
+jump, and turn      0.15° between the planes    11611 km apart
+a revolution of the first ellipse:   5544.9 s
+155 real revolutions, on average:   5533.2 s
+```
+
+Now the plane is right to 0.15 degrees, and the ship is still a third of a revolution away from its
+place. The bulge also changes the time of a revolution, by 11.7 seconds. After 155 revolutions this
+adds up to half an hour. A good jump needs a *mean* ellipse, from which all quick changes during a
+revolution have been removed. Programs that predict the places of satellites do just that.
+
+**5.** Twice as many parts should make the error of RK8 about $2^8 = 256$ times smaller:
+
+```rust
+let encke = |state: StateVector, part: f64| {
+    let ellipse = Orbit::from_state(state, earth.mu());
+    let rate = falling(|time, deviation: DVec3| {
+        let expected = ellipse.state_at(time).position;
+        let planet = Source {
+            position: -expected,
+            mu: earth.mu(),
+        };
+        planet.tide(deviation) + lumpy.disturbance(0, time, expected + deviation)
+    });
+    let deviation = Method::Rk8.step(StateVector::default(), part, rate);
+    ellipse.state_at(part) + deviation
+};
+let revolution = TAU / mean;
+let day = |parts: u32| {
+    let part = revolution / f64::from(parts);
+    (0..16 * parts)
+        .fold(start.state, |state, _| encke(state, part))
+        .position
+};
+let truth = day(200);
+for parts in [8, 10, 15, 20, 30, 40, 60] {
+    println!("{parts:>4}{:>16.6} m", (day(parts) - truth).length());
+}
+```
+
+```text
+ 8       53.567900 m
+10        7.201774 m
+15        0.187171 m
+20        0.013715 m
+30        0.000049 m
+40        0.000667 m
+60        0.000288 m
+```
+
+From 10 to 20 the factor is 525, even better than expected. From 30 on there is no progress. What is
+left are fractions of a millimeter from the rounding of the numbers, and they get no better with
+more work. So 30 is where the method ends and `f64` begins.
+
+## Chapter 19
+
+**1.** Rounding is a function on lines:
+
+```rust
+/// The text with at most `decimals` digits after the point in the lines with this key.
+fn rounded(text: &str, key: &str, decimals: usize) -> String {
+    let round = |line: &str| {
+        let words = line.split_whitespace().skip(1);
+        let numbers = words.filter_map(|word| word.parse::<f64>().ok());
+        numbers.fold(format!("  {key}"), |line, number| {
+            format!("{line} {number:.decimals$}")
+        })
+    };
+    let lines = text.lines().map(|line| {
+        let is_it = line.trim_start().starts_with(key);
+        if is_it { round(line) } else { line.to_owned() }
+    });
+    lines.collect::<Vec<_>>().join("\n")
+}
+```
+
+```text
+ISS           3.83 m away
+Luna-OB1      4.72 m away
+```
+
+A position that is wrong by half a millimeter stays wrong by about that much. A speed that is wrong
+by 0.05 millimeters per second changes the size of the orbit and therefore the period, and this adds
+up. For a nearly circular orbit there is a rule: the ship gets ahead or behind by three times the
+way that the difference in speed would make alone. In a day, that is up to 13 meters.
+
+**2.** They are not the same, and they are:
+
+```rust
+let mut whole = world(&orbiter, file.clone())?;
+fly(&mut whole, 7200);
+let mut first = world(&orbiter, file.clone())?;
+fly(&mut first, 3600);
+let text = save(first.world_mut())?;
+let mut second = world(
+    &orbiter,
+    TextFile {
+        text,
+        ..file.clone()
+    },
+)?;
+fly(&mut second, 3600);
+```
+
+```text
+the Earth is 0.01864 m away, and so is the ISS:
+seen from the Earth, it is 0.0000000 m away
+```
+
+A date has a grain of 0.6 microseconds, in which the Earth moves by almost two centimeters. The two
+flights round their dates differently. The ISS, however, remembers its place relative to the Earth,
+and there nothing has happened.
+
+**3.** About a third:
+
+```rust
+/// Counts the first words of all lines about ships, in a folder and those below it.
+fn count(folder: &Path, words: &mut BTreeMap<String, u32>) -> Result<u32> {
+    let mut files = 0;
+    for entry in std::fs::read_dir(folder)? {
+        let path = entry?.path();
+        if path.is_dir() {
+            files += count(&path, words)?;
+        } else if path.extension().is_some_and(|end| end == "scn") {
+            files += 1;
+            let bytes = std::fs::read(&path)?;
+            let text = decode(&bytes);
+            let config = Config::parse(&text);
+            let lines = config.list("SHIPS").unwrap_or_default();
+            let ships = lines.split(|line: &Line| line.is("END"));
+            // The first line of a ship is its name.
+            for line in ships.flat_map(|ship| ship.iter().skip(1)) {
+                let word = line.entry().key.to_ascii_uppercase();
+                *words.entry(word).or_default() += 1;
+            }
+        }
+    }
+    Ok(files)
+}
+```
+
+```text
+5904 lines about ships in 152 files, with 92 words
+2137 of them are about places
+```
+
+And 82 of the 92 words mean nothing to us. That is why the port edits files and does not write new
+ones.
+
+**4.** The answer is `DeltaGlider`:
+
+```rust
+let config = Config::parse(&file.text);
+let focus = config.list("FOCUS").unwrap_or_default();
+let ship = focus
+    .iter()
+    .map(|line| line.entry())
+    .find(|entry| entry.is("Ship"));
+let scenario = Scenario::from_config(&config)?;
+let ship = ship
+    .and_then(|entry| scenario.ships.iter().find(|ship| ship.name == entry.value));
+```
+
+**5.** The stone keeps the speed of the top of the tower, and lands in the east:
+
+```rust
+let earth = find("Earth").ok_or("not in the catalogue")?;
+let rate = std::f64::consts::TAU / earth.rotation;
+for height in [100.0, 1000.0, 10_000.0] {
+    let top = earth.radius + height;
+    let stone = StateVector {
+        position: DVec3::X * top,
+        velocity: DVec3::Z * (rate * top),
+    };
+    let fall = touchdown(stone, earth.mu(), earth.radius, 1000.0);
+    let (time, end) = fall.ok_or("it does not fall")?;
+    // The angle of the stone, minus that of the foot of the tower.
+    let angle = end.position.z.atan2(end.position.x) - rate * time;
+    let east = angle * earth.radius;
+    println!("{height:>7} m: {time:>6.2} s, {east:>7.3} m to the east");
+}
+```
+
+```text
+  100 m:   4.52 s,   0.022 m to the east
+ 1000 m:  14.30 s,   0.695 m to the east
+10000 m:  45.27 s,  21.998 m to the east
+```
+
+For 100 meters the formula gives 2.2 centimeters, too. This was one of the first ways to show the
+rotation of the Earth without looking at the sky. Around 1800, people dropped lead balls in church
+towers and in mines. The wind is a problem, and it is hard to let go of a ball without pushing it.
+
+## Chapter 20
+
+**1.** The step changes only at powers of two, so it is enough to look at these:
+
+```rust
+for (name, step) in [
+    ("a millimeter", 1e-3),
+    ("a centimeter", 1e-2),
+    ("a meter", 1.0),
+] {
+    // The grid gets wider at the powers of two.
+    let powers = (0..64).map(|power| 2_f64.powi(power));
+    let far = powers.take_while(|value| grid(value / 2.0) < step).last();
+    println!("{name:<14}{:>10.1} km", far.unwrap_or(0.0) / 1e3);
+}
+```
+
+```text
+a millimeter        16.4 km
+a centimeter       131.1 km
+a meter           8388.6 km
+```
+
+16 kilometers with a precision of a millimeter: this is why many games have maps of about this size.
+
+**2.** With the origin in the Sun, the ship does not move at all. With the origin in the center of
+the Earth, it stands still for six frames and then jumps by half a meter:
+
+```rust
+let radius = find("Earth").ok_or("not in the catalogue")?.radius;
+for (name, origin) in [
+    ("the Sun", ASTRONOMICAL_UNIT),
+    ("the center of the Earth", radius + 400e3),
+] {
+    let eye = origin as f32;
+    let ways = (0..12).map(|frame| (origin + 0.05 * f64::from(frame)) as f32 - eye);
+    let ways: Vec<_> = ways.map(|way| format!("{way:.1}")).collect();
+    println!("origin in {name}: {}", ways.join(" "));
+}
+```
+
+```text
+origin in the Sun: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+origin in the center of the Earth: 0.0 0.0 0.0 0.0 0.0 0.0 0.5 0.5 0.5 0.5 0.5 0.5
+```
+
+**3.** On the way to Mars a ship moves by about 30 kilometers per second around the Sun. A frame at
+a warp of 1000 lasts 17 seconds, so the ship hangs 500 kilometers beside its place. You would not
+see it any more. At normal speed it is half a kilometer, which you would notice, too. What makes
+this mistake dangerous is a test with a paused simulation. There, everything is in its right place.
+
+**4.** The usual depth gets better in proportion to the near plane, and the reversed one does not
+care:
+
+```text
+near plane 0.01 m: usual   485.760 m, reversed 0.00116 m
+near plane  0.1 m: usual    46.237 m, reversed 0.00116 m
+near plane    1 m: usual     4.303 m, reversed 0.00098 m
+```
+
+With $z = n/d$ a different $n$ changes all depths by the same factor, and an `f32` has the same
+number of digits everywhere. With $z = 1 - n/d$ one had to choose between a near plane at a meter,
+which cuts into the cockpit, and far mountains that flicker.
+
+**5.** From a few hundred meters for the Earth, and from 37 kilometers for the Sun:
+
+```rust
+for name in ["Moon", "Earth", "Jupiter", "Sun"] {
+    let body = find(name).ok_or("not in the catalogue")?;
+    let grid = grid(body.radius);
+    println!(
+        "{name:<9}grid {grid:>5.2} m, {:>7.1} km",
+        grid / 2.0 / pixel() / 1e3
+    );
+}
+```
+
+```text
+Moon     grid  0.12 m,     0.1 km
+Earth    grid  0.50 m,     0.3 km
+Jupiter  grid  8.00 m,     4.6 km
+Sun      grid 64.00 m,    37.1 km
+```
+
+## Chapter 21
+
+**1.** All stars of the catalogue together are as bright as 156 stars of magnitude 0:
+
+```rust
+let (_, bytes) = orbiter.read_bytes("Config/CSphere/Data/star.bin")?;
+let stars = Star::read(&bytes);
+let all: f64 = stars.iter().map(|star| light(star.magnitude)).sum();
+let bright = stars.iter().take_while(|star| star.magnitude < 6.0);
+let bright: f64 = bright.map(|star| light(star.magnitude)).sum();
+// A star of magnitude 0 gives 2.54e-6 lux. The sky shows us half of them.
+println!("{} stars: {:.0} of magnitude 0", stars.len(), all);
+println!("those that we can see: {bright:.0}");
+let night = all * 2.54e-6 / 2.0;
+println!(
+    "half of all: {night:.5} lux, the full Moon 0.32 lux: {:.0} times more",
+    0.32 / night
+);
+```
+
+```text
+1. The light of all stars of the catalogue
+117955 stars: 156 of magnitude 0
+those that we can see: 84
+half of all: 0.00020 lux, the full Moon 0.32 lux: 1617 times more
+```
+
+More than half of this light comes from stars that we can see one by one. The stars that are too
+faint for the catalogue, the whole Milky Way, are missing. With them the sky of a dark night is some
+times brighter, and still hundreds of times darker than under a full Moon.
+
+**2.** An observatory gives the moment at which we *see* the Moon beside the Sun. We see the Sun
+where it was 499 seconds ago. In this time the Earth has moved by 20 seconds of arc along its orbit,
+and the Sun in our sky by as much. So the Sun that we see is 20 seconds of arc behind the one in our
+program, and the Moon reaches it earlier. It gains half a second of arc on the Sun per second of
+time, which makes 40 seconds:
+
+```rust
+// How far the Moon is ahead of the Sun, when everybody is seen where it was.
+let ahead = |date: f64, light_travels: bool| {
+    let longitude = |body: usize| {
+        let seen = |date| {
+            let states = almanac.states_at(date);
+            states[body].position - states[earth].position
+        };
+        let way = seen(date).length();
+        let late = if light_travels {
+            way / SPEED_OF_LIGHT / DAY
+        } else {
+            0.0
+        };
+        Place::from(seen(date - late)).longitude
+    };
+    let angle = longitude(moon) - longitude(sun);
+    angle - (angle / TAU).round() * TAU
+};
+for light_travels in [false, true] {
+    let mut sum = 0.0;
+    for text in NEW {
+        let published = utc_to_tt(text.parse::<Date>()?.mjd());
+        let mut date = published;
+        for _ in 0..20 {
+            date -= ahead(date, light_travels) / TAU * 29.530_59;
+        }
+        sum += (date - published) * DAY;
+    }
+    let average = sum / NEW.len() as f64;
+    println!(
+        "light travels: {light_travels:<5}  on average {average:>5.0} s later than the observatory"
+    );
+}
+```
+
+```text
+2. The new moons, with the travel time of light
+light travels: false  on average    48 s later than the observatory
+light travels: true   on average    10 s later than the observatory
+```
+
+`ch21_phases` knows nothing about this. It uses the places of the bodies at one instant, as the
+simulator does. The 10 seconds that are left are 5 seconds of arc, or 10 kilometers on the Moon's
+orbit. On the four dates of Chapter 12 our Moon was wrong by 19 to 39 kilometers, so this is no
+surprise.
+
+**3.** The disk of the Sun covers a small piece of the sky, $\pi (R/r)^2$, and all of the light
+comes from it:
+
+```rust
+let radius = system.bodies[sun].radius;
+for (name, distance) in [("Mercury", 0.387), ("Earth", 1.0), ("Neptune", 30.07)] {
+    let distance = distance * ASTRONOMICAL_UNIT;
+    let light = SUNLIGHT * (ASTRONOMICAL_UNIT / distance).powi(2);
+    // The disk is as large as a piece of a ball around us.
+    let size = PI * (radius / distance).powi(2);
+    println!(
+        "{name:<8} {light:>9.0} lux from {size:.2e} of the sky: {:.2e} cd/m²",
+        light / size
+    );
+}
+```
+
+```text
+3. The disk of the Sun
+Mercury     868003 lux from 4.54e-4 of the sky: 1.91e9 cd/m²
+Earth       130000 lux from 6.80e-5 of the sky: 1.91e9 cd/m²
+Neptune        144 lux from 7.52e-8 of the sky: 1.91e9 cd/m²
+```
+
+The light and the size of the disk both have $r^2$ in the denominator, and in the quotient it
+disappears. This is why a wall does not look darker when you step back from it.
+
+**4.** The shadow is a cone. With the radii $R$ of the Sun and $r$ of the Moon, and with the
+distance $d$ between them, its length is $d\thinspace  r/(R - r)$:
+
+```text
+4. How long the shadow of the Moon is, in km
+in January, Moon near  368133, 170 km wide on the ground
+in July, Moon near     380866, 281 km wide on the ground
+in January, Moon far   368133, ends 32196 km above the ground
+in July, Moon far      380866, ends 19463 km above the ground
+```
+
+So it is about as long as the way to the Earth, sometimes longer and sometimes shorter. If it is too
+short, somebody in the middle sees a ring of the Sun around the Moon. Such *annular* eclipses are a
+little more frequent than total ones.
+
+**5.** The new `lit` needs the direction to the camera:
+
+```rust
+let to_camera = normalize(view.world_position - in.world_position.xyz);
+let from_sun = max(dot(vertical, to_sun), 0.0);
+let to_eye = max(dot(vertical, to_camera), 0.0);
+var lit = 2.0 * from_sun / max(from_sun + to_eye, 0.001);
+```
+
+For a full Moon the Sun is behind the observer. Both cosines are equal, `lit` is 1 everywhere, and
+the Moon becomes a flat disk, as in the sky. The factor of 2 makes sure that ground that faces both
+of us stays as bright as before. A half moon keeps its shape, but the darkness begins more suddenly.
+Try it with Saturn, too: there it looks wrong, because clouds are not dust.
+
+## Chapter 22
+
+**1.** The camera needs a speed that grows with the distance, because it goes around once a day
+everywhere. A satellite gets slower with the distance. At one place the two speeds are equal:
+
+```rust
+let pull = GRAVITATIONAL_CONSTANT * system.bodies[earth].mass;
+let day: f64 = 86_164.1;
+for distance in [4.0, 6.0, 6.618, 7.0] {
+    let camera = TAU * distance * radius / day;
+    let satellite = (pull / (distance * radius)).sqrt();
+    println!(
+        "{distance:>7.3} radii: camera {camera:5.0} m/s, satellite {satellite:5.0} m/s"
+    );
+}
+let same = (pull * (day / TAU).powi(2)).cbrt();
+println!(
+    "  the same at {:.0} km, {:.3} radii",
+    same / 1e3,
+    same / radius
+);
+```
+
+```text
+4.000 radii: camera  1858 m/s, satellite  3955 m/s
+6.000 radii: camera  2787 m/s, satellite  3229 m/s
+6.618 radii: camera  3075 m/s, satellite  3075 m/s
+7.000 radii: camera  3252 m/s, satellite  2990 m/s
+the same at 42164 km, 6.618 radii
+```
+
+This is the geostationary orbit, 35,800 kilometers above the ground. The satellites of television
+are there, and a dish on a roof does not have to turn, for the same reason for which our Earth
+stands still in the picture.
+
+**2.** The observer follows the Moon, so we ask how high the camera looks, and search for the moment
+at which the answer passes a given height:
+
+```rust
+let observer = GroundObserver {
+    longitude: 13.3777_f64.to_radians(),
+    latitude: 52.5163_f64.to_radians(),
+    altitude: 2.0,
+    heading: None,
+};
+let height = |hours: f64| {
+    let date = utc_to_tt(Date::new(2026, 12, 29).mjd()) + hours / 24.0;
+    let states = almanac.states_at(date);
+    let ground = Target {
+        position: states[earth].position,
+        attitude: system.bodies[earth].spin.attitude_at(date),
+        radius,
+        ground: true,
+    };
+    let view = observer.view(&ground, states[moon].position);
+    let up = (view.position - ground.position).normalize();
+    up.dot(view.attitude * DVec3::Z).asin().to_degrees()
+};
+// The Moon sinks all the time between these two hours.
+let when = |goal: f64| {
+    let (mut early, mut late) = (6.0, 12.0);
+    while late - early > 1e-6 {
+        let middle = (early + late) / 2.0;
+        if height(middle) > goal {
+            early = middle;
+        } else {
+            late = middle;
+        }
+    }
+    early
+};
+// The air lifts the horizon by 34 minutes of arc, and the Moon has a radius of 16.
+for (name, goal) in [
+    ("its center", 0.0),
+    ("its upper edge, with air", -50.0 / 60.0),
+] {
+    let hours = when(goal);
+    let minutes = (hours.fract() * 60.0).round();
+    println!("  {name:<25} {:>2}:{minutes:02}", hours.trunc());
+}
+```
+
+```text
+its center                 9:58
+its upper edge, with air  10:04
+```
+
+The U.S. Naval Observatory says 10:03. The air and the edge of the Moon make a difference of six
+minutes, and the simulator has no air yet.
+
+**3.** The Moon is smaller than the Earth by the factor 0.273, and it is farther away by some
+380,000 kilometers. If you are far enough from both, these kilometers do not matter any more:
+
+```text
+field of view   distance in km   Moon : Earth
+         90.0            19113          0.013
+         10.0           218463          0.101
+          1.0          2190136          0.233
+          0.1         21901913          0.268
+in reality                               0.273
+```
+
+So the 300 pixels of the Earth can have a Moon of 82 pixels at most. With a tenth of a degree we
+come close to it, but then the camera is 22 million kilometers away. In the simulator, use 10
+degrees and be content with a third.
+
+**4.** Both look in the same direction, almost straight up:
+
+```text
+(190,  80) looks along (0.030, 0.985, -0.171), after a turn of 180 degrees
+( 10, 100) looks along (0.030, 0.985, -0.171), after a turn of  20 degrees
+```
+
+In the first case, the camera stays upright and has to turn around itself. In the second it leans
+back by another 20 degrees and hangs on its head. This is the choice that the camera makes in the
+mode for absolute directions.
+
+**5.** With the original's rule, the camera turns half as far on a slow computer as on a common one:
+
+```rust
+println!("  frames per second   per frame   per second");
+for frames in [30, 60, 120] {
+    let seconds = 1.0 / f64::from(frames);
+    // The speed grows by this part of the full speed with every frame.
+    let turned = |step: f64| -> f64 {
+        let speeds = (1..=frames).map(|frame| (f64::from(frame) * step).min(1.0));
+        // Half a radian per second is the full speed.
+        speeds
+            .map(|speed| speed * seconds * 0.5)
+            .sum::<f64>()
+            .to_degrees()
+    };
+    println!(
+        "{frames:>19} {:>11.1} {:>12.1}",
+        turned(0.02),
+        turned(seconds / 0.8)
+    );
+}
+```
+
+```text
+frames per second   per frame   per second
+               30         8.9         17.7
+               60        17.0         17.4
+              120        22.8         17.3
+```
+
+At 60 frames per second both rules agree, which is no accident: we chose the 0.8 seconds for it. The
+small differences in the last column come from adding up steps instead of an area, as in Chapter 8.
+
+## Chapter 23
+
+**1.** Only the date changes:
+
+```text
+   UT     north      east   km from NASA's path
+09:30     32.28     19.42       25
+10:00     26.98     30.84       20
+10:06     25.74     32.81       20
+10:10     24.88     34.10       20
+```
+
+It is as good as in 2026, a little too far north and west. The Sun stands high over Egypt, so the
+shadow falls steeply, and no error is stretched. Put `--date 2027-08-02T10:00` on the command line
+and look.
+
+**2.** We stand on the ground of the turning Earth and ask ten times per second whether the Sun is
+covered:
+
+```rust
+/// For how many seconds the Sun is covered entirely, at a place around a date. The valleys
+/// at the edge of the Moon make its radius a little smaller.
+fn seconds_of_darkness(&self, place: Place, date: f64, valleys: f64) -> f64 {
+    const STEP: f64 = 0.1;
+    let is_dark = |step: &i32| {
+        let date = date + f64::from(*step) * STEP / DAY;
+        let [sun, mut moon, earth] = self.balls(["Sun", "Moon", "Earth"], date);
+        moon.radius -= valleys;
+        let eye =
+            earth.position + self.earth_from_ground(date) * DVec3::from(place);
+        sun.covered_by(moon, eye) >= 1.0
+    };
+    // Ten minutes in tenths of a second.
+    let steps = (-3000..3000).filter(is_dark).count();
+    steps as f64 * STEP
+}
+```
+
+```text
+  the Moon without the light of its valleys: 1354 m less
+                      published   here   with valleys
+2026, near Iceland        138.2  140.6          137.8
+2027, near Luxor          383.2  386.5          382.5
+```
+
+With the Moon as a perfect ball, the darkness lasts two or three seconds too long. The edge of the
+real Moon has mountains and valleys, and the last sunlight shines through the valleys. NASA takes a
+radius for total eclipses that is 1.4 kilometers smaller. With it we agree to less than a second.
+The two seconds were not a mistake in our program. They were the landscape of the Moon.
+
+**3.** In one year the distance to Jupiter changes by the width of the Earth's orbit:
+
+```text
+nearest   2026-01-09  4.23 AU  35.2 minutes
+farthest  2026-07-31  6.30 AU  52.4 minutes
+across the orbit of the Earth 16.6 minutes
+```
+
+So the eclipses of Io seem to come up to 17 minutes later when Jupiter is far away. They do not.
+Their *light* comes later. Rømer concluded that light has a speed, and that it needs some twenty
+minutes for the diameter of the Earth's orbit. In his time, most scholars believed that light was
+everywhere at once.
+
+**4.** Venus goes past the Sun every 584 days, but almost always above or below it:
+
+```rust
+let [from, to] = [2000, 2130].map(|year| Date::new(year, 1, 1).mjd());
+let mut day = from;
+while day < to {
+    day += 1.0;
+    // Venus passes by with 1.6 degrees per day, so a transit is within 4 radii.
+    if sky.venus_from_sun(day) > 4.0 {
+        continue;
+    }
+    let minutes = (-1440..1440).map(|minute| day + f64::from(minute) / 1440.0);
+    let (distance, date) = minutes
+        .map(|date| (sky.venus_from_sun(date), date))
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .ok_or("no minutes")?;
+    if distance < 1.0 {
+        println!("  {} UT  {distance:.2}", Date::from_mjd(tt_to_utc(date)));
+    }
+    // The next one is not before the next year.
+    day += 300.0;
+}
+```
+
+```text
+Tue Jun 08 08:13:55 2004 UT  0.66
+Wed Jun 06 01:22:53 2012 UT  0.59
+Sat Dec 11 02:45:50 2117 UT  0.74
+Sat Dec 08 15:58:50 2125 UT  0.76
+```
+
+The number is the smallest distance from the middle of the Sun, in radii of the Sun. NASA's
+catalogue has the same four transits and no other, on the same days, with the middles at 8:20, 1:29,
+2:48 and 16:01. Our times are two to seven minutes early, for the reason that you know. In 2117 and
+2125 the clocks differ, too, because the catalogue has to guess how the rotation of the Earth will
+slow down until then.
+
+**5.** One line in the table in `panel.rs` is enough:
+
+```rust
+("week", Span::Hours(-168), Span::Hours(168)),
+```
+
+The bar is a loop over this table. The wish is still `Later`, and a week is always 168 hours. For a
+month we need another `Span`, because months have different lengths.

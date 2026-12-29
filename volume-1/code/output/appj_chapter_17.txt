@@ -1,0 +1,25 @@
+Exercise 1: one step of a date
+  0.63 microseconds
+  the Earth: 19 mm
+  the Moon around it: 0.64 mm
+
+Exercise 2: taking turns
+  after  2 s: +0.278 m/s, 98.0 m apart
+  after  4 s: +0.557 m/s, 92.2 m apart
+  after  6 s: +0.835 m/s, 83.0 m apart
+  after  8 s: +1.114 m/s, 71.2 m apart
+  after 10 s: +1.392 m/s, 57.8 m apart
+
+Exercise 3: a black box
+  now, before   wrong by 0.000 m
+  next, before  wrong by 96.015 m
+  now, after    wrong by 96.015 m
+  next, after   wrong by 0.000 m
+
+Exercise 4: races
+  careless: true
+  with an order: false
+  with a filter: false
+
+Exercise 5: a flight over the bulge
+  96.5 km apart after one revolution

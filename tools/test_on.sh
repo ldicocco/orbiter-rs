@@ -5,7 +5,7 @@
 #     tools/test_on.sh user@host            the crates without a window, and the examples
 #     tools/test_on.sh user@host --window   also the renderer, and a picture of the simulator
 #
-# If there is a folder data/, the files of the original that the tests read go along (19 MB).
+# If there is a folder data/, the files of the original that the tests read go along (310 MB).
 # The other machine needs rustup, Python 3 and rsync, and for --window the packages of
 # Volume 1, Appendix A. Everything stays in the folder ~/orbiter-rs-test.
 set -eu
@@ -20,7 +20,8 @@ rsync -a --delete \
     ./ "$host:orbiter-rs-test/"
 
 if [ -d data ]; then
-    rsync -a data/Config data/GravityModels data/Scenarios "$host:orbiter-rs-test/data/"
+    rsync -a data/Config data/GravityModels data/Scenarios data/Textures \
+        "$host:orbiter-rs-test/data/"
 fi
 
 # Without debug information the build takes much less space, which virtual machines lack.
@@ -32,14 +33,16 @@ uname -sm
 cargo test -q -p orbiter-core -p orbiter-golden -p orbiter-sim -p 'volume-*'
 if [ -d data ]; then
     cargo test -q -p orbiter-core --test installation --test catalogue -- --ignored
+    cargo test -q -p orbiter-sim --test scenarios -- --ignored
 fi
 python3 tools/run_examples.py
 if [ "$window" = --window ]; then
-    cargo test -q -p orbiter-view
+    cargo test -q -p orbiter-view -p orbiter-app
     # The session of the person who is logged in, so that a window can open.
     export XDG_RUNTIME_DIR=/run/user/\$(id -u) WAYLAND_DISPLAY=wayland-0
     # Virtual machines often render in software: allow it time.
-    python3 tools/screenshot.py --name linux --out linux.png --timeout 600
+    python3 tools/screenshot.py --name linux --out linux.png --timeout 600 -- \
+        --data "\$PWD/data" --look-at Saturn
 fi
 REMOTE
 

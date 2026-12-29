@@ -1,0 +1,17 @@
+One after the other
+  the ship behind sees the other one +100.0 m ahead
+  the ship in front sees the other one +27.8 m ahead
+  after 10 seconds both together are -3.609 m/s faster
+All at once
+  the ship behind sees the other one +100.0 m ahead
+  the ship in front sees the other one -100.0 m ahead
+  after 10 seconds both together are +0.000 m/s faster
+
+One revolution at a warp of 100
+  the same flight twice: true
+   30 frames per second, steps of 3.33 s, Rk4:   0.00 mm
+   50 frames per second, steps of 2.00 s, Rk4:   0.01 mm
+   60 frames per second, steps of 1.67 s, Rk4:   0.00 mm
+   75 frames per second, steps of 1.33 s, Rk4:   0.03 mm
+  144 frames per second, steps of 0.69 s, Rk4:   0.03 mm
+  240 frames per second, steps of 0.42 s, Rk2: 220.72 mm

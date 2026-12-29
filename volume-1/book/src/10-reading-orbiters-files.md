@@ -106,9 +106,9 @@ We cut the text once and remember where every piece came from:
 ```
 
 A `Line` has no text of its own. It has a `&'a str`, a view of a part of the file's text that
-somebody else keeps. The name `'a` stands for the time during which that text exists, and `Line<'a>`
-says to the compiler: this value must not live longer than the text it looks at. If you try to give
-a `Line` away and drop the text, the program does not compile.
+somebody else keeps. The name `'a` stands for the time during which that text exists, and
+`Line<'a>` says to the compiler: this value must not live longer than the text it looks at. If you
+try to give a `Line` away and drop the text, the program does not compile.
 
 ![A line of a file, and the three slices of it that the reader remembers.](../images/ch10-line.svg)
 
@@ -167,8 +167,8 @@ out ourselves how far the number goes, and then give this part to `parse`:
 ```
 
 It follows a number from left to right: a sign, digits, perhaps a point and more digits, perhaps an
-exponent. The exponent is the tricky part. In `2 eggs` and in `2e` the letter does not belong to the
-number, because no digit follows. The `if length > 0` decides that.
+exponent. The exponent is the tricky part. In `2 eggs` and in `2e` the letter does not belong to
+the number, because no digit follows. The `if length > 0` decides that.
 
 Since `Numbers` is an iterator, one number, three numbers and all numbers are the same thing with
 different ends:
@@ -195,7 +195,7 @@ does:
 `find` walks down the path name by name. `try_fold` is a fold that can stop: it carries the folder
 reached so far, and if a name is not there, it ends with `None`. Every name is first tried as it is
 written, which nearly always works and costs little. Only then do we read the folder and compare
-without regard to case.
+without regard to case. `names` lists the files of a folder, for example all bases on a planet.
 
 Two details have a reason:
 
@@ -303,9 +303,10 @@ To get the ships out of the list, we split it at every `END`:
 {{#include ../../../crates/orbiter-core/src/scenario.rs:ships}}
 ```
 
-`collect` into a `Result<Vec<Ship>, Mistake>` ends at the first mistake and returns it. Everything
-else in the block, tanks, engines, docking ports, is skipped for now. Chapter 19 reads it all, and
-writes it, too.
+`collect` into a `Result<Vec<Ship>, Mistake>` ends at the first mistake and returns it. `partners`
+finds the names of the ships to which this one is docked, and Chapter 19 will ask them for the place
+of `GL-02`. Everything else in the block, such as tanks and engines, is skipped for now. The same
+chapter shows how to save it nevertheless.
 
 ## At work
 
@@ -356,8 +357,8 @@ And this is what happens with a broken file:
 
 ## How we know
 
-- **The numbers.** The oracle has given 23 texts to the real `sscanf`, among them `2e+`, `.5`, `--1`
-  and `5067034.512,[s]`. Our iterator finds the same numbers in all of them.
+- **The numbers.** The oracle has given 23 texts to the real `sscanf`, among them `2e+`, `.5`,
+  `--1` and `5067034.512,[s]`. Our iterator finds the same numbers in all of them.
 - **All files.** Two tests read the complete installation. One reads the solar system and checks
   that every body has a mass, a radius, a parent that comes before it, and something that says where
   it is. The other reads all 152 scenarios and looks up the body of every ship. It found the docked
@@ -398,8 +399,8 @@ cargo test -p orbiter-core -- --ignored
 ## Exercises
 
 1. What does the reader make of these values, a number or a mistake: `6371 km`, `6.371.000`,
-   `1.4D3`, `-.5e-1x`, `,5` and `+-2`? Decide first, then let it answer. *Hint:* what is the longest
-   beginning that is a number?
+   `1.4D3`, `-.5e-1x`, `,5` and `+-2`? Decide first, then let it answer. *Hint:* what is the
+   longest beginning that is a number?
 2. Write a function that takes a `Config` and a list of known keys, and returns the items with other
    keys. Try it on a file with `Obliqity = 0.5`. *Hint:* `items()` gives all items, and `Item::is`
    compares without regard to case.

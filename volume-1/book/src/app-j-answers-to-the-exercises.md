@@ -1,8 +1,8 @@
 # Answers to the Exercises
 
-> [!NOTE]
-> **Sketch.** Chapters 1 to 15 are written so far, and this appendix has their answers. The others
-> will come with their chapters.
+Most answers come with a small program. It is in the folder `volume-1/code/examples`, with the name
+`appj_chapter_N`, and what it prints is in `volume-1/code/output`. If your own answer looks
+different and gives the same numbers, it is just as good.
 
 ## Chapter 1
 
@@ -845,3 +845,521 @@ the west. The size of the pull tells the cost:
 
 This is not much. Moon and Sun tilt the orbit by almost one degree per year, and to correct that
 costs about 50 m/s. Most satellites use nearly all of their fuel for it.
+
+## Chapter 16
+
+**1.** Follow `Orbits` until there is none:
+
+```rust
+{{#include ../../code/examples/appj_chapter_16.rs:chain}}
+```
+
+The function of Bevy is `iter_ancestors`. It works for every relationship, and it would never end if
+two bodies went around each other.
+
+**2.** Every planet with moons is a row:
+
+```rust
+{{#include ../../code/examples/appj_chapter_16.rs:families}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_16.txt:5:11}}
+```
+
+Our Moon has more than one percent of the mass of its planet. For the giants it is about two parts
+in ten thousand, and surprisingly the same for all of them. Nobody planned this. It seems to follow
+from the way in which moons grow in the disk around a young planet.
+
+**3.** The Moon leaves the table of the bodies without satellites:
+
+```text
+{{#include ../../code/output/appj_chapter_16.txt:14:15}}
+```
+
+Nereid was the last row of this table, and has filled the gap. So a satellite of the Moon changes
+the place of a moon of Neptune. This is the reason why a query promises nothing.
+
+**4.** A component, a system, and a place in the schedule:
+
+```rust
+{{#include ../../code/examples/appj_chapter_16.rs:comet}}
+```
+
+```rust
+{{#include ../../code/examples/appj_chapter_16.rs:halley}}
+```
+
+The comet moves after the bodies of the catalogue, because it needs the Sun at the end of the step.
+It is 35.0 astronomical units from the center, behind Neptune, and moves at one kilometer per
+second. It was at its aphelion in December 2023. The library did not have to know that there are
+comets.
+
+**5.** `linked_spawn` belongs to the list:
+
+```rust
+{{#include ../../code/examples/appj_chapter_16.rs:tank}}
+```
+
+A tank is a part of the ship and has no life without it. A docked ship was there before, and it will
+fly on if the other one is removed.
+
+## Chapter 17
+
+**1.** The neighbor of a date is 0.63 microseconds away:
+
+```rust
+{{#include ../../code/examples/appj_chapter_17.rs:date}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_17.txt:2:4}}
+```
+
+So the Earth does not glide, it goes in tiny jumps of up to two centimeters around its true place. A
+ship in its orbit is described relative to the Earth, and jumps with it. What it can notice is that
+the Sun and the Moon stand two centimeters beside their places, and no tide is that sensitive. In
+the original, ships are integrated in the global frame, and there the Earth really trembles under
+them, by a billionth of its distance.
+
+**2.** Rotate the list of ships by one in every frame:
+
+```rust
+{{#include ../../code/examples/appj_chapter_17.rs:turns}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_17.txt:7:11}}
+```
+
+It is better and still wrong. The pair now gets faster instead of slower, by 1.4 meters per second,
+and on top of this the band pulls the ships together. A mistake that is distributed fairly is still
+a mistake.
+
+**3.** Outside of the phases a system can run before the step or after it:
+
+```text
+{{#include ../../code/output/appj_chapter_17.txt:14:17}}
+```
+
+```rust
+{{#include ../../code/examples/appj_chapter_17.rs:recorder}}
+```
+
+Before `Publish`, `State` belongs to `now()`. After it, `State` belongs to `next()`, because the
+clock ends its step last. The wrong pairs are wrong by one step, and at a second per step that means
+up to 96 meters in height.
+
+**4.** The careless comet writes `NextState` in no particular order with the ships, and Bevy cannot
+know that no comet is a ship:
+
+```rust
+{{#include ../../code/examples/appj_chapter_17.rs:comets}}
+```
+
+```rust
+{{#include ../../code/examples/appj_chapter_17.rs:races}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_17.txt:20:22}}
+```
+
+Both repairs work. The filter is better. It says what we know, and the two systems may even run at
+the same time.
+
+**5.** The bulge changes the period and turns the plane of the orbit:
+
+```text
+{{#include ../../code/output/appj_chapter_17.txt:25}}
+```
+
+This is why the option for nonspherical gravity matters to somebody who wants to meet a space
+station.
+
+## Chapter 18
+
+**1.** One percent of the period, times 60 frames:
+
+```rust
+{{#include ../../code/examples/appj_chapter_18.rs:warps}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_18.txt:2:5}}
+```
+
+The original raises the warp by factors of ten. So a ship in a low orbit is stabilized from 10,000
+on, a geostationary satellite only at the highest warp, and a ship between the planets never.
+
+**2.** With a constant acceleration of 1, the speed at a stage should be the time of this stage, and
+is less by the number that was left out. The place at the end is the sum of the speeds with their
+weights:
+
+```rust
+{{#include ../../code/examples/appj_chapter_18.rs:push}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_18.txt:8}}
+```
+
+This is the same number that came out of the original's own code. Two independent ways to the same
+six digits are a proof that we understood the mistake.
+
+**3.** Only 59,000 kilometers, less than a sixth of the way to the Moon:
+
+```text
+{{#include ../../code/output/appj_chapter_18.txt:11:13}}
+```
+
+It is the Sun that sets the limit, in all directions, because its full pull is always there. A ship
+at 100,000 kilometers is therefore integrated at any warp. This does no harm. Its revolution takes
+more than three days, and a step of 28 minutes is short for it.
+
+**4.** Turning the plane is one line, if you get the sign right. The frame is left-handed:
+
+```rust
+{{#include ../../code/examples/appj_chapter_18.rs:jump}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_18.txt:16:19}}
+```
+
+Now the plane is right to 0.15 degrees, and the ship is still a third of a revolution away from its
+place. The bulge also changes the time of a revolution, by 11.7 seconds. After 155 revolutions this
+adds up to half an hour. A good jump needs a *mean* ellipse, from which all quick changes during a
+revolution have been removed. Programs that predict the places of satellites do just that.
+
+**5.** Twice as many parts should make the error of RK8 about $2^8 = 256$ times smaller:
+
+```rust
+{{#include ../../code/examples/appj_chapter_18.rs:parts}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_18.txt:22:28}}
+```
+
+From 10 to 20 the factor is 525, even better than expected. From 30 on there is no progress. What is
+left are fractions of a millimeter from the rounding of the numbers, and they get no better with
+more work. So 30 is where the method ends and `f64` begins.
+
+## Chapter 19
+
+**1.** Rounding is a function on lines:
+
+```rust
+{{#include ../../code/examples/appj_chapter_19.rs:round}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_19.txt:2:3}}
+```
+
+A position that is wrong by half a millimeter stays wrong by about that much. A speed that is wrong
+by 0.05 millimeters per second changes the size of the orbit and therefore the period, and this adds
+up. For a nearly circular orbit there is a rule: the ship gets ahead or behind by three times the
+way that the difference in speed would make alone. In a day, that is up to 13 meters.
+
+**2.** They are not the same, and they are:
+
+```rust
+{{#include ../../code/examples/appj_chapter_19.rs:halves}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_19.txt:6:7}}
+```
+
+A date has a grain of 0.6 microseconds, in which the Earth moves by almost two centimeters. The two
+flights round their dates differently. The ISS, however, remembers its place relative to the Earth,
+and there nothing has happened.
+
+**3.** About a third:
+
+```rust
+{{#include ../../code/examples/appj_chapter_19.rs:count}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_19.txt:10:11}}
+```
+
+And 82 of the 92 words mean nothing to us. That is why the port edits files and does not write new
+ones.
+
+**4.** The answer is `DeltaGlider`:
+
+```rust
+{{#include ../../code/examples/appj_chapter_19.rs:focus}}
+```
+
+**5.** The stone keeps the speed of the top of the tower, and lands in the east:
+
+```rust
+{{#include ../../code/examples/appj_chapter_19.rs:tower}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_19.txt:17:19}}
+```
+
+For 100 meters the formula gives 2.2 centimeters, too. This was one of the first ways to show the
+rotation of the Earth without looking at the sky. Around 1800, people dropped lead balls in church
+towers and in mines. The wind is a problem, and it is hard to let go of a ball without pushing it.
+
+## Chapter 20
+
+**1.** The step changes only at powers of two, so it is enough to look at these:
+
+```rust
+{{#include ../../code/examples/appj_chapter_20.rs:map}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_20.txt:2:4}}
+```
+
+16 kilometers with a precision of a millimeter: this is why many games have maps of about this size.
+
+**2.** With the origin in the Sun, the ship does not move at all. With the origin in the center of
+the Earth, it stands still for six frames and then jumps by half a meter:
+
+```rust
+{{#include ../../code/examples/appj_chapter_20.rs:drift}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_20.txt:7:8}}
+```
+
+**3.** On the way to Mars a ship moves by about 30 kilometers per second around the Sun. A frame at
+a warp of 1000 lasts 17 seconds, so the ship hangs 500 kilometers beside its place. You would not
+see it any more. At normal speed it is half a kilometer, which you would notice, too. What makes
+this mistake dangerous is a test with a paused simulation. There, everything is in its right place.
+
+**4.** The usual depth gets better in proportion to the near plane, and the reversed one does not
+care:
+
+```text
+{{#include ../../code/output/appj_chapter_20.txt:11:13}}
+```
+
+With $z = n/d$ a different $n$ changes all depths by the same factor, and an `f32` has the same
+number of digits everywhere. With $z = 1 - n/d$ one had to choose between a near plane at a meter,
+which cuts into the cockpit, and far mountains that flicker.
+
+**5.** From a few hundred meters for the Earth, and from 37 kilometers for the Sun:
+
+```rust
+{{#include ../../code/examples/appj_chapter_20.rs:globe}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_20.txt:16:19}}
+```
+
+## Chapter 21
+
+**1.** All stars of the catalogue together are as bright as 156 stars of magnitude 0:
+
+```rust
+{{#include ../../code/examples/appj_chapter_21.rs:starlight}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_21.txt:1:4}}
+```
+
+More than half of this light comes from stars that we can see one by one. The stars that are too
+faint for the catalogue, the whole Milky Way, are missing. With them the sky of a dark night is some
+times brighter, and still hundreds of times darker than under a full Moon.
+
+**2.** An observatory gives the moment at which we *see* the Moon beside the Sun. We see the Sun
+where it was 499 seconds ago. In this time the Earth has moved by 20 seconds of arc along its orbit,
+and the Sun in our sky by as much. So the Sun that we see is 20 seconds of arc behind the one in our
+program, and the Moon reaches it earlier. It gains half a second of arc on the Sun per second of
+time, which makes 40 seconds:
+
+```rust
+{{#include ../../code/examples/appj_chapter_21.rs:travel}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_21.txt:6:8}}
+```
+
+`ch21_phases` knows nothing about this. It uses the places of the bodies at one instant, as the
+simulator does. The 10 seconds that are left are 5 seconds of arc, or 10 kilometers on the Moon's
+orbit. On the four dates of Chapter 12 our Moon was wrong by 19 to 39 kilometers, so this is no
+surprise.
+
+**3.** The disk of the Sun covers a small piece of the sky, $\pi (R/r)^2$, and all of the light
+comes from it:
+
+```rust
+{{#include ../../code/examples/appj_chapter_21.rs:luminance}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_21.txt:10:13}}
+```
+
+The light and the size of the disk both have $r^2$ in the denominator, and in the quotient it
+disappears. This is why a wall does not look darker when you step back from it.
+
+**4.** The shadow is a cone. With the radii $R$ of the Sun and $r$ of the Moon, and with the
+distance $d$ between them, its length is $d\, r/(R - r)$:
+
+```text
+{{#include ../../code/output/appj_chapter_21.txt:15:19}}
+```
+
+So it is about as long as the way to the Earth, sometimes longer and sometimes shorter. If it is too
+short, somebody in the middle sees a ring of the Sun around the Moon. Such *annular* eclipses are a
+little more frequent than total ones.
+
+**5.** The new `lit` needs the direction to the camera:
+
+```rust
+let to_camera = normalize(view.world_position - in.world_position.xyz);
+let from_sun = max(dot(vertical, to_sun), 0.0);
+let to_eye = max(dot(vertical, to_camera), 0.0);
+var lit = 2.0 * from_sun / max(from_sun + to_eye, 0.001);
+```
+
+For a full Moon the Sun is behind the observer. Both cosines are equal, `lit` is 1 everywhere, and
+the Moon becomes a flat disk, as in the sky. The factor of 2 makes sure that ground that faces both
+of us stays as bright as before. A half moon keeps its shape, but the darkness begins more suddenly.
+Try it with Saturn, too: there it looks wrong, because clouds are not dust.
+
+## Chapter 22
+
+**1.** The camera needs a speed that grows with the distance, because it goes around once a day
+everywhere. A satellite gets slower with the distance. At one place the two speeds are equal:
+
+```rust
+{{#include ../../code/examples/appj_chapter_22.rs:satellite}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_22.txt:2:6}}
+```
+
+This is the geostationary orbit, 35,800 kilometers above the ground. The satellites of television
+are there, and a dish on a roof does not have to turn, for the same reason for which our Earth
+stands still in the picture.
+
+**2.** The observer follows the Moon, so we ask how high the camera looks, and search for the moment
+at which the answer passes a given height:
+
+```rust
+{{#include ../../code/examples/appj_chapter_22.rs:moonset}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_22.txt:9:10}}
+```
+
+The U.S. Naval Observatory says 10:03. The air and the edge of the Moon make a difference of six
+minutes, and the simulator has no air yet.
+
+**3.** The Moon is smaller than the Earth by the factor 0.273, and it is farther away by some
+380,000 kilometers. If you are far enough from both, these kilometers do not matter any more:
+
+```text
+{{#include ../../code/output/appj_chapter_22.txt:13:18}}
+```
+
+So the 300 pixels of the Earth can have a Moon of 82 pixels at most. With a tenth of a degree we
+come close to it, but then the camera is 22 million kilometers away. In the simulator, use 10
+degrees and be content with a third.
+
+**4.** Both look in the same direction, almost straight up:
+
+```text
+{{#include ../../code/output/appj_chapter_22.txt:21:22}}
+```
+
+In the first case, the camera stays upright and has to turn around itself. In the second it leans
+back by another 20 degrees and hangs on its head. This is the choice that the camera makes in the
+mode for absolute directions.
+
+**5.** With the original's rule, the camera turns half as far on a slow computer as on a common one:
+
+```rust
+{{#include ../../code/examples/appj_chapter_22.rs:frames}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_22.txt:25:28}}
+```
+
+At 60 frames per second both rules agree, which is no accident: we chose the 0.8 seconds for it. The
+small differences in the last column come from adding up steps instead of an area, as in Chapter 8.
+
+## Chapter 23
+
+**1.** Only the date changes:
+
+```text
+{{#include ../../code/output/appj_chapter_23.txt:2:6}}
+```
+
+It is as good as in 2026, a little too far north and west. The Sun stands high over Egypt, so the
+shadow falls steeply, and no error is stretched. Put `--date 2027-08-02T10:00` on the command line
+and look.
+
+**2.** We stand on the ground of the turning Earth and ask ten times per second whether the Sun is
+covered:
+
+```rust
+{{#include ../../code/examples/appj_chapter_23.rs:dark}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_23.txt:9:12}}
+```
+
+With the Moon as a perfect ball, the darkness lasts two or three seconds too long. The edge of the
+real Moon has mountains and valleys, and the last sunlight shines through the valleys. NASA takes a
+radius for total eclipses that is 1.4 kilometers smaller. With it we agree to less than a second.
+The two seconds were not a mistake in our program. They were the landscape of the Moon.
+
+**3.** In one year the distance to Jupiter changes by the width of the Earth's orbit:
+
+```text
+{{#include ../../code/output/appj_chapter_23.txt:15:17}}
+```
+
+So the eclipses of Io seem to come up to 17 minutes later when Jupiter is far away. They do not.
+Their *light* comes later. Rømer concluded that light has a speed, and that it needs some twenty
+minutes for the diameter of the Earth's orbit. In his time, most scholars believed that light was
+everywhere at once.
+
+**4.** Venus goes past the Sun every 584 days, but almost always above or below it:
+
+```rust
+{{#include ../../code/examples/appj_chapter_23.rs:transits}}
+```
+
+```text
+{{#include ../../code/output/appj_chapter_23.txt:20:23}}
+```
+
+The number is the smallest distance from the middle of the Sun, in radii of the Sun. NASA's
+catalogue has the same four transits and no other, on the same days, with the middles at 8:20, 1:29,
+2:48 and 16:01. Our times are two to seven minutes early, for the reason that you know. In 2117 and
+2125 the clocks differ, too, because the catalogue has to guess how the rotation of the Earth will
+slow down until then.
+
+**5.** One line in the table in `panel.rs` is enough:
+
+```rust
+("week", Span::Hours(-168), Span::Hours(168)),
+```
+
+The bar is a loop over this table. The wish is still `Later`, and a week is always 168 hours. For a
+month we need another `Span`, because months have different lengths.

@@ -9,13 +9,13 @@ code, and the file formats, so that planets and scenarios made for Orbiter can b
 around them is new. It is developed on macOS and tested on Linux; Windows is scheduled
 ([ROADMAP.md](ROADMAP.md)).
 
-![The simulator's first picture: the Earth in sunlight, with its atmosphere.](volume-1/book/images/screens/ch01-first-light.png)
+![Saturn with its rings, the shadow of the planet on them, and the panels of the program.](volume-1/book/images/screens/ch21-saturn.png)
 
 > [!NOTE]
-> **Nothing can be flown yet.** What works is the physics of the solar system, as a library and in a
-> terminal: orbits, integrators, the planets and their moons at any date, their rotation, and
-> gravity with all its disturbances. The program shows no more than the scene above. The next
-> milestone is a flight through the solar system with a camera, and then come the ships.
+> **Nothing can be flown yet.** What works is the solar system: a camera flies among the planets and
+> their moons at any date and up to 100,000 times faster than real time, with eclipses where the
+> almanac says. Orbiter's scenarios can be opened, and their ships move along their orbits, but only
+> as marks with names. The next milestone is the first ship that you can fly.
 
 ## The books
 
@@ -26,7 +26,7 @@ who only want to fly.
 <!-- volumes:start -->
 | Book | Title | Contents | Read |
 |---|---|---|---|
-| [Volume 1](volume-1/README.md) | Orbits | chapters: 15 written, 8 as sketches; appendices: 9 written, 1 as a sketch | [PDF](volume-1/book/Falling-Around-the-World-Volume-1.pdf) · [chapters](volume-1/README.md#contents) |
+| [Volume 1](volume-1/README.md) | Orbits | 23 chapters; 10 appendices | [PDF](volume-1/book/Falling-Around-the-World-Volume-1.pdf) · [chapters](volume-1/README.md#contents) |
 | [Volume 2](volume-2/README.md) | Ships | chapters: 19 as sketches; 4 appendices | [PDF](volume-2/book/Falling-Around-the-World-Volume-2.pdf) · [chapters](volume-2/README.md#contents) |
 | [Volume 3](volume-3/README.md) | Air and Ground | chapters: 17 as sketches; 3 appendices | [PDF](volume-3/book/Falling-Around-the-World-Volume-3.pdf) · [chapters](volume-3/README.md#contents) |
 | [Volume 4](volume-4/README.md) | The Program | chapters: 16 as sketches; 3 appendices | [PDF](volume-4/book/Falling-Around-the-World-Volume-4.pdf) · [chapters](volume-4/README.md#contents) |
@@ -43,23 +43,35 @@ You need [Rust](https://rustup.rs). On Linux, Bevy needs a few packages
 ([Volume 1, Appendix A](volume-1/book/chapters/app-a-setup.md)).
 
 ```sh
-cargo run --release                             # the simulator, such as it is
+cargo run --release                             # the simulator
 cargo run -p volume-1 --example ch01_orbit      # an example of the book
 cargo test -p orbiter-core -p orbiter-sim       # physics and world, without a window
 ```
 
-Planets, moons and scenarios come from Orbiter's own files, which are not part of this repository. A
-script collects them from the original's repository (about 400 MB; it needs Python 3.11 or newer).
-The folder of an installed Orbiter has the same layout, but we have not tried one yet.
+Planets, moons and scenarios come from Orbiter's own files, which are not part of this repository.
+Without them, the simulator shows only the Earth and the Moon. A script collects them from the
+original's repository (about 400 MB; it needs Python 3.11 or newer). The folder of an installed
+Orbiter has the same layout, but we have not tried one yet.
 
 ```sh
 python3 tools/upstream.py fetch
 python3 tools/upstream.py data                  # makes the folder data/
+cargo run --release -- --look-at Saturn
+cargo run --release -- --look-at Earth --date 2026-08-12T17:30      # the shadow of the Moon
+cargo run --release -- --scenario "Delta-glider/Docked at ISS"
+```
+
+Drag to turn, scroll to come closer, click a name to go there, and press `T` to make the time run
+faster. The [User Manual, Chapter 3](manual/book/chapters/03-your-first-minutes.md) shows more.
+
+The same numbers can be had in a terminal. This program prints where everything is at the date of a
+scenario, or at a date such as `2026-12-28`:
+
+```sh
 cargo run --release -p orbiter-core --example positions -- data "Scenarios/Space Stations/ISS.scn"
 ```
 
-The program prints where everything is at the date of the scenario. Instead of a scenario you can
-give it a date such as `2026-12-28`. This is a part of what it says:
+This is a part of what it says:
 
 ```text
 Wed Mar 14 00:43:47 2001, MJD 51982.03041

@@ -382,8 +382,8 @@ times as much.
   (Chapter 14).
 - **Steps larger than an orbit.** At a warp of 100,000 a low orbit gets thirty substeps per
   revolution, which RK8 can take. With a body that orbits faster, or on a slower computer, there are
-  not enough. Then Orbiter gives up on integrating the orbit and uses Kepler's solution, with the
-  small pulls as corrections. That is Encke's method, and it waits in Chapter 18.
+  not enough. Then it is better to use Kepler's solution, and to integrate only the small pulls as
+  corrections. That is Encke's method, and it waits in Chapter 18.
 - **Rotation.** Beside its symplectic code for the attitude, the original has the comment "the
   propagation of angular state is guesswork". Volume 2, Chapter 2 is about that.
 

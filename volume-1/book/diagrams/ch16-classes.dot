@@ -1,0 +1,16 @@
+digraph classes {
+  rankdir=BT; nodesep=0.3; ranksep=0.4;
+  node [shape=box, style="rounded,filled", fillcolor="#f8fafc", color="#475569", fontname="Helvetica", fontsize=12, margin="0.14,0.07"];
+  edge [color="#475569", arrowhead=empty];
+  body [label="Body\nstate, mass, size"];
+  rigid [label="RigidBody\ngravity, integration"];
+  cel [label="CelestialBody\nephemeris, rotation, moons"];
+  vb [label="VesselBase\nreference body, altitude"];
+  base [label="Base"];
+  star [label="Star"]; planet [label="Planet\natmosphere, bases"];
+  vessel [label="Vessel\neverything else"]; super [label="SuperVessel"];
+  rigid -> body; base -> body;
+  cel -> rigid; vb -> rigid;
+  star -> cel; planet -> cel;
+  vessel -> vb; super -> vb;
+}

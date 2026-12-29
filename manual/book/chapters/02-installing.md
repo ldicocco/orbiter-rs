@@ -76,12 +76,29 @@ shorter, and the simulator is much slower.
 
 The first build takes several minutes, because the graphics engine is built too. The terminal
 counts what it does: `Compiling`, a name, and so on for a few hundred names. The fan may start.
-Then a window opens with the Earth in it, and you are done.
+Then a window opens with the Earth in it. One step is left, and it brings the rest of the solar system.
 
 ![What can happen at the first start, and what to do about it.](../images/ch02-first-build.svg)
 
 If it stops with the word `error`, the last lines say why. The figure shows the three most common
 reasons, and Appendix D the others.
+
+## Step 3: the original's files
+
+Orbiter comes with a treasure of files: descriptions of planets and bases, shapes of ships,
+pictures of surfaces, and more than a hundred scenarios. Orbiter-rs uses them, and it does not contain them. A small script fetches them, about 400 MB:
+
+```sh
+python3 tools/upstream.py fetch
+python3 tools/upstream.py data
+```
+
+The next time you start the program, it finds them and shows the planets, their moons and the stars.
+Without them you see only the Earth with its air, the Moon and the Sun.
+
+The script needs Python 3.11 or later. The files stay in the folder `data` inside the program's
+folder. If you have Orbiter on a Windows computer with its high-resolution pictures of the Earth or
+the Moon, the plan is that you can copy those folders over and use them.
 
 ## Starting it again
 
@@ -99,25 +116,6 @@ cargo run --release
 
 The first line fetches what has changed, and the second builds only that. Now and then a new version
 of Rust or of the graphics engine is among it, and then the build takes as long as the first one.
-
-## The original's files
-
-Orbiter comes with a treasure of files: descriptions of planets and bases, shapes of ships,
-pictures of surfaces, and more than a hundred scenarios. Orbiter-rs will use them, and it does not
-contain them. A small script fetches them, about 400 MB:
-
-```sh
-python3 tools/upstream.py fetch
-python3 tools/upstream.py data
-```
-
-> [!NOTE]
-> **You do not need this today.** The view of the Earth uses none of these files. They become
-> useful with milestone M2.
-
-The script needs Python 3.11 or later. The files stay in the folder `data` inside the program's
-folder. If you have Orbiter on a Windows computer with its high-resolution pictures of the Earth or
-the Moon, the plan is that you can copy those folders over and use them.
 
 ## The plan for version 1.0
 

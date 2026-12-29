@@ -1,0 +1,32 @@
+The shadow of the Moon on 12 August 2026
+  time   latitude  longitude   wide   long    from NASA's path, in km
+    UT      north       west     km     km   as shown   light travels
+ 17:30      73.87      28.13    131    321         23              12
+ 17:40      68.40      26.70    132    306         21              14
+ 17:46      65.32      25.47    132    303         20              15
+ 17:50      63.31      24.54    132    304         20              16
+ 18:00      58.40      21.81    131    314         20              19
+ 18:10      53.51      18.30    128    342         22              23
+ 18:20      48.37      13.35    124    413         29              31
+ 18:28      43.60       6.71    117    618         49              49
+
+The same eclipse               published      as shown   light travels
+greatest                        17:45:51      17:46:31        17:45:56
+
+Venus, 5 and 6 June 2012       published      as shown   light travels
+touches the Sun                 22:09:38      22:03:52        22:09:27
+is entirely before it           22:27:34      22:21:43        22:27:17
+is closest to its middle        01:29:36      01:23:12        01:29:10
+reaches the edge                04:31:39      04:24:40        04:31:03
+is gone                         04:49:35      04:42:32        04:48:52
+smallest distance                   554"          558"            556"
+
+Jupiter and Saturn, 2020       published      as shown   light travels
+closest in December         day 21 18:20  day 21 18:11    day 21 18:21
+distance                            6.1'          6.1'            6.1'
+
+A model with a Sun of 10 cm     size, mm   distance, m
+Mercury                              0.4             5
+Earth                                0.9            11
+Jupiter                             10.0            57
+Neptune                              3.5           321

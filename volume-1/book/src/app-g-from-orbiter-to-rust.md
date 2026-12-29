@@ -25,8 +25,10 @@ the headers of the Rust modules.
 | `PinesGravProp`, `SingleGacc_perturbation` | `Harmonics` | 1, 15 |
 | `CelestialBody`, `Planet` | `CelestialBody` in `orbiter_core::system`; in the world, entities with components | 1, 10 and 16 |
 | `PlanetarySystem` | `System` in `orbiter_core::system`; the ECS world, schedule `SimStep` | 1, 10 and 17 |
-| `State`, `VESSELSTATUS2` | `Scenario` and `Whereabouts`, for now without the rest of the file | 1, 10 and 19 |
-| `Camera` | resource `Eye`, `enum TrackMode` | 1, 22 |
+| `State`, `VESSELSTATUS2` | `Scenario`, `Ship` and `Whereabouts`; `Loaded` puts them into the world | 1, 10 and 19 |
+| `Camera` | `Tracker`, `GroundObserver` and `enum TrackMode` in `orbiter_core::camera`; resource `Observer` | 1, 22 |
+| `Keymap` | `enum Action` and resource `Keymap` in `orbiter_view::input` | 1, 22 |
+| `MenuInfoBar` | the two boxes of text in the program's `panel` | 1, 23 |
 | `VesselBase`, `Vessel` | many components and systems | 2, 3 |
 | `SuperVessel` | an entity of its own with relations | 2, 15 |
 | `HUD`, `Instrument` (MFD) | canvas and widgets | 2, 9 to 12 |

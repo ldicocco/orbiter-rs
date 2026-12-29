@@ -1,8 +1,10 @@
 # Appendix B · Scenario Files
 
 > [!NOTE]
-> **Status.** Planned for milestone M2, in which the program reads the date, the planets and the places of the ships. Saving comes
-> with M3. The format is that of Orbiter, and stays that way: a scenario that works there is meant to work here.
+> **Status.** The program reads the date, the system, the camera, and the places of all ships, in
+> orbit, docked or on the ground. It keeps the other lines but does not use them yet. Saving works
+> in the library and comes into the program with M3. The format is that of Orbiter, and stays that
+> way: a scenario that works there is meant to work here.
 
 A scenario is a text file that describes one moment: the date, the ships and where they are, the camera, and
 what the screens show. The launchpad reads it to begin a flight, and saving a flight writes one (Chapter 4). You can

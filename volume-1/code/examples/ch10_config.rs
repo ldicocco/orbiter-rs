@@ -84,7 +84,7 @@ fn print_ships(orbiter: &Installation, path: &str) -> Result<(), FileError> {
     for ship in &scenario.ships {
         let place = match &ship.place {
             Whereabouts::Unknown => "somewhere".to_owned(),
-            Whereabouts::Landed(body) => format!("on the ground, {body}"),
+            Whereabouts::Landed { body, .. } => format!("on the ground, {body}"),
             Whereabouts::Orbiting { body, relative } => match relative {
                 None => format!("docked, {body}"),
                 Some(Relative::State(state)) => format!(

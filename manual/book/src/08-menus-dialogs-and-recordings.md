@@ -1,9 +1,11 @@
 # Menus, Dialogs and Recordings
 
 > [!NOTE]
-> **Status.** Planned for milestone M5; a bar with the date and the time warp comes earlier, with M2.
-> Today a line of text at the bottom of the window is all there is. The drawings show the plan, and it
-> follows the current version of the original.
+> **Status.** The boxes in the upper corners work, and there is a bar at the bottom with the time
+> warp, a pause, jumps to other dates, and switches for orbits, names and the lines in the sky
+> (`F9`). A list on the left shows all planets, moons and ships. The bar and the list are not in the
+> original. The menu, its dialogs and the recorder are planned for milestone M5. The drawings show
+> the plan, and it follows the current version of the original.
 
 Everything that is not flying is in this chapter: the bars at the edges of the screen, the menu, the
 windows behind it, and the recorder that turns a flight into a film.

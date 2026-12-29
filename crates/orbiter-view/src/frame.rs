@@ -39,6 +39,7 @@ pub fn rotation(rotation: DQuat) -> Quat {
 mod tests {
     use super::*;
 
+    // ANCHOR: test_saturn
     #[test]
     fn a_meter_near_saturn_is_still_a_meter() {
         let ship = DVec3::new(1.43e12, 3.0e10, -2.0e11);
@@ -48,6 +49,7 @@ mod tests {
         // Rounded first, the two are the same point, or many kilometers apart.
         assert_ne!((bolt.as_vec3() - ship.as_vec3()).length(), 1.0);
     }
+    // ANCHOR_END: test_saturn
 
     #[test]
     fn turning_and_mirroring_can_be_exchanged() {
