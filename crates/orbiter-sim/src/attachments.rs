@@ -527,7 +527,9 @@ mod tests {
         // The hand is above the ship now, and the box turned with it.
         let up = DQuat::from_rotation_x(-FRAC_PI_2);
         let expected = up * hooked;
-        assert!((attitude(&app) - expected).length() < 1e-9);
+        // q and -q are the same turn, so the comparison is a turn as well.
+        let error = expected.inverse() * attitude(&app);
+        assert!(error.xyz().length() < 1e-9);
         let [place, _] = from_ship(&app, load, ship);
         let center = DVec3::Y * 4.0 + expected * DVec3::Y;
         assert!(place.distance(center) < 1e-6, "{place} {center}");

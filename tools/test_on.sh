@@ -36,7 +36,7 @@ if [ -d data ]; then
     cargo test -q -p orbiter-sim --test scenarios -- --ignored
     cargo test -q -p volume-2 --lib -- --ignored
 fi
-python3 tools/run_examples.py
+python3 tools/run_examples.py --patience 4
 if [ "$window" = --window ]; then
     cargo test -q -p orbiter-view -p orbiter-app
     # The session of the person who is logged in, so that a window can open.

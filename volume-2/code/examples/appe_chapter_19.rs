@@ -1,4 +1,4 @@
-// harness: run data timeout=180
+// harness: run data
 //! Appendix E: answers to the exercises of Chapter 19.
 
 use std::f64::consts::{PI, TAU};

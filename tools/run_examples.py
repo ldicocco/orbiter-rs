@@ -6,6 +6,7 @@
     tools/run_examples.py --only ch05        one chapter (or any name prefix)
     tools/run_examples.py --bless            rewrite the snapshots from the current output
     tools/run_examples.py --need-data        fail instead of skipping without data/
+    tools/run_examples.py --patience 4       allow four times the time, on a slow machine
 
 Two kinds of programs are checked:
 
@@ -105,13 +106,13 @@ def compare(snapshot: Path, actual: str, bless: bool, last_digits: set[int] = fr
     return "\n".join(list(lines)[:30])
 
 
-def run_example(vol: Volume, path: Path, bless: bool) -> Result:
+def run_example(vol: Volume, path: Path, bless: bool, patience: float) -> Result:
     start = time.time()
     name = path.stem
     mode, options = directive(path)
     if mode != "run":
         return Result("example", name, "line 1 must be '// harness: run'")
-    timeout = next((float(o[8:]) for o in options if o.startswith("timeout=")), 60.0)
+    timeout = patience * next((float(o[8:]) for o in options if o.startswith("timeout=")), 60.0)
     arguments = [str(DATA)] if {"data", "tiles"} & set(options) else []
     if arguments and not DATA.exists():
         return Result("example", name, skipped="needs data/: tools/upstream.py fetch, then data")
@@ -172,7 +173,7 @@ def report(result: Result) -> None:
         print("     " + result.problem.replace("\n", "\n     "))
 
 
-def check_volume(vol: Volume, only: str, bless: bool) -> list[Result]:
+def check_volume(vol: Volume, only: str, bless: bool, patience: float) -> list[Result]:
     if not vol.has_code:
         return []
     print(f"{vol.name}")
@@ -184,7 +185,7 @@ def check_volume(vol: Volume, only: str, bless: bool) -> list[Result]:
         examples = [p for p in sorted((vol.code / "examples").glob("*.rs")) if p.stem.startswith(only)]
         rejected = [p for p in sorted(vol.compile_fail.glob("*.rs")) if p.stem.startswith(only)]
         with ThreadPoolExecutor() as pool:
-            results = list(pool.map(lambda p: run_example(vol, p, bless), examples))
+            results = list(pool.map(lambda p: run_example(vol, p, bless, patience), examples))
             results += pool.map(lambda p: run_compile_fail(vol, p, bless), rejected)
         if not only:
             results += orphans(vol)
@@ -198,11 +199,13 @@ def main() -> int:
     volumes.add_argument(parser)
     parser.add_argument("--only", default="", help="only programs whose name starts with this")
     parser.add_argument("--bless", action="store_true", help="rewrite the snapshots")
+    parser.add_argument("--patience", type=float, default=1.0, metavar="N",
+                        help="multiply all time limits, for a slow machine")
     parser.add_argument("--need-data", action="store_true", help="fail if data/ is missing")
     args = parser.parse_args()
     if args.need_data and not DATA.exists():
         parser.error("there is no data/: tools/upstream.py fetch, then data")
-    results = [r for vol in volumes.select(args.volume) for r in check_volume(vol, args.only, args.bless)]
+    results = [r for vol in volumes.select(args.volume) for r in check_volume(vol, args.only, args.bless, args.patience)]
     failed = sum(bool(r.problem) for r in results)
     skipped = sum(bool(r.skipped) for r in results)
     print(f"\n{len(results) - failed - skipped} passed, {failed} failed, {skipped} skipped")
