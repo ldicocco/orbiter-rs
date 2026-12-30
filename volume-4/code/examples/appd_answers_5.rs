@@ -1,4 +1,4 @@
-// harness: run data timeout=300
+// harness: run data timeout=300 last-digits=2-3,27-28
 //! Answers to the exercises of Volume 4, Chapter 5.
 
 use orbiter_core::ascent::{booster, inclination};

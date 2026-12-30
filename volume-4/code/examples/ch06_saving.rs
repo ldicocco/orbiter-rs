@@ -1,4 +1,4 @@
-// harness: run data timeout=300
+// harness: run data timeout=300 last-digits=7,11
 //! Chapter 6: a flight that is saved in the middle, and what the second half says about it.
 
 use bevy::prelude::*;

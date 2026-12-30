@@ -1,4 +1,4 @@
-// harness: run data timeout=300
+// harness: run data timeout=300 last-digits=10-48,55-75
 //! Chapter 5: a Space Shuttle flies from its pad into a round orbit.
 
 use orbiter_core::constants::STANDARD_GRAVITY;

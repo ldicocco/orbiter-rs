@@ -854,7 +854,8 @@ three centimeters.
 
 After 60 seconds, almost ten meters remain. At this time the boosters burn, and their steering is
 rough: the nozzles go back and forth between two angles. Both shuttles do this, but not at the same
-moments. A number that is rounded once somewhere is enough for that.
+moments. A number that is rounded once somewhere is enough for that. (On our Linux machine, the same
+program says 28 meters.)
 
 Remember this test. It needs no idea of what might be wrong. It finds everything that belongs to the
 state of the world and is not in the file.

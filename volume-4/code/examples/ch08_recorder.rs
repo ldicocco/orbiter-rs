@@ -1,4 +1,4 @@
-// harness: run last-digits=10
+// harness: run last-digits=10,17
 //! Chapter 8: which moments of a flight the recorder writes down, and how far the film is
 //! from the flight.
 

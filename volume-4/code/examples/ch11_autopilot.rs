@@ -1,4 +1,4 @@
-// harness: run data timeout=120
+// harness: run data timeout=120 last-digits=23-25
 //! Chapter 11: a script that holds a height, and what happens if it looks too seldom.
 
 use orbiter_core::files::Installation;

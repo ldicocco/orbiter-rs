@@ -269,8 +269,9 @@ from its goal in the third minute:
 ```
 
 The limit is as sharp as the formula says. With 1.9 seconds the ship stands still, with 2.1 it
-begins to swing, and with 3 seconds it is 30 meters away. That the spring does not change the limit
-is not obvious. Exercise 2 is about it.
+begins to swing, and with 3 seconds it is 30 meters away. (Where the swings grow, every rounding
+error grows with them. So your computer may print other numbers in the last three lines.) That the
+spring does not change the limit is not obvious. Exercise 2 is about it.
 
 ![The way to the goal with two scripts. The one that looks every half second arrives. The one that looks every 2.1 seconds swings more and more, but at the moments when it looks, almost nothing is missing.](../images/ch11-looks.svg)
 

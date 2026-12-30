@@ -1,4 +1,4 @@
-// harness: run data timeout=300
+// harness: run data timeout=300 last-digits=3-15,17-38
 //! Chapter 5: the original has recorded a launch of the Space Shuttle. Ours starts from the
 //! same pad with the same load, and this program compares the two flights.
 
