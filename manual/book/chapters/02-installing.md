@@ -1,11 +1,9 @@
 # Chapter 2 · Installing
 
 > [!NOTE]
-> **Before you begin.** Packages for the three systems are made with version 1.0. If the page
-> `https://github.com/ldicocco/orbiter-rs/releases` is still empty, nobody has published them yet:
-> go to *Building it yourself* below. The Mac with Apple's own processor is the computer on which
-> the program is developed. On Linux it has been tried on Ubuntu 26.04. On Windows only machines
-> without a person have run it so far, and we are glad to hear how it goes for you.
+> **Before you begin.** The Mac with Apple's own processor is the computer on which the program is
+> developed. On Linux it has been tried on Ubuntu 26.04. On Windows only machines without a person
+> have run it so far, and we are glad to hear how it goes for you.
 
 There are two ways to the window. A **package** has the finished program: you download it, and it
 runs. Or your own computer **builds** the program from the text that programmers write. This takes

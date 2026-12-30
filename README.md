@@ -18,8 +18,9 @@ by machines, but no person has flown it there yet ([ROADMAP.md](ROADMAP.md)).
 > a runway. The solar system around you is right at any date, with eclipses where the almanac says,
 > and with mountains, clouds and the lights of cities if you have the maps of an installed Orbiter.
 > Flights can be saved and recorded, there is sound, and a joystick works. New ships are text files,
-> plugins in Rust or scripts in Lua. There is no package to download yet, so you need Rust to build
-> the program. [What is still missing](ROADMAP.md#what-is-missing) is a list as well.
+> plugins in Rust or scripts in Lua. There are
+> [packages](https://github.com/ldicocco/orbiter-rs/releases) for macOS, Windows and Linux. [What is
+> still missing](ROADMAP.md#what-is-missing) is a list as well.
 
 ## The books
 
@@ -43,7 +44,11 @@ program in this repository, and a script compares them again after every change.
 
 ## Running it
 
-You need [Rust](https://rustup.rs). On Linux, Bevy needs a few packages
+If you only want to fly, take a [package](https://github.com/ldicocco/orbiter-rs/releases). The
+[User Manual, Chapter 2](manual/book/chapters/02-installing.md) says which one, and what else it
+needs.
+
+To build the program, you need [Rust](https://rustup.rs). On Linux, Bevy needs a few packages
 ([Volume 1, Appendix A](volume-1/book/chapters/app-a-setup.md)).
 
 ```sh

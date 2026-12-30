@@ -9,4 +9,6 @@ A space flight simulator, after Martin Schweiger's Orbiter.
 
 **The original's files.** The program needs the planets, ships and scenarios of Orbiter and does not contain them. If you have Orbiter 2016 or later, keep it. If not, unpack `Orbiter-x64.zip` from the [releases of the original](https://github.com/orbitersim/orbiter/releases), on any system. The program asks for the folder at its first start.
 
-The User Manual explains the rest. `SHA256SUMS` has the checksums of all files.
+**How well is it tested?** The program is developed on a Mac. The packages for Windows and Linux were installed and flown by machines, and no person has tried them yet. If something goes wrong, or if it simply works, please [tell us](https://github.com/ldicocco/orbiter-rs/issues).
+
+The [User Manual](https://github.com/ldicocco/orbiter-rs/blob/main/manual/book/Orbiter-rs-User-Manual.pdf) explains the rest, and the [books](https://github.com/ldicocco/orbiter-rs#the-books) explain how the program works. `SHA256SUMS` has the checksums of all files.

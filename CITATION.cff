@@ -2,6 +2,8 @@ cff-version: 1.2.0
 title: "Falling Around the World: Space Flight, Simulated Step by Step in Rust and Bevy"
 message: "If you use this work, please cite it as below."
 type: software
+version: 1.0.0
+date-released: 2026-12-31
 authors:
   - family-names: Di Cocco
     given-names: Luciano

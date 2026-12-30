@@ -11,8 +11,8 @@ that explain it.
 | M4 | Air and ground | launch from a runway, reach orbit, come back and land, over real terrain | Volume 3 |
 | M5 | Version 1.0 | use cockpits, the launchpad, recordings, sound, plugins and Lua scripts | Volume 4 |
 
-All five are reached. Version 1.0 is in the repository, but there is no release yet: a person has to
-try the packages first.
+All five are reached. Version 1.0.0 is from 31 December 2026, with
+[packages](https://github.com/ldicocco/orbiter-rs/releases) for macOS, Windows and Linux.
 
 ## Platforms
 
