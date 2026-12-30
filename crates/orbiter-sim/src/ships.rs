@@ -1,7 +1,8 @@
 //! Ships as entities, and the system that lets them fall.
 //!
 //! Port of: Src/Orbiter/Rigidbody.cpp, Src/Orbiter/Vesselbase.cpp, Src/Orbiter/Psys.cpp
-//! Not ported: everything that a ship can do by itself (Volume 2)
+//!
+//! What a ship can do by itself begins in `vessels.rs`.
 
 use std::sync::Arc;
 
@@ -19,6 +20,7 @@ use orbiter_core::system::Spin;
 use crate::air::Worlds;
 use crate::celestials::{Celestial, Mass, Orbits, Rotation, Sky, move_celestials};
 use crate::ground::Landed;
+use crate::session::FlightResources;
 use crate::turning::Attitude;
 use crate::{Clock, NextState, SimStep, State, StepPhase};
 
@@ -186,6 +188,16 @@ impl Voyage<'_, '_> {
         known.or_else(|| Flight::new((*ship.state).into(), field))
     }
 
+    /// The flight of a ship that has a state, as seen from a body.
+    pub(crate) fn flight_around(
+        &self,
+        body: Entity,
+        state: StateVector,
+    ) -> Option<Flight> {
+        let center = self.gravity.entities.iter().position(|&it| it == body)?;
+        Some(Flight { center, state })
+    }
+
     /// The body around which a ship flies.
     pub(crate) fn neighborhood(&self, flight: &Flight) -> Option<Neighborhood<'_>> {
         self.worlds
@@ -338,8 +350,8 @@ fn fall(
 // ANCHOR_END: fall
 
 pub(crate) fn plugin(app: &mut App) {
-    app.init_resource::<Gravity>()
-        .init_resource::<Integration>()
+    app.init_flight_resource::<Gravity>()
+        .init_flight_resource::<Integration>()
         .add_systems(
             SimStep,
             collect_gravity

@@ -16,8 +16,11 @@ use orbiter_core::hull::{Hull, Placed, pieces_of};
 use orbiter_core::stations::Station;
 
 use crate::air::Terrain;
-use crate::celestials::Radius;
+use crate::celestials::{Orbits, Radius};
+use crate::ground::Landed;
 use crate::radio::Stations;
+use crate::session::FlightResources;
+use crate::vessels::{Parts, Tank};
 
 // ANCHOR: component
 /// A base on the ground of a body.
@@ -116,6 +119,64 @@ fn hull(base: &Base, orbiter: &Installation, land: &Land) -> Hull {
 }
 // ANCHOR_END: settle
 
+// ANCHOR: refuel
+/// Whether a ship that lands on a pad gets new propellant. C++: `bPadRefuel`.
+#[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RefuelOnPad(pub bool);
+
+impl Default for RefuelOnPad {
+    fn default() -> Self {
+        Self(true)
+    }
+}
+
+/// Fills all tanks of a ship that comes to rest on a pad. A ship that stands there when the
+/// flight begins has what its scenario says.
+/// C++: `Base::ReportTouchdown`, `Vessel::Refuel`.
+fn refuel(
+    landing: On<Add<Landed>>,
+    is_on: Res<RefuelOnPad>,
+    ships: Query<(&Landed, &Orbits, &Parts)>,
+    bases: Query<&SurfaceBase>,
+    bodies: Query<&Radius>,
+    mut tanks: Query<&mut Tank>,
+) {
+    /// How large a pad is, in meters.
+    const PAD: f64 = 30.0;
+    let Ok((landed, orbits, parts)) = ships.get(landing.entity) else {
+        return;
+    };
+    let Ok(&Radius(radius)) = bodies.get(orbits.0) else {
+        return;
+    };
+    let here = landed.place.normalize();
+    let mut near = bases.iter().filter(|base| base.body == orbits.0);
+    let is_on_pad = near.any(|SurfaceBase { base, .. }| {
+        base.pads().any(|pad| {
+            let [longitude, latitude] = base.berth(pad.number, radius);
+            let pad = Place {
+                longitude: longitude.to_radians(),
+                latitude: latitude.to_radians(),
+                radius: 1.0,
+            };
+            DVec3::from(pad).distance(here) * radius < PAD
+        })
+    });
+    if is_on.0 && is_on_pad {
+        for part in parts.iter() {
+            if let Ok(mut tank) = tanks.get_mut(part) {
+                tank.contents = tank.capacity;
+            }
+        }
+    }
+}
+// ANCHOR_END: refuel
+
+pub(crate) fn plugin(app: &mut App) {
+    app.init_flight_resource::<RefuelOnPad>()
+        .add_observer(refuel);
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use std::f64::consts::PI;
@@ -177,6 +238,33 @@ pub(crate) mod tests {
         }));
         look_around(world);
         (app, field, ship)
+    }
+
+    #[test]
+    fn a_pad_has_new_propellant() {
+        let fuel = |east: f64, rule: bool| {
+            let (mut app, field, ship) = airfield(0.0);
+            let world = app.world_mut();
+            world.insert_resource(RefuelOnPad(rule));
+            let base = &world.get::<SurfaceBase>(field).expect("a base");
+            let body = base.body;
+            let &Radius(radius) = world.get(body).expect("a planet");
+            let [longitude, latitude] = base.base.berth(1, radius);
+            let degrees = (east / radius / latitude.to_radians().cos()).to_degrees();
+            let parts = world.get::<Parts>(ship).expect("parts");
+            let parts: Vec<_> = parts.iter().collect();
+            let is_tank = |part: &Entity| world.get::<Tank>(*part).is_some();
+            let tank = parts.into_iter().find(is_tank).expect("a tank");
+            world.get_mut::<Tank>(tank).expect("a tank").contents = 1.0;
+            let place = [longitude + degrees, latitude];
+            let landed = Landed::new(default(), place, radius);
+            world.entity_mut(ship).insert(landed);
+            let tank = world.get::<Tank>(tank).expect("a tank");
+            tank.contents / tank.capacity
+        };
+        assert_eq!(fuel(29.0, true), 1.0);
+        assert!(fuel(31.0, true) < 0.01);
+        assert!(fuel(0.0, false) < 0.01);
     }
 
     /// The lines of a block in a scenario.

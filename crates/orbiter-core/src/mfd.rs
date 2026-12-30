@@ -2,13 +2,13 @@
 //! shares.
 //!
 //! Port of: Src/Orbiter/Mfd.cpp, Src/Orbiter/Defpanel.cpp
-//! Not ported: colors from `Config/MFD/Default.cfg`; displays with another number of buttons
-//!   (Volume 4)
+//! Not ported: colors from `Config/MFD/Default.cfg`
 //!
 //! Everything is drawn on a square with a side of [`SIDE`], whatever the number of
 //! pixels.
 
 pub mod align;
+pub mod ascent;
 pub mod chart;
 pub mod docking;
 pub mod hsi;
@@ -227,10 +227,11 @@ pub fn frame<'a>(
 
 // ANCHOR: list
 /// A page with something to choose beside every button, and with the keys for it.
+/// `shift` is the key that has to be held with them.
 /// C++: `Instrument::DisplayModes`, `Instrument::DrawMenu`.
 pub fn list<'a>(
     title: &str,
-    shift: char,
+    shift: &str,
     entries: impl IntoIterator<Item = ([&'a str; 2], char)>,
 ) -> Sketch {
     let mut sketch = page(title);
@@ -242,7 +243,7 @@ pub fn list<'a>(
         };
         let center = Knob::Function(number).center().y - SCREEN.y;
         let lines = lines.into_iter().filter(|line| !line.is_empty());
-        let key = format!("[{shift}Shift-{key}]");
+        let key = format!("[{shift}{key}]");
         let count = lines.clone().map(|_| 1.0).sum::<f64>() + 1.0;
         let first = center / CELL.y - count / 2.0;
         let rows = (0..).map(|row| first + f64::from(row));

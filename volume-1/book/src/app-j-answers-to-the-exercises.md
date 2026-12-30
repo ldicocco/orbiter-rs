@@ -877,9 +877,11 @@ from the way in which moons grow in the disk around a young planet.
 {{#include ../../code/output/appj_chapter_16.txt:14:15}}
 ```
 
-The Moon now stands in the table of the planets with moons, behind Neptune. Nereid was the last row
-of its old table, and has filled the gap. So a satellite of the Moon changes the place of a moon of
-Neptune. This is the reason why a query promises nothing.
+The Moon now stands in the table of the planets with moons, behind Neptune and far behind these
+first twelve. (The program copies the bodies into an empty world first, where no library has a
+history of its own.) Nereid was the last row of its old table, and has filled the gap. So a
+satellite of the Moon changes the place of a moon of Neptune. This is the reason why a query
+promises nothing.
 
 **4.** A component, a system, and a place in the schedule:
 
@@ -952,7 +954,8 @@ clock ends its step last. The wrong pairs are wrong by one step, and at a second
 up to 96 meters in height.
 
 **4.** The careless comet writes `NextState` in no particular order with the ships, and Bevy cannot
-know that no comet is a ship:
+know that no comet is a ship. We let it move after the forces. Two autopilots of Volume 4 work in
+that phase, need the whole world for themselves, and would race with any system beside them:
 
 ```rust
 {{#include ../../code/examples/appj_chapter_17.rs:comets}}

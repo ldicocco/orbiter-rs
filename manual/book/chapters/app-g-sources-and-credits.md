@@ -17,6 +17,7 @@ versions followed for two decades.
 | Orbiter 2016 | 2016 |
 | Source code published under the MIT license | 27 July 2021 |
 | Orbiter 2024 | 31 December 2024 |
+| Orbiter 2026 | 29 December 2026 |
 
 Since 2021 the community develops the program together. orbiter-rs is a port of this open version;
 the exact state that it follows is named in the file `upstream.toml` of the repository. It is an
@@ -39,6 +40,7 @@ flies, you like their work. If something is wrong, it is probably ours.
 | LDEF | Don Gallagher |
 | TransX | Duncan Sharpe, Steve Arch |
 | XRSound | Doug Beachy |
+| Planets from SPICE | Alex Frost |
 | Moons of Mars, Uranus and Neptune | Carl Romanik |
 
 The names are those in the original's documentation. It lists more, and also thanks the many who
@@ -113,7 +115,8 @@ fonts the free ones Libertinus Serif, New Computer Modern and DejaVu Sans Mono t
 | What | License | In short |
 |---|---|---|
 | Program | MIT or Apache 2.0, as you like | use, change and sell it; keep the notice |
-| Parts translated from Orbiter | MIT, © Martin Schweiger, and for the fields of gravity © Matthew Hume | the same; the notices stay with them (`LICENSE-ORBITER`) |
+| Parts translated from Orbiter | MIT, © Martin Schweiger; for the fields of gravity © Matthew Hume, for the sound © Douglas Beachy and contributors, for the planets from SPICE © Alex Frost | the same; the notices stay with them (`LICENSE-ORBITER`) |
+| Kernels with the paths of planets and moons | by the Jet Propulsion Laboratory, free for everybody by the rules of NAIF | the script fetches them; what it cuts out is marked as changed |
 | Text and figures of this manual and of the books | CC BY-NC-SA 4.0 | pass on and change with the name of the source, under the same license, not commercially |
 | Textures, models and add-ons of the original | those of their authors | they are not part of this repository |
 

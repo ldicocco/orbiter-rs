@@ -1,0 +1,29 @@
+                                             compared   the same    typical    largest
+                                                       all digits deviation  deviation
+vectors, attitudes, orbits, dates                 288       80 %      0e+00      2e-14
+the paths of the planets and the moons            240        0 %      1e-10      2e-09
+rotation and air of the planets                   282       13 %      2e-16      9e-11
+gravity and the methods of integration            340       42 %      1e-16      1e-08
+engines and autopilots                            152       82 %      0e+00      4e-16
+ramjets, cargo, pods, parachutes                1,260       85 %      0e+00      3e-15
+ships that are docked or carried                1,432       14 %      3e-16      2e-15
+wings, drag, the ground                           480       35 %      1e-16      5e-15
+ships that touch each other                       501       47 %      4e-17      2e-13
+the ascent of the Space Shuttle                 2,505       71 %      0e+00      2e-12
+recorded flights                                  819        1 %      1e-11      2e-08
+NASA's kernels                                    324       58 %      0e+00      3e-16
+all                                             8,623       49 %      1e-17      2e-08
+
+where the largest deviation is, and what is allowed there
+vectors, attitudes, orbits, dates             1.6e-14  elements        5e-14
+the paths of the planets and the moons        1.7e-09  installation    3e-09
+rotation and air of the planets               8.6e-11  installation    1e-10
+gravity and the methods of integration        1.2e-08  installation    1e-07
+engines and autopilots                        3.8e-16  autopilot       1e-12
+ramjets, cargo, pods, parachutes              2.8e-15  pods            1e-14
+ships that are docked or carried              2.3e-15  attachment      1e-12
+wings, drag, the ground                       4.7e-15  aerodynamics    1e-12
+ships that touch each other                   2.4e-13  collision       1e-10
+the ascent of the Space Shuttle               2.3e-12  ascent          1e-09
+recorded flights                              1.9e-08  recording       1e-05
+NASA's kernels                                2.8e-16  spice           1e-13

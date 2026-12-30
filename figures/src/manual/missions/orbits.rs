@@ -15,8 +15,8 @@ use crate::orbit::Projection;
 use crate::plot::{Axis, Plot};
 use crate::shapes;
 
-/// The mass of the glider in the scenario, without a crew: its main tank is 55.3 % full, and
-/// the tank of the thrusters 90 %.
+/// The mass of the glider in the scenario, without a crew: its main tank is 55.3 %
+/// full, and the tank of the thrusters 90 %.
 pub const MASS: f64 = 11_000.0 + 0.9 * 600.0 + 0.553 * glider::MAIN_TANK;
 /// The altitude to which the chapter raises the orbit.
 const HIGH: f64 = 1e6;

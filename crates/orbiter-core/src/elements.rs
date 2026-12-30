@@ -1,9 +1,9 @@
 //! An orbit as six numbers, and the way from a state to an orbit and back.
 //!
 //! Port of: Src/Orbiter/Element.cpp, Src/Orbiter/Element.h
-//! Not ported: the values that change with time (`Update`), which are results here and not
-//!   fields; reading elements from a file (Volume 1, Chapter 10); `PlaneCoeffs`, which is the
-//!   angular momentum
+//! Not ported: the values that change with time (`Update`), which are results here and
+//!   not fields; reading elements from a file, which is in `system.rs`; `PlaneCoeffs`,
+//!   which is the angular momentum
 
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 

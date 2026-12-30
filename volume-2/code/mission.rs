@@ -209,7 +209,8 @@ impl Mission {
 
         let flight = &mut self.flight;
         flight.wait(PI / flight.orbit().mean_motion);
-        // On a circle, the difference of the speeds belongs to the difference of the heights.
+        // On a circle, the difference of the speeds belongs to the difference of the
+        // heights.
         flight.burn(1.0, |flight| {
             let Relative { position, velocity } = relative(flight);
             let circle = -1.5 * rate(flight) * position.y;
@@ -227,7 +228,8 @@ impl Mission {
         flight.point(Direction::Prograde);
         let Relative { position, .. } = relative(flight);
         let speed = 1.5 * rate(flight) * -position.y;
-        // During half a revolution, the ship gains 3π/4 times the difference of the heights.
+        // During half a revolution, the ship gains 3π/4 times the difference of the
+        // heights.
         let rise = 0.75 * PI * -position.y;
         flight.wait((BEHIND.x - rise - position.x) / speed);
         self.note("waited");
@@ -274,8 +276,8 @@ impl Mission {
         Ok(())
     }
 
-    /// Where the port with the radio beam is, and to where it looks, both in the axes of the
-    /// station.
+    /// Where the port with the radio beam is, and to where it looks, both in the axes
+    /// of the station.
     fn port(&self) -> Result<[DVec3; 2], Failure> {
         let flight = &self.flight;
         let cockpit = flight.cockpit();

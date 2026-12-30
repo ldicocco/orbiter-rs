@@ -1,11 +1,13 @@
-//! A numeric pad for keyboards that have none.
+//! A numeric pad for keyboards that have none, and keys that nobody presses.
 //!
 //! New: the original needs a keyboard with a numeric pad.
 
+use std::collections::VecDeque;
 use std::time::Duration;
 
 use bevy::input::InputSystems;
 use bevy::prelude::*;
+use orbiter_sim::session::FlightResources;
 
 // ANCHOR: layer
 /// The keys under the right hand, and the keys of the pad that they are while the space
@@ -43,17 +45,25 @@ pub struct Pad {
 // ANCHOR_END: layer
 
 // ANCHOR: translate
+/// Whether somebody types in a window, so that no key is meant for the ship.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct KeysAreTaken(pub bool);
+
 /// Copies the keys, and exchanges those of the pad.
 fn translate(
     time: Res<Time<Real>>,
     raw: Res<ButtonInput<KeyCode>>,
+    taken: Res<KeysAreTaken>,
+    ghost: Res<Ghost>,
     mut pad: ResMut<Pad>,
     mut keyboard: ResMut<Keyboard>,
 ) {
     /// A longer press is no tap.
     const TAP: Duration = Duration::from_millis(300);
     let now = time.elapsed();
-    if raw.just_pressed(KeyCode::Space) {
+    let ctrl = [KeyCode::ControlLeft, KeyCode::ControlRight];
+    // Together with `Ctrl` it is a key like all others.
+    if raw.just_pressed(KeyCode::Space) && !raw.any_pressed(ctrl) && !taken.0 {
         pad.tapped = Some(now);
     } else if raw.get_just_pressed().next().is_some() {
         pad.tapped = None;
@@ -70,11 +80,15 @@ fn translate(
         let other = LAYER.iter().find(|(letter, _)| is_pad && *letter == key);
         other.map_or(key, |(_, other)| *other)
     };
-    let held: Vec<_> = raw.get_pressed().map(|&key| meant(key)).collect();
+    let held = raw.get_pressed().filter(|_| !taken.0);
+    let held = held.filter(|key| !ghost.held.contains(key));
+    let held = held.map(|&key| meant(key));
+    let held: Vec<_> = held.chain(ghost.held.iter().copied()).collect();
     let Keyboard(keys) = &mut *keyboard;
     keys.clear();
     let old: Vec<_> = keys.get_pressed().copied().collect();
-    for key in old.into_iter().filter(|key| !held.contains(key)) {
+    let is_over = |key: &KeyCode| ghost.held.contains(key) || !held.contains(key);
+    for key in old.into_iter().filter(is_over) {
         keys.release(key);
     }
     for key in held {
@@ -83,12 +97,48 @@ fn translate(
 }
 // ANCHOR_END: translate
 
+// ANCHOR: ghost
+/// Keys that a program presses, and no hand.
+#[derive(Resource, Clone, Debug, Default)]
+pub struct Ghost {
+    /// What it presses next: a key, and those that it holds meanwhile.
+    pub next: VecDeque<Vec<KeyCode>>,
+    /// What it presses in this frame.
+    held: Vec<KeyCode>,
+}
+
+/// Presses the next keys for the length of one frame. The same key in every frame is
+/// pressed again and again, and not held.
+fn haunt(mut ghost: ResMut<Ghost>, mut raw: ResMut<ButtonInput<KeyCode>>) {
+    let next = ghost.next.pop_front().unwrap_or_default();
+    for key in std::mem::replace(&mut ghost.held, next) {
+        raw.release(key);
+    }
+    for &key in &ghost.held {
+        raw.press(key);
+    }
+}
+// ANCHOR_END: ghost
+
+/// The systems that know which keys are down. They come after those of Bevy.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Keys;
+
 pub(crate) fn plugin(app: &mut App) {
     app.init_resource::<Keyboard>()
-        .init_resource::<Pad>()
+        .init_resource::<KeysAreTaken>()
+        .init_flight_resource::<Pad>()
+        .init_flight_resource::<Ghost>()
         .add_systems(
             PreUpdate,
-            translate
+            (
+                haunt.run_if(|ghost: Res<Ghost>| {
+                    !(ghost.next.is_empty() && ghost.held.is_empty())
+                }),
+                translate,
+            )
+                .chain()
+                .in_set(Keys)
                 .after(InputSystems)
                 .run_if(resource_exists::<ButtonInput<KeyCode>>),
         );
@@ -105,7 +155,9 @@ mod tests {
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<Keyboard>()
             .init_resource::<Pad>()
-            .add_systems(Update, translate);
+            .init_resource::<KeysAreTaken>()
+            .init_resource::<Ghost>()
+            .add_systems(Update, (haunt, translate).chain());
         app
     }
 
@@ -139,6 +191,53 @@ mod tests {
         assert!(holds(&app, KeyK) && !holds(&app, Numpad2));
     }
     // ANCHOR_END: test_pad
+
+    // ANCHOR: test_taken
+    #[test]
+    fn who_types_does_not_fly() {
+        use KeyCode::{ControlLeft, KeyK, Space};
+        let mut app = keyboard();
+        frame(&mut app, |keys| keys.press(KeyK));
+        assert!(holds(&app, KeyK));
+        app.insert_resource(KeysAreTaken(true));
+        // A key that was held before is let go.
+        frame(&mut app, |keys| keys.press(Space));
+        assert!(!holds(&app, KeyK) && !holds(&app, Space));
+        frame(&mut app, |keys| keys.release(Space));
+        assert!(!app.world().resource::<Pad>().locked);
+        app.insert_resource(KeysAreTaken(false));
+        frame(&mut app, |keys| keys.press(ControlLeft));
+        frame(&mut app, |keys| keys.press(Space));
+        frame(&mut app, |keys| keys.release(Space));
+        assert!(!app.world().resource::<Pad>().locked, "this opens a window");
+    }
+    // ANCHOR_END: test_taken
+
+    // ANCHOR: test_ghost
+    #[test]
+    fn a_ghost_presses_keys_for_one_frame() {
+        use KeyCode::{KeyL, Numpad3, ShiftLeft, Space};
+        let mut app = keyboard();
+        // Neither the pad nor somebody who types is in its way.
+        app.insert_resource(KeysAreTaken(true));
+        frame(&mut app, |keys| keys.press(Space));
+        let mut ghost = app.world_mut().resource_mut::<Ghost>();
+        ghost.next.extend([vec![ShiftLeft, KeyL], vec![KeyL]]);
+        frame(&mut app, |_| {});
+        assert!(holds(&app, ShiftLeft) && holds(&app, KeyL));
+        assert!(!holds(&app, Numpad3));
+        let is_new = |app: &App| {
+            let Keyboard(keys) = app.world().resource();
+            keys.just_pressed(KeyL)
+        };
+        assert!(is_new(&app));
+        frame(&mut app, |_| {});
+        assert!(is_new(&app), "the same key again");
+        assert!(!holds(&app, ShiftLeft));
+        frame(&mut app, |_| {});
+        assert!(!holds(&app, KeyL));
+    }
+    // ANCHOR_END: test_ghost
 
     #[test]
     fn a_space_bar_that_was_used_is_no_tap() {

@@ -1,0 +1,10 @@
+   1 ships: the first one is at the same place as alone
+   2 ships: the first one is at the same place as alone
+   5 ships: the first one is at the same place as alone
+  10 ships: the first one is at the same place as alone
+  20 ships: the first one is at the same place as alone
+  50 ships: the first one is at the same place as alone
+ 100 ships: the first one is at the same place as alone
+ 200 ships: the first one is at the same place as alone
+ 500 ships: the first one is at the same place as alone
+1000 ships: the first one is at the same place as alone

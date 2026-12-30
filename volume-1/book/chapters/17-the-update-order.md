@@ -453,6 +453,16 @@ impl Voyage<'_, '_> {
         known.or_else(|| Flight::new((*ship.state).into(), field))
     }
 
+    /// The flight of a ship that has a state, as seen from a body.
+    pub(crate) fn flight_around(
+        &self,
+        body: Entity,
+        state: StateVector,
+    ) -> Option<Flight> {
+        let center = self.gravity.entities.iter().position(|&it| it == body)?;
+        Some(Flight { center, state })
+    }
+
     /// The body around which a ship flies.
     pub(crate) fn neighborhood(&self, flight: &Flight) -> Option<Neighborhood<'_>> {
         self.worlds
@@ -499,9 +509,10 @@ reference has changed, `end` does not write into the world but into a list of `C
 executes them before the next phase begins. `begin` calls `flight_of`. If the ship hits the ground
 in this step, it also turns it into one that stands there. That is why it can answer `None`, and the
 ground comes in Chapter 19. (`neighborhood` is a question of ships that feel air or stand on the
-ground. It belongs to Volume 3.) `Without<Attitude>` leaves out all ships that can turn. There are
-none in this volume. The system calls `after_any` and not `after`, which makes a difference only for
-very long steps. They have a chapter of their own, the next one.
+ground. It belongs to Volume 3. And `flight_around` is for the ships of recorded flights, in Volume
+4.) `Without<Attitude>` leaves out all ships that can turn. There are none in this volume. The
+system calls `after_any` and not `after`, which makes a difference only for very long steps. They
+have a chapter of their own, the next one.
 
 And to put a ship into the world:
 

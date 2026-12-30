@@ -131,15 +131,12 @@ impl Instrument for DockingMode {
     fn read(&mut self, notes: &Notes, find: &dyn Fn(&str) -> Option<Entity>) {
         let number = |key| notes.get(key)?.trim().parse::<usize>().ok();
         self.is_fine = number("SCALE") == Some(1);
-        self.guide = if notes.get("VIS").is_some() {
-            Guide::Sight
-        } else if let Some(target) = notes.get("TARGET") {
-            // The name can have the number of a port behind it.
-            let name = target.split_whitespace().next().unwrap_or_default();
-            find(name).map(Guide::Ship).unwrap_or_default()
-        } else {
-            Guide::Receiver(number("NAV").unwrap_or(0))
-        };
+        self.guide = Guide::read(notes, "TARGET", find);
+    }
+
+    fn write(&self, notes: &mut Notes, name: &dyn Fn(Entity) -> String) {
+        self.guide.write(notes, "TARGET", name);
+        notes.put("SCALE", self.is_fine.then_some(1));
     }
 }
 

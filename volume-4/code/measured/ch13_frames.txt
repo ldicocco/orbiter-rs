@@ -1,0 +1,19 @@
+Apple M4 Pro, macOS 27.2.1
+
+Delta-glider/Docked at ISS
+479 frames, in ms         typical     99 %    worst
+a frame                    17.067   17.622   18.957
+the simulation              0.194    0.235    0.243
+the main world              2.104    4.325    5.206
+the renderer                5.329    5.797    6.592
+waiting for the screen      0.018    0.057    0.076
+the graphics processor     11.419   11.782   12.092
+
+Delta-glider/Cape Canaveral
+479 frames, in ms         typical     99 %    worst
+a frame                    17.179   17.863   18.999
+the simulation              0.153    0.187    0.205
+the main world              2.315    4.473    7.621
+the renderer                7.591    8.134    8.313
+waiting for the screen      0.018    0.039    0.050
+the graphics processor      9.238    9.478   11.176

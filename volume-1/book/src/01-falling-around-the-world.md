@@ -198,6 +198,9 @@ The program can already do a little more than a table. Start it with
 cargo run --release
 ```
 
+It opens a page that asks for the files of the original Orbiter. You do not have them yet,
+and until Chapter 10 you do not need them. Click *Show the Earth and the Moon*:
+
 ![The simulator's first picture, a screenshot: the Earth from 14,000 kilometers above its surface, lit by the Sun, with the Moon as a small dot on the left.](../images/screens/ch01-first-light.png)
 
 It is not much of a planet yet, but the scene is honest. The Earth has its true size and

@@ -175,7 +175,7 @@ pub fn files() -> Canvas {
             "Yours: change them",
             Color::Orbit,
             [
-                ("Orbiter.cfg", "all settings of the launchpad"),
+                ("settings.toml", "all settings of the launchpad"),
                 ("keymap.cfg", "which key does what"),
                 ("Scenarios/", "where flights begin"),
                 ("Flights/", "recorded flights"),

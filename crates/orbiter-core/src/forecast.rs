@@ -47,8 +47,9 @@ impl Forecast {
         self.flight.state + center
     }
 
-    /// Goes on for so long that the velocity changes by about `change` m/s. The function says
-    /// where all bodies are at a date. C++: `Instrument_Transfer::CalcStep`.
+    /// Goes on for so long that the velocity changes by about `change` m/s. The
+    /// function says where all bodies are at a date.
+    /// C++: `Instrument_Transfer::CalcStep`.
     pub fn go_on(&mut self, change: f64, sky: impl FnOnce(f64) -> Vec<StateVector>) {
         self.fly(self.time_for(change), sky);
     }
@@ -58,11 +59,11 @@ impl Forecast {
         &mut self,
         end: f64,
         change: f64,
-        sky: impl Fn(f64) -> Vec<StateVector>,
+        mut sky: impl FnMut(f64) -> Vec<StateVector>,
     ) {
         while self.date() < end {
             let rest = (end - self.date()) * DAY;
-            self.fly(self.time_for(change).min(rest), &sky);
+            self.fly(self.time_for(change).min(rest), &mut sky);
         }
     }
 
@@ -118,13 +119,13 @@ impl Forecast {
         &mut self,
         (body, radius): (usize, f64),
         end: f64,
-        sky: impl Fn(f64) -> Vec<StateVector>,
+        mut sky: impl FnMut(f64) -> Vec<StateVector>,
     ) -> Visit {
         /// Shorter steps move the lowest point above the Moon by less than 20 meters.
         const CHANGE: f64 = 40.0;
         let mut nearest = (self.date(), self.seen_from(body));
         while self.date() < end {
-            self.go_on(CHANGE, &sky);
+            self.go_on(CHANGE, &mut sky);
             let state = self.seen_from(body);
             let [now, least] = [state, nearest.1].map(|seen| seen.position.length());
             if now < least {

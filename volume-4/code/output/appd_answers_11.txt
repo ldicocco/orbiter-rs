@@ -1,0 +1,64 @@
+1. one meter up, and how far the ship is from its goal in the fourth minute
+   hover(1001, 0.25, 1)
+     warp    1, at the end    1:     0.000 m
+     warp   10, at the end   10:     0.000 m
+     warp  100, at the end  100:     0.000 m
+     warp 1000, at the end 1000:   998.843 m
+   hover_with_care(1001, 0.25, 1)
+     warp    1, at the end    1:     0.000 m
+     warp   10, at the end   10:     0.000 m
+     warp  100, at the end   10:     0.000 m
+     warp 1000, at the end   10:     0.001 m
+
+2. the longest step, by trying and by the two formulas
+   spring  damper    tried  2 kd / kp   2 / kd
+     0.25       1     2.00       8.00     2.00
+        1       2     1.00       4.00     1.00
+        1     0.5     1.00       1.00     4.00
+     0.25     0.1     0.80       0.80    20.00
+      0.1       1     2.00      20.00     2.00
+
+3. 1000 meters up on the Moon
+            hover(2000, 0.25, 1)         go(2000, 20, 1)
+      0 s       0.0 m     0.0 m/s       0.0 m     0.0 m/s
+     25 s    1439.2 m    70.7 m/s     461.6 m    20.0 m/s
+     50 s    2702.0 m    30.3 m/s     811.1 m     8.0 m/s
+     75 s    2954.5 m   -10.1 m/s     934.4 m     2.8 m/s
+    100 s    2197.2 m   -50.5 m/s     977.2 m     1.0 m/s
+    125 s     830.1 m   -13.5 m/s     992.1 m     0.3 m/s
+    150 s    1131.5 m    -0.6 m/s     997.2 m     0.1 m/s
+    175 s    1000.1 m     0.0 m/s     999.0 m     0.0 m/s
+    200 s    1000.0 m     0.0 m/s     999.7 m     0.0 m/s
+    225 s    1000.0 m     0.0 m/s     999.9 m     0.0 m/s
+    250 s    1000.0 m     0.0 m/s    1000.0 m     0.0 m/s
+    275 s    1000.0 m     0.0 m/s    1000.0 m     0.0 m/s
+    300 s    1000.0 m     0.0 m/s    1000.0 m     0.0 m/s
+   highest: 2986.0 m and 1000.0 m
+
+4. in how many ways Lua can try it
+     n   k  from the first letter   from everywhere
+     5   2                     21                56
+    10   3                    286              1001
+    20   5                  53130            230230
+    30  10              847660528        3159461968
+   > print(string.find(('a'):rep(24), ('a*'):rep(7) .. 'b'))
+   nil
+   > for i = 1, 10518300 do end print('done')
+   line:1: the script works without a pause, call proc.skip()
+   the first line has tried 10518300 ways
+
+5. two Quadcopters, seen from the first one
+           height        speed      ahead   to the right
+     0 s   0.3   0.3 m   0.0 m/s    -7.3 m   -10.5 m
+     5 s  14.2  14.2 m   3.4 m/s    -7.3 m    -6.7 m
+    10 s  19.7  19.7 m   5.6 m/s    -7.2 m     7.5 m
+    15 s  20.0  20.0 m   5.0 m/s     2.6 m     9.2 m
+    20 s  20.0  20.0 m   5.0 m/s     8.3 m     1.9 m
+    25 s  20.0  20.0 m   5.0 m/s    -1.1 m     6.3 m
+    30 s  20.0  20.0 m   5.0 m/s    -4.7 m     5.2 m
+    35 s  20.0  20.0 m   5.0 m/s     2.5 m     4.9 m
+    40 s  20.0  20.0 m   5.0 m/s     0.4 m     5.0 m
+    45 s  20.0  20.0 m   5.0 m/s    -0.1 m     5.0 m
+    50 s  20.0  20.0 m   5.0 m/s     0.0 m     5.0 m
+    55 s  20.0  20.0 m   5.0 m/s     0.0 m     5.0 m
+    60 s  20.0  20.0 m   5.0 m/s     0.0 m     5.0 m

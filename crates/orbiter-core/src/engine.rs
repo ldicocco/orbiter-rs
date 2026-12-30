@@ -2,7 +2,7 @@
 //!
 //! Port of: Src/Orbiter/Vessel.cpp
 
-use glam::DVec3;
+use glam::{DAffine3, DVec3};
 
 // ANCHOR: engine
 /// An engine. The place and the direction are in the axes of the ship.
@@ -42,6 +42,21 @@ impl Engine {
     }
 }
 // ANCHOR_END: engine
+
+// ANCHOR: moved
+impl Engine {
+    /// This engine where a moving part of the ship has carried it.
+    /// C++: `VESSEL::SetThrusterDir`.
+    #[must_use]
+    pub fn moved(&self, change: &DAffine3) -> Self {
+        Self {
+            place: change.transform_point3(self.place),
+            direction: change.transform_vector3(self.direction).normalize(),
+            ..*self
+        }
+    }
+}
+// ANCHOR_END: moved
 
 // ANCHOR: rocket
 /// How much faster a ship becomes that burns from one mass to another, in m/s: the equation

@@ -123,7 +123,7 @@ with a switch:
 A switch is a speed and a list of places at which the device can rest. The gear and the nose cone
 have two. The air brakes have three, so one press of the key opens them halfway, and the second one
 completely. Both the drag and the picture depend on the state of the animation, and in this way they
-can never disagree.
+can never disagree. (The other devices, and what `needs` means, are for Volume 4.)
 
 This is the way down of a real ship: high up, the thrusters do everything. At a dynamic pressure of
 about 1 kilopascal the surfaces begin to work, and the Space Shuttle switched off its thrusters one
@@ -247,7 +247,7 @@ by the angle of attack. The program has to turn the ship there. First it asks wh
 
 The function `wanted` thinks in two stages. The error of the attitude should shrink within a second
 or two, and that gives a spin. The difference between this spin and the present one should disappear
-within 0.4 seconds, and that gives a torque. `torque_of_air` asks the wing of Chapter 3 what the air
+within 0.4 seconds, and that gives a torque. `load_of_air` asks the wing of Chapter 3 what the air
 is doing at this moment. The rest is division:
 
 ```rust
@@ -297,8 +297,8 @@ is 0 by default: a ship comes into the world without a connection between its st
 If your glider does not listen in the air, look there first. The same line exists in our scenarios,
 and a line `TRIM` of the Delta-glider, too.
 
-The script of the Delta-glider's autopilot for the atmosphere is `Script/aap.lua` in its source. It
-holds an altitude, a speed or a heading. Volume 4 has a chapter about scripts.
+The Delta-glider's autopilot for the atmosphere is a script, `Script/DG/aap.lua`. It holds an
+altitude, a speed or a heading with exactly these surfaces. Chapter 11 of Volume 4 lets it fly.
 
 ## How we know
 

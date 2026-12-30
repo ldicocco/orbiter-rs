@@ -1,0 +1,2 @@
+Both flights end in the same state: true
+In a year, no curve is a meter away from its theory: true

@@ -394,8 +394,8 @@ pub fn approaches() -> Canvas {
     plot.finish()
 }
 
-/// A pilot who points at the station and pushes every five minutes, and one who pushes toward
-/// the Earth and waits.
+/// A pilot who points at the station and pushes every five minutes, and one who pushes
+/// toward the Earth and waits.
 pub fn aiming() -> Canvas {
     let mut plot = Plot::new(
         Axis::linear("along the orbit, m", [-2250.0, 250.0], 250.0),

@@ -1,43 +1,69 @@
 //! The head-up display over the scene, while the camera is in the cockpit.
 //!
-//! Port of: Src/Orbiter/Pane.cpp
+//! Port of: Src/Orbiter/Pane.cpp, Src/Vessel/Atlantis/Atlantis/Atlantis.cpp
 //! Not ported: the brightness of the display; displays that a module draws itself
 //!
 //! What it shows is decided in `orbiter_core::hud`.
 
+use std::f64::consts::PI;
+
 use bevy::prelude::*;
-use orbiter_core::camera::Viewfinder;
+use orbiter_core::camera::{View, Viewfinder};
 use orbiter_core::frames::Frame;
 use orbiter_core::glam::DVec3;
 use orbiter_core::hud::{Glass, Mode, OverGround, Target, docking, orbit, surface};
 use orbiter_core::sketch::{Ink, Sketch};
 use orbiter_core::vessel::Device;
-use orbiter_sim::Clock;
 use orbiter_sim::air::Nearby;
 use orbiter_sim::animations::{AnimationStates, Switches};
 use orbiter_sim::celestials::Rotation;
 use orbiter_sim::displays::{Cockpit, Displays};
 use orbiter_sim::docking::Guide;
 use orbiter_sim::hud::HeadUp;
+use orbiter_sim::pilot::SmallThrusters;
+use orbiter_sim::stack::Shuttle;
 use orbiter_sim::turning::Attitude;
+use orbiter_sim::{Clock, State};
 
 use crate::camera::Observer;
 use crate::frame;
 use crate::labels::{Finder, look_through};
+use crate::panels::room::Pane;
+use crate::panels::{Around, Interiors};
 
 // ANCHOR: show
-/// Shows the display to a pilot in the cockpit.
+/// Shows the display to a pilot in the cockpit: in the whole window, or in a virtual
+/// cockpit only on its glass.
 fn show(
     display: Res<HeadUp>,
     observer: Res<Observer>,
     finder: Res<Finder>,
+    interiors: Interiors,
     world: &World,
     mut lines: Gizmos<OnGlass>,
+    mut lines_in_room: Gizmos<OnPane>,
 ) {
-    let ship = observer.cockpit().filter(|_| display.is_on);
-    let sketch =
-        ship.and_then(|ship| sketch(*display, Cockpit { world, ship }, finder.0));
-    if let Some(sketch) = sketch {
+    let Some(ship) = observer.cockpit().filter(|_| display.is_on) else {
+        return;
+    };
+    let cockpit = Cockpit { world, ship };
+    if let Around::Room(room, chair) = interiors.around(ship) {
+        let Some((Attitude(turning), State { position, .. })) =
+            world.get(ship).zip(world.get(ship))
+        else {
+            return;
+        };
+        let view = View {
+            position: finder.0.view.position - *position,
+            ..finder.0.view
+        };
+        let front = room.chairs.first().unwrap_or(chair);
+        let pane = Pane::new([front, chair], &view, turning.attitude, *position);
+        let Some(pane) = pane else { return };
+        if let Some(sketch) = sketch(*display, cockpit, pane.finder) {
+            draw_on_pane(&sketch, &pane, &mut lines_in_room);
+        }
+    } else if let Some(sketch) = sketch(*display, cockpit, finder.0) {
         draw(&sketch, &finder, &mut lines);
     }
 }
@@ -77,6 +103,19 @@ fn sketch(display: HeadUp, cockpit: Cockpit, finder: Viewfinder) -> Option<Sketc
     };
     if shows_wheels(cockpit) {
         glass.wheels(&mut sketch);
+    }
+    let shuttle = world.get::<Shuttle>(ship);
+    if shuttle.is_some_and(|shuttle| !shuttle.stage.has_tank()) {
+        /// How far down the engines for the orbit push.
+        const DOWN: f64 = 15.0 * PI / 180.0;
+        let way = DVec3::new(0.0, -DOWN.sin(), DOWN.cos());
+        glass.engines(&mut sketch, turning.attitude * way);
+        // DIVERGES: the original shows this only in the virtual cockpit.
+        match world.get(ship) {
+            Some(SmallThrusters::Turn) => glass.note(&mut sketch, "RCS ROT"),
+            Some(SmallThrusters::Move) => glass.note(&mut sketch, "RCS LIN"),
+            Some(SmallThrusters::Off) | None => {}
+        }
     }
     Some(sketch)
 }
@@ -147,11 +186,28 @@ fn choose_width(window: Single<&Window>, mut store: ResMut<GizmoConfigStore>) {
     config.line.width = WIDTH * window.scale_factor();
     // In front of everything.
     config.depth_bias = -1.0;
+    // These have a place in the room, and what is nearer hides them.
+    let (config, _) = store.config_mut::<OnPane>();
+    config.line.width = WIDTH * window.scale_factor();
 }
 // ANCHOR_END: draw
 
+/// Lines on the glass of a virtual cockpit.
+#[derive(Default, Reflect, GizmoConfigGroup)]
+struct OnPane;
+
+fn draw_on_pane(sketch: &Sketch, pane: &Pane, lines: &mut Gizmos<OnPane>) {
+    for (Ink([red, green, blue]), stroke) in sketch.strokes() {
+        for line in pane.show(stroke) {
+            let points = line.into_iter().map(frame::direction);
+            lines.linestrip(points, Color::srgb_u8(red, green, blue));
+        }
+    }
+}
+
 pub(crate) fn plugin(app: &mut App) {
     app.init_gizmo_group::<OnGlass>()
+        .init_gizmo_group::<OnPane>()
         .add_systems(Startup, choose_width)
         .add_systems(PostUpdate, show.in_set(crate::Place).after(look_through));
 }

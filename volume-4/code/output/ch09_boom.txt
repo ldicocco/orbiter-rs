@@ -1,0 +1,5 @@
+the boom arrives          140.6 s    0.7 km high    7.0 km away  Mach 0.55
+it has left the shuttle    59.4 s    7.7 km high   25.1 km away  Mach 1.14
+  and is as loud as -16.5 dB
+it is slower than sound    72.8 s    6.1 km high   22.0 km away  Mach 1.00
+it stands                 234.7 s    0.0 km high    0.0 km away  Mach 0.00

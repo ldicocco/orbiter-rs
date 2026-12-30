@@ -1,0 +1,32 @@
+[package]
+name = "volume-4"
+description = "The examples of Volume 4: programs that print, without a window"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+bevy.workspace = true
+orbiter-core.workspace = true
+orbiter-sim.workspace = true
+volume-2 = { path = "../../volume-2/code" }
+volume-3 = { path = "../../volume-3/code" }
+
+# Only the examples need these.
+[dev-dependencies]
+# Chapter 13 compares a step on one thread with one on many.
+bevy = { workspace = true, features = ["multi_threaded"] }
+orbiter-extras.workspace = true
+orbiter-golden.workspace = true
+orbiter-script.workspace = true
+# Runs WebAssembly, for the trial of Chapter 10.
+wasmi = "2"
+
+[lints]
+workspace = true

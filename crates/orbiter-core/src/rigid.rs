@@ -2,7 +2,7 @@
 //!
 //! Port of: Src/Orbiter/Rigidbody.cpp, Src/Orbiter/BodyIntegrator.cpp
 //! Not ported: the last resort against a spin that explodes (`vmag_max`), which these
-//!   integrators do not need; ships that are docked to each other (Volume 2, Chapter 15)
+//!   integrators do not need; ships that are docked to each other (`composite.rs`)
 
 use glam::{DQuat, DVec3};
 
@@ -236,8 +236,8 @@ pub trait Load {
 pub struct Craft<'a> {
     /// The ship itself.
     pub body: RigidBody,
-    /// The push of its engines per kilogram, along its own axes, in N/kg. C++:
-    /// `Flin_add`.
+    /// The push of its engines per kilogram, along its own axes, in N/kg.
+    /// C++: `Flin_add`.
     pub push: DVec3,
     /// The torque of its engines per kilogram, in N·m/kg. C++: `Amom_add`.
     pub torque: DVec3,
@@ -267,8 +267,8 @@ impl Craft<'_> {
 
 impl Flight {
     // ANCHOR: craft_step
-    /// The flight and the turn of a ship at the end of the step. C++:
-    /// `RigidBody::Update`.
+    /// The flight and the turn of a ship at the end of the step.
+    /// C++: `RigidBody::Update`.
     pub fn after_with(
         self,
         turning: Turning,
@@ -371,6 +371,8 @@ fn follow(
         let (course, turning) = state;
         let rest = length - done;
         let longest = load.longest_part(begin + done, course, turning);
+        // Whoever hits the ground turns faster than at the beginning of the step.
+        let longest = longest.min(WIDEST / turning.spin.length());
         // The last pieces are equal, so that none is too short.
         let piece = rest / (rest / longest).ceil().max(1.0);
         state = step_of(method, state, piece, |time, state| rate(done + time, state));

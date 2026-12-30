@@ -247,8 +247,8 @@ fn write_ship(
     ships: Query<Flown>,
     centers: Query<(&Name, &State, &Radius, &Mass)>,
     gauges: Gauges,
-    text: Single<(&mut Text, &ChildOf), With<ShipText>>,
-    mut boxes: Query<&mut Visibility>,
+    clock: Res<Clock>,
+    mut text: Single<&mut Text, With<ShipText>>,
 ) {
     let write = || {
         let ship = ships.get(focus.0?).ok()?;
@@ -274,21 +274,13 @@ fn write_ship(
             Distance(state.velocity.length()).to_string(),
             100.0 * gauges.main_engine(ship.parts),
             100.0 * gauges.fuel(ship.parts),
-            ship.devices.rows(),
+            ship.devices.rows(clock.now()),
             ship.small,
             programs.collect::<Vec<_>>().join(", "),
         ))
     };
-    let news = write();
-    let (mut text, parent) = text.into_inner();
-    // Without a ship there is no box.
-    if let Ok(mut visibility) = boxes.get_mut(parent.0) {
-        visibility.set_if_neq(match news {
-            Some(_) => Visibility::Inherited,
-            None => Visibility::Hidden,
-        });
-    }
-    text.set_if_neq(Text(news.unwrap_or_default()));
+    // A box without a text disappears.
+    text.set_if_neq(Text(write().unwrap_or_default()));
 }
 ```
 

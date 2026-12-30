@@ -19,7 +19,7 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
-  BEVY_PACKAGES: g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev
+  BEVY_PACKAGES: mesa-vulkan-drivers g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev
 
 jobs:
   systems:
@@ -48,9 +48,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: physics
-      - run: cargo test -p orbiter-core -p orbiter-golden -p orbiter-sim -p 'volume-*'
+      - run: cargo test -p orbiter-core -p orbiter-golden -p orbiter-sim -p orbiter-extras -p orbiter-script -p 'volume-*'
       - run: python3 tools/run_examples.py --patience 4
         shell: bash
+      # How exact the sine of this system is, for the table in Volume 4, Chapter 14.
+      - run: cargo run -p volume-4 --example ch14_digits
 
   original:
     # The tests and examples that read the original's files. They come from its own
@@ -58,29 +60,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        id: data
-        with:
-          # Every folder in the list `data` of upstream.toml.
-          path: |
-            data/Config
-            data/Flights
-            data/GravityModels
-            data/Meshes
-            data/Scenarios
-            data/Script
-            data/Textures
-            data/Textures2
-          key: data-${{ hashFiles('upstream.toml', 'tools/upstream.py') }}
-      - if: steps.data.outputs.cache-hit != 'true'
-        run: |
-          python3 tools/upstream.py fetch
-          python3 tools/upstream.py data
+      - uses: ./.github/actions/data
       - uses: Swatinem/rust-cache@v2
         with:
           key: original
       - run: cargo test -p orbiter-core -- --include-ignored
       - run: cargo test -p orbiter-sim --test scenarios -- --include-ignored
+      - run: cargo test -p orbiter-script --test originals --test ships -- --include-ignored
       - run: cargo test -p volume-2 --lib -- --include-ignored
       - run: python3 tools/run_examples.py --need-data --patience 4
       - run: cargo run -p orbiter-core --example positions -- data "Scenarios/Space Stations/ISS.scn"
@@ -99,8 +85,23 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: window
-      - run: cargo test -p orbiter-view -p orbiter-app
-      - run: cargo build -p orbiter-app
+      - run: cargo test -p orbiter-view -p orbiter-app -p cricket
+      - run: cargo build -p orbiter-app -p cricket
+      # A picture from the graphics of each system. These machines have no graphics card, so
+      # Linux and Windows compute it with the processor. It can be downloaded from the run.
+      - uses: ./.github/actions/data
+      - name: Pictures
+        shell: bash
+        run: |
+          mkdir -p pictures
+          python3 tools/screenshot.py --out pictures/saturn.png --timeout 900 -- --data "$PWD/data" --look-at Saturn
+          python3 tools/screenshot.py --out pictures/iss.png --timeout 900 -- --data "$PWD/data" --scenario "Delta-glider/Docked at ISS"
+          python3 tools/screenshot.py --out pictures/launchpad.png --timeout 900 -- --data "$PWD/data"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pictures-${{ matrix.os }}
+          path: pictures/*.png
+          if-no-files-found: error
 
   lints:
     runs-on: ubuntu-latest
@@ -111,8 +112,8 @@ jobs:
         with:
           key: lints
       - run: cargo fmt --all --check
-      - run: cargo clippy -p orbiter-core -p orbiter-golden -p orbiter-sim -p 'volume-*' -p figures --all-targets
-      - run: cargo clippy -p orbiter-view -p orbiter-app --all-targets
+      - run: cargo clippy -p orbiter-core -p orbiter-golden -p orbiter-sim -p orbiter-extras -p orbiter-script -p 'volume-*' -p figures --all-targets
+      - run: cargo clippy -p orbiter-view -p orbiter-app -p cricket --all-targets
       - run: cargo clippy -p orbiter-app --features screenshots --all-targets
       - run: python3 tools/upstream.py check
 

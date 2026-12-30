@@ -385,8 +385,8 @@ impl Overlap {
     }
 }
 
-/// Whether two edges are the same, in one direction or the other. C++:
-/// `Edge::operator==`.
+/// Whether two edges are the same, in one direction or the other.
+/// C++: `Edge::operator==`.
 fn is_same([a, b]: &[Corner; 2], [c, d]: &[Corner; 2]) -> bool {
     let near =
         |one: &Corner, other: &Corner| one.place.distance_squared(other.place) < 1e-6;
@@ -782,7 +782,7 @@ enum Pair {
 pub struct Collisions {
     /// Whether there are any. C++: `CfgPhysicsPrm.bVesselCollision`.
     pub enabled: bool,
-    /// All pairs of the last step.
+    /// All pairs that were near each other in the last step.
     pairs: BTreeMap<[Entity; 2], Pair>,
 }
 
@@ -812,14 +812,16 @@ impl Collisions {
 ```
 
 The system `collide` runs at the end of a step. All ships are at their new places then, those that
-are docked and those that are carried, too. It takes each pair once, in a fixed order, because the
-result of three ships in one heap depends on who comes first:
+are docked and those that are carried, too. `near` makes a list of all pairs of ships that could
+have met. They are in a fixed order, because the result of three ships in one heap depends on who
+comes first. How to find these pairs among a thousand ships without trying all is a story for
+Volume 4, Chapter 13:
 
 ```rust
 /// Finds all ships that have hit each other or a building in this step, and lets them
 /// bounce.
 /// C++: `Vessel::PostUpdate`.
-fn collide(
+pub(crate) fn collide(
     world: &mut World,
     ships: &mut QueryState<Entity, (With<Ship>, With<Shell>)>,
     bases: &mut QueryState<Entity, With<Walls>>,
@@ -835,21 +837,41 @@ fn collide(
     ships.sort_unstable();
     bases.sort_unstable();
     let mut pairs = BTreeMap::new();
-    for (number, &one) in ships.iter().enumerate() {
-        for &other in &ships[number + 1..] {
-            let pair = [one, other];
-            if let Some(now) = meet(world, pair, before.get(&pair).copied()) {
-                pairs.insert(pair, now);
-            }
+    for pair in near(world, &ships) {
+        if let Some(now) = meet(world, pair, before.get(&pair).copied()) {
+            pairs.insert(pair, now);
         }
-        for &base in &bases {
-            let pair = [one, base];
-            if let Some(now) = meet_walls(world, pair, before.get(&pair).copied()) {
-                pairs.insert(pair, now);
-            }
+    }
+    for pair in ships
+        .iter()
+        .flat_map(|&ship| bases.iter().map(move |&it| [ship, it]))
+    {
+        if let Some(now) = meet_walls(world, pair, before.get(&pair).copied()) {
+            pairs.insert(pair, now);
         }
     }
     world.resource_mut::<Collisions>().pairs = pairs;
+}
+
+/// All pairs of ships that were perhaps near each other during the step, in order.
+fn near(world: &World, ships: &[Entity]) -> Vec<[Entity; 2]> {
+    let step = world.resource::<Clock>().step();
+    let state = |ship: Entity| world.get::<State>(ship).copied();
+    let Some(first) = ships.iter().copied().find_map(state) else {
+        return Vec::new();
+    };
+    let spans = ships.iter().map(|&ship| {
+        // Seen from the first ship. As seen from the Sun, all of them fly far in a step.
+        let State { position, velocity } = state(ship).unwrap_or_default();
+        let way = (velocity - first.velocity) * step;
+        let reach = world.get::<Shell>(ship).map_or(0.0, |shell| shell.reach);
+        Span::new(position - first.position, way, reach + NEAR)
+    });
+    let pairs = neighbors(&spans.collect::<Vec<_>>());
+    pairs
+        .into_iter()
+        .map(|pair| pair.map(|place| ships[place]))
+        .collect()
 }
 
 /// Looks at one pair, and says what it is from now on. Ships that are connected, or that
@@ -859,21 +881,25 @@ fn meet(world: &mut World, pair: [Entity; 2], before: Option<Pair>) -> Option<Pa
     let stand = leads
         .iter()
         .all(|&lead| world.get::<Landed>(lead).is_some());
-    if leads[0] == leads[1] || stand {
+    // A film goes on as it was recorded.
+    let is_shown = leads.iter().any(|&lead| is_playing(world, lead));
+    if leads[0] == leads[1] || stand || is_shown {
         return None;
     }
     let (away, way) = between(world, pair)?;
     let [own, other] = pair.map(|ship| world.get::<Shell>(ship));
     if nearest(away, way) > own?.reach + other?.reach + NEAR {
-        return Some(Pair::Solid);
+        return None;
     }
 
     // In axes that do not turn.
     let attitudes = pair.map(|ship| world.get::<Attitude>(ship));
     let own = placed(world, pair[0], attitudes[0]?.0.attitude, DVec3::ZERO)?;
-    let other = placed(world, pair[1], attitudes[1]?.0.attitude, away)?;
+    let there = |place| placed(world, pair[1], attitudes[1]?.0.attitude, place);
+    let other = there(away)?;
     let is_ghost = match before {
-        None => own.touches(&other, 0.0),
+        // Whoever comes from far away was not in the other when the step began.
+        None => own.touches(&there(away - way)?, 0.0),
         Some(Pair::Ghosts) => own.touches(&other, PARTED),
         Some(Pair::Solid) => false,
     };
@@ -900,10 +926,10 @@ are more of them than one would think.
 **Ghosts.** Some scenarios begin with a ship in a hangar, or with two ships at the same place. These
 files are older than collisions, and nobody has seen a problem in them. A satellite in the payload
 bay of a shuttle touches the walls when it is let go. And when two ships undock, they still touch at
-their ports. All these cases have something in common: the two overlap in the moment when they *become*
-a pair. Such ships are ghosts to each other, until they have been 25 centimeters apart for the first
-time. Here the field `margin` of `Convex` is useful, because it makes the hull of one ship thicker
-by this length.
+their ports. All these cases have something in common: the two overlap already at the beginning of
+the step in which they *become* a pair. Such ships are ghosts to each other, until they have been 25
+centimeters apart for the first time. Here the field `margin` of `Convex` is useful, because it
+makes the hull of one ship thicker by this length.
 
 **Ports.** Ships that dock have to touch. If two free ports look at each other from less than five
 meters away, a contact near one of these ports does not count. Everywhere else the ships stay hard.
@@ -1317,7 +1343,7 @@ fn a_wall_beside_the_port_is_hard() {
 2. At which distance from the center of a long rod does a hit let the other end stay where it is for
    a moment? Every player of tennis knows this point. Compute it for a Delta-glider that is hit from
    above, somewhere along its axis. *Hint:* the other end moves with the velocity of the center
-   minus that of the turn. The moment of inertia is in `ships.rs`.
+   minus that of the turn. The moment of inertia is in `ships/glider.rs`.
 3. In Chapter 16 of the second volume, a lorry pushed a capsule aside with 0.1 m/s, and after one
    revolution it was back. That was in a world of ghosts. What happens with collisions? When? *Hint:*
    aside of an orbit, the capsule swings like a pendulum.

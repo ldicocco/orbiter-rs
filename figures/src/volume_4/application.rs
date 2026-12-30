@@ -3,122 +3,42 @@
 use std::f64::consts::{FRAC_PI_6, TAU};
 
 use orbiter_core::bodies::find;
-use orbiter_core::glam::DVec2;
+use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::gravity::StateVector;
+use orbiter_core::recording::between;
+use orbiter_core::sound::{Fading, Reach, decibels};
+use orbiter_core::stick::without_middle;
 
-use crate::canvas::{Anchor, Canvas, Color, Font, Text, rectangle, steps, unit, v};
+use crate::canvas::{Anchor, Canvas, Color, Font, Text, steps, unit, v};
 use crate::plot::{Axis, Plot};
 use crate::shapes::{heading, planet, ship};
 
-pub fn launchpad() -> Canvas {
-    let mut c = Canvas::points(440.0, 262.0);
-    c.panel(v(8.0, 8.0), v(432.0, 254.0), Color::Paper, Color::Neutral);
-    // The row of tabs.
-    for (i, name) in ["Scenarios", "Options", "Plugins", "Display", "About"]
-        .into_iter()
-        .enumerate()
-    {
-        let left = 20.0 + 80.0 * i as f64;
-        let (fill, bold) = match i {
-            0 => (Color::Faint, true),
-            _ => (Color::Paper, false),
-        };
-        c.panel(v(left, 222.0), v(left + 74.0, 244.0), fill, Color::Neutral);
-        c.text(
-            v(left + 37.0, 233.0),
-            name,
-            Text {
-                size: 9.5,
-                bold,
-                ..Text::default()
-            },
-        );
-    }
-    // The tree of scenarios.
-    c.panel(v(20.0, 44.0), v(180.0, 212.0), Color::Paper, Color::Faint);
-    for (i, (indent, name, mark)) in [
-        (0.0, "Continue the last flight", Some(Color::Frame)),
-        (0.0, "▾ First flights", None),
-        (12.0, "Into orbit", None),
-        (12.0, "Docking at the ISS", Some(Color::Orbit)),
-        (12.0, "To the Moon", None),
-        (0.0, "▸ Delta-glider", None),
-        (0.0, "▸ Space Shuttle Atlantis", None),
-        (0.0, "▸ Quicksaves", None),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        let y = 200.0 - 19.0 * i as f64;
-        if mark == Some(Color::Orbit) {
-            c.fill(
-                rectangle(v(22.0, y - 8.5), v(178.0, y + 8.5)),
-                Color::Orbit,
-                0.2,
-            );
-        }
-        c.text(
-            v(28.0 + indent, y),
-            name,
-            Text {
-                anchor: Anchor::Left,
-                color: match mark {
-                    Some(Color::Frame) => Color::Frame,
-                    _ => Color::Neutral,
-                },
-                size: 9.5,
-                ..Text::default()
-            },
-        );
-    }
-    // The picture and the description of the chosen scenario.
-    c.fill(
-        rectangle(v(192.0, 118.0), v(420.0, 212.0)),
-        Color::Glass,
-        1.0,
+pub fn dead_zone() -> Canvas {
+    let mut plot = Plot::new(
+        Axis::linear("way of the stick", [0.0, 1.0], 0.25),
+        Axis::linear("effect", [0.0, 1.0], 0.25),
     );
-    let middle = v(306.0, 165.0);
-    c.disc(middle, 6.0, Color::Paper);
-    c.circle(middle, 26.0, Color::Phosphor);
-    c.dashed(v(210.0, 135.0), middle, Color::Phosphor);
-    ship(&mut c, v(226.0, 140.0), 0.35, 24.0, Color::Paper);
-    for (i, line) in [
-        "The Delta-glider is 40 km behind the station.",
-        "Dock at port 1.",
-        "User Manual, Chapter 10",
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        c.text(
-            v(192.0, 104.0 - 16.0 * i as f64),
-            line,
-            Text {
-                anchor: Anchor::Left,
-                color: match i {
-                    2 => Color::Orbit,
-                    _ => Color::Neutral,
-                },
-                size: 9.5,
-                ..Text::default()
-            },
-        );
-    }
-    for (left, right, text, fill) in [
-        (260.0, 336.0, "Start paused", Color::Paper),
-        (344.0, 420.0, "Start", Color::Faint),
-    ] {
-        c.panel(v(left, 18.0), v(right, 38.0), fill, Color::Neutral);
-        c.text(
-            v(f64::midpoint(left, right), 28.0),
-            text,
-            Text {
-                size: 9.5,
-                bold: fill == Color::Faint,
-                ..Text::default()
-            },
-        );
-    }
-    c
+    // Whoever only forgets small values gets a step.
+    let zone = 0.25;
+    let cut = [(0.0, 0.0), (zone, 0.0), (zone, zone), (1.0, 1.0)];
+    plot.dashed(cut, Color::Neutral);
+    plot.curve(
+        steps(0.0, 1.0, 200).map(|way| (way, without_middle(way, zone))),
+        Color::Orbit,
+    );
+    plot.label(
+        [0.4, 0.4],
+        v(-6.0, 8.0),
+        "small values cut off",
+        (Anchor::Right, Color::Neutral),
+    );
+    plot.label(
+        [0.7, without_middle(0.7, zone)],
+        v(8.0, -8.0),
+        "with a dead zone",
+        (Anchor::Left, Color::Orbit),
+    );
+    plot.finish()
 }
 
 pub fn change_the_date() -> Canvas {
@@ -129,21 +49,27 @@ pub fn change_the_date() -> Canvas {
     // three times around and a little more.
     let turn = 75_f64.to_radians();
     let start = 20_f64.to_radians();
-    for (i, (name, surface, end)) in [
-        ("elements", false, start + 3.0 * TAU + 2.3),
-        ("fixed state", false, start),
-        ("fixed to the surface", true, start + turn),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        let center = v(75.0 + 145.0 * i as f64, 92.0);
+    for (center, name, explanation, way, color) in [
+        (75.0, "Orbit", "it flies on", 3.0 * TAU + 2.3, Color::Orbit),
+        (
+            220.0,
+            "Space",
+            "it waits among the stars",
+            0.0,
+            Color::Orbit,
+        ),
+        (
+            365.0,
+            "Ground",
+            "it turns with the planet",
+            turn,
+            Color::Frame,
+        ),
+    ] {
+        let center = v(center, 92.0);
         heading(&mut c, center + v(0.0, 82.0), name);
         planet(&mut c, center, radius, 0.0);
-        let distance = if surface { radius + 7.0 } else { orbit };
-        if !surface {
-            c.circle(center, orbit, Color::Faint);
-        }
+        c.circle(center, orbit, Color::Faint);
         for (angle, color) in [(start, Color::Neutral), (start + turn, Color::Frame)] {
             c.line(
                 center + unit(angle) * (radius - 9.0),
@@ -151,20 +77,12 @@ pub fn change_the_date() -> Canvas {
                 color,
             );
         }
-        let from = center + unit(start) * distance;
-        let to = center + unit(end) * distance;
-        c.circle(from, 5.0, Color::Neutral);
-        c.dot(to, Color::Motion);
-        match i {
-            0 => c.turn(center, orbit + 10.0, [start, start + 2.3], Color::Orbit),
-            2 => c.turn(center, radius + 19.0, [start, start + turn], Color::Frame),
-            _ => {}
+        c.circle(center + unit(start) * orbit, 5.0, Color::Neutral);
+        c.dot(center + unit(start + way) * orbit, Color::Motion);
+        let part = way % TAU;
+        if part > 0.0 {
+            c.turn(center, orbit + 10.0, [start, start + part], color);
         }
-        let explanation = [
-            "it flies on",
-            "it waits in space",
-            "it turns with the planet",
-        ][i];
         c.note(
             center - v(0.0, 72.0),
             explanation,
@@ -263,43 +181,128 @@ pub fn samples() -> Canvas {
     c
 }
 
-pub fn fading() -> Canvas {
+/// An engine works for a while, and nobody writes down a place when it starts and stops.
+pub fn corner() -> Canvas {
     let mut plot = Plot::new(
-        Axis::log("distance, in meters", [0, 4]),
-        Axis::linear("loudness, in dB", [-80.0, 0.0], 20.0),
+        Axis::linear("time, in seconds", [0.0, 10.0], 2.0),
+        Axis::linear("the film is ahead by, in meters", [-0.5, 0.5], 0.25),
     );
-    // The distances up to which XRSound plays a sound with its full volume.
-    for (full, name, place, color) in [
-        (20.0, "20 m", 70.0, Color::Orbit),
-        (50.0, "50 m", 330.0, Color::Frame),
-        (125.0, "125 m", 1500.0, Color::Motion),
-    ] {
-        let loudness = move |distance: f64| -40.0 * (distance / full).max(1.0).log10();
-        plot.curve(
-            steps(0.0, 4.0, 200)
-                .map(|x| 10_f64.powf(x))
-                .map(|distance| (distance, loudness(distance)))
-                .take_while(|&(_, loudness)| loudness >= -80.0),
-            color,
-        );
-        plot.label(
-            [place, loudness(place)],
-            v(-8.0, -4.0),
-            name,
-            (Anchor::Right, color),
-        );
+    let [begin, end, thrust] = [3.1, 4.3, 10.0];
+    let flight = |time: f64| {
+        let on = (time - begin).clamp(0.0, end - begin);
+        let after = (time - end).max(0.0);
+        StateVector {
+            position: DVec3::X * (100.0 * time + thrust * on * (0.5 * on + after)),
+            velocity: DVec3::X * (100.0 + thrust * on),
+        }
+    };
+    for edge in [begin, end] {
+        plot.dashed([(edge, -0.5), (edge, 0.5)], Color::Neutral);
     }
-    let natural = |distance: f64| -20.0 * (distance / 125.0).max(1.0).log10();
-    plot.dashed(
-        steps(2.0, 4.0, 60).map(|x| (10_f64.powf(x), natural(10_f64.powf(x)))),
-        Color::Neutral,
-    );
+    let samples = [0.0, 2.05, 4.1, 6.15, 8.2, 10.0];
+    for pair in samples.windows(2) {
+        let [first, last] = [pair[0], pair[1]];
+        let ends = [first, last].map(flight);
+        let ahead = |time: f64| {
+            let film = between(ends, last - first, time - first);
+            (time, film.position.x - flight(time).position.x)
+        };
+        plot.curve(steps(first, last, 80).map(ahead), Color::Orbit);
+    }
+    for time in samples {
+        plot.dot(time, 0.0, Color::Motion);
+    }
     plot.label(
-        [2200.0, natural(2200.0)],
-        v(6.0, 8.0),
-        "in nature",
+        [end, 0.4],
+        v(6.0, 0.0),
+        "the engine works",
         (Anchor::Left, Color::Neutral),
     );
+    plot.finish()
+}
+
+pub fn fading() -> Canvas {
+    let mut plot = Plot::new(
+        Axis::log("distance, in meters", [1, 5]),
+        Axis::linear("loudness, in dB", [-45.0, 0.0], 5.0),
+    );
+    // Up to the point where the program does not play them any more.
+    let curve = |fading: Fading, full: f64| {
+        steps(1.0, 5.0, 800)
+            .map(|x| 10_f64.powf(x))
+            .map(move |distance| (distance, decibels(fading.at(distance, full))))
+            .take_while(|&(_, loudness)| loudness.is_finite())
+    };
+    for (reach, name, place, color) in [
+        (Reach::Close, "20 m", 1200.0, Color::Orbit),
+        (Reach::Medium, "50 m", 890.0, Color::Frame),
+        (Reach::Far, "125 m", 2220.0, Color::Motion),
+    ] {
+        let full = reach.full().unwrap_or_default();
+        plot.dashed(curve(Fading::Square, full), color);
+        plot.curve(curve(Fading::Nature, full), color);
+        plot.label(
+            [place, decibels(Fading::Nature.at(place, full))],
+            v(7.0, 4.0),
+            name,
+            (Anchor::Left, color),
+        );
+    }
+    plot.finish()
+}
+
+pub fn arrivals() -> Canvas {
+    const SOUND: f64 = 340.0;
+    const HEIGHT: f64 = 1000.0;
+    let mut plot = Plot::new(
+        Axis::linear("sent, in seconds", [-6.0, 6.0], 2.0),
+        Axis::linear("heard, in seconds", [-4.0, 14.0], 2.0),
+    );
+    let heard = |mach: f64| {
+        let way = move |time: f64| (mach * SOUND * time).hypot(HEIGHT);
+        move |time: f64| time + way(time) / SOUND
+    };
+    // Above the zenith at zero.
+    let slow = heard(0.5);
+    plot.curve(
+        steps(-6.0, 6.0, 200).map(|time| (time, slow(time))),
+        Color::Orbit,
+    );
+    let fast = heard(2.0);
+    // The first sound that arrives left the ship when it came nearer with exactly the
+    // speed of sound.
+    let first = -HEIGHT / (2.0 * SOUND * 3.0_f64.sqrt());
+    plot.dashed(
+        steps(-6.0, first, 200).map(|time| (time, fast(time))),
+        Color::Motion,
+    );
+    plot.curve(
+        steps(first, 6.0, 200).map(|time| (time, fast(time))),
+        Color::Motion,
+    );
+    plot.dot(first, fast(first), Color::Motion);
+    for (place, offset, name, look) in [
+        (
+            [first, fast(first)],
+            v(6.0, -10.0),
+            "boom",
+            (Anchor::Left, Color::Motion),
+        ),
+        (
+            [3.0, fast(3.0)],
+            v(-6.0, 6.0),
+            "Mach 2",
+            (Anchor::Right, Color::Motion),
+        ),
+        (
+            [4.0, slow(4.0)],
+            v(6.0, -8.0),
+            "Mach 0.5",
+            (Anchor::Left, Color::Orbit),
+        ),
+    ] {
+        plot.label(place, offset, name, look);
+    }
     plot.finish()
 }
 

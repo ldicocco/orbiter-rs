@@ -102,7 +102,8 @@ pub fn rate(flight: &Flight) -> f64 {
 /// side.
 type Pair = [Group; 2];
 
-/// Fires one of two groups. The strength is 1 where the push has to be as large as possible.
+/// Fires one of two groups. The strength is 1 where the push has to be as large as
+/// possible.
 fn fire(pilot: &mut Pilot, [plus, minus]: Pair, strength: f64) {
     let group = if strength < 0.0 { minus } else { plus };
     pilot.hold(Control::Fire(group), strength.abs());

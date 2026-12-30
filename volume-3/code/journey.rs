@@ -204,6 +204,7 @@ impl Journey<'_> {
     pub fn fly(&self, log: &mut Log) -> Result<(Flight, Orders), Failure> {
         let (mut flight, orders) = self.fly_to_the_gate(log)?;
         let goal = Goal::find(flight.cockpit(), self.pad.0, self.pad.1)?;
+        flight.operate(Device::RetroDoors, Turn::Open);
         flight.operate(Device::Gear, Turn::Open);
         flight.touch_down(goal.pad, Gate::default());
         log.note("on the pad", flight.cockpit());

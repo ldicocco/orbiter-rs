@@ -2,13 +2,13 @@ digraph ch01_subsystems {
   rankdir=TB; nodesep=0.3; ranksep=0.4; 
   node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
   edge [color="#475569", fontname="Helvetica", fontsize=10];
-  keys [label="keys, mouse,\npanel areas", fillcolor="#fff7ed", color="#c2410c"];
+  keys [label="keys, panels, scripts", fillcolor="#fff7ed", color="#c2410c"];
   systems [label="systems\none for each kind of part"];
-  parts [label="components\nGear, NoseCone, Airbrake,\nRamjets, Damage, …", fillcolor="#f0fdf4", color="#15803d"];
-  core [label="orbiter-core\nthe ramjet's formulas"];
+  parts [label="components\nSwitches, Breathing, Fragile,\nLifeSupport, Lamps, …", fillcolor="#f0fdf4", color="#15803d"];
+  core [label="orbiter-core\nformulas for a ramjet, a cabin,\na wing that breaks"];
   physics [label="orbiter-sim\nthrusters, airfoils,\ndocking ports"];
   view [label="orbiter-view\nmoving parts, panels,\nlamps"];
-  keys -> systems [label="messages"];
+  keys -> systems [label="orders"];
   systems -> parts [label="change"];
   core -> systems;
   parts -> physics [label="what works"];

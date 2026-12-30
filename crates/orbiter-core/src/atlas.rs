@@ -57,8 +57,8 @@ impl Atlas {
 
 impl Outlines {
     /// Reads a file: how many points and how many lines there are, and then for every
-    /// line the number of its points and the points themselves. C++:
-    /// `PolyLineSet::Load`.
+    /// line the number of its points and the points themselves.
+    /// C++: `PolyLineSet::Load`.
     pub fn read(text: &str) -> Result<Self, Mistake> {
         let config = Config::parse(text);
         // The two numbers at the beginning say only how much memory is needed.

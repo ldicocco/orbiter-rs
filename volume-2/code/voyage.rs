@@ -141,8 +141,8 @@ impl Voyage {
         })
     }
 
-    /// How far a visit is from the goal. A ship that passes ahead of the Moon goes around it
-    /// against the Moon's own sense of motion.
+    /// How far a visit is from the goal. A ship that passes ahead of the Moon goes
+    /// around it against the Moon's own sense of motion.
     pub fn miss(&self, visit: &Visit) -> f64 {
         let normal = self.goal_at(self.date()).angular_momentum();
         let normal = if self.is_ahead { -normal } else { normal };
@@ -177,8 +177,8 @@ impl Voyage {
     // ANCHOR_END: free
 
     // ANCHOR: burn
-    /// Burns the main engine until the orbit around a body has this semi-major axis. This is
-    /// also what the Transfer MFD counts down.
+    /// Burns the main engine until the orbit around a body has this semi-major axis.
+    /// This is also what the Transfer MFD counts down.
     pub fn burn_to(&mut self, body: Entity, axis: f64) {
         let rest = |voyage: &Self| {
             let (motion, orbit) = voyage.around(body);

@@ -255,7 +255,7 @@ fn strokes_of(letter: char) -> &'static str {
 /// The strokes of all letters. Two digits are a point: so many units to the right, and
 /// so many up. A capital is four units wide, and it stands between the heights 2 and 8.
 /// Below it there is room for the foot of a `g`.
-const LETTERS: [(char, &str); 96] = [
+const LETTERS: [(char, &str); 97] = [
     ('!', "2824 2322"),
     ('"', "1816 3836"),
     ('#', "1317 3337 0646 0444"),
@@ -354,6 +354,7 @@ const LETTERS: [(char, &str); 96] = [
     ('~', "04153445"),
     ('°', "1728372617"),
     ('²', "1728371535"),
+    ('µ', "0006 03123243 4642"),
 ];
 // ANCHOR_END: letters
 
@@ -363,7 +364,7 @@ mod tests {
 
     #[test]
     fn every_letter_of_the_keyboard_can_be_drawn() {
-        for letter in ('!'..='~').chain(['°', '²']) {
+        for letter in ('!'..='~').chain(['°', '²', 'µ']) {
             assert_ne!(strokes_of(letter), "0208484202", "{letter}");
             for stroke in strokes_of(letter).split(' ') {
                 assert!(stroke.len() >= 4 && stroke.len() % 2 == 0, "{letter}");

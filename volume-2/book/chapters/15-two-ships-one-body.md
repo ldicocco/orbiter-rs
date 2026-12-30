@@ -131,8 +131,8 @@ $d_x d_y$ and so on. In Rust it looks like this:
 ```rust
 impl Composite {
     /// Puts ships together. C++: `SuperVessel::ResetMassAndCG`, `CalcPMI`.
-    // DIVERGES: the original keeps the three numbers on the diagonal of the tensor and turns
-    // the composite about the axes of its first ship.
+    // DIVERGES: the original keeps the three numbers on the diagonal of the tensor and
+    // turns the composite about the axes of its first ship.
     pub fn new(members: &[Member]) -> Self {
         let mass: f64 = members.iter().map(|ship| ship.mass).sum();
         let mean = |value: &dyn Fn(&Member) -> DVec3| -> DVec3 {
@@ -288,10 +288,11 @@ own.
 
 Each ship still computes its own forces, in its own axes, as if it were alone. The composite
 collects them. It turns each force into the common axes, and gives it the lever arm from the common
-center:
+center. (`loaded` are the ships with their cargo, for one that wants to feel it. That is a subject
+of Volume 4.)
 
 ```rust
-let whole = Composite::new(&members);
+let whole = Composite::new(&loaded);
 let push =
     members
         .iter()

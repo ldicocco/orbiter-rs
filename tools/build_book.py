@@ -43,6 +43,8 @@ from volumes import ROOT, TOOLS, Volume
 INCLUDE_RE = re.compile(r"\{\{#include\s+([^}\s]+)\s*\}\}")
 ANCHOR_RE = re.compile(r"^\s*(?://|#|--|/\*|\(\*)\s*ANCHOR(_END)?:\s*([A-Za-z0-9_\-]+)")
 HARNESS_RE = re.compile(r"^\s*//\s*harness:")
+# So many characters of code fit into a line of the PDF.
+PAGE_WIDTH = 92
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 FENCE_RE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
 SKETCH_MARK = "> **Sketch.**"
@@ -225,6 +227,9 @@ def check_file(vol: Volume, md: Path) -> list[str]:
             content = extract(target, parts[1] if len(parts) > 1 else None)
             if not content.strip():
                 errors.append(f"{name}: include '{spec}' is empty")
+            errors += [f"{name}: {target.name}: too wide for a page: {ln.strip()[:60]!r}"
+                       for ln in content.split("\n")
+                       if len(ln) > PAGE_WIDTH and target.suffix == ".rs"]
         except IncludeError as e:
             errors.append(f"{name}: {e}")
     for m in IMAGE_RE.finditer(text):

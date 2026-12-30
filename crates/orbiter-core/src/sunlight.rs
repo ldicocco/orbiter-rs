@@ -1,9 +1,10 @@
-//! The light of the Sun: how strong it is, how much of it a shadow leaves, and how much of a
-//! ball it shines on.
+//! The light of the Sun: how strong it is, how much of it a shadow leaves, and how much
+//! of a ball it shines on.
 //!
-//! New: in the original this is the work of the graphics client. The simulator itself has only
-//!   an estimate of the shadow, for the pressure of the light on ships
-//!   (`Vessel::IlluminationFactor`).
+//! New: in the original this is the work of the graphics client. The simulator itself
+//!   has only an estimate of the shadow, for the pressure of the light on ships
+//!   (`Vessel::IlluminationFactor`). Here `radiation.rs` in `orbiter-sim` uses this
+//!   file.
 
 use std::f64::consts::PI;
 
@@ -22,8 +23,8 @@ pub fn illuminance(distance: f64) -> f64 {
 // ANCHOR_END: strength
 
 // ANCHOR: phase
-/// The angle between the Sun and the observer, as seen from a body: 0 when the body is full,
-/// and π when it is new.
+/// The angle between the Sun and the observer, as seen from a body: 0 when the body is
+/// full, and π when it is new.
 pub fn phase_angle(body: DVec3, sun: DVec3, observer: DVec3) -> f64 {
     (sun - body).angle_between(observer - body)
 }
@@ -35,9 +36,9 @@ pub fn lit_part(phase_angle: f64) -> f64 {
 // ANCHOR_END: phase
 
 // ANCHOR: covered
-/// The part of a disk that another one in front of it covers. All three numbers are angles,
-/// as an observer sees them: between the two centers, and the radii of the disk behind and of
-/// the one in front.
+/// The part of a disk that another one in front of it covers. All three numbers are
+/// angles, as an observer sees them: between the two centers, and the radii of the disk
+/// behind and of the one in front.
 pub fn covered(apart: f64, behind: f64, front: f64) -> f64 {
     if apart >= behind + front {
         return 0.0;

@@ -94,8 +94,8 @@ which loses no digits when $\vec d$ is small:
 At the start of a part, `Orbit::from_state` lays an ellipse through the state of the ship. It is
 called the **osculating** ellipse, the kissing one, because it touches the path and has the same
 speed there. The deviation begins with zero, and so does its speed. RK8 integrates it. Then the part
-ends, the sum of both becomes the new state, and the next part gets a new ellipse. This is known as
-**rectification**. It keeps the deviation small, which was the purpose.
+ends, the sum of both becomes the new state, and the next part gets a new ellipse. This is known as **rectification**.
+It keeps the deviation small, which was the purpose.
 
 In what sense is this better than integrating everything? The deviation is about a thousand times
 smaller than the change of the whole path, so the same relative error is a thousand times smaller,
@@ -272,12 +272,17 @@ work at all. The clock jumps as in Chapter 3. And the ships?
 {{#include ../../../crates/orbiter-sim/src/jump.rs:jump}}
 ```
 
-A ship in an orbit moves along its ellipse. A ship whose ellipse touches the ground cannot do that,
-because it would have crashed long before. It might stand on a runway, or it is just climbing. The
+First come the bodies, and then the ships. `travel` moves a ship. If its orbit does not touch the
+ground, it moves along its ellipse. A ship whose ellipse touches the ground cannot do that, because
+it would have crashed long before. It might stand on a runway, or it is just climbing. The
 original's editor suggests to leave it above the same place of the planet, and we do that. The turn
-of the planet between the two dates does it. The last two lines belong to Volume 3: ships that were
-far apart before the jump cannot have bumped into each other on the way, and the air around a ship
-is another one now.
+of the planet between the two dates does it. `Moves` holds these two choices, and in Volume 4 the
+pilot can make others.
+
+The rest belongs to later volumes. Ships that are docked to each other travel as one, and so do
+ships and their cargo (Volume 2). The last two lines are about the ground and the air: ships that
+were far apart before the jump cannot have bumped into each other on the way, and the air around a
+ship is another one now (Volume 3).
 
 A jump is not a flight. It forgets all that disturbs, and for a low orbit around the Earth the plane
 is wrong by five degrees for every day of the jump. For a ship on its way to Mars, or for planets,

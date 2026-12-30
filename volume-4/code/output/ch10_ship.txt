@@ -1,0 +1,21 @@
+1050 kg with full tanks, and the module Some("Cricket")
+
+group        push in N     torque in N·m
+main         [0, 0, 3000]  [0, 0, 0]
+nose up      [0, 0, 0]     [120, 0, 0]
+nose down    [0, 0, 0]     [-120, 0, 0]
+nose left    [0, 0, 0]     [0, 120, 0]
+nose right   [0, 0, 0]     [0, -120, 0]
+bank left    [0, 0, 0]     [0, 0, -60]
+bank right   [0, 0, 0]     [0, 0, 60]
+right        [120, 0, 0]   [0, 0, 0]
+left         [-120, 0, 0]  [0, 0, 0]
+up           [0, 120, 0]   [0, 0, 0]
+down         [0, -120, 0]  [0, 0, 0]
+
+line 4: expected a number above zero
+line 3: unknown field `siez`, expected one of `size`, `mass`, `inertia`, `tidal-damping`, `pilot`, `eyes`, `transponder`, `receivers`, `exhaust-speed`, `offered`, `missing`, `module`, `mesh`, `tank`, `engine`, `port`, `hold`, `device`, `beacon`, `ground`, `air`
+line 19: a direction needs a length
+line 17: unknown variant `mian`, expected one of `main`, `retro`, `hover`, `pitch-up`, `pitch-down`, `yaw-left`, `yaw-right`, `bank-left`, `bank-right`, `right`, `left`, `up`, `down`, `forward`, `back`, `ramjet`, `pods`, `own`
+line 112: expected a number from 1 to 9
+line 13: missing field `capacity`

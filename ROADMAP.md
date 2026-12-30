@@ -11,17 +11,16 @@ that explain it.
 | M4 | Air and ground | launch from a runway, reach orbit, come back and land, over real terrain | Volume 3 |
 | M5 | Version 1.0 | use cockpits, the launchpad, recordings, sound, plugins and Lua scripts | Volume 4 |
 
-M1 to M4 are reached.
-
-The user manual describes the whole program from the beginning and marks what works.
+All five are reached. Version 1.0 is in the repository, but there is no release yet: a person has to
+try the packages first.
 
 ## Platforms
 
 | | M1 | M2 | M3 | M4 | M5 |
 |---|---|---|---|---|---|
-| macOS (Apple silicon) | developed and tested here | ✓ | ✓ | ✓ | signed app |
-| Linux (x86-64 and ARM) | physics and world tested | window builds | window tested | ✓ | package |
-| Windows 11 (x86-64) | physics and world tested | window builds | window builds | window builds | window tested, installer |
+| macOS (Apple silicon) | developed and tested here | ✓ | ✓ | ✓ | app, signed without a name |
+| Linux (x86-64 and ARM) | physics and world tested | window builds | window tested | ✓ | `.deb` and archive |
+| Windows 11 (x86-64) | physics and world tested | window builds | window builds | window builds | window tested by machines, installer |
 
 "Tested" means that the automatic tests run on this system. Bevy, wgpu and all other libraries
 support the three systems, so the work is testing, controllers, packaging and signing, not
@@ -31,7 +30,7 @@ porting.
 
 | System | Physics and world | Window | Date |
 |---|---|---|---|
-| macOS (Apple silicon) | all tests pass | runs | 2026-12-29 |
+| macOS (Apple silicon) | all tests pass, and all 199 examples | runs | 2026-12-30 |
 | Ubuntu 26.04 (ARM, virtual machine, 2 cores) | all tests pass, also those with the original's files; 118 examples print the same as on macOS, except for last digits that depend on the system's sines (15 examples say so in their first lines). The other 16 need the maps of an installed Orbiter, which this machine does not have | runs, slowly (Wayland, software rendering) | 2026-12-29 |
 | Linux (x86-64, GitHub's machines) | all tests pass, also those with the original's files; figures and generated chapters are the same as on macOS | builds | 2026-12-28 |
 | Windows (x86-64, GitHub's machines) | all tests pass that need no files of the original | tests pass, and it builds; nobody has looked at it yet | 2026-12-29 |
@@ -43,25 +42,34 @@ Windows DLLs.
 
 ## Now
 
-**M4 is reached, and Volumes 1 to 3 are complete.** The ShuttlePB and the Delta-glider fly in space
-and in air. They take off from runways, stand on their wheels, collide, and land again. The ground
-has mountains, coasts and the lights of cities if the maps of an installed Orbiter are there, and
-the bases have their buildings, lamps and radio beacons. The sky, the clouds, the shadows, the exhaust
-and the glow of a reentry are computed. All standard modes of the multifunction displays work:
-Surface, HSI, Map and VOR/VTOL are new.
+**M5 is reached, and all four volumes are complete.** The simulator has a launchpad and settings, the
+cockpits of the Delta-glider, the Shuttle-A and Atlantis, dialogs, an editor for scenarios, recordings,
+videos, sound and joysticks. Of the 152 scenarios of the original, 147 have only ships that are complete
+here. New ships are text files, plugins or scripts in Lua, and the planets can follow NASA's own
+ephemerides.
 
-Programs without a window fly whole missions, and their results are checked at every change: from a
-runway in Florida to a pad on the Moon (Volume 3, Chapter 17), and the missions of the User Manual
-from the runway into orbit, down to the Moon and home, and from a station to the runway (Chapters 21,
-24 and 25 there).
+Programs without a window fly whole missions, and their results are checked at every change: the launch
+of Atlantis to the station, from a runway in Florida to a pad on the Moon, and home again. A coasting
+ship, compared with one that the original has recorded, is 1.3 kilometers away from it at the Moon,
+after 73 hours (Volume 4, Chapter 16).
 
-What we know that is still missing from M4:
+## What is missing
 
-- Nobody has looked at the window on Windows yet. It builds, and its tests pass.
-- Joysticks, and saving from the program, move to M5.
-- There is no wind, no damage and no heating of the ship, and flames do not light the ground.
-- There is no recorded flight of the original with which a whole landing could be compared; the
-  comparisons are those of single formulas and forces (`golden/`).
+What we know, in no order. Each point is a project of the right size for somebody who wants to join
+([CONTRIBUTING.md](CONTRIBUTING.md)):
 
-Next is M5, version 1.0, with Volume 4: cockpits with switches, the launchpad, saving, recordings, sound,
-plugins and scripts, and the other ships.
+- **People.** Nobody has flown the program on Windows, only machines have. Nobody has listened to its
+  sounds with a critical ear, or used it with a real joystick. The missions of the manual have been
+  flown by programs, and not yet by hand from the beginning to the end.
+- **The Dragonfly** has no panels, fuel cells and air supply.
+- **Heat** in the hull and in the cabin, and damage by it. Flames that light the ground.
+- **Wind and weather.**
+- **Scripts that draw**, and instruments that are scripts. 153 functions of the original's interface for
+  Lua are missing, most of them for this reason (Volume 4, Appendix B).
+- **TransX**, the original's instrument for planning flights to other planets.
+- **More windows**: displays and tools on a second screen.
+- **Signatures with a name** for macOS and Windows. They need accounts that cost money.
+- **A comparison of speed** with the original.
+
+After that, the original itself is the list: it is alive, and Volume 4, Chapter 15 says how to follow
+it.

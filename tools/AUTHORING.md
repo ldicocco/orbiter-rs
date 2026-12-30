@@ -34,14 +34,18 @@ together), American spelling. No hype, no filler, no emojis, no HTML.
    sine: they differ on Linux. If they are the subject, name their lines with
    `// harness: run last-digits=3,6-7`. Pictures of the program are screenshots
    made with `tools/screenshot.py`; drawings are never presented as screenshots.
+   An example marked `data` gets the original's files without the maps of an installation,
+   which most readers do not have: a mountain under a ship changes its numbers. Only one
+   marked `tiles` sees them.
 3. Say what the original does only after reading its source or its documentation, at the
    commit pinned in `upstream.toml`. Name the file. Where a sketch is not sure, it says
    "(check)".
 4. Numbers have units, and a source if they are not computed: the original's file, a
    standard, a book. Cite only works you are sure of; no invented page numbers or links.
-5. **Status.** The manual describes the simulator as it will be. Every chapter begins with a
-   callout that says what of it works today. Never write in the present tense about a
-   feature that does not exist without that callout.
+5. **Status.** The manual describes the program as it is. A chapter begins with a callout
+   if a pilot has to know something first: what is simpler than in the original, or where
+   the numbers and the pictures come from. Never describe a feature that does not exist.
+   What is missing is in Appendix F of the manual.
 6. The original's user manual (MIT license) is a source of facts, not of sentences: write
    your own.
 
@@ -130,7 +134,7 @@ numbers come from programs (`volume-N/code/examples/appb_*.rs`), not from memory
 # Time and Time Warp
 
 > [!NOTE]
-> **Status.** Planned for milestone M1. Today the simulator only ...
+> **Different from the original.** The wheel does ...
 
 What this is for, in a paragraph. Then what you see, what you do, what happens.
 Steps are numbered lists. Keys are in backticks: `Ctrl`+`T`, `Numpad 8`.

@@ -82,16 +82,42 @@ fn large_moons(
 }
 // ANCHOR_END: moons
 
+// ANCHOR: copy
+/// The names, the masses and the states of all bodies in a world where nothing else ever
+/// was. The numbers of the bodies there are those of the catalogue.
+fn only_the_bodies(world: &World) -> Result<(World, Vec<Entity>)> {
+    let mut other = World::new();
+    let mut bodies: Vec<Entity> = Vec::new();
+    let originals = world.resource::<Sky>().entities();
+    for (index, &original) in originals.iter().enumerate() {
+        let original = world.entity(original);
+        let (name, &mass, &state) =
+            original.get_components::<(&Name, &Mass, &State)>()?;
+        let copy = other.spawn((Celestial(index), name.clone(), mass, state));
+        bodies.push(copy.id());
+    }
+    for (index, &original) in originals.iter().enumerate() {
+        if let Some(Orbits(center)) = world.get(original)
+            && let Some(center) = originals.iter().position(|other| other == center)
+        {
+            other
+                .entity_mut(bodies[index])
+                .insert(Orbits(bodies[center]));
+        }
+    }
+    Ok((other, bodies))
+}
+// ANCHOR_END: copy
+
 // ANCHOR: order
 /// Adds up the pull of all bodies on a ship, in the order of the query and in that of the
 /// catalogue.
 fn add_up(
-    ship: In<DVec3>,
-    sky: Res<Sky>,
+    (In(ship), In(catalogue)): (In<DVec3>, In<Vec<Entity>>),
     bodies: Query<(&Name, &Mass, &State), With<Celestial>>,
 ) {
     let sum = |sum: DVec3, (_, mass, state): (&Name, &Mass, &State)| {
-        sum + pull(state.position - *ship, GRAVITATIONAL_CONSTANT * mass.0)
+        sum + pull(state.position - ship, GRAVITATIONAL_CONSTANT * mass.0)
     };
     let last: Vec<_> = bodies.iter().map(|(name, ..)| name.as_str()).collect();
     println!(
@@ -100,7 +126,7 @@ fn add_up(
         last[last.len() - 1]
     );
     println!("             {:?}", bodies.iter().fold(DVec3::ZERO, sum).x);
-    let in_order = bodies.iter_many(sky.entities()).flatten();
+    let in_order = bodies.iter_many(&catalogue).flatten();
     let in_order = in_order.fold(DVec3::ZERO, sum);
     println!("  catalogue: {:?}", in_order.x);
 }
@@ -127,16 +153,16 @@ fn main() -> Result {
         let found = names.iter(world).find(|(_, name)| name.as_str() == wanted);
         found.map(|(entity, _)| entity).ok_or("no such body")
     };
-    let sun = named(world, "Sun")?;
     let earth = named(world, "Earth")?;
     let moon = named(world, "Moon")?;
     let ship = DVec3::new(1.2e11, 3e9, -7e10);
 
     println!("\nThe pull on a ship, in m/s^2");
-    world.run_system_cached_with(add_up, ship)?;
+    let (mut other, catalogue) = only_the_bodies(world)?;
+    other.run_system_cached_with(add_up, (ship, catalogue.clone()))?;
     println!("After the Sun got one more component");
-    world.entity_mut(sun).insert(Selected);
-    world.run_system_cached_with(add_up, ship)?;
+    other.entity_mut(catalogue[0]).insert(Selected);
+    other.run_system_cached_with(add_up, (ship, catalogue))?;
 
     // ANCHOR: gone
     let mut other = solar_system(&orbiter, start)?;

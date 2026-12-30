@@ -9,8 +9,21 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-bevy = { workspace = true, features = ["3d", "ui", "png"] }
+bevy = { workspace = true, features = ["2d", "3d", "ui", "png"] }
+# A font with accents, Greek and Cyrillic letters. The windows of the app use it, too.
+epaint_default_fonts = "0.36"
 half.workspace = true
+# Mixes sounds and brings them to the loudspeaker.
+kira = { version = "0.12.6", default-features = false, features = [
+    "cpal",
+    "cpal-realtime",
+    "flac",
+    "mp3",
+    "ogg",
+    "pcm",
+    "vorbis",
+    "wav",
+] }
 orbiter-core.workspace = true
 orbiter-sim.workspace = true
 

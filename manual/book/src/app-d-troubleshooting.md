@@ -1,10 +1,5 @@
 # Troubleshooting
 
-> [!NOTE]
-> **Status.** The first half, about installing and starting, is for today's program. The second
-> half, about flying, follows from how Orbiter behaves, and it is true today, too, except for what
-> it says about saving, dialogs and joysticks, which wait for M5.
-
 Find your problem in the bold lines. If it is not here, the last section says how to ask for help.
 
 ## Installing and starting
@@ -42,9 +37,13 @@ without optimization.
 the usual reason. Update it. Then look at the terminal: a line with `wgpu` or `adapter` tells you
 what the program has found.
 
-**I see the Earth, but no continents, and there is no list of planets.** The program has not found
-the original's files. Fetch them as in Chapter 2, and start the program in its own folder, or tell
-it with `--data` where they are.
+**The list of flights is empty, and the program asks for files.** It has not found those of the
+original. Fetch them as in Chapter 2, and start the program in its own folder. If you have them
+somewhere else, drop this folder onto the window, or tell the program with `--data` where they are.
+
+**A red line above the button says that something is wrong with `settings.toml`.** Somebody has
+changed the file and made a mistake. The line says where. Until it is right, the program works with
+its normal settings and does not write into this file.
 
 **The Earth looks like a drawing.** The original's repository contains only coarse maps of the
 Earth, the Moon and Mars. The real ones come with an installation of Orbiter. Chapter 2 says how to
@@ -57,8 +56,8 @@ does not exist. Some of the original's scenarios do this. The camera takes the f
 from ten kilometers. Come closer with `PgDn`. If a ship stays invisible, its shape is not among the
 original's files; the terminal says which file is missing.
 
-**No key does anything.** Click into the window first. Then look at Appendix A: its last section
-lists the keys that do nothing yet.
+**No key does anything.** Click into the window first. If you are typing in a window of the
+simulator, such as the search field, the keys belong to this window.
 
 **I cannot find the Moon.** It is very small at its true distance. Click its name in the list, and
 the camera goes there.
@@ -68,8 +67,9 @@ the camera goes there.
 **`linker 'cc' not found`, or `xcrun: error: invalid active developer path`.** The command line
 tools are missing, or an update of macOS has removed them. Type `xcode-select --install`.
 
-**The program works, but my Mac is an older one with an Intel processor.** Good. It is not one of
-the computers on which we test, so we are glad to hear that.
+**My Mac is an older one with an Intel processor.** There is no package for it, but you can build
+the program yourself (Chapter 2). It is not one of the computers on which we test, so we are glad to
+hear whether it works.
 
 ### On Linux
 
@@ -104,11 +104,12 @@ what to check.
 
 ![What to do when a ship does not stop turning.](../images/appd-spinning.svg)
 
-**The keys for turning do nothing.** Look at the display of the RCS mode:
+**The keys for turning do nothing.** Look at the line `Thrusters` in the box with your ship, or at
+the RCS dial of the panel:
 
-1. `OFF`: press `Ctrl`+`Numpad /`.
-2. `LIN`: the thrusters move the ship instead of turning it. Press `Numpad /`.
-3. `ROT`: is the tank of the thrusters empty? Is the simulation paused?
+1. `off`, or `OFF`: press `Ctrl`+`Numpad /`.
+2. `move`, or `LIN`: the thrusters move the ship instead of turning it. Press `Numpad /`.
+3. `turn`, or `ROT`: is the tank of the thrusters empty? Is the simulation paused?
 4. Are you flying the ship that you see? `F1` shows you the one that you control.
 
 **The ship turns although I touch nothing.** An autopilot is on: look at its buttons, and press its
@@ -206,11 +207,15 @@ macOS takes these keys first. Appendix A says how to get them back.
 
 **I have no numeric keypad.** Chapter 10.
 
-**A quick save has disappeared.** The next session began to count at `0001` again and wrote over it
-(Chapter 4).
+**A quick save has disappeared.** In the original, the next session begins to count at `0001` again
+and writes over it. Orbiter-rs does not do this. But the button *Delete quicksaves* on the launchpad
+deletes all of them (Chapter 4).
 
-**The picture stutters.** Lower the detail of the planets first, then shadows and clouds, in the
-options (`F6`). Appendix C names the settings.
+**The picture stutters.** First make the window smaller. If this helps, the graphics processor has
+too much to do: switch off *Shadows of ships and buildings* and *Smooth edges* in the settings
+(`F6`), or stay with the smaller window. If it does not help, open the performance meter (Chapter
+8), and close the cockpit displays and windows that you do not need. The first seconds of a flight
+always stutter a little, while the ground is loaded.
 
 ## Asking for help
 

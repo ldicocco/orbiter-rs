@@ -51,8 +51,8 @@ impl Sky {
     // ANCHOR_END: shadow
 
     // ANCHOR: dark
-    /// For how many seconds the Sun is covered entirely, at a place around a date. The valleys
-    /// at the edge of the Moon make its radius a little smaller.
+    /// For how many seconds the Sun is covered entirely, at a place around a date. The
+    /// valleys at the edge of the Moon make its radius a little smaller.
     fn seconds_of_darkness(&self, place: Place, date: f64, valleys: f64) -> f64 {
         const STEP: f64 = 0.1;
         let is_dark = |step: &i32| {

@@ -71,7 +71,8 @@ impl Flight {
         bodies.find(|body| cockpit.name(*body) == name)
     }
 
-    /// The motion of the ship or of the station around the Earth, and the pull of the Earth.
+    /// The motion of the ship or of the station around the Earth, and the pull of the
+    /// Earth.
     pub fn motion(&self, thing: Entity) -> (StateVector, f64) {
         let cockpit = self.cockpit();
         let center = cockpit.center(self.ship);
@@ -110,8 +111,8 @@ impl Flight {
         }
     }
 
-    /// Burns with a part of the thrust until `is_enough`, and returns the change of velocity
-    /// that the fuel was worth, and the seconds.
+    /// Burns with a part of the thrust until `is_enough`, and returns the change of
+    /// velocity that the fuel was worth, and the seconds.
     pub fn burn(&mut self, thrust: f64, is_enough: impl Fn(&Self) -> bool) -> [f64; 2] {
         // Every step changes the velocity by about 0.1 m/s.
         let step = 0.005 / thrust;
@@ -131,8 +132,8 @@ impl Flight {
 
 // ANCHOR: push
 impl Flight {
-    /// Changes the velocity with the small thrusters, which push in all directions. The ship
-    /// can point anywhere while they do it.
+    /// Changes the velocity with the small thrusters, which push in all directions. The
+    /// ship can point anywhere while they do it.
     pub fn push(&mut self, change: DVec3) {
         let attitude = self.app.world().get::<Attitude>(self.ship);
         let Attitude(Turning { attitude, .. }) = attitude.expect("a ship");

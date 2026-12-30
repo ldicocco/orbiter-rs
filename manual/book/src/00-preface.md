@@ -10,17 +10,9 @@ Martin Schweiger wrote at University College London and released in 2000. You wi
 start its engines, reach an orbit, meet a space station, fly to the Moon and land on a runway.
 Nothing is scripted. The ship obeys gravity, its engines and the air, and nothing else.
 
-> [!NOTE]
-> **Status.** The simulator is still being built, and this manual is a little ahead of it. It
-> describes the program as it will be. Every chapter begins with a note like this one that says what
-> works today. Right now you can take off, fly in space and in air with two ships, visit the space
-> stations and the Moon, and land. You start from the terminal with one of Orbiter's scenarios. The
-> launchpad, the dialogs, saving and the other ships are still missing.
-
-You may ask what a manual for an unfinished program is good for. It tells you what is coming and
-lets you prepare. Everything in it follows Orbiter, down to the keys, so whatever you learn here
-works in Orbiter too, and the other way round. And it holds us to a promise: when a chapter's note
-says that something works, it works as written.
+The manual describes version 1.0. It follows Orbiter, down to the keys, so whatever you learn here
+works in Orbiter too, and the other way round. Where the two programs differ, a note says so, and
+Appendix F has all the differences.
 
 ## Who this manual is for
 

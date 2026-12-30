@@ -192,6 +192,8 @@ pub struct Profile {
     pub aspect_ratio: f64,
     /// How well the lift is spread over the span. The best wing has 1.
     pub efficiency: f64,
+    /// Whether shock waves brake it near the speed of sound, too.
+    pub has_waves: bool,
 }
 
 impl Profile {
@@ -208,9 +210,10 @@ impl Profile {
         });
         let own = self.least_drag + self.broadside_drag * angle.sin().powi(2);
         let induced = induced_drag(lift, self.aspect_ratio, self.efficiency);
+        let waves = if self.has_waves { wave_drag(mach) } else { 0.0 };
         Coefficients {
             lift,
-            drag: own + induced + wave_drag(mach),
+            drag: own + induced + waves,
             moment,
         }
     }
@@ -239,7 +242,8 @@ pub fn wave_drag(mach: f64) -> f64 {
 ```
 
 The drag has four parts. The first two are the wing itself, once pointing into the flow and once
-standing across it. Then come the price of the lift and the shock waves.
+standing across it. Then come the price of the lift and the shock waves. (`has_waves` is there for a
+freighter of Volume 4, whose author did without them.)
 
 > [!NOTE]
 > **Different from the original.** There, a wing is a C++ function in the library of the ship, which
@@ -254,7 +258,8 @@ that it can stick out into the air: the landing gear, the nose cone, and the air
 
 ```rust
 /// To where a wing pushes. C++: `AIRFOIL_ORIENTATION`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Lift {
     /// Up or down, as a wing. The angle that counts is that of attack.
     Vertical,
@@ -275,12 +280,13 @@ pub struct Airfoil {
     /// Its area, in m².
     pub area: f64,
     /// How it answers to the air.
-    pub profile: Profile,
+    pub profile: Section,
 }
 
 /// What a pilot or an autopilot can move against the air. C++: `AIRCTRL_TYPE`, in the
 /// same order.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 #[expect(missing_docs, reason = "the names say it")]
 pub enum AirControl {
     Elevator,
@@ -317,6 +323,32 @@ pub struct DragElement {
     pub drag_area: f64,
     /// Where its force attacks.
     pub place: DVec3,
+    /// How much of it is out for the state of the animation.
+    pub exposure: Exposure,
+}
+
+/// How something comes out into the flow while its animation runs.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Exposure {
+    /// As much as the animation says.
+    #[default]
+    Even,
+    /// Fast at first, and completely after a third of the way, as a door that turns away
+    /// from a hull. C++: `Atlantis::SetBayDoorPosition`.
+    Quick {
+        /// The state at which it begins.
+        from: f64,
+    },
+}
+
+impl Exposure {
+    /// The part that is out, from 0 to 1.
+    pub fn at(self, state: f64) -> f64 {
+        match self {
+            Self::Even => state,
+            Self::Quick { from } => (3.0 * (state - from)).clamp(0.0, 1.0).sqrt(),
+        }
+    }
 }
 
 /// Everything of a ship that the air can touch.
@@ -356,6 +388,10 @@ impl Default for Airframe {
 }
 ```
 
+The `profile` of an airfoil is a `Section`. For all ships of this volume it is the `Profile` from
+above. There is a second kind, for a wing that somebody knows only as a function in a script. We
+will put such a wing into a wind tunnel (Volume 4, Chapter 11).
+
 Each part has a `place`, and that is what makes a ship out of numbers. A force that does not attack
 at the center of mass turns the ship (Volume 2, Chapter 2). So we need no extra formula for "the
 tail keeps the nose straight". It follows from a fin that is far behind.
@@ -389,8 +425,8 @@ impl Airframe {
         self.airfoils.is_empty() && self.blunt.is_none()
     }
 
-    /// What the air does to a ship with this frame. C++:
-    /// `Vessel::UpdateAerodynamicForces`.
+    /// What the air does to a ship with this frame.
+    /// C++: `Vessel::UpdateAerodynamicForces`.
     pub fn load(&self, posture: &Posture) -> AirLoad {
         let stream = &posture.stream;
         if self.airfoils.is_empty() {
@@ -436,7 +472,8 @@ impl Airframe {
         }
         for element in &self.drag_elements {
             let state = posture.states.get(element.animation).copied();
-            let drag = state.unwrap_or(0.0) * element.drag_area * pressure;
+            let exposed = element.exposure.at(state.unwrap_or(0.0));
+            let drag = exposed * element.drag_area * pressure;
             load.push(backward * drag, element.place);
             load.drag += drag;
         }

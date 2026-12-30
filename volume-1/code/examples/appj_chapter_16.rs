@@ -8,7 +8,7 @@ use orbiter_core::dates::Date;
 use orbiter_core::elements::{Elements, Orbit};
 use orbiter_core::files::Installation;
 use orbiter_core::system::System;
-use orbiter_sim::celestials::{Celestial, Mass, Orbits, Satellites, spawn_system};
+use orbiter_sim::celestials::{Celestial, Mass, Orbits, Satellites, Sky, spawn_system};
 use orbiter_sim::{
     Clock, NextState, SimStep, SimulationPlugin, State, StepPhase, advance,
 };
@@ -34,8 +34,12 @@ fn chain(names: Query<(Entity, &Name)>, around: Query<&Orbits>) {
 // ANCHOR_END: chain
 
 // ANCHOR: families
-fn families(planets: Query<(&Name, &Mass, &Satellites)>, masses: Query<&Mass>) {
-    for (name, own, satellites) in &planets {
+fn families(
+    sky: Res<Sky>,
+    planets: Query<(&Name, &Mass, &Satellites)>,
+    masses: Query<&Mass>,
+) {
+    for (name, own, satellites) in planets.iter_many(sky.entities()).flatten() {
         let sum: f64 = masses
             .iter_many(satellites.iter())
             .flatten()
@@ -46,6 +50,31 @@ fn families(planets: Query<(&Name, &Mass, &Satellites)>, masses: Query<&Mass>) {
     }
 }
 // ANCHOR_END: families
+
+/// The names, the masses and the states of all bodies in a world where nothing else ever
+/// was. The numbers of the bodies there are those of the catalogue.
+fn only_the_bodies(world: &World) -> Result<(World, Vec<Entity>)> {
+    let mut other = World::new();
+    let mut bodies: Vec<Entity> = Vec::new();
+    let originals = world.resource::<Sky>().entities();
+    for (index, &original) in originals.iter().enumerate() {
+        let original = world.entity(original);
+        let (name, &mass, &state) =
+            original.get_components::<(&Name, &Mass, &State)>()?;
+        let copy = other.spawn((Celestial(index), name.clone(), mass, state));
+        bodies.push(copy.id());
+    }
+    for (index, &original) in originals.iter().enumerate() {
+        if let Some(Orbits(center)) = world.get(original)
+            && let Some(center) = originals.iter().position(|other| other == center)
+        {
+            other
+                .entity_mut(bodies[index])
+                .insert(Orbits(bodies[center]));
+        }
+    }
+    Ok((other, bodies))
+}
 
 // ANCHOR: order
 fn order(bodies: Query<&Name, With<Celestial>>) {
@@ -101,15 +130,15 @@ fn main() -> Result {
     app.world_mut().run_system_cached(families)?;
 
     println!("\nExercise 3: a satellite of the Moon");
-    app.world_mut().run_system_cached(order)?;
-    let mut names = app.world_mut().query::<(Entity, &Name)>();
-    let moon = names
-        .iter(app.world())
-        .find(|(_, name)| name.as_str() == "Moon")
-        .map(|(moon, _)| moon)
-        .ok_or("no Moon")?;
-    app.world_mut().spawn(Orbits(moon));
-    app.world_mut().run_system_cached(order)?;
+    let (mut world, bodies) = only_the_bodies(app.world())?;
+    world.run_system_cached(order)?;
+    let is_moon = |body: &&Entity| {
+        let name = world.get::<Name>(**body);
+        name.is_some_and(|name| name.as_str() == "Moon")
+    };
+    let moon = *bodies.iter().find(is_moon).ok_or("no Moon")?;
+    world.spawn(Orbits(moon));
+    world.run_system_cached(order)?;
 
     println!("\nExercise 4: Halley's comet");
     // ANCHOR: halley

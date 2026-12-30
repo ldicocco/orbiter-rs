@@ -3,16 +3,23 @@
 use std::path::{Path, PathBuf};
 
 use bevy::prelude::*;
+use orbiter_core::config::Config;
 use orbiter_core::constants::MJD_J2000;
+use orbiter_core::elements::Orbit;
 use orbiter_core::files::{Installation, TextFile};
 use orbiter_core::glam::DVec3;
+use orbiter_core::scenario::Notes;
+use orbiter_sim::ascent::engage;
+use orbiter_sim::attachments::AttachedTo;
+use orbiter_sim::composites::FliesWith;
 use orbiter_sim::displays::Cockpit;
 use orbiter_sim::loading::{Loaded, save};
 use orbiter_sim::pilot::Focus;
 use orbiter_sim::predictions::Prediction;
 use orbiter_sim::ships::Ship;
+use orbiter_sim::stack::{Shuttle, Stage};
 use orbiter_sim::turning::Attitude;
-use orbiter_sim::{Clock, SimulationPlugin, State, advance};
+use orbiter_sim::{Clock, SimulationPlugin, State, advance, advance_frame};
 
 fn data() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data")
@@ -48,23 +55,69 @@ fn world(orbiter: &Installation, file: TextFile) -> App {
     app
 }
 
-/// The date and all ships, sorted by their names. An attitude goes through three angles,
-/// and comes back with other last digits.
-fn ships(app: &mut App) -> (f64, Vec<(String, State, String)>) {
+/// A ship, as the test compares it.
+#[derive(Debug)]
+struct Seen {
+    name: String,
+    state: State,
+    turning: String,
+    is_carried: bool,
+}
+
+/// An attitude goes through three angles, and comes back with other last digits. So does
+/// the place of a ship that is carried, because it follows from the attitude of the ship
+/// that carries it. Everything else is the same number.
+impl PartialEq for Seen {
+    fn eq(&self, other: &Self) -> bool {
+        /// In meters, and in meters per second.
+        const NEAR: [f64; 2] = [1e-3, 1e-6];
+        let way = self.state.position - other.state.position;
+        let change = self.state.velocity - other.state.velocity;
+        let is_near = way.length() < NEAR[0] && change.length() < NEAR[1];
+        self.name == other.name
+            && self.turning == other.turning
+            && self.is_carried == other.is_carried
+            && (self.state == other.state || (self.is_carried && is_near))
+    }
+}
+
+/// The date and all ships, sorted by their names.
+fn ships(app: &mut App) -> (f64, Vec<Seen>) {
+    type Carried = Or<(With<FliesWith>, With<AttachedTo>)>;
     let mut ships = app
         .world_mut()
-        .query_filtered::<(&Name, &State, &Attitude), With<Ship>>();
+        .query_filtered::<(Entity, &Name, &State, &Attitude), With<Ship>>();
+    let mut carried = app.world_mut().query_filtered::<(), Carried>();
+    let world = app.world();
     let mut ships: Vec<_> = ships
-        .iter(app.world())
-        .map(|(name, state, Attitude(turning))| {
+        .iter(world)
+        .map(|(ship, name, &state, Attitude(turning))| {
             let axes = [DVec3::Y, DVec3::Z].map(|axis| turning.attitude * axis);
             let [up, nose] = axes.map(|axis| (axis * 1e6).round().as_i64vec3());
             let spin = (turning.spin * 1e9).round().as_i64vec3();
-            (name.to_string(), *state, format!("{up} {nose} {spin}"))
+            Seen {
+                name: name.to_string(),
+                state,
+                turning: format!("{up} {nose} {spin}"),
+                is_carried: carried.get(world, ship).is_ok(),
+            }
         })
         .collect();
-    ships.sort_by(|a, b| a.0.cmp(&b.0));
-    (app.world().resource::<Clock>().date(), ships)
+    ships.sort_by(|a, b| a.name.cmp(&b.name));
+    (world.resource::<Clock>().date(), ships)
+}
+
+/// What a scenario says about the displays.
+fn displays(text: &str) -> Vec<(String, Notes)> {
+    let config = Config::parse(text);
+    let blocks = ["HUD", "MFD"].into_iter().flat_map(|kind| {
+        let blocks = config.lists(kind).map(move |(title, lines)| {
+            let notes = lines.iter().map(|line| line.entry()).collect();
+            (format!("{kind} {title}"), notes)
+        });
+        blocks.collect::<Vec<_>>()
+    });
+    blocks.collect()
 }
 
 // ANCHOR: every
@@ -81,9 +134,15 @@ fn every_scenario_survives_being_saved() {
             advance(app.world_mut(), 0.7);
         }
         let text = save(app.world_mut()).expect("a scenario");
-        let copy = TextFile { text, ..file };
+        let copy = TextFile {
+            text: text.clone(),
+            ..file
+        };
         let mut again = world(orbiter, copy);
         assert_eq!(ships(&mut app), ships(&mut again), "{path}");
+        // The displays are open as before, so nothing about them has to change.
+        let twice = save(again.world_mut()).expect("a scenario");
+        assert_eq!(displays(&text), displays(&twice), "{path}");
     };
     std::thread::scope(|scope| {
         for some in paths.chunks(paths.len().div_ceil(4)) {
@@ -116,3 +175,57 @@ fn the_originals_flight_to_the_moon_arrives() {
     assert!((visit.date - now - 5.0).abs() < 0.1, "{}", visit.date - now);
 }
 // ANCHOR_END: lunar
+
+// ANCHOR: ascent
+#[test]
+#[ignore = "needs the original's files: tools/upstream.py fetch, then data"]
+fn the_originals_shuttle_reaches_its_orbit() {
+    let orbiter = &Installation::new(data());
+    let path = "Scenarios/Demo/Atlantis Ascent AP.scn";
+    let file = orbiter.read(path).expect("a text");
+    let mut app = world(orbiter, file.clone());
+    let pilot = |app: &App| app.world().resource::<Focus>().0.expect("a ship");
+    advance(app.world_mut(), 0.1);
+    let ship = pilot(&app);
+    engage(app.world_mut(), ship);
+
+    // Somebody saves the flight while the boosters burn, and goes on another day.
+    fn wait(app: &mut App, seconds: f64) {
+        // Ten times faster than time, on a screen with 60 pictures in a second. Ships that
+        // part are near each other, which sets the clock back, and the pilot speeds it up.
+        for _ in 0..(seconds * 6.0) as usize {
+            app.world_mut().resource_mut::<Clock>().set_warp(10.0, 0.0);
+            advance_frame(app.world_mut(), 1.0 / 60.0);
+        }
+    }
+    wait(&mut app, 60.0);
+    let text = save(app.world_mut()).expect("a scenario");
+    let mut app = world(orbiter, TextFile { text, ..file });
+    let ship = pilot(&app);
+    let stage = |app: &App| app.world().get::<Shuttle>(ship).expect("a shuttle").stage;
+    assert_eq!(stage(&app), Stage::Boosters);
+    for (seconds, wanted) in [(75.0, Stage::Tank), (400.0, Stage::Orbit)] {
+        wait(&mut app, seconds);
+        assert_eq!(stage(&app), wanted);
+    }
+    let orbit = |app: &App| {
+        let cockpit = Cockpit {
+            world: app.world(),
+            ship,
+        };
+        let earth = cockpit.center(ship).expect("the Earth");
+        let motion = cockpit.motion(ship, earth).expect("a state");
+        let orbit = Orbit::from_state(motion, cockpit.mu(earth).expect("a mass"));
+        let radius = cockpit.radius(earth).expect("a radius");
+        let far = orbit.apoapsis_distance().expect("an ellipse");
+        [orbit.periapsis_distance(), far].map(|distance| (distance - radius) / 1e3)
+    };
+    let [_, highest] = orbit(&app);
+    assert!((345.0..360.0).contains(&highest), "{highest}");
+
+    // The small engines make it round.
+    wait(&mut app, 1500.0);
+    let [lowest, highest] = orbit(&app);
+    assert!(lowest > 250.0 && highest < 420.0, "{lowest} {highest}");
+}
+// ANCHOR_END: ascent

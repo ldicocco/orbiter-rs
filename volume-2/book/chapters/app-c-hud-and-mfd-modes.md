@@ -120,4 +120,4 @@ a plugin adds one is a subject of Volume 4, Chapter 10:
 | labels and help | `BtnLabel`, `BtnMenu` | `buttons`, a table of `Button` |
 | keys and buttons | `KeyBuffered`, `ProcessButton` | `press`, and `choose` for a list |
 | read from a scenario | `ReadParams` | `read` |
-| save | `WriteParams` | not yet |
+| save | `WriteParams` | `write` |

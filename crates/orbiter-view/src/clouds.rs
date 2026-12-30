@@ -27,6 +27,7 @@ use orbiter_core::config::Config;
 use orbiter_core::files::{FileError, Installation};
 use orbiter_core::glam::{DQuat, DVec3};
 use orbiter_sim::celestials::{Celestial, Radius, Rotation};
+use orbiter_sim::session::OfFlight;
 use orbiter_sim::{Clock, State};
 
 use crate::air::Airs;
@@ -318,6 +319,7 @@ fn on_card(sizes: &[Shading], as_blocks: bool) -> Option<Image> {
 
 /// The ball of clouds around a planet.
 #[derive(Component)]
+#[require(OfFlight)]
 struct LayerOf(Entity);
 
 /// Sends the clouds that have been read to the graphics card, and hangs them up.
@@ -349,7 +351,9 @@ fn hang(
         while map.sizes.len() > 1 && map.sizes[0].columns > 1024 {
             map.sizes.remove(0);
         }
-        let Airs { airs, rays, glows } = airs.clone();
+        let Airs {
+            airs, rays, glows, ..
+        } = airs.clone();
         commands.spawn((
             LayerOf(entity),
             Name::new("Clouds"),

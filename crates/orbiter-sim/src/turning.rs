@@ -16,10 +16,14 @@ use orbiter_core::scenario::Notes;
 
 use crate::air::{Nearby, Winged};
 use crate::attachments::AttachedTo;
+use crate::cargo::Stowed;
 use crate::celestials::{Mass, Orbits, Rotation};
 use crate::composites::{Company, FliesWith};
 use crate::feet::{Feet, Shod};
 use crate::ground::Landed;
+use crate::playback::Playing;
+use crate::radiation::Sunshine;
+use crate::session::FlightResources;
 use crate::ships::{Contact, Integration, Passage, Ship, Traveler, Voyage};
 use crate::{Clock, SimStep, StepPhase};
 
@@ -27,7 +31,7 @@ use crate::{Clock, SimStep, StepPhase};
 /// How a ship points and turns, as everybody may read it during a step.
 /// C++: `StateVectors::Q`, `omega` of `S0`.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
-#[require(NextAttitude, Rigid, Mass(1000.0), Push, Nearby)]
+#[require(NextAttitude, Rigid, Mass(1000.0), Push, Nearby, Sunshine)]
 pub struct Attitude(pub Turning);
 
 /// The same at the end of the step, written by the system that moves the ship.
@@ -81,16 +85,19 @@ pub(crate) struct Turner {
     pub(crate) push: &'static Push,
     pub(crate) winged: Winged,
     pub(crate) shod: Shod,
+    pub(crate) stowed: Option<&'static Stowed>,
 }
 
-/// A ship that flies by itself: it is not docked to another one, and no other one
-/// carries it.
+/// A ship that flies by itself: it is not docked to another one, no other one carries it,
+/// if it carries something, this does not move its center of mass, and it follows no track.
 type Alone = (
     With<Ship>,
     Without<Landed>,
     Without<Company>,
     Without<FliesWith>,
     Without<AttachedTo>,
+    Without<Stowed>,
+    Without<Playing>,
 );
 
 /// Moves and turns all these ships to the end of the step.
@@ -311,7 +318,7 @@ pub fn point(world: &mut World, ship: Entity, pointing: Pointing) {
 // ANCHOR_END: pointing
 
 pub(crate) fn plugin(app: &mut App) {
-    app.init_resource::<Tides>()
+    app.init_flight_resource::<Tides>()
         .add_systems(
             SimStep,
             (

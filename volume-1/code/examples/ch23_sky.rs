@@ -128,8 +128,8 @@ fn shadow(sky: &Sky, date: f64, light: Light) -> Option<Shadow> {
 }
 // ANCHOR_END: shadow
 
-/// The middle of the path from NASA's table (F. Espenak): the time, the latitude to the north
-/// and the longitude to the west, in degrees and minutes.
+/// The middle of the path from NASA's table (F. Espenak): the time, the latitude to the
+/// north and the longitude to the west, in degrees and minutes.
 const PATH: [(&str, [f64; 2], [f64; 2]); 8] = [
     ("2026-08-12T17:30", [73.0, 41.0], [27.0, 47.3]),
     ("2026-08-12T17:40", [68.0, 14.8], [26.0, 24.6]),
@@ -191,14 +191,15 @@ fn eclipse(sky: &Sky, light: Light) -> [String; 1] {
 }
 
 // ANCHOR: transit
-/// The five moments of the transit of Venus, and its smallest distance from the middle of the
-/// Sun.
+/// The five moments of the transit of Venus, and its smallest distance from the middle
+/// of the Sun.
 fn transit(sky: &Sky, light: Light) -> [String; 6] {
     let date = Date::new(2012, 6, 6).mjd();
     let (from, to) = (date - 0.2, date + 0.3);
     let apart = |date| sky.between("Sun", "Venus", date, light);
     let middle = lowest(from, to, apart);
-    // Positive as long as Venus is farther out than the sum, or the difference, of the radii.
+    // Positive as long as Venus is farther out than the sum, or the difference, of the
+    // radii.
     let radius = |name, date| sky.ball(name, date, light).angular_radius(DVec3::ZERO);
     let outside = |date| apart(date) - radius("Sun", date) - radius("Venus", date);
     let inside = |date| apart(date) - radius("Sun", date) + radius("Venus", date);
@@ -225,8 +226,8 @@ fn conjunction(sky: &Sky, light: Light) -> [String; 2] {
     ]
 }
 
-/// Prints what is published, what the simulator shows, and what it would show if light needed
-/// time.
+/// Prints what is published, what the simulator shows, and what it would show if light
+/// needed time.
 fn compare<const N: usize>(
     sky: &Sky,
     title: &str,

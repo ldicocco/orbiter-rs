@@ -12,7 +12,8 @@ use orbiter_core::scenario::Notes;
 use orbiter_core::vessel;
 
 use crate::animations::{AnimationStates, Shape};
-use crate::composites::{company_of, lead_of, place, stand_beside};
+use crate::cargo::{Stowed, stow, stow_again};
+use crate::composites::{company_of, lead_of, place};
 use crate::displays::Cockpit;
 use crate::docking::{Connection, accelerate};
 use crate::ground::Landed;
@@ -94,7 +95,7 @@ fn point_now(world: &World, point: Entity) -> Option<vessel::Attachment> {
 
 /// A ship, everything that it carries, and what that carries in turn, each with its
 /// axes in those of the first ship.
-fn with_loads(world: &World, carrier: Entity) -> Vec<(Entity, Frame)> {
+pub(crate) fn with_loads(world: &World, carrier: Entity) -> Vec<(Entity, Frame)> {
     let mut found = vec![(carrier, Frame::default())];
     let mut next = 0;
     while let Some(&(ship, frame)) = found.get(next) {
@@ -135,6 +136,10 @@ pub(crate) fn follow(world: &mut World, holds: &mut QueryState<&PartOf, With<Loa
     carriers.dedup();
     for carrier in carriers {
         carry(world, carrier);
+        if world.get::<Stowed>(carrier).is_some() {
+            // An arm may have moved something.
+            stow(world, carrier);
+        }
     }
 }
 // ANCHOR_END: carry
@@ -142,21 +147,23 @@ pub(crate) fn follow(world: &mut World, holds: &mut QueryState<&PartOf, With<Loa
 // ANCHOR: reach
 impl Cockpit<'_> {
     /// Where an attachment point is in the global frame.
-    fn point_in_space(self, point: Entity) -> Option<DVec3> {
+    pub(crate) fn point_in_space(self, point: Entity) -> Option<DVec3> {
         let ship = self.ship_of(point)?;
         let Attitude(turning) = self.world.get(ship)?;
         let place = point_now(self.world, point)?.place;
         Some(self.place(ship)? + turning.attitude * place)
     }
 
-    /// The nearest point of another ship that fits to a hold of this one, if it is nearer
-    /// than `reach`, in meters. C++: `Atlantis::ToggleGrapple`.
+    /// The points of other ships that fit to a hold of this one and are nearer than
+    /// `reach`, in meters. The nearest one comes first. C++: `Atlantis::ToggleGrapple`.
     // DIVERGES: the original takes the first point that is near enough.
-    pub fn hook_near(self, hold: Entity, reach: f64) -> Option<Entity> {
-        let Attachment(own) = self.world.get(hold)?;
-        let hand = self.point_in_space(hold)?;
-        self.ships()
-            .into_iter()
+    pub fn hooks_near(self, hold: Entity, reach: f64) -> Vec<Entity> {
+        let own = self.world.get::<Attachment>(hold);
+        let Some((Attachment(own), hand)) = own.zip(self.point_in_space(hold)) else {
+            return Vec::new();
+        };
+        let ships = self.ships().into_iter().filter(|&ship| ship != self.ship);
+        let mut near: Vec<_> = ships
             .flat_map(|ship| self.hooks(ship))
             .filter(|&hook| {
                 let point = self.world.get::<Attachment>(hook);
@@ -164,11 +171,23 @@ impl Cockpit<'_> {
             })
             .filter_map(|hook| Some((hook, self.point_in_space(hook)?.distance(hand))))
             .filter(|(_, away)| *away < reach)
-            .min_by(|(_, one), (_, other)| one.total_cmp(other))
-            .map(|(hook, _)| hook)
+            .collect();
+        near.sort_by(|(_, one), (_, other)| one.total_cmp(other));
+        near.into_iter().map(|(hook, _)| hook).collect()
     }
 }
 // ANCHOR_END: reach
+
+// ANCHOR: axes
+impl Cockpit<'_> {
+    /// To where an attachment point looks, and its upper side, in the global frame.
+    pub fn axes_in_space(self, point: Entity) -> Option<[DVec3; 2]> {
+        let Attitude(turning) = self.world.get(self.ship_of(point)?)?;
+        let point = point_now(self.world, point)?;
+        Some([point.direction, point.up].map(|axis| turning.attitude * axis))
+    }
+}
+// ANCHOR_END: axes
 
 // ANCHOR: attach
 /// Hangs a ship with its `hook` on the `hold` of another one, wherever it was before.
@@ -211,6 +230,7 @@ fn hang(
     load.remove::<(Landed, Standing)>()
         .insert(AttachedTo { hold, hook, grip });
     carry(world, carrier);
+    stow_again(world, carrier);
     Some(())
 }
 
@@ -229,8 +249,8 @@ pub(crate) fn first_carrier(world: &World, ship: Entity) -> Entity {
 
 // ANCHOR: release
 /// Lets go of a load and pushes it away from the hold, with a speed in m/s. The carrier
-/// does not feel the push. Returns whether there was something to let go. C++:
-/// `Vessel::DetachChild`, `DetachFromParent`.
+/// does not feel the push. Returns whether there was something to let go.
+/// C++: `Vessel::DetachChild`, `DetachFromParent`.
 pub fn release(world: &mut World, load: Entity, speed: f64) -> bool {
     let Some(&AttachedTo { hold, .. }) = world.get(load) else {
         return false;
@@ -242,16 +262,11 @@ pub fn release(world: &mut World, load: Entity, speed: f64) -> bool {
         .map_or(default(), |(Attitude(turning), hold)| {
             turning.attitude * hold.direction
         });
-    let first = first_carrier(world, load);
-    let mut ships = with_loads(world, first);
-    ships.retain(|(ship, _)| *ship == load);
-
     world.entity_mut(load).remove::<AttachedTo>();
-    if world.get::<Landed>(first).is_some() {
-        stand_beside(world, first, &ships);
-    } else {
-        // It has the velocity of its place already.
-        accelerate(world, &[load], away * speed);
+    // It has the velocity of its place already.
+    accelerate(world, &[load], away * speed);
+    if let Some(carrier) = carrier {
+        stow_again(world, carrier);
     }
     true
 }
@@ -315,13 +330,14 @@ pub(crate) fn plugin(app: &mut App) {
 mod tests {
     use std::f64::consts::FRAC_PI_2;
 
-    use orbiter_core::animation::{Animation, Motion, MovingPart};
+    use orbiter_core::animation::{Animation, Motion, MovingPart, Word};
     use orbiter_core::rigid::Turning;
     use orbiter_core::ships::shuttle_pb;
     use orbiter_core::vessel::{Design, Group};
 
     use super::*;
     use crate::advance;
+    use crate::celestials::{Orbits, Radius};
     use crate::docking::dock;
     use crate::ground::land;
     use crate::pilot::{Control, Pilot};
@@ -349,7 +365,7 @@ mod tests {
         design.animations.list.push(Animation {
             drawn: 0.0,
             start: 0.0,
-            word: Some("ARM"),
+            word: Some(Word::Speed("ARM".into())),
         });
         design.animations.parts.push(MovingPart {
             animation: arm,
@@ -504,9 +520,9 @@ mod tests {
         // The hook is not where the hand is, but the mark is the right one.
         let near = |reach: f64| {
             let world = app.world();
-            Cockpit { world, ship }.hook_near(hold(&app, ship, 1), reach)
+            Cockpit { world, ship }.hooks_near(hold(&app, ship, 1), reach)
         };
-        assert_eq!((near(19.0), near(22.0)), (None, Some(hook(&app, load))));
+        assert_eq!((near(19.0), near(22.0)), (vec![], vec![hook(&app, load)]));
         assert!(hang_on(&mut app, ship, 1, load));
         let attitude = |app: &App| {
             let attitudes = [ship, load].map(|ship| app.world().get::<Attitude>(ship));
@@ -609,30 +625,35 @@ mod tests {
         assert!(!hang_on(&mut app, ship, 0, load));
     }
 
+    // ANCHOR: test_fall
     #[test]
-    fn a_load_that_is_let_go_on_the_ground_stays_there() {
+    fn a_load_that_is_let_go_on_the_ground_falls() {
         let (mut app, ship, [load]) = fleet(DVec3::ZERO);
-        let planet = app
-            .world()
-            .get::<crate::celestials::Orbits>(ship)
-            .unwrap()
-            .0;
-        let landed = Landed::new(default(), [10.0, 20.0], 1e6);
+        let planet = app.world().get::<Orbits>(ship);
+        let planet = planet.expect("a planet").0;
+        // With this radius, things fall as fast as at home.
+        let radius = 6.371e6;
+        app.world_mut().entity_mut(planet).insert(Radius(radius));
+        let landed = Landed::new(default(), [10.0, 20.0], radius);
         let host = land(app.world_mut(), "PB-02", planet, landed).expect("a planet");
         equip(app.world_mut(), host, &carrier());
         crate::turning::point(app.world_mut(), host, default());
+        crate::feet::stand_up(app.world_mut(), host);
         assert!(hang_on(&mut app, host, 0, load));
         for _ in 0..3 {
             advance(app.world_mut(), 100.0);
         }
         let [place, _] = from_ship(&app, load, host);
         assert!(place.distance(DVec3::Y * 3.0) < 1e-6, "{place}");
-        assert!(release(app.world_mut(), load, 1.0));
-        for _ in 0..3 {
-            advance(app.world_mut(), 100.0);
+        assert!(release(app.world_mut(), load, 0.0));
+        for _ in 0..2000 {
+            advance(app.world_mut(), 0.01);
         }
+        // Its legs are half a meter longer than those of the ship, whose springs also give
+        // way by 0.2 m.
         let [place, _] = from_ship(&app, load, host);
-        assert!(place.distance(DVec3::Y * 3.0) < 1e-6, "{place}");
+        assert!(place.distance(DVec3::Y * 0.7) < 0.1, "{place}");
         assert!(app.world().get::<Landed>(load).is_some());
     }
+    // ANCHOR_END: test_fall
 }

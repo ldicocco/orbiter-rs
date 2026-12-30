@@ -1,7 +1,7 @@
 //! Small steps through time, for motions that no formula can predict.
 //!
 //! Port of: Src/Orbiter/BodyIntegrator.cpp, Src/Orbiter/Rigidbody.cpp
-//! Not ported: the rotation, which only needs another [`Motion`] (Volume 2, Chapter 2);
+//! Not ported: the rotation, which only needs another [`Motion`] (`rigid.rs`);
 //!   Encke's method, which is in `encke.rs`; the integrators that the original calls
 //!   deprecated
 

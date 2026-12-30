@@ -1,32 +1,30 @@
 # The Align Planes and Sync Orbit MFDs
 
 > [!NOTE]
-> **Status.** Both instruments work, in orbit and on the ground. The simulator's own code has drawn
-> their screens in this chapter, with other colors and numbered marks.
+> **About the pictures.** The simulator's own code has drawn the screens in this chapter, but with
+> other colors and with numbered marks.
 
-To meet another ship you have to agree with it about three things: the *plane* of the orbit,
-its *shape*, and the *time*. This chapter is about the instruments for the first and the last.
-The **Align Planes MFD** tells you when and how long to burn so that your orbit turns into the
-plane of the target. The **Sync Orbit MFD** then tells you when both of you are at the same
-place. Do it in this order: turning a plane is expensive, and the second instrument is useless
-as long as the planes differ.
+To meet another ship you have to agree with it about three things: the *plane* of the orbit, its *shape*,
+and the *time*. This chapter is about the instruments for the first and the last. The **Align Planes
+MFD** tells you when and how long to burn so that your orbit turns into the plane of the target. The **Sync
+Orbit MFD** then tells you when both of you are at the same place. Do it in this order: turning a
+plane is expensive, and the second instrument is useless as long as the planes differ.
 
 ## Two planes, one line
 
-All orbits around the Earth have the Earth's center in their plane. Two such planes
-always cut each other in a line through the center, the **line of nodes**. Only on this line are
-you in both planes at once, and so only there can a burn turn one plane into the other.
+All orbits around the Earth have the Earth's center in their plane. Two such planes always cut each
+other in a line through the center, the **line of nodes**. Only on this line are you in both planes
+at once, and so only there can a burn turn one plane into the other.
 
 ![Two orbits whose planes cut each other in the line of nodes: at the ascending node the burn goes against the normal, at the descending node along it.](../images/ch18-planes.svg)
 
 You pass the line twice in each revolution. At the **ascending node** (AN) you come up through the
-target's plane; there you have to push *down*, against the normal of your orbit (NML−, key `'`).
-At the **descending node** (DN) you go down through it, and you push *up*, along the normal
-(NML+, key `;`). The normal is the direction that stands at a right angle on your orbit
-(Chapter 11).
+target's plane; there you have to push *down*, against the normal of your orbit (NML−, key `'`). At
+the **descending node** (DN) you go down through it, and you push *up*, along the normal (NML+, key
+`;`). The normal is the direction that stands at a right angle on your orbit (Chapter 11).
 
-The price depends on your speed and on the angle: in a low orbit about **134 m/s for each
-degree**. That is much. This is why it pays to launch into the right plane from the beginning.
+The price depends on your speed and on the angle: in a low orbit about **134 m/s for each degree**.
+That is much. This is why it pays to launch into the right plane from the beginning.
 
 ## The Align Planes MFD
 
@@ -46,30 +44,33 @@ Key on the mode page: `A`.
 
 **RInc is the number that counts.** The aim is 0.
 
-TtB is a little shorter than TtN. A burn needs time, and half of it should happen before the
-node and half after it. When it is time, the word *[BURN]* appears in the line.
+TtB is a little shorter than TtN. A burn needs time, and half of it should happen before the node
+and half after it. When it is time, the word *[BURN]* appears in the line.
 
 | Button | Key | What it does |
 |---|---|---|
 | `REF` | `R` | choose the reference body |
 | `AR` | `A` | follow the body that pulls most strongly |
 | `TGT` | `T` | choose a target |
+| `ELS` | `E` | type a plane instead of a target: its inclination and the longitude of its ascending node |
 | `MOD` | `M` | what the ship is doing: Auto, Orbit, Ascent or Surface. In the mode Auto the instrument sees it by itself |
 
-In the original, a fifth button `ELS` (`E`) takes a plane without a target, given by two typed numbers. It
-comes with milestone M5.
+With `ELS` you can go into a plane in which nobody flies yet. A small window asks for the two
+numbers in degrees, with a space between them, such as `51.6 120`. Both are measured from the
+ecliptic, like the numbers in the column *Target*, and not from the equator. `Enter` takes them, and
+`Esc` closes the window. As the name of the target the display then shows `[Custom]`.
 
 ### Before the launch
 
-On the ground the instrument is a launch clock. The Earth carries you around,
-and with you your future orbit. Twice a day the launch site passes through the target's plane. A
-launch at such a moment needs no expensive correction later.
+On the ground the instrument is a launch clock. The Earth carries you around, and with you your
+future orbit. Twice a day the launch site passes through the target's plane. A launch at such a
+moment needs no expensive correction later.
 
 ![The rotation of the Earth carries the launch site through the plane of the target's orbit twice a day.](../images/ch18-launch.svg)
 
-On the ground, the times count down to these two moments: launch toward the northeast at
-the DN and toward the southeast at the AN. The word *[LAUNCH]* appears at the right time. During the
-climb, watch RInc. It says how far the plane that you are making is from that of the target. If your
+On the ground, the times count down to these two moments: launch toward the northeast at the DN and
+toward the southeast at the AN. The word *[LAUNCH]* appears at the right time. During the climb,
+watch RInc. It says how far the plane that you are making is from that of the target. If your
 latitude is higher than the inclination of the target, you never pass through its plane. The
 instrument then shows CE, the *closest encounter*, the moment with the smallest error.
 
@@ -82,8 +83,8 @@ instrument then shows CE, the *closest encounter*, the moment with the smallest 
 4. Use time warp until TtB is about 30 seconds, then go back to real time (Chapter 5).
 5. When *[BURN]* appears, fire the main engine at full power, and look only at RInc. It falls. R
    shows how fast.
-6. Stop when RInc no longer falls. It never becomes exactly 0. If it begins to rise, you have
-   gone on too long.
+6. Stop when RInc no longer falls. It never becomes exactly 0. If it begins to rise, you have gone
+   on too long.
 7. For large angles, divide the work over several nodes.
 
 **Reading the screen.** The planes differ by 0.62°. The next node is the AN, in 861 seconds. The
@@ -94,9 +95,9 @@ burn goes toward NML−, needs 83.17 m/s, takes 3.8 seconds and begins in 859 se
 Key on the mode page: `Y`.
 
 Now you and the target are in the same plane, like two runners in the same stadium. You are not at
-the same place, and driving toward it does not help: if you accelerate, you rise, your way gets longer, and you
-fall behind. **Lower is faster.** To catch up, go lower and wait; to let the target come, go
-higher.
+the same place, and driving toward it does not help: if you accelerate, you rise, your way gets
+longer, and you fall behind. **Lower is faster.** To catch up, go lower and wait; to let the target
+come, go higher.
 
 ![Lower is faster: after a quarter of the target's revolution, the ship on the lower orbit has gained on the target.](../images/ch18-phasing.svg)
 
@@ -122,31 +123,31 @@ when the target will be there. You have to make two of these times equal.
 |---|---|---|
 | `TGT` | `T` | choose the target |
 | `MOD` | `M` | the axis: Intersect 1 or 2 (where the two orbits cross), the periapsis or apoapsis of the ship (Sh) or of the target (Tg), or Manual |
-| `LEN` | `N` | how many revolutions the table lists: 5, 10, 15 or 20 |
+| `LEN` | `N` | asks how many revolutions the table shall list, from 1 to 18 |
 | `R-`, `R+` | `,`, `.` | turn the axis, in the mode Manual |
 
 ### Which axis?
 
-Two ships meet only where their orbits touch or cross. If the orbits cross, choose *Intersect 1*
-or *Intersect 2*. If yours is lower everywhere, first lift one of its ends to the height of
-the target; this end is then the axis, for example *Sh apoapsis*. With any other axis you
-arrive at the same time, but at different heights.
+Two ships meet only where their orbits touch or cross. If the orbits cross, choose *Intersect 1* or *Intersect
+2*. If yours is lower everywhere, first lift one of its ends to the height of the target; this end
+is then the axis, for example *Sh apoapsis*. With any other axis you arrive at the same time, but at
+different heights.
 
 ### How to make the times equal
 
-A burn at the axis changes your period, and nothing else that matters here. You come back to
-the axis earlier or later, in every revolution by the same amount.
+A burn at the axis changes your period, and nothing else that matters here. You come back to the
+axis earlier or later, in every revolution by the same amount.
 
 - You arrive **earlier** than the target: burn **prograde** at the axis. You go higher, and your
   next revolution takes longer.
-- You arrive **later** than the target: burn **retrograde**, but look at PeA before the air gets you.
+- You arrive **later** than the target: burn **retrograde**, but look at PeA before the air gets
+  you.
 
 ### Reading it
 
-In the first row you arrive in 5,273 seconds and the station in 5,381, so you are 108 seconds
-early. Your period is longer than that of the station, and you lose some 13 seconds in each
-revolution. In row 4 the difference is only 56.71 seconds. This pair is yellow, and DTmin
-repeats it.
+In the first row you arrive in 5,273 seconds and the station in 5,381, so you are 108 seconds early.
+Your period is longer than that of the station, and you lose some 13 seconds in each revolution. In
+row 4 the difference is only 56.71 seconds. This pair is yellow, and DTmin repeats it.
 
 You can wait: after eight revolutions the rest is gone almost by itself. Or you can help. If you
 burn prograde at the axis in row 0, you can choose when to meet:
@@ -157,8 +158,7 @@ burn prograde at the axis in row 0, you can choose when to meet:
 | 2 revolutions | 18 m/s |
 | 4 revolutions | 6 m/s |
 
-Patience is a fuel. And a strong burn is paid twice, because you have to brake again at the
-meeting.
+Patience is a fuel. And a strong burn is paid twice, because you have to brake again at the meeting.
 
 One thing is still wrong on this screen: at your periapsis the station flies some 55 km above you.
 For a real meeting, change the axis to *Intersect 1* first, and do the same with the times that you
@@ -176,8 +176,8 @@ find there.
 
 ## Common mistakes
 
-- **Burning at the wrong place.** Away from the nodes a plane burn turns the orbit around
-  another line. RInc hardly falls, and the fuel is gone.
+- **Burning at the wrong place.** Away from the nodes a plane burn turns the orbit around another
+  line. RInc hardly falls, and the fuel is gone.
 - **Mixing up `;` and `'`.** If RInc rises from the first second, stop: you are pushing the wrong
   way.
 - **Syncing first, aligning afterward.** The plane burn disturbs the times. Align first.

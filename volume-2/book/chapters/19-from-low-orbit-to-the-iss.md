@@ -241,7 +241,8 @@ fn go_to_height(&mut self, up: f64) {
 
     let flight = &mut self.flight;
     flight.wait(PI / flight.orbit().mean_motion);
-    // On a circle, the difference of the speeds belongs to the difference of the heights.
+    // On a circle, the difference of the speeds belongs to the difference of the
+    // heights.
     flight.burn(1.0, |flight| {
         let Relative { position, velocity } = relative(flight);
         let circle = -1.5 * rate(flight) * position.y;
@@ -292,8 +293,8 @@ fn same_axis(&mut self) -> Result<(), Failure> {
     Ok(())
 }
 
-/// Where the port with the radio beam is, and to where it looks, both in the axes of the
-/// station.
+/// Where the port with the radio beam is, and to where it looks, both in the axes
+/// of the station.
 fn port(&self) -> Result<[DVec3; 2], Failure> {
     let flight = &self.flight;
     let cockpit = flight.cockpit();

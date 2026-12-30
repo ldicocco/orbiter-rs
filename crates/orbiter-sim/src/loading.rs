@@ -1,34 +1,44 @@
 //! From the text of a scenario to a world, and back.
 //!
 //! Port of: Src/Orbiter/Orbiter.cpp, Src/Orbiter/Psys.cpp, Src/Orbiter/Vessel.cpp
-//! Not ported: the blocks for cockpits (Volume 4), and writing those for instruments. They
-//!   are kept as text
+//!
+//! The blocks for the camera and for the cockpit around the pilot belong to `orbiter-view`.
 
 use std::fmt;
+use std::path::Path;
 use std::sync::Arc;
 
 use bevy::prelude::*;
 use orbiter_core::almanac::Almanac;
 use orbiter_core::atlas::Atlas;
 use orbiter_core::base::{Base, bases};
-use orbiter_core::camera::Setting;
-use orbiter_core::config::{Config, Mistake};
+use orbiter_core::blocks::{block, exchange};
+use orbiter_core::camera::{Preset, Setting};
+use orbiter_core::config::{Config, Line, Mistake};
 use orbiter_core::constants::{GRAVITATIONAL_CONSTANT, MJD_J2000};
 use orbiter_core::files::{FileError, Installation, TextFile};
-use orbiter_core::hud;
+use orbiter_core::harmonics::Harmonics;
+use orbiter_core::recording::Recording;
 use orbiter_core::scenario::{self, Notes, Relative, Scenario, Spot, Whereabouts};
+use orbiter_core::settings::{Physics, Rules};
 use orbiter_core::system::System;
 use orbiter_core::time::SimClock;
+use orbiter_core::vessel::FlightModel;
 
 use crate::Clock;
 use crate::air::look_around;
 use crate::bases::{SurfaceBase, chart, settle};
-use crate::celestials::{Celestial, Orbits, Sky, spawn_system};
+use crate::celestials::{Celestial, Mass, Orbits, Paths, Sky, spawn_system};
 use crate::displays::{Displays, Side};
 use crate::ground::{Landed, land};
+use crate::hud::HeadUp;
 use crate::outfit::{Bonds, Outfit, ShipNotes, restore_bonds};
 use crate::pilot::Focus;
-use crate::ships::{Course, Ship, launch};
+use crate::playback::show;
+use crate::session::{EndFlight, clear};
+use crate::ships::{Course, Ship, Uneven, launch};
+use crate::stack::complete;
+use crate::vessels::{DockingPort, PartOf, Parts};
 
 /// The class of a ship, such as `DeltaGlider`. Its
 /// [`Design`](orbiter_core::vessel::Design) says what that means.
@@ -44,8 +54,14 @@ pub struct Loaded {
     pub system: System,
     /// What the file says about the camera.
     pub camera: Option<Setting>,
+    /// The views that its author likes.
+    pub presets: Vec<Preset>,
+    /// Whether the pilot sits behind an instrument panel. C++: `BEGIN_PANEL`.
+    pub has_panel: bool,
+    /// Whether the pilot sits in a virtual cockpit. C++: `BEGIN_VC`.
+    pub has_cockpit: bool,
     /// What it says about the head-up display.
-    pub display: Option<hud::Mode>,
+    head_up: Option<Notes>,
     /// What it says about the multifunction displays.
     instruments: Vec<(Side, Notes)>,
     /// The bases on the ground of the bodies.
@@ -59,6 +75,17 @@ pub struct Loaded {
     /// What the ships begin with, in the order of the scenario.
     starts: Vec<(Start, Outfit)>,
     orbiter: Installation,
+    /// The rules for which it was read.
+    pub(crate) rules: Rules,
+    /// What the simulation shall take into account.
+    pub(crate) physics: Physics,
+    /// The name of the recorded flight that this scenario shows, if it does.
+    /// C++: `State::playback`.
+    pub film_name: Option<String>,
+    /// This flight, if its files are in the same folder as the scenario.
+    pub film: Option<Recording>,
+    /// How the bodies pull that are no balls, in the order of the bodies.
+    fields: Vec<Option<Arc<Harmonics>>>,
     text: String,
 }
 
@@ -90,9 +117,20 @@ impl Loaded {
         orbiter: &Installation,
         file: TextFile,
     ) -> Result<Self, LoadError> {
+        Self::with_rules(orbiter, file, &Rules::default(), &Physics::default())
+    }
+
+    /// The same for the rules that somebody wants.
+    pub fn with_rules(
+        orbiter: &Installation,
+        file: TextFile,
+        rules: &Rules,
+        physics: &Physics,
+    ) -> Result<Self, LoadError> {
         let config = Config::parse(&file.text);
         let wrong = |mistake| file.wrong(mistake);
-        let scenario = Scenario::from_config(&config).map_err(wrong)?;
+        let mut scenario = Scenario::from_config(&config).map_err(wrong)?;
+        complete(&mut scenario.ships);
         let camera = Setting::read(&config).map_err(wrong)?;
         let name = scenario.system.as_deref().unwrap_or("Sol");
         let system = System::read(orbiter, name)?;
@@ -106,20 +144,28 @@ impl Loaded {
             }))
         });
         let atlases = atlases.collect();
+        let bodies = system.bodies.iter().filter(|_| physics.uneven_gravity);
+        let fields =
+            bodies.map(|body| Ok(Harmonics::read(orbiter, body)?.map(Arc::new)));
+        let fields = fields.collect::<Result<_, FileError>>()?;
         let starts = scenario
             .ships
             .iter()
             .map(|ship| {
                 let start = start(&system, &bases, &scenario.ships, ship)?;
-                let outfit = Outfit::read(orbiter, &file, ship)?;
+                let outfit = Outfit::read(orbiter, &file, ship, rules.flight_model)?;
                 Ok((start, outfit))
             })
             .collect::<Result<_, LoadError>>()?;
+        let film_name = film_name(&config, &scenario, &file.path);
         Ok(Self {
             scenario,
             system,
             camera,
-            display: hud::Mode::read(&config),
+            presets: Preset::all(&config),
+            has_panel: config.list("PANEL").is_some(),
+            has_cockpit: config.list("VC").is_some(),
+            head_up: config.list("HUD").map(notes),
             instruments: instruments(&config),
             bases,
             atlases,
@@ -127,11 +173,38 @@ impl Loaded {
             almanac,
             starts,
             orbiter: orbiter.clone(),
+            rules: rules.clone(),
+            physics: physics.clone(),
+            film: film_name
+                .as_deref()
+                .and_then(|name| Recording::read(orbiter, name)),
+            film_name,
+            fields,
             text: file.text,
         })
     }
 }
 // ANCHOR_END: loaded
+
+// ANCHOR: film_name
+/// In a scenario, this word marks the ships that follow a recording.
+const IN_FILM: &str = "FLIGHTDATA";
+
+/// The name of the recorded flight that a scenario shows. If it says nothing about it, this
+/// is the name of the scenario. C++: `State::Read`.
+fn film_name(config: &Config, scenario: &Scenario, path: &Path) -> Option<String> {
+    let mut ships = scenario.ships.iter();
+    ships.find(|ship| ship.notes.get(IN_FILM).is_some())?;
+    let environment = config.list("ENVIRONMENT").unwrap_or_default();
+    let mut lines = environment.iter().map(|line| line.entry());
+    let named = lines.find(|line| line.is(FILM));
+    let named = named.map(|line| line.value.trim().to_owned());
+    named.or_else(|| Some(path.file_stem()?.to_str()?.to_owned()))
+}
+
+/// This word stands before the name of a recording that is not that of the scenario.
+const FILM: &str = "Playback";
+// ANCHOR_END: film_name
 
 // ANCHOR: settlements
 /// Reads the bases of all bodies, as they are at the date of the scenario.
@@ -156,18 +229,16 @@ fn settlements(
 }
 // ANCHOR_END: settlements
 
-/// The blocks `BEGIN_MFD Left` and `BEGIN_MFD Right`.
+/// The blocks `BEGIN_MFD Left`, `BEGIN_MFD Right`, `BEGIN_MFD 3` and so on.
 fn instruments(config: &Config) -> Vec<(Side, Notes)> {
-    let blocks = config.lists("MFD").filter_map(|(name, lines)| {
-        let side = match name {
-            _ if name.eq_ignore_ascii_case("Left") => Side::Left,
-            _ if name.eq_ignore_ascii_case("Right") => Side::Right,
-            // Displays on an instrument panel have numbers.
-            _ => return None,
-        };
-        Some((side, lines.iter().map(|line| line.entry()).collect()))
-    });
+    let blocks = config
+        .lists("MFD")
+        .filter_map(|(name, lines)| Some((Side::read(name)?, notes(lines))));
     blocks.collect()
+}
+
+fn notes(lines: &[Line]) -> Notes {
+    lines.iter().map(|line| line.entry()).collect()
 }
 
 // ANCHOR: start
@@ -246,6 +317,68 @@ fn host<'a>(
 }
 // ANCHOR_END: start
 
+// ANCHOR: add
+/// What is necessary for building ships while the world runs.
+#[derive(Resource, Clone)]
+pub(crate) struct Shipyard {
+    pub(crate) orbiter: Installation,
+    pub(crate) model: FlightModel,
+}
+
+/// How exactly the ships of this flight fly.
+pub fn flight_model(world: &World) -> FlightModel {
+    let yard = world.get_resource::<Shipyard>();
+    yard.map_or_else(FlightModel::default, |yard| yard.model)
+}
+
+/// The files from which the ships of this flight come.
+pub fn installation(world: &World) -> Option<&Installation> {
+    let yard = world.get_resource::<Shipyard>();
+    yard.map(|yard| &yard.orbiter)
+}
+
+/// Puts one more ship into a world that a scenario has made. C++: `oapiCreateVessel`.
+pub fn add(world: &mut World, ship: scenario::Ship) -> Result<Entity, LoadError> {
+    let nowhere = || LoadError::Nowhere(ship.name.clone());
+    let yard = world.get_resource::<Shipyard>().cloned();
+    let Shipyard { orbiter, model } = yard.ok_or_else(nowhere)?;
+    let Whereabouts::Orbiting {
+        body,
+        relative: Some(relative),
+    } = &ship.place
+    else {
+        return Err(nowhere());
+    };
+    let sky = world.resource::<Sky>().entities();
+    let is_it = |&&entity: &&Entity| {
+        let name = world.get::<Name>(entity);
+        name.is_some_and(|name| name.eq_ignore_ascii_case(body))
+    };
+    let &center = sky
+        .iter()
+        .find(is_it)
+        .ok_or_else(|| LoadError::NoSuchBody {
+            ship: ship.name.clone(),
+            body: body.clone(),
+        })?;
+    let mass = world.get::<Mass>(center).map_or(0.0, |mass| mass.0);
+    let date = world.resource::<Clock>().date();
+    let state = relative.state_at(date, GRAVITATIONAL_CONSTANT * mass);
+    // Nobody has written this file. Its name appears if the notes have a mistake.
+    let file = TextFile {
+        path: ship.name.clone().into(),
+        text: String::new(),
+    };
+    let outfit = Outfit::read(&orbiter, &file, &ship, model)?;
+    let entity = launch(world, ship.name.clone(), center, state).ok_or_else(nowhere)?;
+    world.entity_mut(entity).insert(VesselClass(ship.class));
+    let bonds = outfit.deliver(world, entity, ship.notes);
+    restore_bonds(world, vec![bonds], &|_| None);
+    look_around(world);
+    Ok(entity)
+}
+// ANCHOR_END: add
+
 // ANCHOR: spawn
 /// The text from which the world was made.
 #[derive(Resource)]
@@ -259,13 +392,7 @@ impl Loaded {
     ///
     /// If the world was not set up by [`SimulationPlugin`](crate::SimulationPlugin).
     pub fn spawn(self, world: &mut World, now: f64) {
-        let mut old =
-            world.query_filtered::<Entity, Or<(With<Ship>, With<Celestial>, With<SurfaceBase>)>>();
-        let old: Vec<_> = old.iter(world).collect();
-        for entity in old {
-            world.despawn(entity);
-        }
-
+        clear(world);
         let date = self.scenario.date.unwrap_or(now);
         world.insert_resource(Clock(SimClock::new(date)));
         spawn_system(world, &self.system, self.almanac);
@@ -273,13 +400,29 @@ impl Loaded {
         for (body, atlas) in bodies.iter().zip(self.atlases) {
             chart(world, *body, atlas);
         }
+        for (body, field) in bodies.iter().zip(self.fields) {
+            if let Some(field) = field {
+                world.entity_mut(*body).insert(Uneven(field));
+            }
+        }
         for (body, base) in self.bases {
             settle(world, &self.orbiter, bodies[body], base);
         }
+        world.insert_resource(Shipyard {
+            orbiter: self.orbiter,
+            model: self.rules.flight_model,
+        });
         let mut focus = None;
         let mut bonds = Vec::new();
-        for (ship, (start, outfit)) in self.scenario.ships.into_iter().zip(self.starts)
+        let mut in_film = Vec::new();
+        for (mut ship, (start, outfit)) in
+            self.scenario.ships.into_iter().zip(self.starts)
         {
+            if ship.notes.get(IN_FILM).is_some() {
+                in_film.push(ship.name.clone());
+                // Whoever saves the world during the film gets a flight like any other.
+                ship.notes.remove(IN_FILM);
+            }
             // Without a word about it, the pilot sits in the first ship.
             let has_focus = self.scenario.focus.as_ref();
             let has_focus = has_focus.is_none_or(|name| *name == ship.name);
@@ -306,14 +449,22 @@ impl Loaded {
         }
         world.insert_resource(Focus(focus));
         world.insert_resource(Source(self.text));
-        connect(world, bonds, self.instruments);
+        connect(world, bonds, self.head_up, self.instruments);
         look_around(world);
+        if let Some(film) = self.film {
+            show(world, film, &|ship| in_film.iter().any(|name| name == ship));
+        }
     }
 }
 // ANCHOR_END: spawn
 
 /// Gives the ships and the displays what they can find only by a name.
-fn connect(world: &mut World, bonds: Vec<Bonds>, instruments: Vec<(Side, Notes)>) {
+fn connect(
+    world: &mut World,
+    bonds: Vec<Bonds>,
+    head_up: Option<Notes>,
+    instruments: Vec<(Side, Notes)>,
+) {
     let mut things =
         world.query_filtered::<(Entity, &Name), Or<(With<Celestial>, With<Ship>)>>();
     let mut things: Vec<_> = things.iter(world).map(|(e, n)| (e, n.clone())).collect();
@@ -325,6 +476,23 @@ fn connect(world: &mut World, bonds: Vec<Bonds>, instruments: Vec<(Side, Notes)>
         things.iter().find(is_it).map(|(thing, _)| *thing)
     };
     restore_bonds(world, bonds, &find);
+    // `ISS 2` is the third port of the ISS.
+    let ships = things.iter().filter_map(|(ship, name)| {
+        let ports = world.get::<Parts>(*ship)?.iter();
+        let ports = ports.filter(|part| world.get::<DockingPort>(*part).is_some());
+        Some((name.to_ascii_lowercase(), ports.collect::<Vec<_>>()))
+    });
+    let ships: Vec<_> = ships.collect();
+    let find = |name: &str| {
+        find(name).or_else(|| {
+            let (ship, number) = name.rsplit_once(char::is_whitespace)?;
+            let ship = ship.trim_end().to_ascii_lowercase();
+            let (_, ports) = ships.iter().find(|(other, _)| *other == ship)?;
+            ports.get(number.parse::<usize>().ok()?).copied()
+        })
+    };
+    let head_up = head_up.and_then(|notes| HeadUp::read(&notes, &find));
+    world.insert_resource(head_up.unwrap_or_default());
     let mut displays = world.resource_mut::<Displays>();
     displays.restart();
     for (side, notes) in instruments {
@@ -333,8 +501,8 @@ fn connect(world: &mut World, bonds: Vec<Bonds>, instruments: Vec<(Side, Notes)>
 }
 
 // ANCHOR: save
-/// The world as the text of a scenario: the text from which it was made, with the date
-/// and the places of the ships as they are now. C++: `Orbiter::SaveScenario`.
+/// The world as the text of a scenario: the text from which it was made, with the date,
+/// the places of the ships and the displays as they are now. C++: `Orbiter::SaveScenario`.
 ///
 /// # Panics
 ///
@@ -344,9 +512,91 @@ pub fn save(world: &mut World) -> Result<String, Mistake> {
     let text = world
         .get_resource::<Source>()
         .map_or("", |source| &source.0);
-    scenario.write_into(text)
+    let text = scenario.write_into(text)?;
+    Ok(with_displays(world, &text))
+}
+// ANCHOR_END: save
+
+/// The same as a scenario that shows a recorded flight: every ship follows its track. The
+/// name of the scenario is that of the flight.
+pub(crate) fn save_as_film(world: &mut World) -> Result<String, Mistake> {
+    let mut scenario = current(world);
+    for ship in &mut scenario.ships {
+        ship.notes.set(IN_FILM, "");
+    }
+    let text = world
+        .get_resource::<Source>()
+        .map_or("", |source| &source.0);
+    let text = with_displays(world, &scenario.write_into(text)?);
+    // This flight may have begun as a film itself.
+    let is_old = |line: &&str| {
+        let word = line.split_whitespace().next();
+        word.is_some_and(|word| word.eq_ignore_ascii_case(FILM))
+    };
+    let lines = text.split_inclusive('\n');
+    Ok(lines.filter(|line| !is_old(line)).collect())
 }
 
+/// Exchanges the blocks of the displays if they say something else than the pilot sees now.
+/// C++: `Pane::Write`.
+fn with_displays(world: &World, text: &str) -> String {
+    let name = |thing| name_of(world, thing);
+    let config = Config::parse(text);
+
+    let old = config.list("HUD").map(notes);
+    let now = world.get_resource::<HeadUp>();
+    let now = now.and_then(|display| display.write(&name));
+    let head_up = (old != now).then(|| {
+        let blocks = now.map(|notes| block("HUD", "", notes));
+        exchange(
+            text,
+            &["HUD"],
+            &blocks.unwrap_or_default(),
+            &["MFD", "PANEL", "VC", "SHIPS"],
+        )
+    });
+    let text = head_up.as_deref().unwrap_or(text);
+
+    let old = instruments(&config);
+    let Some(displays) = world.get_resource::<Displays>() else {
+        return text.to_owned();
+    };
+    let now: Vec<_> = Side::all()
+        .filter_map(|side| {
+            let mut old = old.iter().filter(|(other, _)| *other == side);
+            let old = old.next().map(|(_, notes)| notes.clone());
+            Some((side, displays.at(side).write(old, &name)?))
+        })
+        .collect();
+    if now == old {
+        return text.to_owned();
+    }
+    let blocks = now.iter();
+    let blocks = blocks.map(|(side, notes)| block("MFD", &side.to_string(), notes));
+    exchange(
+        text,
+        &["MFD"],
+        &blocks.collect::<String>(),
+        &["PANEL", "VC", "SHIPS"],
+    )
+}
+
+/// The name of a body, a base or a ship, or of a ship and the number of its port.
+fn name_of(world: &World, thing: Entity) -> String {
+    let name = |thing| world.get::<Name>(thing).map_or("", Name::as_str);
+    let Some(&PartOf(ship)) = world.get::<PartOf>(thing) else {
+        return name(thing).to_owned();
+    };
+    let parts = world
+        .get::<Parts>(ship)
+        .into_iter()
+        .flat_map(|all| all.iter());
+    let mut ports = parts.filter(|part| world.get::<DockingPort>(*part).is_some());
+    let number = ports.position(|port| port == thing).unwrap_or_default();
+    format!("{} {number}", name(ship))
+}
+
+// ANCHOR: current
 /// The part of the world that belongs into a scenario.
 fn current(world: &mut World) -> Scenario {
     let mut ships = world.query_filtered::<(
@@ -392,9 +642,30 @@ fn current(world: &mut World) -> Scenario {
         date: Some(world.resource::<Clock>().date()),
         ships,
         focus,
+        // Nobody changes it during a flight, and so its line stays as it is.
+        script: None,
     }
 }
-// ANCHOR_END: save
+// ANCHOR_END: current
+
+/// The script that the scenario of this flight wants to run.
+pub fn script(world: &World) -> Option<String> {
+    let Source(text) = world.get_resource()?;
+    Scenario::from_config(&Config::parse(text)).ok()?.script
+}
+
+/// After a flight nobody needs its files any more, and the displays go dark.
+fn forget(mut commands: Commands, mut displays: ResMut<Displays>) {
+    commands.remove_resource::<Source>();
+    commands.remove_resource::<Shipyard>();
+    commands.remove_resource::<Sky>();
+    commands.remove_resource::<Paths>();
+    displays.restart();
+}
+
+pub(crate) fn plugin(app: &mut App) {
+    app.add_systems(EndFlight, forget);
+}
 
 // ANCHOR: error
 /// Why a flight cannot begin.

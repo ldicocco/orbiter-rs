@@ -81,9 +81,9 @@ present state and not for its average.
 
 Astronomers knew this long before they knew gravity. Ptolemy found in the second century that the
 Moon can be more than a degree away from where a circle with one correction has it. This second
-correction has been called **evection** since the 17th century. Tycho Brahe found the third one, the
-**variation**. Isaac Newton explained both and got the motion of the perigee wrong by a factor of
-two. He is said to have complained that no other problem had ever made his head ache.
+correction has been called **evection** since the 17th century. Tycho Brahe found the third one, the **variation**.
+Isaac Newton explained both and got the motion of the perigee wrong by a factor of two. He is said
+to have complained that no other problem had ever made his head ache.
 
 ### The sum
 
@@ -132,8 +132,9 @@ width of the Moon in the sky. The third is the variation, with twice the angle t
 has the rhythm of the year: in January, when the Sun is nearest, the month is a little longer than
 in July.
 
-The file contains 829 terms for all three coordinates, and the program uses the 244 that are larger than a millionth of a radian, or of the distance. How far the Moon is from us follows from the same sum, and we can look for the
-extremes of a decade:
+The file contains 829 terms for all three coordinates, and the program uses the 244 that are larger
+than a millionth of a radian, or of the distance. How far the Moon is from us follows from the same
+sum, and we can look for the extremes of a decade:
 
 ```text
 The Moon in the years 2020 to 2029:
@@ -192,9 +193,9 @@ plane of Jupiter's equator, those of ELP82 in the ecliptic *of the date*, which 
 that of J2000. The files are lists of numbers without a word of explanation.
 
 Some moons are worse off. Phobos, Deimos, the moons of Uranus and a few others have DLLs that exist
-only as programs for 32-bit Windows. The project does not have their source code. The 64-bit version of
-Orbiter cannot load them and falls back to the six numbers in the moon's file. We do the same, and
-at the end of this chapter we shall see how good this is.
+only as programs for 32-bit Windows. The project does not have their source code. The 64-bit version
+of Orbiter cannot load them and falls back to the six numbers in the moon's file. We do the same,
+and at the end of this chapter we shall see how good this is.
 
 ## In Rust: four theories, one trait
 
@@ -362,14 +363,21 @@ pub struct Almanac(Vec<Entry>);
 struct Entry {
     parent: Option<usize>,
     mass: f64,
+    /// Its path from a file. It counts more than the theory, but it has an end.
+    path: Option<Path>,
     theory: Box<dyn Ephemeris + Send + Sync>,
+    /// How to follow the theory without asking it at every step, if it is a long sum.
+    curve: Option<Curve>,
 }
 ```
 
 `Box<dyn Ephemeris>` is a *trait object*: a pointer to a value whose type is known only at run time.
 In Chapter 11 the type `Sampled<E>` was generic, and the compiler made a version for each theory. A
 list cannot do that, because all its elements must have the same type. `Send + Sync` promises that
-other threads may use the theories, and Bevy will ask for it in Part IV.
+other threads may use the theories, and Bevy will ask for it in Part IV. The fields `path` and
+`curve` belong to Volume 4. There a body can get its path from one of NASA's files, and then the
+theory has to wait until this file ends (Chapter 12). And a long theory gets a curve, so that nobody
+has to ask it sixty times in a second (Chapter 13).
 
 One question is left. What does "where" mean? The theory of Saturn describes the barycenter of the
 planet *with its moons*. The theories of the moons describe their way from the center of the planet.
@@ -392,18 +400,24 @@ a parent always comes before its children. One loop runs backward, from the moon
 collects masses. Another one runs forward and adds up positions:
 
 ```rust
-/// The states of the centers of all bodies, in the order of [`System::bodies`], relative
-/// to the barycenter of the whole system. `date` is in Terrestrial Time.
+/// The states of the centers of all bodies, in the order of [`System::bodies`],
+/// relative to the barycenter of the whole system. `date` is in Terrestrial Time.
 ///
 /// C++: `CelestialBody::RelTrueAndBaryState`, `AbsTrueState`.
 pub fn states_at(&self, date: f64) -> Vec<StateVector> {
-    let mut states: Vec<_> = self
-        .0
-        .iter()
-        .map(|entry| entry.theory.state_at(date))
-        .collect();
-    // DIVERGES: for Jupiter and Saturn the original has formulas of their own for the way
-    // to the barycenter. They differ from this sum by some 300 meters and 3 kilometers.
+    let entries = self.0.iter();
+    self.assemble(entries.map(|it| it.at(date, || it.theory.state_at(date))))
+}
+
+/// Makes absolute states of centers from those of any points relative to the parents.
+fn assemble(
+    &self,
+    parts: impl Iterator<Item = (StateVector, Point)>,
+) -> Vec<StateVector> {
+    let (mut states, points): (Vec<_>, Vec<_>) = parts.unzip();
+    // DIVERGES: for Jupiter and Saturn the original has formulas of their own for
+    // the way to the barycenter. They differ from this sum by some 300 meters and 3
+    // kilometers.
     //
     // From the moons up: for every body, the mass of its family, and that mass times
     // the way from the body to the family's barycenter.
@@ -411,7 +425,7 @@ pub fn states_at(&self, date: f64) -> Vec<StateVector> {
     let mut moments = vec![StateVector::default(); self.0.len()];
     for (index, entry) in self.0.iter().enumerate().rev() {
         let to_barycenter = moments[index] * masses[index].recip();
-        if entry.theory.point() == Point::Barycenter {
+        if points[index] == Point::Barycenter {
             states[index] = states[index] - to_barycenter;
         }
         if let Some(parent) = entry.parent {
@@ -430,8 +444,10 @@ pub fn states_at(&self, date: f64) -> Vec<StateVector> {
 }
 ```
 
-Look at the arithmetic: states are added, subtracted and multiplied by numbers. We have implemented
-the traits `Add`, `Sub` and `Mul` for `StateVector`, and the code reads like the formula.
+`at` asks one body for its state, and for the point that this state belongs to, the center or the
+barycenter. `assemble` does the rest. Look at the arithmetic: states are added, subtracted and
+multiplied by numbers. We have implemented the traits `Add`, `Sub` and `Mul` for `StateVector`, and
+the code reads like the formula.
 
 In one point we do not follow the original. It has separate formulas for the barycenters of Jupiter
 and Saturn, short sums from the same theories, and that of Saturn only knows Titan and Iapetus. We
@@ -513,8 +529,10 @@ Compare it with his book, the *Sidereus Nuncius*, in the translation by E. S. Ca
 - **January 8:** "There were three little stars all west of Jupiter, and nearer together than on the
   previous night." They are there. He did not notice Callisto, far out in the east.
 - **January 9:** Padua had clouds.
-- **January 10:** "There were two only, and both on the east side of Jupiter, the third, as I thought, being hidden by the planet." Io stood close to the planet, in its glare.
-- **January 11:** Two stars to the east, and "the star furthest to the east was nearly twice as large as the other one". This is Ganymede, the largest moon in the solar system.
+- **January 10:** "There were two only, and both on the east side of Jupiter, the third, as I
+  thought, being hidden by the planet." Io stood close to the planet, in its glare.
+- **January 11:** Two stars to the east, and "the star furthest to the east was nearly twice as
+  large as the other one". This is Ganymede, the largest moon in the solar system.
 - **January 12:** Two moons, one on each side, both at the same distance. And later in the evening
   "a third satellite, certainly not in view before, began to appear at the third hour; it nearly
   touched Jupiter on the east side".
@@ -523,8 +541,12 @@ Compare it with his book, the *Sidereus Nuncius*, in the translation by E. S. Ca
 
 ## How we know
 
-**Against the original.** The oracle asks the original's three programs for all 13 moons. Our Moon agrees to nine digits, the other moons to a few parts in a billion. The rest is a rounding error of the original: it counts days from the year −4712, and with such large numbers it knows the time only to 40 microseconds. Two of its mistakes we did not copy. The velocity of the Moon contains a small
-part from the slow turn of the ecliptic, and there a factor is missing. After a century this makes some 50 micrometers per second. The other mistake appears only when time runs backward, and with our
+**Against the original.** The oracle asks the original's three programs for all 13 moons. Our Moon
+agrees to nine digits, the other moons to a few parts in a billion. The rest is a rounding error of
+the original: it counts days from the year −4712, and with such large numbers it knows the time only
+to 40 microseconds. Two of its mistakes we did not copy. The velocity of the Moon contains a small
+part from the slow turn of the ecliptic, and there a factor is missing. After a century this makes
+some 50 micrometers per second. The other mistake appears only when time runs backward, and with our
 fixed sampling times it cannot happen.
 
 **Against nature.** Here are the distances between our moons and those of the Jet Propulsion
@@ -550,11 +572,14 @@ Errors in km, on four dates between 1900 and 2090:
   Nereid       856393    55335   731077  1177604
 ```
 
-The Moon is at most 40 kilometers off in two centuries. The next eleven moons have theories, too, and are off by some hundred kilometers, or at most 3,100. For most of them this is less than the moon's own size.
+The Moon is at most 40 kilometers off in two centuries. The next eleven moons have theories, too,
+and are off by some hundred kilometers, or at most 3,100. For most of them this is less than the
+moon's own size.
 
-**The moons without a theory** begin with Phobos. Its ellipse is good, because its six numbers were chosen with care: twenty years after their date, the moon is a thousand kilometers from its place. For the others the
-file gives numbers for 1 January 2010, and we compare them on this day, one year later, and two
-years later:
+**The moons without a theory** begin with Phobos. Its ellipse is good, because its six numbers were
+chosen with care: twenty years after their date, the moon is a thousand kilometers from its place.
+For the others the file gives numbers for 1 January 2010, and we compare them on this day, one year
+later, and two years later:
 
 ```text
 Errors of the other mean orbits, on 1 January of 2010, 2011 and 2012:
@@ -585,7 +610,10 @@ Kepler allows. We come to this in Chapter 15.
 ## What it leaves out
 
 - **The other moons.** Jupiter has more than ninety. Most are captured rocks of a few kilometers.
-- **The Moon's fine print.** ELP2000-82 has more series, for the pulls of the planets, the shape of the Earth and the tides. The original does not use them. The best known of these terms, a pull of Venus with a period of 273 years, moves the Moon by 14 arcseconds, which is 27 kilometers. This is most of the error in the first line of the table.
+- **The Moon's fine print.** ELP2000-82 has more series, for the pulls of the planets, the shape of
+  the Earth and the tides. The original does not use them. The best known of these terms, a pull of
+  Venus with a period of 273 years, moves the Moon by 14 arcseconds, which is 27 kilometers. This is
+  most of the error in the first line of the table.
 - **The rotation of the moons.** So far they are points. The next chapter turns them.
 
 ## Summary

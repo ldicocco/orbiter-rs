@@ -1,7 +1,6 @@
 //! The camera: what it follows, and how keys, mouse and trackpad move it.
 //!
 //! Port of: Src/Orbiter/Camera.cpp, Src/Orbiter/Orbiter.cpp
-//! Not ported: the panels of a cockpit and the seats of its passengers (Volume 4)
 //!
 //! The geometry is in `orbiter_core::camera`.
 
@@ -18,8 +17,8 @@ use bevy::input::mouse::{
 use bevy::post_process::bloom::Bloom;
 use bevy::prelude::*;
 use orbiter_core::camera::{
-    Aperture, GroundObserver, Head, JOURNEY, Stop, Target, TrackMode, Tracker, View,
-    journey,
+    Aperture, GroundObserver, Heading, JOURNEY, Lean, Sitter, Stop, Target, TrackMode,
+    Tracker, View, journey,
 };
 use orbiter_core::frames::Place;
 use orbiter_core::glam::{DQuat, DVec3};
@@ -28,13 +27,17 @@ use orbiter_core::sunlight::illuminance;
 use orbiter_sim::air::Terrain;
 use orbiter_sim::celestials::{Celestial, Orbits, Radius, Rotation};
 use orbiter_sim::pilot::Focus;
+use orbiter_sim::session::{BeginFlight, FlightResources, OfFlight};
 use orbiter_sim::ships::Ship;
 use orbiter_sim::turning::Attitude;
 use orbiter_sim::vessels::Hull;
 use orbiter_sim::{Clock, State};
 
 use crate::air::Daylights;
-use crate::input::{Action, Controls, Keymap};
+use crate::input::{Action, Controls, Hat, Keymap};
+use crate::models::InSight;
+use crate::panels::{Around, Interiors};
+use crate::saving::Presets;
 use crate::{Eye, frame};
 
 // ANCHOR: observer
@@ -59,8 +62,8 @@ pub enum Tie {
     Track(Tracker, Option<Entity>),
     /// It stands on this body.
     Ground(Entity, GroundObserver),
-    /// It is the pilot of its target.
-    Cockpit(Head),
+    /// It sits in its target.
+    Cockpit(Sitter),
 }
 // ANCHOR_END: tie
 
@@ -116,6 +119,14 @@ impl Observer {
         }
     }
 
+    /// Takes a view that somebody has put together, at once.
+    pub fn settle(&mut self, target: Entity, tie: Tie, aperture: Aperture) {
+        self.stand_up();
+        self.jump_to(target);
+        self.tie = tie;
+        self.aperture = aperture;
+    }
+
     // ANCHOR: sit_down
     /// The ship in whose cockpit the camera is.
     pub fn cockpit(&self) -> Option<Entity> {
@@ -128,7 +139,7 @@ impl Observer {
             self.outside = self.tie;
         }
         self.jump_to(ship);
-        self.tie = Tie::Cockpit(Head::default());
+        self.tie = Tie::Cockpit(Sitter::default());
     }
 
     /// Leaves the cockpit, and looks at the ship as before.
@@ -245,6 +256,30 @@ impl Targets<'_, '_> {
 }
 // ANCHOR_END: targets
 
+// ANCHOR: tie_to
+/// Follows the target in another way, and goes on looking in the same direction. Two modes
+/// need a second body. C++: `Orbiter::SetView`, `Camera::SetTrackMode`.
+pub fn tie_to(world: &mut World, mode: TrackMode, other: Option<Entity>) {
+    fn change(
+        In((mode, other)): In<(TrackMode, Option<Entity>)>,
+        targets: Targets,
+        mut observer: ResMut<Observer>,
+    ) {
+        observer.stand_up();
+        let target = observer.target.and_then(|target| targets.get(target));
+        let Some(target) = target else { return };
+        let mut tracker = match observer.tie {
+            Tie::Track(tracker, _) => tracker,
+            Tie::Ground(..) | Tie::Cockpit(_) => Tracker::default(),
+        };
+        tracker.set_mode(mode, &target);
+        observer.tie = Tie::Track(tracker, other);
+    }
+    // Every world of the program has an observer.
+    let _ = world.run_system_cached_with(change, (mode, other));
+}
+// ANCHOR_END: tie_to
+
 // ANCHOR: leave_wreck
 /// If the target is no longer there, the camera goes to the ship that has the pilot
 /// now. If there is none, it looks at the body beside it.
@@ -283,6 +318,7 @@ fn leave_wreck(
 fn follow(
     time: Res<Time<Real>>,
     targets: Targets,
+    interiors: Interiors,
     mut observer: ResMut<Observer>,
     mut now: ResMut<CurrentView>,
     mut eye: ResMut<Eye>,
@@ -295,11 +331,15 @@ fn follow(
         departure,
         ..
     } = &mut *observer;
-    let seat = target.and_then(|target| targets.seat(target));
+    let seat = target.and_then(|target| match interiors.around(target) {
+        Around::Room(_, chair) => Some((chair.eyes, chair.ahead)),
+        _ => Some((targets.seat(target)?, Heading::default())),
+    });
     let Some(target) = target.and_then(|target| targets.get(target)) else {
         return;
     };
     let place = |body: Entity| Some(targets.get(body)?.position);
+    let mut from_ship = None;
     let mut view = match tie {
         Tie::Track(tracker, other) => {
             let view = tracker.follow(&target, other.and_then(place));
@@ -320,7 +360,24 @@ fn follow(
                 None => return,
             }
         }
-        Tie::Cockpit(head) => head.view(&target, seat.unwrap_or_default()),
+        Tie::Cockpit(sitter) => {
+            // ANCHOR: from_seat
+            sitter.advance(time.delta_secs_f64());
+            // As if the ship were at the origin: far away from there, a position is only
+            // good to a hundredth of a millimeter.
+            let ship = Target {
+                position: DVec3::ZERO,
+                ..target
+            };
+            let (eyes, ahead) = seat.unwrap_or_default();
+            let view = sitter.view(&ship, eyes, ahead);
+            from_ship = Some(view);
+            View {
+                position: target.position + view.position,
+                ..view
+            }
+            // ANCHOR_END: from_seat
+        }
     };
 
     // On a journey: from the old body, wherever it is now, to the new one.
@@ -349,10 +406,10 @@ fn follow(
     }
 
     eye.0 = view.position;
-    now.0 = View {
+    now.0 = from_ship.unwrap_or(View {
         position: view.position - target.position,
         ..view
-    };
+    });
     let (mut transform, mut projection) = camera.into_inner();
     transform.rotation = frame::rotation(view.attitude);
     if let Projection::Perspective(lens) = &mut *projection {
@@ -361,9 +418,21 @@ fn follow(
 }
 // ANCHOR_END: follow
 
-/// Whether something else, such as a window over the scene, has the mouse.
+/// Whether something else than the scene has the mouse.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct PointerIsTaken(pub bool);
+pub struct PointerIsTaken {
+    /// A window of the program over the scene.
+    pub by_window: bool,
+    /// The instrument panel.
+    pub by_panel: bool,
+}
+
+impl PointerIsTaken {
+    /// Whether anything has it.
+    pub fn is_taken(self) -> bool {
+        self.by_window || self.by_panel
+    }
+}
 
 // ANCHOR: hand
 // ANCHOR: gesture
@@ -391,9 +460,11 @@ impl Pointer<'_, '_> {
     /// C++: `Camera::UpdateMouse`, `Camera::ProcessMouse`.
     fn gesture(&mut self) -> Gesture {
         // DIVERGES: the original turns only with the right button, because the left one
-        // belongs to the switches of a cockpit. Outside there are none.
-        let drags = [MouseButton::Left, MouseButton::Right];
-        let turn = if self.buttons.any_pressed(drags) {
+        // belongs to the switches of a cockpit. Here it belongs to them only where they
+        // are.
+        let is_drag = self.buttons.pressed(MouseButton::Right)
+            || self.buttons.pressed(MouseButton::Left) && !self.taken.by_panel;
+        let turn = if is_drag {
             let Vec2 { x, y } = self.motion.delta;
             [x, y].map(|pixels| f64::from(pixels) * -0.005)
         } else {
@@ -405,7 +476,7 @@ impl Pointer<'_, '_> {
             MouseScrollUnit::Pixel => self.scroll.delta.y / 40.0,
         };
         let pinch: f32 = self.pinches.read().map(|pinch| pinch.0).sum();
-        if self.taken.0 {
+        if self.taken.by_window {
             return Gesture::default();
         }
         Gesture {
@@ -437,10 +508,18 @@ impl Pace {
 // ANCHOR_END: hand
 
 // ANCHOR: steer
+/// The keyboard, the time for which a key was held, and what is around the pilot.
+#[derive(SystemParam)]
+struct Keys<'w, 's> {
+    controls: Controls<'w>,
+    hat: Res<'w, Hat>,
+    time: Res<'w, Time<Real>>,
+    interiors: Interiors<'w, 's>,
+}
+
 /// Moves the camera as the hands want it.
 fn steer(
-    controls: Controls,
-    time: Res<Time<Real>>,
+    keys: Keys,
     mut pointer: Pointer,
     targets: Targets,
     now: Res<CurrentView>,
@@ -448,6 +527,12 @@ fn steer(
     mut observer: ResMut<Observer>,
 ) {
     use Action::*;
+    let Keys {
+        controls,
+        hat,
+        time,
+        interiors,
+    } = keys;
     let seconds = time.delta_secs_f64();
     let gesture = pointer.gesture();
 
@@ -472,9 +557,12 @@ fn steer(
         controls.balance([RotateDown, RotateUp]),
     ];
     let head = [
-        controls.balance([TiltLeft, TiltRight]),
-        controls.balance([TiltDown, TiltUp]),
+        controls.balance([TiltLeft, TiltRight]) + hat.0[0],
+        controls.balance([TiltDown, TiltUp]) + hat.0[1],
     ];
+    let around_pilot = observer
+        .cockpit()
+        .map_or(Around::Glass, |ship| interiors.around(ship));
     let retreat = gesture.retreat + controls.balance([Advance, Retreat]) * seconds;
     match &mut observer.tie {
         Tie::Track(tracker, _) => {
@@ -513,38 +601,61 @@ fn steer(
             }
         }
         // ANCHOR: look_around
-        Tie::Cockpit(head_of_pilot) => {
+        Tie::Cockpit(sitter) => {
             let looks = [
                 controls.balance([LookLeft, LookRight]),
                 controls.balance([LookDown, LookUp]),
             ];
-            // DIVERGES: in the original the arrow keys need `Alt` here, because without
-            // it they move the instrument panel. There is none yet.
+            // DIVERGES: in the original the arrow keys always need `Alt` here. We ask for
+            // it only where they move an instrument panel without it.
+            let head = match around_pilot {
+                Around::Panel(_) => [0.0; 2],
+                _ => head,
+            };
             let keys = [looks[0] + head[0], looks[1] + head[1]];
             let [right, up] =
                 pace.approach(keys.map(|key| key.clamp(-1.0, 1.0)), seconds);
             let [across, along] = gesture.turn;
-            head_of_pilot.turn(across - right, along + up);
+            sitter.turn(across - right, along + up);
             if controls.asks_for(LookAhead) {
-                *head_of_pilot = Head::default();
+                sitter.look(Heading::default());
+            }
+            // Only in a room there is something to which the pilot can lean.
+            if let Around::Room(_, chair) = around_pilot {
+                let keys = [LeanForward, LeanLeft, LeanRight].into_iter();
+                let mut leans = keys.zip(chair.leans);
+                let lean = leans
+                    .find_map(|(key, lean)| controls.asks_for(key).then_some(lean));
+                let back = controls.asks_for(LeanBack).then_some(Lean::default());
+                if let Some(lean) = lean.or(back) {
+                    sitter.lean(lean);
+                }
             }
         } // ANCHOR_END: look_around
     }
 }
 // ANCHOR_END: steer
 
-/// Whoever sits inside does not see the outside of the own ship.
+/// Whoever sits inside sees of the outside of the own ship only what is in front of the
+/// windows.
 fn hide_own_ship(
     observer: Res<Observer>,
-    mut ships: Query<(Entity, &mut Visibility), With<Ship>>,
+    interiors: Interiors,
+    mut ships: Query<(Entity, &mut Visibility, Option<&mut InSight>), With<Ship>>,
 ) {
     let own = observer.cockpit();
-    for (ship, mut visibility) in &mut ships {
-        visibility.set_if_neq(if own == Some(ship) {
-            Visibility::Hidden
-        } else {
-            Visibility::Inherited
+    for (ship, mut visibility, in_sight) in &mut ships {
+        let meshes = (own == Some(ship)).then(|| match interiors.around(ship) {
+            Around::Room(room, _) => room.outside.clone(),
+            _ => Vec::new(),
         });
+        visibility.set_if_neq(match meshes.as_deref() {
+            Some([]) => Visibility::Hidden,
+            _ => Visibility::Inherited,
+        });
+        if let Some(mut in_sight) = in_sight {
+            in_sight.set_if_neq(InSight(meshes));
+        }
     }
 }
 
@@ -601,31 +712,38 @@ fn spawn_camera(mut commands: Commands) {
         Camera3d::default(),
         Hdr,
         Projection::Perspective(PerspectiveProjection {
-            near: 1.0,
+            // In a cockpit, the nearest things are the hands of the pilot. See `room`.
+            near: 0.02,
             ..default()
         }),
         Exposure::SUNLIGHT,
         // The colors of the maps are those that we want to see.
         Tonemapping::Linear,
         Bloom::NATURAL,
+        IsDefaultUiCamera,
+        OfFlight,
     ));
 }
 
 /// A camera that people can move, and names that they can click.
 pub fn plugin(app: &mut App) {
-    app.add_plugins(crate::labels::plugin)
+    let names = (crate::labels::plugin, crate::landmarks::plugin);
+    app.add_plugins((names, crate::arrows::plugin))
         .insert_resource(ClearColor(Color::BLACK))
-        .init_resource::<Observer>()
-        .init_resource::<Shutter>()
-        .init_resource::<CurrentView>()
-        .init_resource::<PointerIsTaken>()
+        .init_flight_resource::<Observer>()
+        .init_flight_resource::<Shutter>()
+        .init_flight_resource::<Presets>()
+        .init_flight_resource::<CurrentView>()
+        .init_flight_resource::<PointerIsTaken>()
         .init_resource::<Keymap>()
+        .init_resource::<Hat>()
         .add_plugins((
             crate::pad::plugin,
             crate::hud::plugin,
             crate::displays::plugin,
+            crate::panels::plugin,
         ))
-        .add_systems(Startup, spawn_camera)
+        .add_systems(BeginFlight, spawn_camera)
         .add_systems(Update, steer)
         .add_systems(
             PostUpdate,

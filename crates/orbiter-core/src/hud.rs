@@ -1,8 +1,6 @@
 //! The head-up display: the numbers and marks in front of the view.
 //!
-//! Port of: Src/Orbiter/hud.cpp, Src/Orbiter/hud.h
-//! Not ported: the glass of a virtual cockpit (Volume 4); a reference or a docking port whose
-//!   name is typed
+//! Port of: Src/Orbiter/hud.cpp, Src/Orbiter/hud.h, Src/Vessel/Atlantis/Atlantis/Atlantis.cpp
 //!
 //! A mode is a function from what a ship does to a [`Sketch`]. Nothing here draws.
 
@@ -14,7 +12,6 @@ use glam::{DMat3, DQuat, DVec2, DVec3};
 
 use crate::autopilot::Direction;
 use crate::camera::Viewfinder;
-use crate::config::Config;
 use crate::frames::{Frame, Place};
 use crate::gravity::StateVector;
 use crate::mfd::surface::THINNEST;
@@ -46,14 +43,16 @@ impl Mode {
             Self::Docking => Self::Orbit,
         }
     }
+}
 
-    /// What the block `HUD` of a scenario asks for. C++: `HUD::Create`.
-    pub fn read(config: &Config) -> Option<Self> {
-        let lines = config.list("HUD")?.iter();
-        let mut kinds = lines
-            .map(|line| line.entry())
-            .filter(|line| line.is("TYPE"));
-        kinds.next()?.value.parse().ok()
+/// The name in a scenario.
+impl fmt::Display for Mode {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Orbit => "Orbit",
+            Self::Surface => "Surface",
+            Self::Docking => "Docking",
+        })
     }
 }
 
@@ -61,14 +60,9 @@ impl FromStr for Mode {
     type Err = NoSuchMode;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
-        let modes = [
-            ("Orbit", Self::Orbit),
-            ("Surface", Self::Surface),
-            ("Docking", Self::Docking),
-        ];
-        modes
+        [Self::Orbit, Self::Surface, Self::Docking]
             .into_iter()
-            .find_map(|(other, mode)| name.eq_ignore_ascii_case(other).then_some(mode))
+            .find(|mode| mode.to_string().eq_ignore_ascii_case(name))
             .ok_or(NoSuchMode)
     }
 }
@@ -547,6 +541,31 @@ impl Glass {
     }
     // ANCHOR_END: wheels
 
+    // ANCHOR: engines
+    /// A flat cross where other engines push than those along the nose. On a shuttle
+    /// without its tank, these are the engines for the orbit.
+    /// C++: `Atlantis::clbkDrawHUD`.
+    // DIVERGES: the original draws it 15 times as far below the middle as an angle of 1° is
+    // there. In a picture on a plane, 15° are a little more.
+    pub fn engines(&self, sketch: &mut Sketch, direction: DVec3) {
+        let Some(place) = self.place(direction) else {
+            return;
+        };
+        let degree = self.depth() * 1.0_f64.to_radians();
+        for way in [DVec2::X * 2.0, DVec2::Y].map(|way| way * degree) {
+            sketch.line([place - way, place + way]);
+        }
+    }
+    // ANCHOR_END: engines
+
+    /// Something about the ship, below the middle.
+    // DIVERGES: the original writes it in the lower left corner. In the cockpit of the
+    // shuttle, this corner of the glass is behind a box with switches.
+    pub fn note(&self, sketch: &mut Sketch, text: &str) {
+        let at = DVec2::new(self.center().x, 0.7 * self.size().y);
+        sketch.write(text, at, Align::Middle, 0.8 * self.letter());
+    }
+
     /// The mode and the name of the body, at the upper edge.
     fn title(&self, sketch: &mut Sketch, mode: &str, center: &str) {
         let letter = self.letter();
@@ -877,15 +896,10 @@ mod tests {
     // ANCHOR_END: test_gates
 
     #[test]
-    fn a_scenario_names_the_mode() {
-        let read = |text| Mode::read(&Config::parse(text));
-        let block = "BEGIN_HUD\n  TYPE Surface\nEND_HUD\n";
-        assert_eq!(read(block), Some(Mode::Surface));
-        assert_eq!(
-            read("BEGIN_HUD\n  TYPE Orbit\n  REF AUTO\nEND_HUD"),
-            Some(Mode::Orbit)
-        );
-        assert_eq!(read("BEGIN_HUD\nEND_HUD"), None);
-        assert_eq!(read(""), None);
+    fn a_mode_has_the_name_of_the_scenarios() {
+        for mode in [Mode::Orbit, Mode::Surface, Mode::Docking] {
+            assert_eq!(mode.to_string().to_uppercase().parse(), Ok(mode));
+        }
+        assert_eq!("Teapot".parse::<Mode>(), Err(NoSuchMode));
     }
 }

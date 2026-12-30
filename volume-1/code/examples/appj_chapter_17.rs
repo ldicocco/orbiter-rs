@@ -209,19 +209,13 @@ fn main() -> Result {
 
     println!("\nExercise 4: races");
     // ANCHOR: races
-    let anywhere = || {
-        careless
-            .after(StepPhase::Celestials)
-            .before(StepPhase::Publish)
-    };
+    let anywhere = || careless.after(StepPhase::Forces).before(StepPhase::Publish);
     println!("  careless: {}", races(anywhere())?);
     println!(
         "  with an order: {}",
         races(anywhere().before(StepPhase::Composites))?
     );
-    let anywhere = careful
-        .after(StepPhase::Celestials)
-        .before(StepPhase::Publish);
+    let anywhere = careful.after(StepPhase::Forces).before(StepPhase::Publish);
     println!("  with a filter: {}", races(anywhere)?);
     // ANCHOR_END: races
 

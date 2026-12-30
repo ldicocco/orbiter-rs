@@ -7,6 +7,7 @@ import orbiter_view::air::{glow, on_film, seen, sunlight};
 import orbiter_view::cover::{Ceiling, crossing, opacity};
 import orbiter_view::eclipse::{bent_by, left_by};
 import orbiter_view::globe::Light;
+import orbiter_view::lamps::lamplight;
 
 // ANCHOR: country
 /// The same as `Country` in `terrain.rs`.
@@ -133,7 +134,8 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let night = 1.0 - smoothstep(-0.1, 0.05, sun_up);
     let color = light.illuminance * ground * facing * view.exposure
         + on_film(light.illuminance * mirrored)
-        + lamps * night * 0.3;
+        + lamps * night * 0.3
+        + texel.rgb * mix(spots, 0.2, sea) * lamplight(in.world_position.xyz, surface);
     return vec4(seen(color, in.world_position.xyz, in.position.xy), 1.0);
 }
 // ANCHOR_END: fragment

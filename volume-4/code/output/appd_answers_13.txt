@@ -1,0 +1,15 @@
+1. The part took 6.67 ms.
+   Without it there would be 75 frames per second.
+
+3. 3 of 33 bodies are left.
+   The error is 4e-12 m/s².
+
+4. A tower of 1000 ships:
+   sorted by x: 499500 looks
+   sorted by y: 0 looks
+
+5. Ten days with Titan:
+   in real time   51840000 steps,  154 calls
+   100,000 times       518 steps,  154 calls
+
+6. 1 result from 4 numbers of threads

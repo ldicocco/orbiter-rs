@@ -134,8 +134,8 @@ belong. A function fills the world:
 ```
 
 The promise of Chapter 10 pays off for the second time. A parent comes before its children in the
-catalogue, so when the Moon arrives, `entities[parent]` is already there. (`Envelope` is the air of a
-body and `Terrain` are its mountains. Both belong to Volume 3.)
+catalogue, so when the Moon arrives, `entities[parent]` is already there. (`Envelope` is the air of
+a body and `Terrain` are its mountains. Both belong to Volume 3.)
 
 After that, a single system moves everything in the sky:
 
@@ -148,11 +148,14 @@ only of entities that are `Celestial`. It says nothing about `State`, so it cann
 uses this contract to decide which systems may run at the same time, and we use it as documentation
 that is never out of date.
 
-The function asks the theories at every step. The original does not dare to: as we saw in Chapter
-11, it computes samples some minutes apart and lays a curve through them. For the computers of
-twenty years ago that was necessary. Today one call for all 33 bodies takes 70 microseconds on the
-Mac on which this book is written, less than half a percent of a frame. `Sampled` stays in the
-library, for programs that ask more often.
+What is this `Paths`? One call of all theories takes some 55 microseconds on the Mac on which this
+book is written. That is less than half a percent of a frame, and for most of this book the function
+asked them at every step. The original does not dare to: as we saw in Chapter 11, it computes
+samples some minutes apart and lays a curve through them. In the end we do something similar.
+`Paths` holds a curve for each body, a polynomial that is good for some hours or days, and the
+theory is asked only when a new piece begins. How this works, and why it became worth the trouble,
+is told in Volume 4, Chapter 13. You can read on as if `on` were `at`: the difference is a few
+centimeters at most.
 
 ## In which order?
 
@@ -176,23 +179,26 @@ says so. Mostly that does not matter. It matters when we add numbers:
 
 The same sum, once in the order of the query and once in the order of the catalogue. `iter_many`
 goes through a list of entities and looks up each one. Then the program gives the Sun a component
-`Selected`, as a click of the mouse might do, and adds up again:
+`Selected`, as a click of the mouse might do, and adds up again. (It does this with a copy of the
+bodies in an empty world. In a world with a library around it, the order would change with every new
+version of the library, and then this page would be wrong.)
 
 ```text
 {{#include ../../code/output/ch16_world.txt:38:45}}
 ```
 
-The query begins with the Sun. Then comes the table of the planets that have moons, and Mercury has
-to wait. The first sum happens to be that of the catalogue. After the click the Sun is the last to be
-added, and the last digit has changed, although the ship is pulled by exactly the same bodies at
-exactly the same places. Chapter 3 explained why: every sum is rounded, so $(a + b) + c$ is not
-always $a + (b + c)$. Only the order of the catalogue is certain to give the same number twice.
+The query begins with the Sun. Then comes the table of Mercury, Venus and the moons, and the Earth
+has to wait until the end, with the other planets that have moons. The first sum happens to be that
+of the catalogue. After the click the Sun is the last to be added, and the last digit has changed,
+although the ship is pulled by exactly the same bodies at exactly the same places. Chapter 3
+explained why: every sum is rounded, so $(a + b) + c$ is not always $a + (b + c)$. Only the order of
+the catalogue is certain to give the same number twice.
 
 One unit in the last digit is nothing for a pilot. It is a disaster for a simulator that wants to
 repeat a flight. In Chapter 14 we saw paths on which an error grows by a factor of ten every few
-days, and there a click of the mouse would decide where the ship ends. Therefore we have a rule:
-**whoever adds up something about all bodies goes through `Sky::entities`.** In the original the
-order is safe by itself, because its lists are arrays.
+days, and there a click of the mouse would decide where the ship ends. Therefore we have a rule: **whoever
+adds up something about all bodies goes through `Sky::entities`.** In the original the order is safe
+by itself, because its lists are arrays.
 
 ## A world without a window
 
@@ -209,20 +215,21 @@ window in it, no renderer and no sound, and it runs where no screen is.
 {{#include ../../code/examples/ch16_world.rs:world}}
 ```
 
-`without_air` takes the atmospheres and the mountains away, because this volume does not need them yet.
-There is no call of `app.run()`. In a game, `run` starts a loop that ends with the program. We do
-not want a loop. We want a world that takes a step when we say so:
+`without_air` takes the atmospheres and the mountains away, because this volume does not need them
+yet. There is no call of `app.run()`. In a game, `run` starts a loop that ends with the program. We
+do not want a loop. We want a world that takes a step when we say so:
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/lib.rs:advance}}
 ```
 
-`advance` tells the clock how long the frame was and runs one schedule. A **schedule** is a list of
-systems with an order. Bevy has several, and runs them once per frame: `Update`, `FixedUpdate` and
-others. `SimStep` is our own, and nobody runs it except this function. A test calls it a thousand
-times in a row, the program with a window calls it once per frame, and a program that computes a
-flight to Mars calls it as fast as it can. Which systems are in it, and in which order, is the
-subject of the next chapter.
+`advance` tells the clock how long the frame was and runs one schedule. (`playback::leap` is for
+recorded flights, in which the date can jump. It does nothing before Volume 4.) A **schedule** is a
+list of systems with an order. Bevy has several, and runs them once per frame: `Update`,
+`FixedUpdate` and others. `SimStep` is our own, and nobody runs it except this function. A test
+calls it a thousand times in a row, the program with a window calls it once per frame, and a program
+that computes a flight to Mars calls it as fast as it can. Which systems are in it, and in which
+order, is the subject of the next chapter.
 
 ## At work
 

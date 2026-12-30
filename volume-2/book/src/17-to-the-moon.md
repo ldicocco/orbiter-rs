@@ -233,8 +233,8 @@ With 40 meters per second in each step, the whole way to the Moon takes some 500
 one lasts four seconds, and far from everything a step takes hours.
 
 The forecast does not know where the bodies are. Whoever calls it passes a function `sky`, which
-says this for any date. In the simulator it asks the theories of Volume 1. In a test it is a Moon on
-a circle.
+says this for any date. In the simulator the theories of Volume 1 give the answer. In a test it is a
+Moon on a circle.
 
 A forecast that shall find the Moon has to know when to stop:
 
@@ -261,6 +261,9 @@ pull, and `Sky` tells where they will be:
 ```rust
 {{#include ../../../crates/orbiter-sim/src/predictions.rs:prediction}}
 ```
+
+The `curves` are there only to save time: with them, the long theories are asked now and then, and not
+for each of 500 steps (Volume 4, Chapter 13).
 
 What is the parameter `without` for? The instrument can also plan a flight that starts at a planet,
 with the planet as the *source*. Then the path begins in the middle of the Earth, and the Earth must

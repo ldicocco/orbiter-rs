@@ -1,21 +1,28 @@
 //! The ships of the original whose descriptions are programs.
 //!
-//! Port of: Src/Vessel/ShuttlePB/ShuttlePB.cpp, Src/Vessel/DeltaGlider/DeltaGlider.cpp,
-//!   Src/Vessel/DeltaGlider/GearSubsys.cpp, Src/Vessel/DeltaGlider/DockingSubsys.cpp,
-//!   Src/Vessel/DeltaGlider/AerodynSubsys.cpp
-//! Not ported: the other parts that move on the Delta-glider, its cockpit and its scramjets
-//!   (Volume 4)
+//! Port of: Src/Vessel/ShuttlePB/ShuttlePB.cpp, Src/Vessel/HST/HST.cpp,
+//!   Src/Vessel/Dragonfly/Dragonfly.cpp, Src/Vessel/Sphere/Sphere.cpp
+//! Not ported: what is inside a Dragonfly
+
+pub mod atlantis;
+pub mod glider;
+pub mod mmu;
+pub mod shuttle_a;
 
 use glam::DVec3;
 
+pub use self::glider::delta_glider;
 use crate::aerodynamics::{
-    AirControl, Airfoil, Airframe, ControlSurface, DragElement, Lift, Profile,
+    AirControl, Airfoil, Airframe, ControlSurface, Lift, Profile,
 };
 use crate::animation::{Animation, Animations, Motion, MovingPart};
+use crate::blueprint::Blueprint;
+use crate::config::{Config, Mistake};
 use crate::contact::{Foot, Gear};
 use crate::engine::Engine;
 use crate::exhaust::{Flame, Jet, Puffs, Scale};
-use crate::vessel::{Design, Device, Group, Port, Switch, TankDesign, ThrusterDesign};
+use crate::files::Installation;
+use crate::vessel::{Design, FlightModel, Group, Port, TankDesign, ThrusterDesign};
 
 const fn v(x: f64, y: f64, z: f64) -> DVec3 {
     DVec3::new(x, y, z)
@@ -241,7 +248,9 @@ fn pb_airframe() -> Airframe {
                     broadside_drag: 0.4,
                     aspect_ratio: 1.0,
                     efficiency: 0.5,
-                },
+                    has_waves: true,
+                }
+                .into(),
             },
             Airfoil {
                 lift: Lift::Horizontal,
@@ -254,7 +263,9 @@ fn pb_airframe() -> Airframe {
                     broadside_drag: 0.0,
                     aspect_ratio: 1.5,
                     efficiency: 0.6,
-                },
+                    has_waves: true,
+                }
+                .into(),
             },
         ],
         surfaces: vec![
@@ -311,135 +322,10 @@ fn pb_gear() -> Gear {
     Gear::new(legs, &hull.map(|place| foot(place, SPRING, [3.0; 2])))
 }
 
-// ANCHOR: dg
-/// The Delta-glider with the thrust of its complex flight model, or, with `scramjet`, the
-/// DG-S, whose second tank belongs to engines that work only in air.
-/// C++: `DeltaGlider::clbkSetClassCaps`.
-pub fn delta_glider(scramjet: bool) -> Design {
-    const EXHAUST: f64 = 4e4;
-    const SEA_LEVEL: f64 = 101.4e3;
-    const MAIN_TANK: usize = 0;
-    const SMALL_TANK: usize = 1;
-    // At sea level the large engines have only four fifths of their thrust.
-    let engine = |place, direction, thrust, loss_in_air| Engine {
-        place,
-        direction,
-        thrust,
-        exhaust_speed: EXHAUST,
-        loss_in_air,
-    };
-    let large = |place, direction, thrust| ThrusterDesign {
-        engine: engine(place, direction, thrust, 0.2 / SEA_LEVEL),
-        tank: Some(MAIN_TANK),
-    };
-    let small = |place, direction, thrust| ThrusterDesign {
-        engine: engine(place, direction, thrust, 0.0),
-        tank: Some(SMALL_TANK),
-    };
-    let braking = v(0.0, 0.042_105_48, -0.999_113_17);
-    let behind = 3.0 / 4.55 * 0.5 * 1.1e5;
-
-    let mut design = Design {
-        size: 10.0,
-        empty_mass: if scramjet { 13_000.0 } else { 11_000.0 },
-        inertia: Some(v(15.5, 22.1, 7.7)),
-        damping: 20.0,
-        tanks: vec![
-            TankDesign::new(if scramjet { 10_400.0 } else { 12_900.0 }),
-            TankDesign::new(600.0),
-        ],
-        ports: vec![Port {
-            place: v(0.0, -0.49, 10.076),
-            direction: DVec3::Z,
-            up: DVec3::Y,
-            channel: None,
-        }],
-        meshes: vec![(
-            String::from(if scramjet {
-                "DG/deltaglider"
-            } else {
-                "DG/deltaglider_ns"
-            }),
-            DVec3::ZERO,
-        )],
-        animations: glider_animations(),
-        switches: glider_switches(),
-        flames: glider_flames(),
-        jets: glider_jets(),
-        airframe: glider_airframe(),
-        gear: glider_gear(GLIDER_WHEELS),
-        belly: Some(glider_gear(GLIDER_BELLY)),
-        transponder: Some(0),
-        receivers: 4,
-        ..Design::default()
-    };
-    let mut add = |groups: &[(Group, &[usize])], engines: &[ThrusterDesign]| {
-        let first = design.thrusters.len();
-        design.thrusters.extend(engines);
-        design.groups.extend(groups.iter().map(|(group, members)| {
-            let members = members.iter().map(|member| first + member).collect();
-            (*group, members)
-        }));
-    };
-    add(
-        &[(Group::Main, &[0, 1])],
-        &[-1.0, 1.0].map(|x| large(v(x, 0.0, -7.7), DVec3::Z, 1.6e5)),
-    );
-    add(
-        &[(Group::Retro, &[0, 1])],
-        &[-3.0, 3.0].map(|x| large(v(x, -0.236, 5.6), braking, 3.4e4)),
-    );
-    add(
-        &[(Group::Hover, &[0, 1, 2])],
-        &[
-            large(v(0.0, 0.0, 3.0), DVec3::Y, 1.1e5),
-            large(v(-3.0, 0.0, -4.55), DVec3::Y, behind),
-            large(v(3.0, 0.0, -4.55), DVec3::Y, behind),
-        ],
-    );
-    // Four thrusters, two in front and two behind. In opposite directions they turn the
-    // ship, and in the same direction they move it.
-    let four = |arm: DVec3, one: DVec3| {
-        [(arm, one), (-arm, -one), (arm, -one), (-arm, one)]
-            .map(|(place, direction)| small(place, direction, 2500.0))
-    };
-    add(
-        &[
-            (Group::PitchUp, &[0, 1]),
-            (Group::PitchDown, &[2, 3]),
-            (Group::Up, &[0, 3]),
-            (Group::Down, &[2, 1]),
-        ],
-        &four(DVec3::Z * 8.0, DVec3::Y),
-    );
-    add(
-        &[
-            (Group::YawLeft, &[0, 1]),
-            (Group::YawRight, &[2, 3]),
-            (Group::Left, &[0, 3]),
-            (Group::Right, &[2, 1]),
-        ],
-        &four(DVec3::Z * 6.0, -DVec3::X),
-    );
-    add(
-        &[(Group::BankLeft, &[0, 1]), (Group::BankRight, &[3, 2])],
-        &four(DVec3::X * 6.0, DVec3::Y),
-    );
-    add(
-        &[(Group::Forward, &[0]), (Group::Back, &[1])],
-        &[
-            small(v(0.0, 0.0, -7.0), DVec3::Z, 5000.0),
-            small(v(0.0, 0.0, 7.0), -DVec3::Z, 5000.0),
-        ],
-    );
-    design
-}
-// ANCHOR_END: dg
-
-// ANCHOR: dg_fire
+// ANCHOR: puffs
 /// White trails behind engines, which the Sun lights, as the ships of the original have
 /// them. C++: `contrail`.
-const SMOKE: Puffs = Puffs {
+pub const SMOKE: Puffs = Puffs {
     size: 8.0,
     rate: 4.0,
     speed: 150.0,
@@ -453,7 +339,7 @@ const SMOKE: Puffs = Puffs {
 };
 
 /// Glowing gas behind the nozzle. C++: `exhaust_main`.
-const FIRE: Puffs = Puffs {
+pub const FIRE: Puffs = Puffs {
     size: 2.0,
     rate: 13.0,
     speed: 150.0,
@@ -465,451 +351,111 @@ const FIRE: Puffs = Puffs {
     by_level: Scale::Root([0.0, 1.0]),
     by_air: Scale::Logarithm([1e-5, 0.1]),
 };
+// ANCHOR_END: puffs
 
-/// The puffs of the Delta-glider: two main engines, and three below.
-fn glider_jets() -> Vec<Jet> {
-    let below = Puffs {
-        size: 1.5,
-        rate: 30.0,
-        life: 0.1,
-        growth: 12.0,
-        ..FIRE
-    };
-    let back = -DVec3::Z;
-    let down = -DVec3::Y;
-    [
-        (0, v(-1.0, 0.0, -15.0), back, SMOKE),
-        (1, v(1.0, 0.0, -15.0), back, SMOKE),
-        (0, v(-1.0, 0.0, -10.0), back, FIRE),
-        (1, v(1.0, 0.0, -10.0), back, FIRE),
-        (4, v(0.0, -4.0, 0.0), down, SMOKE),
-        (4, v(0.0, -2.0, 3.0), down, below),
-        (5, v(-3.0, -2.0, -4.55), down, below),
-        (6, v(3.0, -2.0, -4.55), down, below),
-    ]
-    .map(|(thruster, place, direction, puffs)| Jet {
-        thruster,
-        place,
-        direction,
-        puffs,
-    })
-    .into()
-}
-// ANCHOR_END: dg_fire
-
-/// The flames of the Delta-glider, in the order of its engines.
-fn glider_flames() -> Vec<Flame> {
-    let large = |thruster, place, direction, [length, width]: [f64; 2]| Flame {
-        thruster,
-        place,
-        direction,
-        length,
-        width,
-        flicker: 0.1,
-    };
-    let ahead = v(0.0, -0.042_105_48, 0.999_113_17);
-    let mut flames = vec![
-        large(0, v(-1.0, 0.0, -7.7), -DVec3::Z, [12.0, 1.0]),
-        large(1, v(1.0, 0.0, -7.7), -DVec3::Z, [12.0, 1.0]),
-        large(2, v(-3.0, -0.236, 5.6), ahead, [3.0, 0.4]),
-        large(3, v(3.0, -0.236, 5.6), ahead, [3.0, 0.4]),
-        large(4, v(0.0, -1.5, 3.0), -DVec3::Y, [6.0, 0.5]),
-        large(5, v(-3.0, -1.3, -4.55), -DVec3::Y, [6.0, 0.5]),
-        large(6, v(3.0, -1.3, -4.55), -DVec3::Y, [6.0, 0.5]),
-    ];
-    let (x, y, z) = (DVec3::X, DVec3::Y, DVec3::Z);
-    // Small engines: a pair of nozzles for each of them in the nose and in the tail, and
-    // single ones on the sides.
-    let nose = [0.6, 0.078];
-    let tail = [0.79, 0.103];
-    let side = [0.94, 0.122];
-    let wing = [1.03, 0.134];
-    let pair = |[x, y, z]: [f64; 3]| [v(-x, y, z), v(x, y, z)];
-    let pairs = [
-        (7, pair([0.816_081, -0.616_431, 9.594_813]), -y, nose),
-        (8, pair([0.120_063, 0.409_999, -7.357_354]), y, tail),
-        (9, pair([0.816_081, -0.358_57, 9.594_813]), y, nose),
-        (10, pair([0.120_063, -0.409_999, -7.357_354]), -y, tail),
-        (20, pair([0.817_096, -0.488_177, 9.729_635]), z, nose),
-    ]
-    .into_iter()
-    .flat_map(|(thruster, places, direction, size)| {
-        places.map(|place| (thruster, place, direction, size))
-    });
-    let singles = [
-        (11, v(0.888_971, -0.488_177, 9.3408), x, nose),
-        (12, v(-2.029_295, 0.182_903, -6.043_046), -x, side),
-        (13, v(-0.888_971, -0.488_177, 9.3408), -x, nose),
-        (14, v(2.029_295, 0.182_903, -6.043_046), x, side),
-        (15, v(-5.121_185, -0.073_903, 0.375_386), y, wing),
-        (16, v(5.121_185, -0.654_322, 0.375_386), -y, wing),
-        (17, v(-5.121_185, -0.654_322, 0.375_386), -y, wing),
-        (18, v(5.121_185, -0.073_903, 0.375_386), y, wing),
-        (19, v(0.0, -0.228_914, -7.462_329), -z, nose),
-        (19, v(0.0, 0.229, -7.462_329), -z, nose),
-    ];
-    let small = pairs.chain(singles);
-    flames.extend(
-        small.map(|(thruster, place, direction, [length, width])| Flame {
-            thruster,
-            place,
-            direction,
-            length,
-            width,
-            flicker: 0.0,
-        }),
-    );
-    flames
+// ANCHOR: modules
+/// What a program can look at when it describes a ship.
+#[derive(Clone, Copy, Debug)]
+pub struct Brief<'a> {
+    /// The file of the class.
+    pub config: &'a Config<'a>,
+    /// How exactly the ship shall fly.
+    pub model: FlightModel,
+    /// All other files.
+    pub orbiter: &'a Installation,
 }
 
-// ANCHOR: dg_air
-/// The wing, the fins and the rudders of the Delta-glider. C++: `VLiftCoeff`,
-/// `HLiftCoeff`.
-fn glider_airframe() -> Airframe {
-    let surface = |control, area, place, axis, animation| ControlSurface {
-        control,
-        area,
-        lift: 1.7,
-        place,
-        axis,
-        animation: Some(animation),
-    };
-    let tail = v(0.0, 0.0, -7.2);
-    let sticks_out = |animation, drag_area, place| DragElement {
-        animation,
-        drag_area,
-        place,
-    };
-    Airframe {
-        cross_sections: v(53.0, 186.9, 25.9),
-        turning_drag: v(0.10, 0.13, 0.04),
-        airfoils: vec![
-            Airfoil {
-                lift: Lift::Vertical,
-                place: v(0.0, 0.0, -0.3),
-                chord: 5.0,
-                area: 90.0,
-                profile: Profile {
-                    table: vec![
-                        [-180.0, 0.0, 0.0],
-                        [-60.0, 0.0, 0.0],
-                        [-30.0, -0.4, 0.014],
-                        [-2.0, 0.0, 0.0039],
-                        [15.0, 0.7, -0.006],
-                        [20.0, 1.0, -0.008],
-                        [25.0, 0.8, -0.010],
-                        [60.0, 0.0, 0.0],
-                        [180.0, 0.0, 0.0],
-                    ],
-                    least_drag: 0.015,
-                    broadside_drag: 0.4,
-                    aspect_ratio: 1.5,
-                    efficiency: 0.7,
-                },
-            },
-            Airfoil {
-                lift: Lift::Horizontal,
-                place: v(0.0, 0.0, -4.0),
-                chord: 5.0,
-                area: 15.0,
-                profile: Profile {
-                    table: vec![
-                        [-180.0, 0.0, 0.0],
-                        [-135.0, 0.3, 0.0],
-                        [-90.0, 0.0, 0.0],
-                        [-45.0, -0.3, 0.0],
-                        [45.0, 0.3, 0.0],
-                        [90.0, 0.0, 0.0],
-                        [135.0, -0.3, 0.0],
-                        [180.0, 0.0, 0.0],
-                    ],
-                    least_drag: 0.015,
-                    broadside_drag: 0.0,
-                    aspect_ratio: 1.5,
-                    efficiency: 0.6,
-                },
-            },
-        ],
-        surfaces: vec![
-            surface(AirControl::Elevator, 1.4, tail, DVec3::X, ELEVATOR),
-            surface(AirControl::Rudder, 0.8, tail, DVec3::Y, RUDDER),
-            surface(
-                AirControl::Aileron,
-                0.3,
-                v(7.5, 0.0, -7.2),
-                DVec3::X,
-                RIGHT_AILERON,
-            ),
-            surface(
-                AirControl::Aileron,
-                0.3,
-                v(-7.5, 0.0, -7.2),
-                -DVec3::X,
-                LEFT_AILERON,
-            ),
-            surface(AirControl::ElevatorTrim, 0.3, tail, DVec3::X, TRIM),
-        ],
-        drag_elements: vec![
-            sticks_out(GEAR, 0.8, v(0.0, -1.0, 0.0)),
-            sticks_out(NOSE, 3.0, v(0.0, 0.0, 8.0)),
-            sticks_out(AIR_BRAKE, 4.0, v(0.0, 0.0, -8.0)),
-        ],
-        ..Airframe::default()
-    }
-}
-// ANCHOR_END: dg_air
+/// A program that says what a ship is made of. C++: `VESSEL2::clbkSetClassCaps`.
+pub type Maker = fn(&Brief) -> Result<Design, Mistake>;
 
-// ANCHOR: glider_gear
-/// The spring of a wheel, and that of a hull that is not made for this.
-const WHEEL: [f64; 2] = [1e6, 1e5];
-const HULL: [f64; 2] = [1e7, 1e5];
-
-/// Where the Delta-glider stands with its gear down. The wheels roll easily.
-/// C++: `tdvtx_geardown`.
-const GLIDER_WHEELS: [Foot; 3] = [
-    foot([0.0, -2.57, 10.0], WHEEL, [1.6, 0.1]),
-    foot([-3.5, -2.57, -1.0], WHEEL, [3.0, 0.2]),
-    foot([3.5, -2.57, -1.0], WHEEL, [3.0, 0.2]),
+/// The modules of the original that are programs here, too.
+const PROGRAMS: [(&str, Maker); 8] = [
+    ("shuttlepb", |_| Ok(shuttle_pb())),
+    ("deltaglider", |brief| {
+        let has_ramjets = brief.config.flag("Scramjet")?;
+        Ok(glider::design(has_ramjets, brief.model))
+    }),
+    ("shuttlea", |_| Ok(shuttle_a::shuttle_a())),
+    ("shuttlea_pl", |_| Ok(shuttle_a::container())),
+    ("atlantis", |_| Ok(atlantis::orbiter())),
+    ("atlantis_tank", |_| Ok(atlantis::tank())),
+    ("atlantis_srb", |_| Ok(atlantis::booster())),
+    ("mmu", |_| Ok(mmu::mmu())),
 ];
 
-/// Where it lies without its gear, a little to one side. C++: `tdvtx_gearup`.
-const GLIDER_BELLY: [Foot; 3] = [
-    foot([0.0, -1.5, 9.0], HULL, [3.0; 2]),
-    foot([-6.0, -0.8, -5.0], HULL, [3.0; 2]),
-    foot([3.0, -1.2, -5.0], HULL, [3.0; 2]),
+/// The modules of the original that are ship files here.
+const FILES: [(&str, &str); 3] = [
+    ("dragonfly", include_str!("../ships/dragonfly.toml")),
+    ("hst", include_str!("../ships/hst.toml")),
+    ("sphere", include_str!("../ships/sphere.toml")),
 ];
 
-/// The same three with the ends of the wings and fins, the cabin and the nose.
-fn glider_gear(legs: [Foot; 3]) -> Gear {
-    let hull = [
-        [-8.5, -0.3, -7.05],
-        [8.5, -0.3, -7.05],
-        [-8.5, -0.4, -3.0],
-        [8.5, -0.4, -3.0],
-        [-8.85, 2.3, -5.05],
-        [8.85, 2.3, -5.05],
-        [-8.85, 2.3, -7.05],
-        [8.85, 2.3, -7.05],
-        [0.0, 2.0, 6.2],
-        [0.0, -0.6, 10.65],
-    ];
-    Gear::new(legs, &hull.map(|place| foot(place, HULL, [3.0; 2])))
+/// Everything that has a name and describes a ship. An installation can have more of them
+/// than this port.
+#[derive(Clone, Debug, Default)]
+pub struct Modules {
+    programs: Vec<(String, Option<Maker>)>,
+    /// The names of those that are no class by themselves.
+    helpers: Vec<String>,
 }
-// ANCHOR_END: glider_gear
 
-/// The animations of the Delta-glider, as indices.
-const GEAR: usize = 0;
-const NOSE: usize = 1;
-const AIR_BRAKE: usize = 2;
-const ELEVATOR: usize = 3;
-const RUDDER: usize = 4;
-const LEFT_AILERON: usize = 5;
-const RIGHT_AILERON: usize = 6;
-const TRIM: usize = 7;
-
-// ANCHOR: glider_switches
-/// The devices of the Delta-glider. The air brake has a place to rest in the middle.
-/// C++: `GEAR_OPERATING_SPEED` and its neighbors, `Airbrake::Extend`.
-fn glider_switches() -> Vec<Switch> {
-    let switch = |device, animation, speed, rests: &[f64]| Switch {
-        device,
-        animation,
-        speed,
-        rests: rests.to_vec(),
-    };
-    vec![
-        switch(Device::Gear, GEAR, 0.15, &[0.0, 1.0]),
-        switch(Device::NoseCone, NOSE, 0.05, &[0.0, 1.0]),
-        switch(Device::AirBrake, AIR_BRAKE, 0.3, &[0.0, 0.5, 1.0]),
-    ]
-}
-// ANCHOR_END: glider_switches
-
-// ANCHOR: glider_flaps
-/// Everything that moves on the Delta-glider.
-fn glider_animations() -> Animations {
-    let Animations {
-        mut list,
-        mut parts,
-    } = gear_and_nose();
-    let level = Animation {
-        drawn: 0.5,
-        start: 0.5,
-        word: None,
-    };
-    list.push(Animation {
-        drawn: 0.0,
-        start: 0.0,
-        word: Some("AIRBRAKE"),
-    });
-    list.extend([level; 5]);
-    // On each side, one flap is above the end of the wing, and one below it.
-    let [left_upper, left_lower] = [[30, 58], [29, 57]];
-    let [right_upper, right_lower] = [[35, 60], [36, 59]];
-    let mut flap = |animation, groups: &[[usize; 2]], degrees: f64| {
-        parts.push(MovingPart {
-            animation,
-            during: [0.0, 1.0],
-            mesh: 0,
-            groups: groups.concat(),
-            motion: Motion::Turn {
-                hinge: v(0.0, -0.4, -6.0),
-                axis: DVec3::X,
-                angle: degrees.to_radians(),
-            },
-            parent: None,
-        });
-    };
-    flap(AIR_BRAKE, &[left_upper, right_upper], 50.0);
-    flap(AIR_BRAKE, &[left_lower, right_lower], -50.0);
-    let all = [left_upper, left_lower, right_upper, right_lower];
-    flap(ELEVATOR, &all, 40.0);
-    flap(TRIM, &all, 10.0);
-    flap(LEFT_AILERON, &[left_upper, left_lower], -20.0);
-    flap(RIGHT_AILERON, &[right_upper, right_lower], 20.0);
-    for (groups, side) in [([31, 32], -1.0), ([33, 34], 1.0)] {
-        for (animation, degrees) in [(AIR_BRAKE, side * 25.0), (RUDDER, -60.0)] {
-            parts.push(MovingPart {
-                animation,
-                during: [0.0, 1.0],
-                mesh: 0,
-                groups: groups.to_vec(),
-                motion: Motion::Turn {
-                    hinge: v(side * 8.668, 0.958, -6.204),
-                    axis: v(side * 0.143, 0.975, -0.172).normalize(),
-                    angle: f64::to_radians(degrees),
-                },
-                parent: None,
-            });
-        }
+impl Modules {
+    /// Adds a program. It takes the place of one with the same name. If it does not say
+    /// what the ship is made of, a ship file does.
+    pub fn add(&mut self, name: &str, maker: Option<Maker>) {
+        self.programs
+            .retain(|(other, _)| !other.eq_ignore_ascii_case(name));
+        self.programs.push((name.to_owned(), maker));
     }
-    Animations { list, parts }
-}
-// ANCHOR_END: glider_flaps
 
-// ANCHOR: gear
-/// The landing gear and the nose cone of the Delta-glider. The numbers of the groups are
-/// those that the original's tool `meshc` finds for their labels in the mesh file.
-/// C++: `GearControl::GearControl`, `NoseconeCtrl::NoseconeCtrl`.
-fn gear_and_nose() -> Animations {
-    let turn =
-        |animation, during, groups: &[usize], hinge, axis: DVec3, degrees: f64| {
-            MovingPart {
-                animation,
-                during,
-                mesh: 0,
-                groups: groups.to_vec(),
-                motion: Motion::Turn {
-                    hinge,
-                    axis: axis.normalize(),
-                    angle: degrees.to_radians(),
-                },
-                parent: None,
-            }
-        };
-    let gear = |during, groups, hinge, axis, degrees| {
-        turn(GEAR, during, groups, hinge, axis, degrees)
-    };
-    let nose =
-        |during, groups, hinge, axis| turn(NOSE, during, groups, hinge, axis, 150.0);
-    let (x, z) = (DVec3::X, DVec3::Z);
-    let along_the_nose = v(0.0, 0.052, 0.999);
-    // The doors beside a wheel open first, let it out, and close again behind it.
-    let [first, last] = [[0.0, 0.3], [0.7, 1.0]];
-    let [left_door, right_door] = [-0.3, 0.3].map(|x| v(x, -1.222, 7.029));
-    let [left_inner, right_inner] = [-2.175, 2.175].map(|x| v(x, -1.178, -3.438));
-    let parts = vec![
-        gear([0.3, 1.0], &[97, 101], v(0.0, -1.048, 8.561), x, -95.0),
-        gear([0.3, 0.9], &[67, 86], v(0.0, -1.145, 8.65), x, -90.0),
-        gear(first, &[68, 87], left_door, along_the_nose, -90.0),
-        gear(last, &[68, 87], left_door, along_the_nose, 90.0),
-        gear(first, &[69, 88], right_door, along_the_nose, 90.0),
-        gear(last, &[69, 88], right_door, along_the_nose, -90.0),
-        gear([0.0, 1.0], &[96, 100], v(-3.607, -1.137, -3.08), z, -90.0),
-        gear([0.0, 1.0], &[95, 99], v(3.607, -1.137, -3.08), z, 90.0),
-        gear(
-            [0.0, 1.0],
-            &[65, 66, 84, 85],
-            v(-3.658, -1.239, -3.038),
-            z,
-            -110.0,
-        ),
-        gear(first, &[64, 83], left_inner, z, 90.0),
-        gear(last, &[64, 83], left_inner, z, -90.0),
-        gear(
-            [0.0, 1.0],
-            &[61, 62, 80, 81],
-            v(3.658, -1.239, -3.038),
-            z,
-            110.0,
-        ),
-        gear(first, &[63, 82], right_inner, z, -90.0),
-        gear(last, &[63, 82], right_inner, z, 90.0),
-        nose(
-            [0.01, 0.92],
-            &[74, 89],
-            v(-0.424, -0.066, 9.838),
-            v(-1.0, -1.0, 0.0),
-        ),
-        nose(
-            [0.02, 0.925],
-            &[75, 90],
-            v(0.424, -0.066, 9.838),
-            v(-1.0, 1.0, 0.0),
-        ),
-        nose(
-            [0.0, 0.91],
-            &[76, 91],
-            v(-0.424, -0.914, 9.838),
-            v(1.0, -1.0, 0.0),
-        ),
-        nose(
-            [0.015, 0.915],
-            &[77, 92],
-            v(0.424, -0.914, 9.838),
-            v(1.0, 1.0, 0.0),
-        ),
-        MovingPart {
-            animation: NOSE,
-            during: [0.8, 1.0],
-            mesh: 0,
-            groups: vec![51],
-            motion: Motion::Shift(v(0.0, 0.0, 0.06)),
-            parent: None,
-        },
-    ];
-    let state = |drawn, word| Animation {
-        drawn,
-        start: 0.0,
-        word: Some(word),
-    };
-    Animations {
-        // The mesh has the wheels out and the nose closed.
-        list: vec![state(1.0, "GEAR"), state(0.0, "NOSECONE")],
-        parts,
+    /// Adds a program that only helps the files that name it: without one it is no ship.
+    pub fn add_helper(&mut self, name: &str, maker: Option<Maker>) {
+        self.add(name, maker);
+        self.helpers.push(name.to_owned());
+    }
+
+    /// The program with this name. Upper and lower case do not matter.
+    pub fn program(&self, name: &str) -> Option<Maker> {
+        let added = self.programs.iter();
+        let added = added.filter_map(|(name, maker)| Some((name.as_str(), (*maker)?)));
+        let mut all = added.chain(PROGRAMS);
+        let found = all.find(|(other, _)| other.eq_ignore_ascii_case(name));
+        found.map(|(_, maker)| maker)
+    }
+
+    /// The ship file that takes the place of a program of the original.
+    pub fn file(&self, name: &str) -> Option<Blueprint> {
+        let is_it = |(own, _): &&(&str, &str)| own.eq_ignore_ascii_case(name);
+        let (_, text) = FILES.iter().find(is_it)?;
+        text.parse().ok()
+    }
+
+    /// Whether this installation has an additional program with this name.
+    pub fn has(&self, name: &str) -> bool {
+        let mut programs = self.programs.iter();
+        programs.any(|(own, _)| own.eq_ignore_ascii_case(name))
+    }
+
+    /// The names of the additional programs that make ships without a file.
+    pub fn added(&self) -> impl Iterator<Item = &str> {
+        let whole = self.programs.iter().filter(|(_, maker)| maker.is_some());
+        let names = whole.map(|(name, _)| name.as_str());
+        names.filter(|&name| !self.helpers.iter().any(|helper| helper == name))
     }
 }
-// ANCHOR_END: gear
+// ANCHOR_END: modules
 
 // ANCHOR: strangers
-/// The meshes of ships whose modules are not ported yet. They cannot do what they should,
-/// but they can be seen.
+/// The meshes of ships whose modules come as plugins. In a program without these plugins
+/// they cannot do what they should, but they can be seen.
 pub fn stranger(module: &str) -> Design {
-    let (mesh, place) = match module.to_ascii_lowercase().as_str() {
-        "atlantis" => ("Atlantis/Atlantis", DVec3::ZERO),
-        "atlantis_srb" => ("Atlantis/Atlantis_SRB", DVec3::ZERO),
-        "atlantis_tank" => ("Atlantis/Atlantis_tank", DVec3::ZERO),
-        "dragonfly" => ("Dragonfly/Dragonfly", DVec3::ZERO),
-        "mmu" => ("mmu", v(0.0, -0.24, 0.16)),
-        "quadcopter" => ("Quadcopter/quadcopter", DVec3::ZERO),
-        "shuttlea" => ("ShuttleA/ShuttleA", DVec3::ZERO),
-        "shuttlea_pl" => ("ShuttleA/ShuttleA_pl", DVec3::ZERO),
-        "solarsail" => ("SolarSail", DVec3::ZERO),
-        "sphere" => ("Sphere3", DVec3::ZERO),
+    let mesh = match module.to_ascii_lowercase().as_str() {
+        "quadcopter" => "Quadcopter/quadcopter",
+        "solarsail" => "SolarSail",
         _ => return Design::default(),
     };
     Design {
-        meshes: vec![(mesh.to_owned(), place)],
+        meshes: vec![(mesh.to_owned(), DVec3::ZERO)],
         ..Design::default()
     }
 }
@@ -918,27 +464,38 @@ pub fn stranger(module: &str) -> Design {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::animation::Word;
 
-    /// Force and torque of a group with full thrust.
-    fn push(design: &Design, group: Group) -> (DVec3, DVec3) {
-        let (_, members) = design
-            .groups
-            .iter()
-            .find(|(other, _)| *other == group)
-            .expect("a group");
+    /// All ships with engines and a pilot.
+    fn fleet() -> [Design; 6] {
+        [
+            shuttle_pb(),
+            delta_glider(false),
+            delta_glider(true),
+            shuttle_a::shuttle_a(),
+            atlantis::orbiter(),
+            mmu::mmu(),
+        ]
+    }
+
+    /// Force and torque of a group with full thrust, if the ship has this group.
+    fn push(design: &Design, group: Group) -> Option<(DVec3, DVec3)> {
+        let (_, members) = design.groups.iter().find(|(other, _)| *other == group)?;
         let engines = members
             .iter()
             .map(|&member| design.thrusters[member].engine);
-        engines.fold((DVec3::ZERO, DVec3::ZERO), |(force, torque), engine| {
-            let push = engine.force(1.0, 0.0);
-            (force + push, torque + engine.torque(push))
-        })
+        Some(
+            engines.fold((DVec3::ZERO, DVec3::ZERO), |(force, torque), engine| {
+                let push = engine.force(1.0, 0.0);
+                (force + push, torque + engine.torque(push))
+            }),
+        )
     }
 
     /// The flames of a group turn or move a ship as its engines do.
     #[test]
     fn flames_belong_to_their_engines() {
-        for ship in [shuttle_pb(), delta_glider(false), delta_glider(true)] {
+        for ship in fleet() {
             for (group, members) in &ship.groups {
                 let engines =
                     members.iter().map(|&member| ship.thrusters[member].engine);
@@ -969,10 +526,73 @@ mod tests {
         }
     }
 
+    // ANCHOR: test_files
+    #[test]
+    fn the_ship_files_of_this_port_have_no_mistakes() {
+        for (name, text) in FILES {
+            let ship = text.parse::<Blueprint>();
+            ship.unwrap_or_else(|flaw| panic!("{name}: {flaw}"));
+        }
+        let modules = Modules::default();
+        let hubble = modules.file("HST").expect("a ship").design;
+        let titles = hubble.switches.iter().map(|switch| switch.name());
+        assert!(titles.eq(["antennas", "lid of the telescope", "solar arrays"]));
+        // The arrays are open in the mesh, and at the beginning.
+        let arrays = &hubble.animations.list[2];
+        assert_eq!((arrays.drawn, arrays.start), (1.0, 1.0));
+        assert_eq!(arrays.word.as_ref().map(Word::key), Some("FOLD"));
+
+        let tug = modules.file("Dragonfly").expect("a ship");
+        assert!(tug.missing.is_some());
+        let tug = tug.design;
+        assert_eq!((tug.thrusters.len(), tug.groups.len()), (14, 12));
+        for (group, members) in &tug.groups {
+            // The thrusters that turn it sit at one end, and so they also push it.
+            let turned: DVec3 = members
+                .iter()
+                .map(|&member| tug.thrusters[member].engine)
+                .map(|engine| engine.torque(engine.force(1.0, 0.0)))
+                .sum();
+            let wanted = match group {
+                Group::PitchUp => DVec3::X,
+                Group::PitchDown => -DVec3::X,
+                Group::YawLeft => DVec3::Y,
+                Group::YawRight => -DVec3::Y,
+                Group::BankLeft => -DVec3::Z,
+                Group::BankRight => DVec3::Z,
+                _ => DVec3::ZERO,
+            };
+            assert_eq!(turned.normalize_or_zero(), wanted, "{group}");
+        }
+    }
+    // ANCHOR_END: test_files
+
+    #[test]
+    fn a_new_program_takes_the_place_of_an_old_one() {
+        let mut modules = Modules::default();
+        assert!(modules.program("Sailboat").is_none());
+        let old = modules.program("ShuttlePB").expect("a program");
+        let make: Maker = |_| Ok(mmu::mmu());
+        modules.add("SHUTTLEPB", Some(make));
+        modules.add("Sailboat", Some(make));
+        modules.add("Radio", None);
+        let brief = Brief {
+            config: &Config::default(),
+            model: FlightModel::default(),
+            orbiter: &Installation::new("nowhere"),
+        };
+        let ship = |maker: Maker| maker(&brief).expect("a ship");
+        assert_eq!(ship(old), shuttle_pb());
+        let new = modules.program("ShuttlePB").expect("a program");
+        assert_eq!(ship(new), mmu::mmu());
+        assert!(modules.program("Radio").is_none() && modules.has("radio"));
+        assert!(modules.added().eq(["SHUTTLEPB", "Sailboat"]));
+    }
+
     // ANCHOR: test_groups
     #[test]
     fn every_group_does_what_its_name_says() {
-        for design in [shuttle_pb(), delta_glider(false), delta_glider(true)] {
+        for design in fleet() {
             for (group, force, torque) in [
                 (Group::Main, DVec3::Z, DVec3::ZERO),
                 (Group::Hover, DVec3::Y, DVec3::ZERO),
@@ -989,7 +609,15 @@ mod tests {
                 (Group::Forward, DVec3::Z, DVec3::ZERO),
                 (Group::Back, -DVec3::Z, DVec3::ZERO),
             ] {
-                let (pushed, turned) = push(&design, group);
+                // The main engines of the space shuttle turn (Volume 4, Chapter 5).
+                if design.role.is_some() && group == Group::Main {
+                    continue;
+                }
+                let Some((pushed, turned)) = push(&design, group) else {
+                    // Not every ship can hover, and a jet pack has only small thrusters.
+                    assert!(matches!(group, Group::Main | Group::Hover), "{group}");
+                    continue;
+                };
                 for (is, wanted) in [(pushed, force), (turned, torque)] {
                     // Engines that balance leave a rounding error, which has no
                     // direction.
@@ -1006,10 +634,44 @@ mod tests {
     }
     // ANCHOR_END: test_groups
 
+    /// The files of the original name engines and tanks by numbers.
+    #[test]
+    fn the_ramjets_of_the_glider_come_first() {
+        let ship = delta_glider(true);
+        let members = |group: Group| {
+            let found = ship.groups.iter().find(|(other, _)| *other == group);
+            found.expect("a group").1.clone()
+        };
+        assert_eq!(members(Group::Ramjet), [0, 1]);
+        assert_eq!(members(Group::Main), [2, 3]);
+        assert_eq!(members(Group::Hover), [6, 7, 8]);
+        let doors = ship.doors.iter().map(|(thruster, _)| *thruster);
+        assert_eq!(doors.collect::<Vec<_>>(), members(Group::Retro));
+        let tanks = ship.tanks.iter().map(|tank| tank.capacity);
+        assert_eq!(tanks.collect::<Vec<_>>(), [2500.0, 10_400.0, 600.0]);
+        for (group, tank) in [
+            (Group::Ramjet, 0),
+            (Group::Main, 1),
+            (Group::Retro, 1),
+            (Group::BankLeft, 2),
+        ] {
+            let tanks = members(group).into_iter();
+            let mut tanks = tanks.map(|member| ship.thrusters[member].tank);
+            assert!(tanks.all(|other| other == Some(tank)), "{group}");
+        }
+        // The light behind the ship is that of the main engines.
+        let mut engines = ship.lights.iter().filter_map(|light| match light.source {
+            crate::lamps::Source::Engine(number) => Some(number),
+            crate::lamps::Source::Lamp(_) => None,
+        });
+        assert!(engines.all(|engine| members(Group::Main).contains(&engine)));
+    }
+
     #[test]
     fn the_retro_engines_push_through_the_center() {
         // They are below the center of mass, and therefore a little tilted.
-        let (force, torque) = push(&delta_glider(false), Group::Retro);
+        let glider = delta_glider(false);
+        let (force, torque) = push(&glider, Group::Retro).expect("retro engines");
         assert!(force.z < -6.7e4 && force.y > 0.0);
         assert!(torque.length() < 1.0, "{torque}");
     }

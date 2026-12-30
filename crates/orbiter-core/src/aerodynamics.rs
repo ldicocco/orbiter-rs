@@ -10,12 +10,14 @@
 //!   ship uses; the torques of the old flight model, which are zero in every file
 //!
 //! Here a wing is a table and a few numbers. In the original it is a function of the
-//! module.
+//! module. For ships whose authors have such a function, there is a wind tunnel.
 
 use std::f64::consts::PI;
 use std::ops::Add;
+use std::sync::Arc;
 
 use glam::DVec3;
+use serde::Deserialize;
 
 // ANCHOR: coefficients
 /// The three numbers that describe a wing in the air.
@@ -43,6 +45,8 @@ pub struct Profile {
     pub aspect_ratio: f64,
     /// How well the lift is spread over the span. The best wing has 1.
     pub efficiency: f64,
+    /// Whether shock waves brake it near the speed of sound, too.
+    pub has_waves: bool,
 }
 
 impl Profile {
@@ -59,9 +63,10 @@ impl Profile {
         });
         let own = self.least_drag + self.broadside_drag * angle.sin().powi(2);
         let induced = induced_drag(lift, self.aspect_ratio, self.efficiency);
+        let waves = if self.has_waves { wave_drag(mach) } else { 0.0 };
         Coefficients {
             lift,
-            drag: own + induced + wave_drag(mach),
+            drag: own + induced + waves,
             moment,
         }
     }
@@ -89,9 +94,105 @@ pub fn wave_drag(mach: f64) -> f64 {
 }
 // ANCHOR_END: coefficients
 
+// ANCHOR: tunnel
+/// A wing in a wind tunnel: its coefficients at many angles and at many speeds. This is for
+/// a wing that somebody knows only as a function.
+// New: the original asks the function in every step.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Tunnel {
+    /// For every speed, the coefficients at every whole degree from −180 to 180.
+    runs: Vec<Vec<Coefficients>>,
+}
+
+impl Tunnel {
+    /// The speeds of the wind. They are close together where shock waves begin.
+    const MACHS: [f64; 24] = [
+        0.0, 0.3, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15, 1.2,
+        1.3, 1.5, 2.0, 3.0, 5.0, 8.0, 12.0, 20.0, 30.0,
+    ];
+
+    /// Measures a wing. The function gets an angle in radians and a Mach number, and its
+    /// first mistake ends the experiment.
+    pub fn measure<E>(
+        wing: impl Fn(f64, f64) -> Result<Coefficients, E>,
+    ) -> Result<Self, E> {
+        /// A little less than half a turn: at −180 degrees exactly, some functions look
+        /// for a row before the first one of their tables.
+        const END: f64 = PI - 1e-9;
+        let run = |&mach: &f64| {
+            let angles = (-180..=180).map(|degrees| f64::from(degrees).to_radians());
+            angles
+                .map(|angle| wing(angle.clamp(-END, END), mach))
+                .collect()
+        };
+        let runs = Self::MACHS.iter().map(run).collect::<Result<_, _>>()?;
+        Ok(Self { runs })
+    }
+
+    /// The coefficients between the measured ones, which change evenly.
+    pub fn at(&self, angle: f64, mach: f64) -> Coefficients {
+        let place = (angle.to_degrees() + 180.0).clamp(0.0, 360.0);
+        let next = Self::MACHS.partition_point(|&other| other < mach);
+        let next = next.clamp(1, Self::MACHS.len() - 1);
+        let [low, high] = [next - 1, next].map(|run| {
+            let run = &self.runs[run];
+            let first = (place as usize).min(run.len() - 2);
+            run[first].toward(run[first + 1], place - first as f64)
+        });
+        let [slow, fast] = [next - 1, next].map(|run| Self::MACHS[run]);
+        // Nobody has measured what is beyond the ends.
+        low.toward(high, ((mach - slow) / (fast - slow)).clamp(0.0, 1.0))
+    }
+}
+
+impl Coefficients {
+    /// A part of the way from these coefficients to others.
+    fn toward(self, other: Self, part: f64) -> Self {
+        let mix = |from: f64, to: f64| from + (to - from) * part;
+        Self {
+            lift: mix(self.lift, other.lift),
+            drag: mix(self.drag, other.drag),
+            moment: mix(self.moment, other.moment),
+        }
+    }
+}
+
+/// How somebody has written down what a wing does.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Section {
+    /// As a table for lift and moment, and a formula for the drag.
+    Formula(Profile),
+    /// As measurements for everything.
+    Measured(Arc<Tunnel>),
+}
+
+impl Section {
+    /// The coefficients at an angle in radians and a Mach number.
+    pub fn at(&self, angle: f64, mach: f64) -> Coefficients {
+        match self {
+            Self::Formula(profile) => profile.at(angle, mach),
+            Self::Measured(tunnel) => tunnel.at(angle, mach),
+        }
+    }
+}
+
+impl From<Profile> for Section {
+    fn from(profile: Profile) -> Self {
+        Self::Formula(profile)
+    }
+}
+
+impl From<Tunnel> for Section {
+    fn from(tunnel: Tunnel) -> Self {
+        Self::Measured(Arc::new(tunnel))
+    }
+}
+// ANCHOR_END: tunnel
+
 // ANCHOR: airframe
 /// To where a wing pushes. C++: `AIRFOIL_ORIENTATION`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Lift {
     /// Up or down, as a wing. The angle that counts is that of attack.
     Vertical,
@@ -112,12 +213,13 @@ pub struct Airfoil {
     /// Its area, in m².
     pub area: f64,
     /// How it answers to the air.
-    pub profile: Profile,
+    pub profile: Section,
 }
 
 /// What a pilot or an autopilot can move against the air. C++: `AIRCTRL_TYPE`, in the
 /// same order.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 #[expect(missing_docs, reason = "the names say it")]
 pub enum AirControl {
     Elevator,
@@ -154,7 +256,35 @@ pub struct DragElement {
     pub drag_area: f64,
     /// Where its force attacks.
     pub place: DVec3,
+    /// How much of it is out for the state of the animation.
+    pub exposure: Exposure,
 }
+
+// ANCHOR: exposure
+/// How something comes out into the flow while its animation runs.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Exposure {
+    /// As much as the animation says.
+    #[default]
+    Even,
+    /// Fast at first, and completely after a third of the way, as a door that turns away
+    /// from a hull. C++: `Atlantis::SetBayDoorPosition`.
+    Quick {
+        /// The state at which it begins.
+        from: f64,
+    },
+}
+
+impl Exposure {
+    /// The part that is out, from 0 to 1.
+    pub fn at(self, state: f64) -> f64 {
+        match self {
+            Self::Even => state,
+            Self::Quick { from } => (3.0 * (state - from)).clamp(0.0, 1.0).sqrt(),
+        }
+    }
+}
+// ANCHOR_END: exposure
 
 /// Everything of a ship that the air can touch.
 #[derive(Clone, Debug, PartialEq)]
@@ -235,6 +365,22 @@ impl Stream {
     }
 }
 // ANCHOR_END: stream
+
+impl Stream {
+    /// The angle of attack as an instrument shows it. Where the air stands still there is
+    /// none.
+    // DIVERGES: a ship of the original that stands on the ground has a speed of exactly 0.
+    // Here it rests on springs, which always move a little.
+    pub fn shown_angle_of_attack(&self) -> f64 {
+        /// The slowest flow that turns a vane, in m/s.
+        const CALM: f64 = 0.1;
+        if self.velocity.length() < CALM {
+            0.0
+        } else {
+            self.angle_of_attack()
+        }
+    }
+}
 
 // ANCHOR: controls
 /// How far all controls are turned, each from −1 to 1. C++: `ctrlsurf_level`.
@@ -318,8 +464,8 @@ impl Airframe {
         self.airfoils.is_empty() && self.blunt.is_none()
     }
 
-    /// What the air does to a ship with this frame. C++:
-    /// `Vessel::UpdateAerodynamicForces`.
+    /// What the air does to a ship with this frame.
+    /// C++: `Vessel::UpdateAerodynamicForces`.
     pub fn load(&self, posture: &Posture) -> AirLoad {
         let stream = &posture.stream;
         if self.airfoils.is_empty() {
@@ -365,7 +511,8 @@ impl Airframe {
         }
         for element in &self.drag_elements {
             let state = posture.states.get(element.animation).copied();
-            let drag = state.unwrap_or(0.0) * element.drag_area * pressure;
+            let exposed = element.exposure.at(state.unwrap_or(0.0));
+            let drag = exposed * element.drag_area * pressure;
             load.push(backward * drag, element.place);
             load.drag += drag;
         }
@@ -481,4 +628,27 @@ mod tests {
         }
     }
     // ANCHOR_END: test
+
+    // ANCHOR: test_tunnel
+    /// Between the measured angles and speeds, a wing in the tunnel does almost what its
+    /// formula says.
+    #[test]
+    fn the_wind_tunnel_finds_the_formula_again() {
+        for wing in delta_glider(false).airframe.airfoils {
+            let formula = |angle, mach| Ok::<_, ()>(wing.profile.at(angle, mach));
+            let tunnel = Tunnel::measure(formula).expect("a formula");
+            for tenth in (-1799..1800).step_by(7) {
+                let angle = (f64::from(tenth) / 10.0).to_radians();
+                for mach in [0.0, 0.42, 0.97, 1.03, 1.12, 2.5, 25.0, 40.0] {
+                    let there = wing.profile.at(angle, mach);
+                    let here = tunnel.at(angle, mach);
+                    assert!((here.lift - there.lift).abs() < 1e-9);
+                    assert!((here.moment - there.moment).abs() < 1e-9);
+                    let difference = here.drag - there.drag;
+                    assert!(difference.abs() < 1e-3, "{tenth} {mach}: {difference}");
+                }
+            }
+        }
+    }
+    // ANCHOR_END: test_tunnel
 }

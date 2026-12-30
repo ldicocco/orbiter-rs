@@ -196,14 +196,15 @@ pub struct Relief {
     finest: u32,
     heights: TileSource,
     corrections: TileSource,
-    /// The tiles that were used last, the newest first.
-    recent: Mutex<VecDeque<Arc<Heights>>>,
+    /// The tiles that were used last, the newest first, each with the tile for which
+    /// somebody asked.
+    recent: Mutex<VecDeque<(Tile, Arc<Heights>)>>,
 }
 // ANCHOR_END: relief
 
 impl Relief {
     /// How many tiles are kept.
-    const KEPT: usize = 32;
+    const KEPT: usize = 64;
 
     /// The heights of a body, or `None` if there are none.
     pub fn open(
@@ -255,15 +256,23 @@ impl Relief {
 
     // ANCHOR: tile
     /// The heights of a tile, or of the smallest tile around it that exists.
-    pub fn around(&self, tile: Tile) -> Option<Arc<Heights>> {
-        let tile = tile.ancestors().find(|&tile| self.heights.has(tile))?;
+    pub fn around(&self, wanted: Tile) -> Option<Arc<Heights>> {
         let mut recent = self.recent.lock().unwrap_or_else(PoisonError::into_inner);
-        let known = recent.iter().position(|heights| heights.tile == tile);
+        let known = recent.iter().position(|(asked, _)| *asked == wanted);
         let heights = match known.and_then(|index| recent.remove(index)) {
-            Some(heights) => heights,
-            None => Arc::new(self.read(tile)?),
+            Some((_, heights)) => heights,
+            // To look for it in the file takes longer than all the rest.
+            None => {
+                let mut around = wanted.ancestors();
+                let tile = around.find(|&tile| self.heights.has(tile))?;
+                let mut others = recent.iter().map(|(_, heights)| heights);
+                match others.find(|heights| heights.tile == tile) {
+                    Some(heights) => Arc::clone(heights),
+                    None => Arc::new(self.read(tile)?),
+                }
+            }
         };
-        recent.push_front(Arc::clone(&heights));
+        recent.push_front((wanted, Arc::clone(&heights)));
         recent.truncate(Self::KEPT);
         Some(heights)
     }

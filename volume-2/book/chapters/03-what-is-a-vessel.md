@@ -26,7 +26,8 @@ fifty of them. A station has docking ports and no engine. The empty tank has not
 
 So there is a short list of facts that every ship needs, and several lists of parts, which may be
 empty. We call the whole description a **design**. Four of its lists belong to the next volume: the
-flames and puffs of the engines, and what the air and the ground can touch:
+flames and puffs of the engines, and what the air and the ground can touch. The last ones, from
+`ramjets` on, are for the large ships of Volume 4, and for ships that other people add:
 
 ```rust
 /// The description of a class of ships. All places and directions are in the axes of the
@@ -75,6 +76,74 @@ pub struct Design {
     pub transponder: Option<u32>,
     /// How many navigation receivers the pilot has. C++: `nnav`.
     pub receivers: usize,
+    /// The thrusters that take their oxygen from the air, as indices.
+    pub ramjets: Vec<(usize, Ramjet)>,
+    /// The thrusters behind a door, and the animation of this door. They get no propellant
+    /// before it is open.
+    pub doors: Vec<(usize, usize)>,
+    /// What the wings bear. Without this they bear everything.
+    pub strength: Option<Strength>,
+    /// The rooms with air for the crew.
+    pub cabin: Option<CabinDesign>,
+    /// The seats for passengers.
+    pub seats: Vec<Seat>,
+    /// The lights that others shall see.
+    pub beacons: Vec<Beacon>,
+    /// The lights that shine on something.
+    pub lights: Vec<Light>,
+    /// The thrusters that sit on a moving part, each with the index of this part in
+    /// [`Animations::parts`]. The design has them as the ship is drawn in its mesh file.
+    pub mounts: Vec<(usize, usize)>,
+    /// The engines that the pilot can turn.
+    pub pods: Vec<Pod>,
+    /// Whether the ship feels the mass of what hangs on it. In the original only the ships
+    /// that are made for cargo do.
+    pub feels_loads: bool,
+    /// How the pilot takes something with the holds of the ship, if this is possible.
+    pub grapple: Option<Grapple>,
+    /// The parachutes on which it comes down.
+    pub parachutes: Option<Bag>,
+    /// What it does in a rocket that consists of several ships.
+    pub role: Option<Role>,
+    /// The program that made this design, if it is not one of this port. It may do more for
+    /// the ship while it flies.
+    pub module: Option<String>,
+}
+
+impl Design {
+    /// Numbers all engines and all tanks anew, so that there is room for some before them.
+    /// The files of the original count them in the order in which it makes them.
+    pub(crate) fn make_room(&mut self, engines: usize, tanks: usize) {
+        for tank in self.thrusters.iter_mut().filter_map(|it| it.tank.as_mut()) {
+            *tank += tanks;
+        }
+        let members = self.groups.iter_mut().flat_map(|(_, members)| members);
+        let flames = self.flames.iter_mut().map(|flame| &mut flame.thruster);
+        let jets = self.jets.iter_mut().map(|jet| &mut jet.thruster);
+        let pairs = self.doors.iter_mut().chain(&mut self.mounts);
+        let pairs = pairs.map(|(thruster, _)| thruster);
+        let lights = self.lights.iter_mut();
+        let lights = lights.filter_map(|light| match &mut light.source {
+            Source::Engine(number) => Some(number),
+            Source::Lamp(_) => None,
+        });
+        let ramjets = self.ramjets.iter_mut().map(|(thruster, _)| thruster);
+        let numbers = members.chain(flames).chain(jets).chain(pairs);
+        for number in numbers.chain(lights).chain(ramjets) {
+            *number += engines;
+        }
+    }
+}
+
+/// What a ship does in a rocket that consists of several ships.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Role {
+    /// It has the crew and steers all others.
+    Orbiter,
+    /// It has the propellant for the engines of the orbiter.
+    Tank,
+    /// It burns by itself, and leaves first.
+    Booster,
 }
 
 /// What the original assumes for a ship that says nothing about itself.
@@ -103,6 +172,20 @@ impl Default for Design {
             has_pilot: true,
             transponder: None,
             receivers: 2,
+            ramjets: Vec::new(),
+            doors: Vec::new(),
+            strength: None,
+            cabin: None,
+            seats: Vec::new(),
+            beacons: Vec::new(),
+            lights: Vec::new(),
+            mounts: Vec::new(),
+            pods: Vec::new(),
+            feels_loads: false,
+            grapple: None,
+            parachutes: None,
+            role: None,
+            module: None,
         }
     }
 }
@@ -215,12 +298,15 @@ we will do better.
 
 Thrusters rarely work alone. To lift the nose, a ShuttlePB fires four of its small thrusters, two in
 front that push up and two behind that push down. Such a team is a **group**. The original has 15
-kinds of groups with a fixed meaning, and the pilot commands groups, never single thrusters:
+kinds of groups with a fixed meaning, and the pilot commands groups, never single thrusters. (We add
+two for ships of Volume 4: engines that breathe air, and engines that turn. In the original they are
+the private matter of one ship.)
 
 ```rust
 /// Thrusters that get the same command, by what they do to the ship.
 /// C++: `THGROUP_TYPE`, in the same order.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 #[expect(missing_docs, reason = "the names say it")]
 pub enum Group {
     Main,
@@ -238,11 +324,18 @@ pub enum Group {
     Down,
     Forward,
     Back,
+    /// C++: `THGROUP_USER`.
+    Ramjet,
+    /// C++: `THGROUP_USER` as well.
+    Pods,
+    /// Something that only this ship has, by its number. The first one is 1.
+    /// C++: `THGROUP_USER` once more.
+    Own(u8),
 }
 
 impl Group {
-    /// All groups, in the order of the original.
-    pub const ALL: [Self; 15] = [
+    /// All groups with a name, in the order of the original.
+    pub const ALL: [Self; 17] = [
         Self::Main,
         Self::Retro,
         Self::Hover,
@@ -258,6 +351,8 @@ impl Group {
         Self::Down,
         Self::Forward,
         Self::Back,
+        Self::Ramjet,
+        Self::Pods,
     ];
 
     /// Whether the group turns a ship. C++: the groups `THGROUP_ATT_PITCHUP` to
@@ -290,6 +385,9 @@ impl fmt::Display for Group {
             Self::Down => "down",
             Self::Forward => "forward",
             Self::Back => "back",
+            Self::Ramjet => "ramjet",
+            Self::Pods => "pods",
+            Self::Own(number) => return write!(f, "group {number}"),
         })
     }
 }
@@ -358,18 +456,45 @@ they are asked for one key after the other:
 impl Design {
     /// Reads the description of a class. C++: `Vessel::OpenConfigFile`, `SetClassCaps`.
     pub fn read(orbiter: &Installation, class: &str) -> Result<Self, FileError> {
-        let file = orbiter
-            .read(&format!("Config/Vessels/{class}.cfg"))
-            .or_else(|_| orbiter.read(&format!("Config/{class}.cfg")))?;
+        Self::read_for(orbiter, class, FlightModel::default())
+    }
+
+    /// The same for a flight model.
+    pub fn read_for(
+        orbiter: &Installation,
+        class: &str,
+        model: FlightModel,
+    ) -> Result<Self, FileError> {
+        if let Ok(file) = ship_file(orbiter, class) {
+            let ship = file.text.parse::<Blueprint>();
+            return ship
+                .map_or_else(|flaw| Err(file.flawed(flaw)), |ship| Ok(ship.design));
+        }
+        let modules = orbiter.modules();
+        // The ships of a program need no file.
+        let file = class_file(orbiter, class).or_else(|error| {
+            modules.program(class).ok_or(error).map(|_| TextFile {
+                path: class.into(),
+                text: format!("Module = {class}"),
+            })
+        })?;
         let config = Config::parse(&file.text);
         let module = config.get("Module").map_or("", |item| item.value);
-        let scramjet = config
-            .flag("Scramjet")
-            .map_err(|mistake| file.wrong(mistake))?;
-        let design = match module.to_ascii_lowercase().as_str() {
-            "shuttlepb" => ships::shuttle_pb(),
-            "deltaglider" => ships::delta_glider(scramjet),
-            _ => ships::stranger(module),
+        let design = match (modules.program(module), modules.file(module)) {
+            (Some(make), _) => {
+                let brief = Brief {
+                    config: &config,
+                    model,
+                    orbiter,
+                };
+                make(&brief).map_err(|mistake| file.wrong(mistake))?
+            }
+            (None, Some(ship)) => ship.design,
+            (None, None) => ships::stranger(module),
+        };
+        let design = Self {
+            module: modules.has(module).then(|| module.to_owned()),
+            ..design
         };
         let design = design.refined(orbiter, &file.text, 0);
         design.map_err(|problem| match problem {
@@ -399,6 +524,9 @@ impl Design {
         Ok(self)
     }
 ```
+
+The first lines and those about modules are for later: a class can also have a file of a new kind,
+which says more, or it can belong to a program that somebody has added (Volume 4, Chapter 10).
 
 A class can name another one as its base. Then the file of the base is read first, and the lines of
 the class itself come after it and replace what they repeat. A class whose file is missing is an
@@ -509,7 +637,7 @@ names:
 ```rust
 #[test]
 fn every_group_does_what_its_name_says() {
-    for design in [shuttle_pb(), delta_glider(false), delta_glider(true)] {
+    for design in fleet() {
         for (group, force, torque) in [
             (Group::Main, DVec3::Z, DVec3::ZERO),
             (Group::Hover, DVec3::Y, DVec3::ZERO),
@@ -526,7 +654,15 @@ fn every_group_does_what_its_name_says() {
             (Group::Forward, DVec3::Z, DVec3::ZERO),
             (Group::Back, -DVec3::Z, DVec3::ZERO),
         ] {
-            let (pushed, turned) = push(&design, group);
+            // The main engines of the space shuttle turn (Volume 4, Chapter 5).
+            if design.role.is_some() && group == Group::Main {
+                continue;
+            }
+            let Some((pushed, turned)) = push(&design, group) else {
+                // Not every ship can hover, and a jet pack has only small thrusters.
+                assert!(matches!(group, Group::Main | Group::Hover), "{group}");
+                continue;
+            };
             for (is, wanted) in [(pushed, force), (turned, torque)] {
                 // Engines that balance leave a rounding error, which has no
                 // direction.
@@ -544,9 +680,11 @@ fn every_group_does_what_its_name_says() {
 ```
 
 A turning group must have no force, and its torque must point along the right axis. A moving group
-must have no torque. (The retro engines have a test of their own.) The Delta-glider is on trial
-here, too. Its three hover engines are not alike, and the author of the original has chosen the
-thrust of the two rear ones so that they balance the one in front.
+must have no torque. (The retro engines have a test of their own.) A ship may have no main engines
+or none for hovering, but it must be able to turn to all sides. `fleet` lists all ships that we have
+ported, so the Delta-glider is on trial here, too. Its three hover engines are not alike, and the
+author of the original has chosen the thrust of the two rear ones so that they balance the one in
+front.
 
 ## Parts as entities
 
@@ -585,6 +723,8 @@ pub struct Hull {
     pub empty_mass: f64,
     /// The eyes of the pilot, as seen from the center of mass, in meters.
     pub seat: DVec3,
+    /// Whether the ship feels the mass of what hangs on it.
+    pub feels_loads: bool,
 }
 ```
 
@@ -627,6 +767,14 @@ pub struct Throttle {
     pub level: f64,
 }
 
+impl Throttle {
+    /// An engine that runs when the flight begins has run before, too.
+    /// C++: `Vessel::SetThrusterLevel`.
+    pub(crate) fn begin(&mut self, lever: f64) {
+        (self.lever, self.level) = (lever, lever);
+    }
+}
+
 /// Engines that work together.
 #[derive(Component, Clone, Debug, PartialEq)]
 pub struct ThrusterGroup {
@@ -664,6 +812,7 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
         size: design.size,
         empty_mass: design.empty_mass,
         seat: design.camera,
+        feels_loads: design.feels_loads,
     };
     let mass = Mass(design.empty_mass + full);
     let shape = Shape {
@@ -686,6 +835,7 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
             switches,
             wings,
             feet,
+            Hidden::default(),
         ))
         .insert_if_new(Attitude::default());
     if design.has_pilot {
@@ -694,15 +844,7 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
     } else {
         entity.remove::<(Pilot, Receivers)>();
     }
-    match design.transponder {
-        Some(channel) => {
-            let channel = Channel::new(channel).unwrap_or_default();
-            entity.insert(Transponder(channel));
-        }
-        None => {
-            entity.remove::<Transponder>();
-        }
-    }
+    furnish(&mut entity, design);
 
     let tanks: Vec<_> = (1..)
         .zip(&design.tanks)
@@ -720,7 +862,8 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
         .zip(&design.thrusters)
         .map(|(number, thruster)| {
             let name = Name::new(format!("thruster {number}"));
-            let mut part = world.spawn((name, PartOf(ship), Thruster(thruster.engine)));
+            let engine = (Thruster(thruster.engine), Swivel::from(thruster.engine));
+            let mut part = world.spawn((name, PartOf(ship), engine));
             if let Some(&tank) = thruster.tank.and_then(|tank| tanks.get(tank)) {
                 part.insert(FedBy(tank));
             }
@@ -737,6 +880,7 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
         jets: jets.collect(),
     };
     world.entity_mut(ship).insert(fire);
+    fit(world, ship, design, &thrusters);
     for (kind, members) in &design.groups {
         let members = members.iter().filter_map(|&member| thrusters.get(member));
         let group = ThrusterGroup {
@@ -762,7 +906,8 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
 
 You need not understand every line yet. Some of the parts belong to later chapters: `Pilot` to
 Chapter 5, `Shape` and `AnimationStates` to Chapter 6, and the radios to Chapter 14. `Wings`, `Feet`
-and `Fire` belong to Volume 3.
+and `Fire` belong to Volume 3. The functions `furnish` and `fit` add what only some ships have, such
+as a cabin with air or lamps. They are for Volume 4.
 
 The order of the loops matters. The tanks come first, so that the thrusters can refer to them, and
 the thrusters come before the groups. Bevy keeps the parts in the order in which they were added, so
@@ -919,12 +1064,26 @@ fn burn(
     }
 }
 
+/// Everything on a ship that has a mass, except for its tanks.
+#[derive(QueryData)]
+#[query_data(mutable)]
+pub(crate) struct Weighed {
+    hull: &'static Hull,
+    parts: &'static Parts,
+    crew: Option<&'static Crew>,
+    cargo: Option<&'static Cargo>,
+    mass: &'static mut Mass,
+}
+
 /// Weighs all ships at the end of the step. C++: `Vessel::UpdateMass`.
-pub(crate) fn weigh(mut ships: Query<(&Hull, &Parts, &mut Mass)>, tanks: Query<&Tank>) {
-    for (hull, parts, mut mass) in &mut ships {
-        let tanks = parts.iter().filter_map(|part| tanks.get(part).ok());
+pub(crate) fn weigh(mut ships: Query<Weighed>, tanks: Query<&Tank>) {
+    for mut ship in &mut ships {
+        let tanks = ship.parts.iter().filter_map(|part| tanks.get(part).ok());
         let contents: f64 = tanks.map(|tank| tank.contents).sum();
-        mass.set_if_neq(Mass(hull.empty_mass + contents));
+        let crew = ship.crew.map_or(0.0, Crew::mass);
+        let cargo = ship.cargo.map_or(0.0, |cargo| cargo.0);
+        let mass = Mass(ship.hull.empty_mass + crew + cargo + contents);
+        ship.mass.set_if_neq(mass);
     }
 }
 ```
@@ -934,7 +1093,8 @@ wait for the integrator. It takes the propellant out of the tank, and notes how 
 original the two sums are called `Flin_add` and `Amom_add`. (`Nearby` is the air around the ship. In
 empty space its pressure is zero.)
 
-After that the ships move, and at the very end `weigh` puts them on the scales.
+After that the ships move, and at the very end `weigh` puts them on the scales. (Its lines about the
+crew and the cargo are for the ships of Volume 4.)
 
 There is a detail here that is easy to miss. The integrator of Chapter 2 looks at gravity several
 times per step, at the places where the ship will be a little later. It does not ask the engines
@@ -1080,10 +1240,10 @@ their engines, as far as the port knows their classes.
 
 ## What it leaves out
 
-- Of the ships with a module, the port knows the ShuttlePB and the two versions of the Delta-glider.
-  Others, such as Atlantis and the Shuttle-A, take part with what their files say, which is not
-  much. They are heavier or lighter than they should be, and have no engines. Volume 4 returns to
-  them.
+- Of the ships with a module, this volume has the ShuttlePB and the two versions of the
+  Delta-glider. Volume 4 adds the Shuttle-A and Atlantis. Others, such as the Dragonfly, take part
+  with what their files say, which is not much. They are heavier or lighter than they should be, and
+  have no engines.
 - Wings are missing in the designs (Volume 3). The meshes and the parts that move on them are there,
   and Chapter 6 brings them to life.
 - A ship cannot get a new design in flight through a command. The function `equip` is ready for it,

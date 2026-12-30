@@ -1,9 +1,8 @@
 # Chapter 22 · Changing Your Orbit
 
 > [!NOTE]
-> **Status.** You can fly this chapter today, exactly as it is written here. The numbers are
-> computed from the ship's state in the scenario, and a test flight in the simulator agrees with
-> them.
+> **About the numbers.** They are computed from the ship's state in the scenario, and a test flight
+> in the simulator agrees with them.
 
 An orbit is not a road on which you can steer. You change it with short burns, and then you wait
 while the ship falls along the new path. There are only a few such maneuvers, and every journey in

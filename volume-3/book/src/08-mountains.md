@@ -155,7 +155,9 @@ table with the brackets has shown:
 ```
 
 A ship stays on the same tile for a long time. So the last tiles are kept in memory, with the newest
-in front, and almost every question finds its answer in the first place of the list.
+in front, and almost every question finds its answer in the first places of the list. Each one has a
+note for which tile somebody has asked. Our first version had none, and looked for the ancestor every
+time. For the flight of Volume 4, Chapter 5, this search alone took more than half of the time.
 
 ## A walk across the canyon
 

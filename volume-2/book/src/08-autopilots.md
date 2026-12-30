@@ -271,9 +271,10 @@ One system brings all this together. It runs after the pilot's commands and befo
 ```
 
 It is mostly translation. It turns the orbit into the axes of the ship, looks up the torques of the
-thruster groups, asks the right law, and holds the "keys" of the six groups. An autopilot has no
-other way to act than a pilot has. If you press a key while it works, both of you push, and it takes
-back what you did as soon as you let go.
+thruster groups, asks the right law, and holds the "keys" of the six groups. (`Without<Playing>`
+leaves out the ships that repeat a recorded flight.) An autopilot has no other way to act than a
+pilot has. If you press a key while it works, both of you push, and it takes back what you did as
+soon as you let go.
 
 These are the keys, the same as in the original:
 

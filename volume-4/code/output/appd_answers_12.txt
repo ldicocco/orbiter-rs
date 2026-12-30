@@ -1,0 +1,37 @@
+1. 3 + 2 T1 + T2 at 0.5: 3.5
+
+2. The first term that is missing for Titan:
+  pieces of 3 days:  0.0000001 m
+  pieces of 6 days:  0.0004202 m
+  pieces of 7 days:  0.0031169 m
+  pieces of 7.5 days:  0.0076428 m
+  pieces of 8 days:  0.0176858 m
+  pieces of 9 days:  0.0817725 m
+
+3. Coefficients in winter.bsp:
+  body  now   for one meter
+     1   14        10
+     2   10         8
+     3   13         8
+     4   11         8
+     5    8         6
+     6    7         5
+     7    6         5
+     8    6         4
+     9    6         4
+    10   11         5
+   301   13         9
+   399   13         8
+   199    2         2
+   299    2         2
+   501   16        15
+   599   16        16
+  24624 bytes before, 17568 after
+
+4. The Earth is heavier than the Moon by a factor of
+  81.3005684663 at least and
+  81.3005684663 at most
+  81.3006 in the original's files
+
+6. In 1.7 milliseconds the Earth comes
+  51 meters far

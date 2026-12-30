@@ -1,0 +1,25 @@
+1. a knob of 2 cm
+   29 pixels with a field of view of 60°
+   96 pixels with a field of view of 20°
+
+2. where a mark leaves the glass
+    0° to the right: 7.5 cm
+   10° to the right: 12.9 cm
+
+3. a step of a tenth of a millimeter
+   from 5.498e11 m on, 3.7 au
+
+4. a handle of 20 cm and 50°
+   along the arc 17.5 cm
+   along the chord 16.9 cm
+
+5. places within 60° from straight ahead
+   seat 0: 56, and the nearest one is 0.23 m away
+   seat 1: 93, and the nearest one is 1.37 m away
+   seat 2: 93, and the nearest one is 1.54 m away
+   seat 3: 93, and the nearest one is 2.50 m away
+   seat 4: 93, and the nearest one is 2.58 m away
+
+6. balls and squares for the buttons of the left display
+   both 24971, only the square 5029, only the ball 611
+   the ball misses 17% of the square

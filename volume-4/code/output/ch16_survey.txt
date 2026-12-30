@@ -1,0 +1,7 @@
+152 flights, 147 of them with complete ships
+not complete: {"Dragonfly"}
+
+the glider: 46 components on one entity
+            21 engines and 2 tanks, each an entity of its own
+the world:  512 entities
+a step:     56 systems, 18 of them alone with the world

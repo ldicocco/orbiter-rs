@@ -77,6 +77,10 @@ impl Instrument for VtolMode {
         self.receiver = number.unwrap_or(0);
     }
 
+    fn write(&self, notes: &mut Notes, _name: &dyn Fn(Entity) -> String) {
+        notes.set("NAV", self.receiver);
+    }
+
     fn interval(&self) -> f64 {
         0.25
     }

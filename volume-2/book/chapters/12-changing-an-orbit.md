@@ -379,6 +379,55 @@ fn draw(&self, cockpit: Cockpit) -> Sketch {
 }
 ```
 
+The target can also be a plane in which nobody flies. The button `ELS` asks for its inclination and
+for the longitude of its ascending node. Must `Plan` know about this? No. We invent something that
+flies in this plane, and the instrument treats it like every other target:
+
+```rust
+/// The plane into which the ship shall come.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Target {
+    /// That of a ship or of a moon.
+    Thing(Entity),
+    /// One that the pilot has typed. C++: `customel`.
+    Plane(Plane),
+}
+
+/// A plane relative to that of the ecliptic, with both angles in degrees.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Plane {
+    inclination: f64,
+    /// The longitude of the ascending node.
+    node: f64,
+}
+
+impl Plane {
+    /// Two numbers with a space between them.
+    fn read(text: &str) -> Option<Self> {
+        let mut numbers = text.split_whitespace().map(str::parse);
+        let mut next = || numbers.next()?.ok().filter(|it: &f64| it.is_finite());
+        Some(Self {
+            inclination: next()?,
+            node: next()?,
+        })
+    }
+
+    /// Something that flies in this plane, near the ground.
+    /// C++: `Instrument_OPlaneAlign::SetCustomEls`.
+    fn state(self, radius: f64, mu: f64) -> StateVector {
+        let elements = Elements {
+            semi_major_axis: radius,
+            inclination: self.inclination.to_radians(),
+            node: self.node.to_radians(),
+            ..default()
+        };
+        Orbit::new(elements, mu).state_at(0.0)
+    }
+}
+```
+
+How large the invented orbit is does not matter, because only its plane is used.
+
 ## At work
 
 Now a flight without a pilot. The program `ch12_maneuvers` loads the scenario `to-the-station.scn`
@@ -433,7 +482,8 @@ impl Flight {
         bodies.find(|body| cockpit.name(*body) == name)
     }
 
-    /// The motion of the ship or of the station around the Earth, and the pull of the Earth.
+    /// The motion of the ship or of the station around the Earth, and the pull of the
+    /// Earth.
     pub fn motion(&self, thing: Entity) -> (StateVector, f64) {
         let cockpit = self.cockpit();
         let center = cockpit.center(self.ship);
@@ -472,8 +522,8 @@ impl Flight {
         }
     }
 
-    /// Burns with a part of the thrust until `is_enough`, and returns the change of velocity
-    /// that the fuel was worth, and the seconds.
+    /// Burns with a part of the thrust until `is_enough`, and returns the change of
+    /// velocity that the fuel was worth, and the seconds.
     pub fn burn(&mut self, thrust: f64, is_enough: impl Fn(&Self) -> bool) -> [f64; 2] {
         // Every step changes the velocity by about 0.1 m/s.
         let step = 0.005 / thrust;
@@ -596,7 +646,6 @@ still be there.
   the problem of the next chapter.
 - The turn and the second burn of a climb can be done together, with one push in a direction between
   both. For flights to high orbits this saves a lot. Appendix B has the numbers.
-- A plane from typed numbers, without a target.
 
 ## Summary
 

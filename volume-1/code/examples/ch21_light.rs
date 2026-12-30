@@ -13,8 +13,8 @@ use orbiter_core::sunlight::{Ball, SUNLIGHT, illuminance};
 use orbiter_core::system::System;
 
 // ANCHOR: reflected
-/// The light that a full disk sends to an observer, in lux. `albedo` is the part of the light
-/// that comes straight back, compared with a white disk of the same size.
+/// The light that a full disk sends to an observer, in lux. `albedo` is the part of the
+/// light that comes straight back, compared with a white disk of the same size.
 fn reflected(albedo: f64, radius: f64, distance: f64) -> f64 {
     SUNLIGHT * albedo * (radius / distance).powi(2)
 }

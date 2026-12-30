@@ -30,6 +30,7 @@ use orbiter_core::patch::Patch;
 use orbiter_core::pictures::Picture;
 use orbiter_core::tiles::{Layer, Tile};
 use orbiter_sim::celestials::{Celestial, Radius, Rotation};
+use orbiter_sim::session::OfFlight;
 use orbiter_sim::{Clock, State};
 
 use crate::air::Airs;
@@ -69,6 +70,8 @@ pub struct GroundMaterial {
     #[texture(102, dimension = "2d_array")]
     #[sampler(103)]
     glows: Handle<Image>,
+    #[storage(104, read_only)]
+    beams: Handle<ShaderBuffer>,
 }
 
 /// The light on a planet, and where the planet is.
@@ -273,6 +276,7 @@ struct Ready {
 /// A tile in the scene.
 #[derive(Component)]
 #[relationship(relationship_target = Pieces)]
+#[require(OfFlight)]
 struct PieceOf {
     #[relationship]
     planet: Entity,
@@ -588,6 +592,7 @@ fn arrive(
                     airs: airs.airs.clone(),
                     rays: airs.rays.clone(),
                     glows: airs.glows.clone(),
+                    beams: airs.beams.clone(),
                 })),
                 Visibility::Hidden,
             ));

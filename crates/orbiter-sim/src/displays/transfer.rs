@@ -30,8 +30,8 @@ pub struct TransferMode {
     /// Whether the planned burn is on the screen.
     is_planned: bool,
     burn: Burn,
-    /// The semi-major axis after the burn. While the engine burns, this stays, and the change
-    /// of speed that is still missing gets smaller. C++: `hto_a`.
+    /// The semi-major axis after the burn. While the engine burns, this stays, and the
+    /// change of speed that is still missing gets smaller. C++: `hto_a`.
     axis: Option<f64>,
     numeric: Option<Numeric>,
     /// How often the steps have been made twice as long.
@@ -102,8 +102,9 @@ impl TransferMode {
     // ANCHOR: start
     /// Where the computed path begins: at the burn if there is one, and here and now
     /// otherwise.
-    // DIVERGES: the original lets the ship start at the place of the burn, but at the present
-    // date. The Moon is then too far back by the time that the ship has to wait.
+    // DIVERGES: the original lets the ship start at the place of the burn, but at the
+    // present date. The Moon is then too far back by the time that the ship has to
+    // wait.
     fn start(&self, cockpit: Cockpit) -> Option<(Prediction, f64)> {
         let source = self.source(cockpit);
         let own = self.orbit(cockpit, source)?;
@@ -302,10 +303,10 @@ impl Instrument for TransferMode {
         let mut words = notes.get("SIMORBIT").unwrap_or("").split_whitespace();
         let mut number = || words.next()?.parse::<f64>().ok();
         let [longitude, size] = [number(), number()].map(Option::unwrap_or_default);
-        // DIVERGES: the scenarios of the original come from a time when the second number was
-        // the semi-major axis. Its program takes these 200,000 kilometers for a change of
-        // speed. No ship can do a thousand kilometers per second, and no orbit around a
-        // planet is so small.
+        // DIVERGES: the scenarios of the original come from a time when the second
+        // number was the semi-major axis. Its program takes these 200,000 kilometers
+        // for a change of speed. No ship can do a thousand kilometers per second, and
+        // no orbit around a planet is so small.
         let is_axis = size.abs() > 1e6;
         *self = Self {
             reference,
@@ -324,6 +325,16 @@ impl Instrument for TransferMode {
                 .and_then(|word| word.parse::<i32>().ok())
                 .map_or(0, |count| count.clamp(0, 4)),
         };
+    }
+
+    fn write(&self, notes: &mut Notes, name: &dyn Fn(Entity) -> String) {
+        notes.put("REF", self.reference.map(name));
+        notes.put("SOURCE", self.source.map(name));
+        notes.put("TARGET", self.target.map(name));
+        let Burn { longitude, change } = self.burn;
+        let show = if self.is_planned { " SHOW" } else { "" };
+        notes.set("SIMORBIT", format_args!("{longitude} {change}{show}"));
+        notes.put("NUMERIC", self.numeric.as_ref().map(|_| self.doubled));
     }
     // ANCHOR_END: read
 }

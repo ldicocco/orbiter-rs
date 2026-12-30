@@ -115,8 +115,8 @@ pub fn path() -> Canvas {
     c
 }
 
-/// How the picture of the sky is made: a line of sight in steps, and at each of them a look at
-/// the Sun.
+/// How the picture of the sky is made: a line of sight in steps, and at each of them a
+/// look at the Sun.
 pub fn march() -> Canvas {
     let mut c = Canvas::new(v(-1.45, 4.25), v(6.0, 2.3), 78.0);
     let [ground, top] = [4.6, 5.5];

@@ -14,8 +14,8 @@ pub fn delta_glider(angle: f64, mach: f64) -> Coefficients {
     WING.profile.at(angle, mach)
 }
 
-/// The slowest speed at which it carries a weight in newtons in air of this density, in m/s:
-/// with the angle of 20 degrees, at which it lifts most.
+/// The slowest speed at which it carries a weight in newtons in air of this density, in
+/// m/s: with the angle of 20 degrees, at which it lifts most.
 pub fn slowest(weight: f64, density: f64) -> f64 {
     let lift = delta_glider(20f64.to_radians(), 0.0).lift;
     (2.0 * weight / (density * WING.area * lift)).sqrt()

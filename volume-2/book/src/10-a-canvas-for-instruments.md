@@ -164,8 +164,9 @@ list into pieces of a fixed length, here two, and the compiler knows this length
 {{#include ../../../crates/orbiter-sim/src/displays.rs:instrument}}
 ```
 
-Four functions are enough for a mode. The other five have an answer already, and a mode writes them
-only if it needs another one.
+Four functions are enough for a mode. The others have an answer already, and a mode writes them only
+if it needs another one. `is_for` is an example: every mode of this volume is for every ship. In
+Volume 4 there is one that only a space shuttle has.
 
 Two details of the signatures say who may do what. `draw` gets a `Cockpit`, which is a shared
 reference to the world and the number of the ship. It cannot change anything, neither the world nor
@@ -194,18 +195,33 @@ and pressing a button leads from one to another. The whole behavior fits into on
 same place. The compiler does not allow to move a value out of a structure and leave a hole behind.
 `take` puts the default value there, `Page::Mode`, and gives us the old one.
 
+`offer` holds the numbers of the modes that this ship has. `turned` counts pages, for displays with
+fewer than twelve buttons. A glass cockpit has none of them, but a space shuttle does
+(Volume 4, Chapter 5).
+
 The answer of a mode can be `Ask`, with a list. When you press `TGT` for a target, the mode does not
 draw a menu itself. It only says what can be chosen, and the display does the rest: up to twelve
 choices on a page, or eleven and a button for the next page. The keys for them are the digits, `-`
 and `=`.
 
+Two modes need a number, which nobody can choose from a list. Their answer is `Type`, with a
+question. The display remembers it and waits. Somebody has to ask the pilot and to call this
+function:
+
+```rust
+{{#include ../../../crates/orbiter-sim/src/displays.rs:enter}}
+```
+
+Who this is, the display does not know. In the program it is a small window, and in a test it is one
+line. The result `false` means that the mode has not understood the answer, and then the question
+stays.
+
 > [!NOTE]
 > **Different from the original.** There a small window opens over the display, in which you go
 > through menus with the arrow keys or type a name. Here the list is on the display itself, with the
-> nearest things first, because the station that you want to visit is nearly always among them. You
-> cannot type a name yet. Another difference is that each display keeps the settings of all its
-> modes. In the original both displays share them, and a mode begins on the right with what was set
-> last on the left.
+> nearest things first, because the station that you want to visit is nearly always among them.
+> Another difference is that each display keeps the settings of all its modes. In the original both
+> displays share them, and a mode begins on the right with what was set last on the left.
 
 **When to draw** is a rule with two clocks, and it is short:
 
@@ -215,7 +231,8 @@ and `=`.
 
 `time` is the time of the simulation, and `age` counts the seconds of the pilot. The simulation does
 not know any real clock. It only gets the length of the frame, as everywhere. So a test can let ten
-seconds go by in a millisecond.
+seconds go by in a millisecond. (`look_around` notes which modes this ship has, for the field
+`offer`.)
 
 At the end the window gets its image. This is a system in `orbiter-view`:
 
@@ -225,6 +242,11 @@ At the end the window gets its image. This is a system in `orbiter-view`:
 
 It compares the drawing with the one of the last image. If both are equal, there is nothing to do.
 This is another advantage of a drawing that is a list: comparing two lists is one `==`.
+
+An image takes some milliseconds, and both displays have something new at the same moment. So each
+frame paints only one of them, and the other one waits for the next frame. Nobody sees a delay of a
+sixtieth of a second, but everybody sees a picture that stops for a moment. Chapter 13 of Volume 4
+shows how to find such places.
 
 The number of pixels comes from the window. In the simple cockpit of the original it does so, too.
 In its virtual cockpits it is a setting: 256, 512 or 1,024. We always draw with as many pixels as
@@ -322,7 +344,6 @@ difference somewhere.
 - A mode has at most twelve functions. The original can turn the page of the buttons.
 - There are two displays, in the corners of the window. Larger ones, more of them, and those on
   panels come in Volume 4.
-- The settings of the displays are read from a scenario, but not yet written into one.
 - Modules of the original draw their modes with an interface called `Sketchpad`, which knows fonts
   and pictures. Our list has three kinds of marks. So far nothing was missing.
 

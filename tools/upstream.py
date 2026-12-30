@@ -4,9 +4,11 @@
     tools/upstream.py fetch      check out the pinned commit into upstream/ (sources and data)
     tools/upstream.py data       merge its data files into data/, laid out like an installation
     tools/upstream.py tiles DIR  link the tiles of planets from an installation of Orbiter
+    tools/upstream.py sounds     fetch the recorded sounds as well (200 MB), and link them into data/
     tools/upstream.py check      every Rust module names its origin; the files named exist
     tools/upstream.py table      rewrite the table of ported files in PORTING.md
     tools/upstream.py status     what changed upstream since the pin in files we ported
+    tools/upstream.py status 2024 2026   the same between two versions of the original
 
 `upstream.toml` names the repository, the pinned commit and the folders. `check` and
 `table` read the headers of the modules in crates/*/src:
@@ -95,7 +97,7 @@ def modules() -> list[Module]:
 # Commands
 # --------------------------------------------------------------------------------------
 
-def cmd_fetch() -> int:
+def cmd_fetch(with_sounds: bool = False) -> int:
     config = pin()
     if not fetched():
         UPSTREAM.mkdir(exist_ok=True)
@@ -104,6 +106,9 @@ def cmd_fetch() -> int:
         git("config", "remote.origin.promisor", "true")
         git("config", "remote.origin.partialclonefilter", "blob:none")
     folders = [f"/{name}/" for name in config["data"]]
+    # Who has fetched the sounds once keeps them.
+    if with_sounds or any((UPSTREAM / config["sounds"]).glob("*/")):
+        folders.append(f"/{config['sounds']}/")
     git("sparse-checkout", "set", "--no-cone", *config["sources"], *folders)
     print(f"fetching {config['commit'][:10]} of {config['url']} (the first time, about 400 MB)")
     git("fetch", "--quiet", "--depth", "1", "--filter=blob:none", "origin", config["commit"])
@@ -138,7 +143,7 @@ def cmd_data() -> int:
     copied = 0
     for name in names:
         # The bodies of the SPICE module have the same file names as the classic ones, and
-        # need its kernels. They stay out until the port reads those (Volume 4).
+        # need its kernels. tools/kernels.py makes an add-on of both.
         found = [UPSTREAM / name, *(p for p in sorted((UPSTREAM / "Src").rglob(name))
                                     if "SPICE" not in p.parts)]
         for folder in filter(Path.is_dir, found):
@@ -171,6 +176,25 @@ def cmd_tiles(installation: Path) -> int:
         else:
             link.symlink_to(archive, target_is_directory=True)
             print(f"{link.relative_to(ROOT)} -> {archive}")
+    return 0
+
+
+def cmd_sounds() -> int:
+    """Recorded sounds are large, and the program has simple ones of its own."""
+    cmd_fetch(with_sounds=True)
+    source = UPSTREAM / pin()["sounds"]
+    link = DATA / source.name
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if link.is_symlink():
+        link.unlink()
+    if link.exists():
+        print(f"{link.relative_to(ROOT)} exists already")
+        return 0
+    # Relative, so that the whole folder can move.
+    link.symlink_to(Path("..") / source.relative_to(ROOT), target_is_directory=True)
+    files = [p for p in source.rglob("*") if p.is_file()]
+    size = sum(p.stat().st_size for p in files) / 1e6
+    print(f"{link.relative_to(ROOT)}: {len(files)} files, {size:.0f} MB")
     return 0
 
 
@@ -212,39 +236,70 @@ def cmd_table() -> int:
     return 0
 
 
-def cmd_status() -> int:
+# ANCHOR: status
+def cmd_status(old: str | None, new: str | None) -> int:
+    """What has changed between two versions in files that we have ported."""
     if not fetched():
         raise SystemExit("run `tools/upstream.py fetch` first")
     config = pin()
-    # Commits and trees since the pin; file contents are not needed to see what changed.
-    # Without a time, git would take the current one and leave out the pin itself.
-    git("fetch", "--quiet", "--filter=blob:none", f"--shallow-since={config['date']}T00:00:00Z",
-        "origin", config["branch"])
-    since = f"{config['commit']}..FETCH_HEAD"
-    commits = git("log", "--format=%h %cs %s", since).splitlines()
-    print(f"{len(commits)} commit(s) on {config['branch']} since {config['commit'][:10]}")
-    changed = set(git("diff", "--name-only", config["commit"], "FETCH_HEAD").splitlines())
-    ours = [(f, m) for m in modules() for f in m.port_of if f in changed]
-    for file, module in ours:
-        print(f"  {file}  ->  {module.path.relative_to(ROOT)}")
-    if commits and not ours:
-        print("  none of them touches a file that has been ported")
-    if ours:
-        print(f"read them with: git -C upstream diff {config['commit'][:10]} FETCH_HEAD -- <file>")
+    if old:
+        # `--no-prune`: the settings of the user may tell Git to remove strange references.
+        git("fetch", "--quiet", "--no-prune", "--depth", "1", "--filter=blob:none",
+            "origin", f"+{old}:refs/pin/old")
+    old, name = ("refs/pin/old", old) if old else (config["commit"], config["commit"][:10])
+    day = git("log", "-1", "--format=%cs", old).strip()
+    # Commits and lists of files since then. Nobody needs their contents for that.
+    # Without a time, git would take the current one and leave out the old version itself.
+    git("fetch", "--quiet", "--filter=blob:none", f"--shallow-since={day}T00:00:00Z",
+        "origin", new or config["branch"])
+    new, last = git("rev-parse", "FETCH_HEAD").strip(), new or config["branch"]
+    ported: dict[str, list[str]] = {}
+    for module in modules():
+        for file in module.port_of:
+            ported.setdefault(file, []).append(str(module.path.relative_to(ROOT)))
+
+    log = git("log", "--reverse", "--abbrev=8", "--format=%x00%h %cs %s",
+              "--name-only", f"{old}..{new}")
+    commits = [commit.splitlines() for commit in log.split("\0")[1:]]
+    ours = [(title, set(files) & ported.keys()) for title, *files in commits]
+    ours = [(title, files) for title, files in ours if files]
+    print(f"{len(commits)} commit(s) from {name} to {last}, "
+          f"{len(ours)} in files that we have ported")
+    for title, files in ours:
+        print(f"  {title[:90]}  ({len(files)})")
+    changed = set(git("diff", "--name-only", old, new).splitlines()) & ported.keys()
+    print(f"{len(changed)} of {len(ported)} ported files have changed")
+    for file in sorted(changed):
+        first, *others = ported[file]
+        print(f"  {file}  ->  {first}" + (f" and {len(others)} more" if others else ""))
+    # No header can name a file that did not exist: new ones next to those that we know.
+    folders = {Path(file).parent for file in ported}
+    added = git("diff", "--name-only", "--no-renames", "--diff-filter=A", old, new)
+    added = [file for file in added.splitlines() if Path(file).suffix in {".cpp", ".h"}
+             and Path(file).parent in folders and file not in ported]
+    print(f"{len(added)} new file(s) next to them that we have not ported")
+    for file in added:
+        print(f"  {file}")
+    if changed:
+        print(f"read them with: git -C upstream diff {name} {new[:10]} -- <file>")
     return 0
+# ANCHOR_END: status
 
 
 def main() -> int:
     commands = {"fetch": cmd_fetch, "data": cmd_data, "check": cmd_check,
-                "table": cmd_table, "status": cmd_status}
+                "table": cmd_table, "sounds": cmd_sounds}
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=[*commands, "tiles"])
-    parser.add_argument("installation", nargs="?", type=Path, help="for tiles: the folder of an Orbiter")
+    parser.add_argument("command", choices=[*commands, "tiles", "status"])
+    parser.add_argument("words", nargs="*", metavar="DIR | OLD NEW",
+                        help="for tiles: the folder of an Orbiter; for status: two versions")
     args = parser.parse_args()
     if args.command == "tiles":
-        if args.installation is None:
+        if len(args.words) != 1:
             parser.error("tiles needs the folder of an installation")
-        return cmd_tiles(args.installation)
+        return cmd_tiles(Path(args.words[0]))
+    if args.command == "status":
+        return cmd_status(*[*args.words, None, None][:2])
     return commands[args.command]()
 
 

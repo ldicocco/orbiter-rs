@@ -1,0 +1,18 @@
+[package]
+name = "orbiter-extras"
+description = "Ships that come as plugins"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bevy.workspace = true
+orbiter-core.workspace = true
+# Nothing in this crate may need more than what `orbiter-sim` shows to everybody.
+orbiter-sim.workspace = true
+
+[lints]
+workspace = true

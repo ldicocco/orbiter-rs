@@ -1,8 +1,7 @@
-//! The Map MFD: the ground below the ships as a flat map.
+//! The Map MFD and the large map: the ground below the ships, drawn flat.
 //!
 //! Port of: Src/Orbiter/MfdMap.cpp, Src/Orbiter/VectorMap.cpp
-//! Not ported: the sets of markers in `Config/<Body>/Marker`; the window with a large map
-//!   (Volume 4)
+//! Not ported: the sets of markers in `Config/<Body>/Marker`
 //!
 //! On the map a degree of longitude is everywhere as long as a degree of latitude.
 
@@ -114,6 +113,33 @@ impl Show {
         }
     }
 
+    /// The number for a scenario. It contains three things that are always on the map here:
+    /// ships, the own orbit and the one of the target.
+    pub fn flags(self) -> u32 {
+        let orbit = match self.orbit {
+            OrbitLine::Track => 0x0800,
+            OrbitLine::Plane => 0x0400,
+            OrbitLine::Off => 0,
+        };
+        let night = match self.night {
+            Night::Off => 0,
+            Night::Line => 0x4000,
+            Night::Shade => 0x8000,
+            Night::Both => 0xc000,
+        };
+        let others = [
+            (self.horizon, 0x0020),
+            (self.grid, 0x0001),
+            (self.coasts, 0x0002),
+            (self.contours, 0x0004),
+            (self.bases, 0x0080),
+            (self.beacons, 0x0040),
+            (self.moons, 0x0100),
+        ];
+        let others = others.into_iter().filter(|(is_on, _)| *is_on);
+        0x3008 | orbit | night | others.map(|(_, flag)| flag).sum::<u32>()
+    }
+
     /// Changes the setting in a line of the list. C++: `Instrument_Map::ToggleDispParam`.
     pub fn change(&mut self, line: usize) {
         let flag = match line {
@@ -217,8 +243,8 @@ pub struct Facts<'a> {
     pub moons: Vec<Mark<'a>>,
     /// The other ships near the body.
     pub ships: Vec<Mark<'a>>,
-    /// The ship of the pilot.
-    pub own: Traveler<'a>,
+    /// The ship of the pilot, if there is one.
+    pub own: Option<Traveler<'a>>,
     /// What the pilot has chosen.
     pub target: Option<Target<'a>>,
 }
@@ -265,16 +291,52 @@ pub struct View {
     pub center: [f64; 2],
     /// How much larger it is than the whole map: 1, 2, 4 and so on.
     pub zoom: f64,
+    /// The width and the height of the screen.
+    pub screen: DVec2,
+}
+
+/// The whole map on the screen of an instrument.
+impl Default for View {
+    fn default() -> Self {
+        Self {
+            center: [0.0; 2],
+            zoom: 1.0,
+            screen: DVec2::splat(SIDE),
+        }
+    }
 }
 
 impl View {
     /// The largest zoom.
     pub const LARGEST: f64 = 128.0;
 
-    /// Units of the screen for a radian. C++: `scalefac`.
+    // ANCHOR: scale
+    /// Units of the screen for a radian. Without a zoom the whole map fits on it.
+    /// C++: `scalefac`.
     fn scale(&self) -> f64 {
-        self.zoom * SIDE / TAU
+        let DVec2 { x, y } = self.screen;
+        self.zoom * x.min(2.0 * y) / TAU
     }
+    // ANCHOR_END: scale
+
+    // ANCHOR: drag
+    /// Moves the map by so many units of the screen, as if a hand held it.
+    pub fn drag(&mut self, by: DVec2) {
+        let DVec2 { x, y } = by / self.scale();
+        let [longitude, latitude] = &mut self.center;
+        *longitude = (*longitude - x + PI).rem_euclid(TAU) - PI;
+        *latitude = (*latitude + y).clamp(-FRAC_PI_2, FRAC_PI_2);
+    }
+
+    /// Makes the map larger or smaller. The place under the mouse stays there.
+    // DIVERGES: the original always keeps the middle of the map.
+    pub fn zoom_at(&mut self, at: DVec2, factor: f64) {
+        let away = self.screen / 2.0 - at;
+        self.drag(away);
+        self.zoom = (self.zoom * factor).clamp(1.0, Self::LARGEST);
+        self.drag(-away);
+    }
+    // ANCHOR_END: drag
 
     /// Where a place would be if the map did not end on the left and on the right.
     /// C++: `VectorMap::GetMapPos`.
@@ -282,21 +344,21 @@ impl View {
         let [longitude, latitude] = self.center;
         let east = (place.longitude - longitude + PI).rem_euclid(TAU) - PI;
         let north = place.latitude - latitude;
-        SIDE / 2.0 + self.scale() * DVec2::new(east, -north)
+        self.screen / 2.0 + self.scale() * DVec2::new(east, -north)
     }
 
     /// The same, if it is on the screen.
-    fn visible(&self, place: Place) -> Option<DVec2> {
+    pub fn visible(&self, place: Place) -> Option<DVec2> {
         let at = self.place(place);
-        let inside = at.cmpge(DVec2::ZERO) & at.cmple(DVec2::splat(SIDE));
+        let inside = at.cmpge(DVec2::ZERO) & at.cmple(self.screen);
         inside.all().then_some(at)
     }
 
     /// Draws a line on the globe. Where it leaves the map on one side, it comes back on
     /// the other. C++: `VectorMap::DrawPolyline`.
     fn line(&self, sketch: &mut Sketch, places: impl IntoIterator<Item = Place>) {
-        let around = DVec2::X * self.zoom * SIDE;
-        let mut pen = Pen::default();
+        let around = DVec2::X * self.scale() * TAU;
+        let mut pen = Pen::new(self.screen);
         let mut last: Option<DVec2> = None;
         for place in places {
             let mut to = self.place(place);
@@ -310,7 +372,8 @@ impl View {
                 pen.draw(sketch, [from, to]);
                 // The same line, one map farther.
                 for copy in [-around, around] {
-                    if let Some(ends) = inside([from + copy, to + copy]) {
+                    let ends = [from + copy, to + copy];
+                    if let Some(ends) = inside(ends, self.screen) {
                         sketch.line(ends);
                     }
                 }
@@ -324,23 +387,30 @@ impl View {
 
 // ANCHOR: pen
 /// Collects the pieces of a line that are on the screen.
-#[derive(Default)]
-struct Pen(Vec<DVec2>);
+struct Pen {
+    screen: DVec2,
+    points: Vec<DVec2>,
+}
 
 impl Pen {
+    fn new(screen: DVec2) -> Self {
+        let points = Vec::new();
+        Self { screen, points }
+    }
+
     fn draw(&mut self, sketch: &mut Sketch, ends: [DVec2; 2]) {
-        let Some([from, to]) = inside(ends) else {
+        let Some([from, to]) = inside(ends, self.screen) else {
             return self.lift(sketch);
         };
-        if self.0.last() != Some(&from) {
+        if self.points.last() != Some(&from) {
             self.lift(sketch);
-            self.0.push(from);
+            self.points.push(from);
         }
-        self.0.push(to);
+        self.points.push(to);
     }
 
     fn lift(&mut self, sketch: &mut Sketch) {
-        let points = std::mem::take(&mut self.0);
+        let points = std::mem::take(&mut self.points);
         if points.len() > 1 {
             sketch.line(points);
         }
@@ -348,12 +418,12 @@ impl Pen {
 }
 
 /// The part of a straight line that is on the screen.
-fn inside([from, to]: [DVec2; 2]) -> Option<[DVec2; 2]> {
+fn inside([from, to]: [DVec2; 2], screen: DVec2) -> Option<[DVec2; 2]> {
     let way = to - from;
     let (mut first, mut last) = (0.0_f64, 1.0_f64);
     // Four times the same question: where does the line cross this edge?
-    for (start, step) in [(from.x, way.x), (from.y, way.y)] {
-        for (room, step) in [(start, -step), (SIDE - start, step)] {
+    for (start, step, size) in [(from.x, way.x, screen.x), (from.y, way.y, screen.y)] {
+        for (room, step) in [(start, -step), (size - start, step)] {
             if step == 0.0 {
                 if room < 0.0 {
                     return None;
@@ -381,8 +451,15 @@ const GREY: Ink = Ink([128; 3]);
 const LETTER: f64 = 5.5;
 
 // ANCHOR: draw
-/// Draws the map. C++: `VectorMap::DrawMap_engine`.
+/// Draws the screen of the instrument.
 pub fn draw(facts: &Facts, view: &View, show: Show, is_tracking: bool) -> Sketch {
+    let mut sketch = chart(facts, view, show);
+    words(&mut sketch, facts, view, is_tracking);
+    sketch
+}
+
+/// Draws the map alone. C++: `VectorMap::DrawMap_engine`.
+pub fn chart(facts: &Facts, view: &View, show: Show) -> Sketch {
     let mut sketch = Sketch::new(GREEN[0]);
     night(&mut sketch, view, show.night, facts.sun);
     if show.grid {
@@ -416,14 +493,17 @@ pub fn draw(facts: &Facts, view: &View, show: Show, is_tracking: bool) -> Sketch
         _ => None,
     };
     let travelers = target.map(|target| (target, YELLOW));
-    for (traveler, inks) in travelers.into_iter().chain([(&facts.own, GREEN)]) {
+    let own = facts.own.as_ref().map(|own| (own, GREEN));
+    for (traveler, inks) in travelers.into_iter().chain(own) {
         way(&mut sketch, view, facts.radius, traveler, show, inks);
     }
     let ships = facts.ships.iter().chain(target.map(|target| &target.at));
     for ship in ships {
         cross(&mut sketch, view, *ship, YELLOW[0]);
     }
-    cross(&mut sketch, view, facts.own.at, GREEN[0]);
+    if let Some(own) = &facts.own {
+        cross(&mut sketch, view, own.at, GREEN[0]);
+    }
     let chosen = facts.target.as_ref().map(|target| match target {
         Target::Base(base, _) => base.place,
         Target::Traveler(traveler) => traveler.at.place,
@@ -433,7 +513,6 @@ pub fn draw(facts: &Facts, view: &View, show: Show, is_tracking: bool) -> Sketch
         sketch.circle(at, 5.0);
         sketch.circle(at, 8.0);
     }
-    words(&mut sketch, facts, view, is_tracking);
     sketch
 }
 // ANCHOR_END: draw
@@ -447,14 +526,20 @@ fn night(sketch: &mut Sketch, view: &View, night: Night, sun: Place) {
     /// Between two points of the line, in units of the screen.
     const STEP: f64 = 2.0;
     let [longitude, latitude] = view.center;
+    let DVec2 {
+        x: width,
+        y: height,
+    } = view.screen;
     let row = |angle: f64| {
-        let y = SIDE / 2.0 - view.scale() * (angle - latitude);
-        y.clamp(0.0, SIDE)
+        let y = height / 2.0 - view.scale() * (angle - latitude);
+        y.clamp(0.0, height)
     };
-    let border: Vec<_> = (0..=128)
+    let border: Vec<_> = (0..)
         .map(|point| f64::from(point) * STEP)
+        .take_while(|x| *x < width)
+        .chain([width])
         .map(|x| {
-            let there = longitude + (x - SIDE / 2.0) / view.scale();
+            let there = longitude + (x - width / 2.0) / view.scale();
             let (border, is_north) = terminator(sun, there);
             let pole = if is_north { FRAC_PI_2 } else { -FRAC_PI_2 };
             [border, pole].map(|angle| DVec2::new(x, row(angle)))
@@ -468,8 +553,8 @@ fn night(sketch: &mut Sketch, view: &View, night: Night, sun: Place) {
     }
     if matches!(night, Night::Line | Night::Both) {
         sketch.ink = BORDER;
-        let mut pen = Pen::default();
-        let is_outside = |y: f64| y == 0.0 || y == SIDE;
+        let mut pen = Pen::new(view.screen);
+        let is_outside = |y: f64| y == 0.0 || y == height;
         for [[from, _], [to, _]] in border.array_windows::<2>() {
             if !(is_outside(from.y) && from.y == to.y) {
                 pen.draw(sketch, [*from, *to]);
@@ -526,20 +611,20 @@ fn boxes(sketch: &mut Sketch, view: &View, marks: &[Mark], half: f64, has_names:
             at + DVec2::new(-half, half),
         ]);
         if has_names {
-            name(sketch, at, 6.0, mark.name);
+            name(sketch, view.screen, at + 6.0 * DVec2::Y, mark.name);
         }
     }
 }
 
-/// A name beside a mark, if there is room for it.
-fn name(sketch: &mut Sketch, at: DVec2, down: f64, name: &str) {
+/// A name beside a mark, on the side where there is room for it.
+fn name(sketch: &mut Sketch, screen: DVec2, at: DVec2, name: &str) {
     let width = 0.9 * LETTER * name.chars().map(|_| 1.0).sum::<f64>();
-    let (x, align) = if at.x + width + 4.0 < SIDE {
+    let (x, align) = if at.x + width + 4.0 < screen.x {
         (at.x + 4.0, Align::Begin)
     } else {
         (at.x - 4.0, Align::End)
     };
-    let y = (at.y + down).clamp(LETTER, SIDE - LETTER);
+    let y = at.y.clamp(LETTER, screen.y - LETTER);
     sketch.write(name, DVec2::new(x, y), align, LETTER);
 }
 
@@ -553,12 +638,13 @@ fn cross(sketch: &mut Sketch, view: &View, mark: Mark, ink: Ink) {
     for shift in [-0.5, 0.5] {
         for arm in [DVec2::X, DVec2::Y] {
             let middle = at + shift * arm.perp();
-            if let Some(ends) = inside([middle - 7.0 * arm, middle + 7.0 * arm]) {
+            let ends = [middle - 7.0 * arm, middle + 7.0 * arm];
+            if let Some(ends) = inside(ends, view.screen) {
                 sketch.line(ends);
             }
         }
     }
-    name(sketch, at, -7.0, mark.name);
+    name(sketch, view.screen, at - 7.0 * DVec2::Y, mark.name);
 }
 
 // ANCHOR: way
@@ -626,16 +712,35 @@ fn words(sketch: &mut Sketch, facts: &Facts, view: &View, is_tracking: bool) {
             &format!("ZM {}", view.zoom),
         );
     }
-    let mut rows = (0..5).rev().map(|row| 20.6 - 0.8 * f64::from(row)).skip(1);
-    let mut block = |ink: Ink, word: &str, mark: Mark, more: String| {
+    let rows = (0..5).rev().map(|row| 20.6 - 0.8 * f64::from(row)).skip(1);
+    let texts = captions(facts)
+        .into_iter()
+        .flat_map(|Caption { ink, lines }| {
+            let [first, more] = lines;
+            [(ink, first, 0.0), (ink, more, 4.5)]
+        });
+    for ((ink, text, indent), row) in texts.zip(rows) {
         sketch.ink = ink;
+        let at = DVec2::new(3.5 + indent * LETTER, row * CELL.y);
+        sketch.write(text, at, Align::Begin, LETTER);
+    }
+}
+
+/// Two lines about something on the map, and their color.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Caption {
+    /// The color, which is that of the cross on the map.
+    pub ink: Ink,
+    /// What it is and where, and how it moves.
+    pub lines: [String; 2],
+}
+
+/// What is known about the ship of the pilot and about the target.
+pub fn captions(facts: &Facts) -> Vec<Caption> {
+    let caption = |ink: Ink, word: &str, mark: Mark, more: String| {
         let first = format!("{word}: {} {}", mark.name, position(mark.place));
-        for (text, indent) in [(first, 0.0), (more, 4.5)] {
-            if let Some(row) = rows.next() {
-                let at = DVec2::new(3.5 + indent * LETTER, row * CELL.y);
-                sketch.write(text, at, Align::Begin, LETTER);
-            }
-        }
+        let lines = [first, more];
+        Caption { ink, lines }
     };
     let traveler = |traveler: &Traveler| {
         let height = Distance(traveler.at.place.radius - facts.radius);
@@ -645,23 +750,24 @@ fn words(sketch: &mut Sketch, facts: &Facts, view: &View, is_tracking: bool) {
         });
         format!("Alt {height}{}", course.unwrap_or_default())
     };
-    block(GREEN[0], "SHP", facts.own.at, traveler(&facts.own));
-    match &facts.target {
-        Some(Target::Traveler(target)) => {
-            block(YELLOW[0], "TGT", target.at, traveler(target));
+    let own = facts.own.as_ref();
+    let own = own.map(|own| caption(GREEN[0], "SHP", own.at, traveler(own)));
+    let target = facts.target.as_ref().map(|target| match target {
+        Target::Traveler(target) => {
+            caption(YELLOW[0], "TGT", target.at, traveler(target))
         }
-        Some(Target::Base(base, fix)) => {
+        Target::Base(base, fix) => {
             let bearing = fix.bearing.to_degrees();
             let distance = Distance(fix.distance);
             let way = format!("Dst {distance}, Brg {bearing:05.1}°");
-            block(WHITE[0], "BSE", *base, way);
+            caption(WHITE[0], "BSE", *base, way)
         }
-        None => {}
-    }
+    });
+    own.into_iter().chain(target).collect()
 }
 
 /// A place in degrees: `80.65°W 28.58°N`.
-fn position(place: Place) -> String {
+pub fn position(place: Place) -> String {
     let longitude = (place.longitude.to_degrees() + 180.0).rem_euclid(360.0) - 180.0;
     let latitude = place.latitude.to_degrees();
     let side = if longitude < 0.0 { 'W' } else { 'E' };
@@ -687,6 +793,7 @@ mod tests {
         View {
             center: center.map(f64::to_radians),
             zoom,
+            ..View::default()
         }
     }
 
@@ -714,6 +821,24 @@ mod tests {
     }
     // ANCHOR_END: test_edge
 
+    // ANCHOR: test_zoom
+    #[test]
+    fn the_place_under_the_mouse_stays_there() {
+        let habana = place(-82.4, 23.0);
+        let mut view = View {
+            screen: DVec2::new(900.0, 400.0),
+            ..view([-60.0, 10.0], 2.0)
+        };
+        let before = view.visible(habana).expect("on the screen");
+        view.zoom_at(before, 4.0);
+        assert_eq!(view.zoom, 8.0);
+        assert!(view.place(habana).distance(before) < 1e-9);
+        view.drag(DVec2::new(30.0, -20.0));
+        let after = before + DVec2::new(30.0, -20.0);
+        assert!(view.place(habana).distance(after) < 1e-9);
+    }
+    // ANCHOR_END: test_zoom
+
     #[test]
     fn nothing_is_outside_of_the_screen() {
         for zoom in [1.0, 4.0, 128.0] {
@@ -731,6 +856,7 @@ mod tests {
     #[test]
     fn a_line_is_cut_at_the_edge() {
         let [from, to] = [DVec2::new(-50.0, 100.0), DVec2::new(50.0, 100.0)];
+        let inside = |ends| inside(ends, DVec2::splat(SIDE));
         assert_eq!(inside([from, to]), Some([DVec2::new(0.0, 100.0), to]));
         assert_eq!(inside([from, from + DVec2::Y]), None);
         assert_eq!(inside([to, to + DVec2::X]), Some([to, to + DVec2::X]));
@@ -747,6 +873,7 @@ mod tests {
         let flags =
             0x1 | 0x2 | 0x4 | 0x20 | 0x8 | 0x80 | 0x800 | 0xC000 | 0x1000 | 0x2000;
         assert_eq!(Show::from_flags(flags), Show::default());
+        assert_eq!(Show::default().flags(), flags);
         // Every line of the list comes back to its first value.
         for line in 0..Show::COUNT {
             let mut show = Show::default();
@@ -785,13 +912,13 @@ mod tests {
             beacons: Vec::new(),
             moons: Vec::new(),
             ships: Vec::new(),
-            own: Traveler {
+            own: Some(Traveler {
                 at: ship,
                 course: Some(-1.0),
                 past: Vec::new(),
                 track: Track::default(),
                 pole: None,
-            },
+            }),
             target: Some(Target::Base(base, Fix::new(ship.place, base.place))),
         };
         let sketch = draw(&facts, &view([0.0, 0.0], 1.0), Show::default(), false);

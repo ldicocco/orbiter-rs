@@ -1,0 +1,36 @@
+what a pilot of the DG-S can open
+                    seconds   rests at        needs
+  landing gear          6.7   0, 1          
+  nose cone            20.0   0, 1          
+  air brake             3.3   0, 0.5, 1     
+  retro doors           3.3   0, 1          
+  outer airlock        10.0   0, 1          
+  inner airlock        10.0   0, 1          
+  top hatch             6.7   0, 1          
+  radiator             50.0   0, 1          
+  ladder               10.0   0, 1          nose cone
+
+a walk in space
+     time       cabin        lock  inner  outer
+    0.0 s  100.00 kPa  100.00 kPa   0.00   0.00   somebody sits in the lock, in a suit
+   20.0 s  100.00 kPa   36.79 kPa   0.00   0.00   the valve to space is open
+   40.0 s  100.00 kPa   13.53 kPa   0.00   0.00   the valve to space is open
+   60.0 s  100.00 kPa    4.98 kPa   0.00   0.00   the valve to space is open
+  100.0 s  100.00 kPa    0.67 kPa   0.00   0.00   ... almost nothing is left
+  110.0 s  100.00 kPa    0.00 kPa   0.00   1.00   the outer door is open
+  720.0 s  100.00 kPa    0.00 kPa   0.00   0.00   back, and the outer door is closed
+  730.0 s  100.00 kPa   47.00 kPa   0.00   0.00   fresh air from the bottles
+  740.0 s  100.00 kPa   88.48 kPa   0.00   0.00   fresh air from the bottles
+  750.0 s  100.00 kPa  100.00 kPa   0.00   0.00   fresh air from the bottles
+  760.0 s  100.00 kPa  100.00 kPa   1.00   0.00   home
+
+the hatch, at the wrong moment
+     time       cabin        lock  inner  outer
+    0.0 s  100.00 kPa  100.00 kPa   0.00   0.00   
+    0.2 s   98.14 kPa  100.00 kPa   0.00   0.00   
+    0.4 s   93.94 kPa  100.00 kPa   0.00   0.00   
+    0.6 s   87.70 kPa  100.00 kPa   0.00   0.00   
+    0.8 s   79.85 kPa  100.00 kPa   0.00   0.00   
+    1.0 s   70.91 kPa  100.00 kPa   0.00   0.00   
+    1.2 s   61.42 kPa  100.00 kPa   0.00   0.00   
+    1.4 s   51.88 kPa  100.00 kPa   0.00   0.00   

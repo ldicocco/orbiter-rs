@@ -1,0 +1,29 @@
+a new file has 0 characters
+somebody changes two switches:
+[rules]
+damage = true
+
+[view]
+names = false
+
+the file after that:
+[rules]
+damage = true
+
+[view]
+names = false
+orbits = false
+
+mistakes:
+  --set rules.luck=7: there is no setting `rules.luck`
+  --set rules.damage=maybe: invalid type: string "maybe", expected a boolean
+  unknown in a file: weather
+
+from Orbiter.cfg:
+[controller]
+dead-zone = 0.1
+
+[rules]
+flight-model = "easy"
+unlimited-fuel = true
+

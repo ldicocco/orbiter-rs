@@ -1,0 +1,181 @@
+176 commit(s) from 2024 to 2026, 64 in files that we have ported
+  7b1eede7 2025-01-04 Removed DX7 client (#485)  (16)
+  4af36603 2025-01-04 Support custom loading screens (#496)  (4)
+  8a7b1c66 2025-01-20 - Fixed some build errors. Added logging of loaded modules.  (1)
+  8b2d9a57 2025-02-16 [Lua][Fix]Bound checking on keycode arguments (#557)  (1)
+  79fb0ff9 2025-03-02 [Lua][Fix]Return 2 values on call to oapi_get_windvector  (1)
+  56791a69 2025-03-02 [Fix][Joystick]Modify device enumeration  (1)
+  a1be39f1 2025-03-02 [Lua][Doc]Fix reference to GRP_EDIT instead of GRPEDIT  (1)
+  c70b59e4 2025-03-03 [Lua][Doc]Add MATPROP to the Lua types tables  (1)
+  63c070ca 2025-03-16 [DockMFD]Fix crash when the vessel has no docking port  (1)
+  c90df444 2025-09-25 Chore/disable xrsound irrklang (#595)  (1)
+  9e9142f4 2025-10-11 [Launchpad]Move quicksaves to the recycle bin (#601)  (1)
+  2065f13a 2025-10-11 [Lua]Add oapiSurfaceElevationEx equivalent (#599)  (1)
+  3e6b97aa 2025-10-28 [Lua]Add tile cache for oapi.surface_elevation (#603)  (1)
+  d35e03c5 2025-10-28 Add the possibiliy of querying the keyboard state outside of callbacks  (3)
+  8195fdb4 2025-11-28 Add support for the Tracy Profiler (#607)  (1)
+  7765053d 2025-11-28 Use std::chrono instead of Windows PerformanceCounter (#606)  (4)
+  98ef49cb 2025-11-29 Actually enable XRSound for default build (#611)  (1)
+  70cc5068 2025-12-04 Add support for Dear ImGui (#550)  (10)
+  11846402 2025-12-17 Port Orbiter dialogs to ImGui (#614)  (52)
+  090d1b3e 2025-12-21 limited size of Distance string by adding conversion to parsecs, and u  (1)
+  ce2a3ad3 2025-12-21 removed unneeded Distance output while not in External view  (1)
+  77bdeb09 2025-12-21 improved usage of scientific notation in the information dialog and re  (2)
+  9d0104ed 2026-02-04 Add snapping behavior to the time acceleration slider (#631)  (1)
+  b55e2bef 2026-02-04 Imgui fixes (#619)  (2)
+  a31ed703 2026-02-28 [Lua]Fix oapi.create_ntvertexarray not working with tables  (1)
+  ebac2c4a 2026-05-03 (XRSound) Tri-state RCS sounds and updated assets (#646)  (3)
+  a468b1e5 2026-05-06 Remove dead GDI related code (#643)  (2)
+  71e5025e 2026-05-06 [XRSound]Replace CString with std::string (#644)  (7)
+  9509e94d 2026-05-06 Remove obsolete timer mode config (#642)  (3)
+  d7835dde 2026-05-06 [Lua]Handle print with multiple parameters (#640)  (2)
+  03976dc2 2026-05-10 Fixed up copyright notice dates everywhere and modified the site link   (11)
+  e4179cfd 2026-05-13 Fix for a missing normal in mesh processing (#655)  (1)
+  4466753d 2026-05-13 Fixed Focus Follows Mouse bug (#654)  (2)
+  8851d7a9 2026-05-16 Fix phantom vessel drag (#657)  (1)
+  86df0fee 2026-06-21 [Core] Fix 20-year old ephemeris interpolation bug (#667)  (4)
+  840d25c6 2026-08-03 [ExtMFD] Add keyboard input support (#662)  (1)
+  fe8f966a 2026-08-04 [Launchpad] Proper quicksave deletion confirmation (#665)  (1)
+  970137ee 2026-08-04 [XRSound] Fix CTD (#658) (#660)  (3)
+  e4fbea83 2026-09-23 Fix Lua interpreter build without XRSound  (1)
+  d6068d36 2026-09-23 Support VS 2026 Debug builds with optional XRSound  (2)
+  d5c48874 2026-09-24 64-bit fix: Fall back to Kepler orbits for the eight moons whose modul  (1)
+  fb257db2 2026-10-18 Fixes issue #629: Any active VC camera 'leaning' transitions (Ctrl-Alt  (3)
+  8dc21c35 2026-10-18 Add option to build orbiter with SPICE Celbodies. (#630)  (5)
+  a9111a86 2026-10-22 Fix for issue #672 (#701)  (1)
+  a4adf006 2026-10-23 Use miniaudio instead of irrKlang (#627)  (5)
+  adfc3e9b 2026-10-23 [Lua]Fix missing get_planetatmconstants (#703)  (1)
+  cb88045e 2026-10-25 [Core] Mesh colliders [1/3 from #647] (#691)  (12)
+  5cdd17f3 2026-10-26 Replacement for Camera dialog (#694)  (5)
+  f2dbcc40 2026-11-01 XRSound 4.01: fix crashes from long config text and % in names (#718)  (2)
+  d8592ba0 2026-11-01 Fix potential CTDs from long config file values (#720)  (10)
+  9b298db1 2026-11-01 Fix crashes in Orbiter's log code (#719)  (4)
+  b0c518ab 2026-11-07 [CORE] Hotfix mesh collider bugs (#726)  (3)
+  dabade26 2026-11-08 Use ImGui for text annotations (#729)  (3)
+  4bd8eba3 2026-11-15 Fixed incorrect menu command id assignment  (1)
+  1dee139c 2026-11-16 Don't error when several menu items have the same name  (1)
+  cac5f69c 2026-11-17 [CORE/OVP] Fix docking clearzones, better collider visualization and t  (3)
+  df5f5018 2026-11-20 New CLI options (#721)  (4)
+  10e30674 2026-11-29 Fix Map MFD crash when relaunching a scenario (#757)  (2)
+  1f4bde6e 2026-12-16 Fix external MFDs detaching strangely (#767)  (1)
+  92d595f9 2026-12-23 [CORE/OVP] Fix #737 and add more debug visuals for colliders (#743)  (3)
+  263bf5d3 2026-12-23 fix non-zero SSB position and velocity (#770)  (1)
+  ebe32732 2026-12-25 [CORE] Fix missing colliders for filename-loaded vessel meshes  (1)
+  896e8a6d 2026-12-27 [CORE] Don't crash or save scenario when focus obj is null (#14) (#761  (4)
+  84a4c7d8 2026-12-27 Body statevector refactoring (#738)  (25)
+103 of 177 ported files have changed
+  Orbitersdk/include/OrbiterAPI.h  ->  crates/orbiter-core/src/constants.rs and 2 more
+  Orbitersdk/include/VesselAPI.h  ->  crates/orbiter-sim/src/modules.rs
+  Script/oapi_init.lua  ->  crates/orbiter-script/src/interpreter.rs
+  Sound/XRSound/src/AnimationState.h  ->  crates/orbiter-sim/src/noises.rs
+  Sound/XRSound/src/DefaultSoundGroupPreSteps.cpp  ->  crates/orbiter-sim/src/noises.rs and 2 more
+  Sound/XRSound/src/SoundPreSteps.cpp  ->  crates/orbiter-sim/src/noises.rs and 1 more
+  Sound/XRSound/src/Utils/ConfigFileParser.cpp  ->  crates/orbiter-core/src/sound/book.rs
+  Sound/XRSound/src/VesselXRSoundEngine.cpp  ->  crates/orbiter-core/src/sound.rs and 1 more
+  Sound/XRSound/src/XRSound.h  ->  crates/orbiter-core/src/sound.rs
+  Sound/XRSound/src/XRSoundConfigFileParser.cpp  ->  crates/orbiter-core/src/sound/book.rs
+  Sound/XRSound/src/XRSoundDLL.cpp  ->  crates/orbiter-app/src/sounds.rs
+  Sound/XRSound/src/XRSoundEngine.cpp  ->  crates/orbiter-core/src/sound.rs and 2 more
+  Src/Celbody/Atmosphere/EarthAtm2006/EarthAtm2006.cpp  ->  crates/orbiter-core/src/atmosphere.rs
+  Src/Celbody/Atmosphere/EarthAtmJ71G/EarthAtmJ71G.cpp  ->  crates/orbiter-core/src/jacchia/fits.rs and 1 more
+  Src/Celbody/Atmosphere/MarsAtm2006/MarsAtm2006.cpp  ->  crates/orbiter-core/src/atmosphere.rs
+  Src/Celbody/Atmosphere/VenusAtm2006/VenusAtm2006.cpp  ->  crates/orbiter-core/src/atmosphere.rs
+  Src/Celbody/Galsat/Galsat.cpp  ->  crates/orbiter-core/src/e15.rs
+  Src/Celbody/Moon/Moon.cpp  ->  crates/orbiter-core/src/elp82.rs
+  Src/Celbody/SPICE/spice.cpp  ->  crates/orbiter-core/src/spice.rs
+  Src/Celbody/Satsat/Satsat.cpp  ->  crates/orbiter-core/src/tass17.rs
+  Src/Celbody/Vsop87/Vsop87.cpp  ->  crates/orbiter-core/src/ephemeris.rs and 1 more
+  Src/Module/LuaScript/LuaInterpreter/Interpreter.cpp  ->  crates/orbiter-script/src/arithmetic.rs and 16 more
+  Src/Module/LuaScript/LuaInterpreter/lua_vessel_mtd.cpp  ->  crates/orbiter-script/src/asking.rs and 10 more
+  Src/Orbiter/Astro.cpp  ->  crates/orbiter-core/src/dates.rs and 2 more
+  Src/Orbiter/Astro.h  ->  crates/orbiter-core/src/constants.rs and 1 more
+  Src/Orbiter/Base.cpp  ->  crates/orbiter-core/src/base.rs and 2 more
+  Src/Orbiter/Baseobj.cpp  ->  crates/orbiter-core/src/base/lights.rs and 4 more
+  Src/Orbiter/Body.cpp  ->  crates/orbiter-core/src/frames.rs and 1 more
+  Src/Orbiter/Body.h  ->  crates/orbiter-core/src/frames.rs and 2 more
+  Src/Orbiter/BodyIntegrator.cpp  ->  crates/orbiter-core/src/encke.rs and 2 more
+  Src/Orbiter/Camera.cpp  ->  crates/orbiter-core/src/camera.rs and 2 more
+  Src/Orbiter/Camera.h  ->  crates/orbiter-core/src/camera.rs
+  Src/Orbiter/Celbody.cpp  ->  crates/orbiter-core/src/almanac.rs and 7 more
+  Src/Orbiter/CollisionCore.cpp  ->  crates/orbiter-core/src/collision.rs
+  Src/Orbiter/Config.cpp  ->  crates/orbiter-app/src/choices.rs and 3 more
+  Src/Orbiter/Config.h  ->  crates/orbiter-core/src/settings.rs
+  Src/Orbiter/Defpanel.cpp  ->  crates/orbiter-core/src/mfd.rs and 1 more
+  Src/Orbiter/Di7frame.cpp  ->  crates/orbiter-app/src/joystick.rs
+  Src/Orbiter/DlgCamera.cpp  ->  crates/orbiter-app/src/desk/camera.rs and 1 more
+  Src/Orbiter/DlgCapture.cpp  ->  crates/orbiter-app/src/desk/pictures.rs and 1 more
+  Src/Orbiter/DlgFocus.cpp  ->  crates/orbiter-app/src/desk/ships.rs and 1 more
+  Src/Orbiter/DlgFunction.cpp  ->  crates/orbiter-app/src/desk/functions.rs and 1 more
+  Src/Orbiter/DlgInfo.cpp  ->  crates/orbiter-app/src/desk/facts.rs and 1 more
+  Src/Orbiter/DlgMap.cpp  ->  crates/orbiter-app/src/desk/map.rs
+  Src/Orbiter/DlgMgr.cpp  ->  crates/orbiter-app/src/desk.rs
+  Src/Orbiter/DlgOptions.cpp  ->  crates/orbiter-app/src/desk/settings.rs
+  Src/Orbiter/DlgRecorder.cpp  ->  crates/orbiter-app/src/desk/recorder.rs
+  Src/Orbiter/DlgTacc.cpp  ->  crates/orbiter-app/src/desk/time.rs and 1 more
+  Src/Orbiter/FlightRecorder.cpp  ->  crates/orbiter-app/src/films.rs and 6 more
+  Src/Orbiter/GraphicsAPI.cpp  ->  crates/orbiter-app/src/films.rs
+  Src/Orbiter/Keymap.cpp  ->  crates/orbiter-view/src/input.rs
+  Src/Orbiter/MenuInfoBar.cpp  ->  crates/orbiter-app/src/desk.rs and 1 more
+  Src/Orbiter/Mesh.cpp  ->  crates/orbiter-core/src/mesh.rs
+  Src/Orbiter/Mfd.cpp  ->  crates/orbiter-core/src/mfd/chart.rs and 2 more
+  Src/Orbiter/MfdAlign.cpp  ->  crates/orbiter-core/src/maneuvers.rs and 2 more
+  Src/Orbiter/MfdDocking.cpp  ->  crates/orbiter-core/src/docking.rs and 2 more
+  Src/Orbiter/MfdHsi.cpp  ->  crates/orbiter-core/src/mfd/hsi.rs and 2 more
+  Src/Orbiter/MfdLanding.cpp  ->  crates/orbiter-core/src/mfd/vtol.rs and 1 more
+  Src/Orbiter/MfdMap.cpp  ->  crates/orbiter-core/src/mfd/map.rs and 1 more
+  Src/Orbiter/MfdOrbit.cpp  ->  crates/orbiter-core/src/mfd/chart.rs and 2 more
+  Src/Orbiter/MfdSurface.cpp  ->  crates/orbiter-core/src/mfd/surface.rs and 1 more
+  Src/Orbiter/MfdSync.cpp  ->  crates/orbiter-core/src/mfd/sync.rs and 2 more
+  Src/Orbiter/MfdTransfer.cpp  ->  crates/orbiter-core/src/forecast.rs and 3 more
+  Src/Orbiter/OptionsPages.cpp  ->  crates/orbiter-app/src/desk/helpers.rs and 1 more
+  Src/Orbiter/Orbiter.cpp  ->  crates/orbiter-app/src/control.rs and 13 more
+  Src/Orbiter/OrbiterAPI.cpp  ->  crates/orbiter-app/src/extensions.rs and 3 more
+  Src/Orbiter/Pane.cpp  ->  crates/orbiter-core/src/blocks.rs and 5 more
+  Src/Orbiter/Planet.cpp  ->  crates/orbiter-core/src/atlas.rs and 8 more
+  Src/Orbiter/PlaybackEd.cpp  ->  crates/orbiter-app/src/desk/cues.rs and 1 more
+  Src/Orbiter/Psys.cpp  ->  crates/orbiter-core/src/almanac.rs and 16 more
+  Src/Orbiter/Rigidbody.cpp  ->  crates/orbiter-core/src/encke.rs and 6 more
+  Src/Orbiter/Select.cpp  ->  crates/orbiter-app/src/scripts.rs
+  Src/Orbiter/State.cpp  ->  crates/orbiter-core/src/blocks.rs and 1 more
+  Src/Orbiter/SuperVessel.cpp  ->  crates/orbiter-core/src/composite.rs and 2 more
+  Src/Orbiter/TabScenario.cpp  ->  crates/orbiter-app/src/launchpad/pages.rs and 3 more
+  Src/Orbiter/Util.cpp  ->  crates/orbiter-core/src/config.rs
+  Src/Orbiter/Util.h  ->  crates/orbiter-core/src/attitude.rs
+  Src/Orbiter/Vecmat.cpp  ->  crates/orbiter-core/src/attitude.rs and 1 more
+  Src/Orbiter/Vecmat.h  ->  crates/orbiter-core/src/frames.rs and 1 more
+  Src/Orbiter/VectorMap.cpp  ->  crates/orbiter-core/src/atlas.rs and 3 more
+  Src/Orbiter/Vessel.cpp  ->  crates/orbiter-core/src/aerodynamics.rs and 34 more
+  Src/Orbiter/Vesselbase.cpp  ->  crates/orbiter-core/src/attitude.rs and 5 more
+  Src/Orbiter/Vesselstatus.cpp  ->  crates/orbiter-core/src/scenario.rs and 1 more
+  Src/Orbiter/cmdline.cpp  ->  crates/orbiter-app/src/options.rs
+  Src/Orbiter/hud.cpp  ->  crates/orbiter-core/src/hud.rs
+  Src/Plugin/Framerate/Framerate.cpp  ->  crates/orbiter-app/src/desk/meter.rs and 2 more
+  Src/Plugin/LuaConsole/ConsoleInterpreter.cpp  ->  crates/orbiter-app/src/scripts.rs
+  Src/Plugin/LuaConsole/LuaConsole.cpp  ->  crates/orbiter-app/src/scripts.rs
+  Src/Plugin/ScnEditor/Editor.cpp  ->  crates/orbiter-app/src/desk/editor.rs and 5 more
+  Src/Vessel/Atlantis/Atlantis/AscentAP.cpp  ->  crates/orbiter-core/src/ascent.rs and 4 more
+  Src/Vessel/Atlantis/Atlantis/Atlantis.cpp  ->  crates/orbiter-app/src/desk/controls.rs and 9 more
+  Src/Vessel/Atlantis/Atlantis/Atlantis.h  ->  crates/orbiter-core/src/ships/atlantis.rs
+  Src/Vessel/Atlantis/Atlantis/PlBayOp.cpp  ->  crates/orbiter-sim/src/bay.rs and 3 more
+  Src/Vessel/DeltaGlider/AerodynSubsys.cpp  ->  crates/orbiter-core/src/ships/glider.rs and 2 more
+  Src/Vessel/DeltaGlider/DeltaGlider.cpp  ->  crates/orbiter-app/src/desk/controls.rs and 11 more
+  Src/Vessel/DeltaGlider/DeltaGlider.h  ->  crates/orbiter-core/src/ships/glider.rs
+  Src/Vessel/DeltaGlider/DockingSubsys.cpp  ->  crates/orbiter-core/src/ships/glider.rs and 2 more
+  Src/Vessel/DeltaGlider/GearSubsys.cpp  ->  crates/orbiter-core/src/ships/glider.rs and 3 more
+  Src/Vessel/DeltaGlider/LightSubsys.cpp  ->  crates/orbiter-core/src/lamps.rs and 5 more
+  Src/Vessel/DeltaGlider/MainRetroSubsys.cpp  ->  crates/orbiter-core/src/ships/glider.rs and 3 more
+  Src/Vessel/DeltaGlider/PressureSubsys.cpp  ->  crates/orbiter-core/src/cabin.rs and 5 more
+  Src/Vessel/DeltaGlider/ThermalSubsys.cpp  ->  crates/orbiter-core/src/ships/glider.rs
+  Src/Vessel/ScriptVessel/ScriptVessel.cpp  ->  crates/orbiter-script/src/helm.rs
+10 new file(s) next to them that we have not ported
+  Orbitersdk/include/IconsFontAwesome6.h
+  Orbitersdk/include/imgui_extras.h
+  Sound/XRSound/src/ISound.cpp
+  Sound/XRSound/src/ISound.h
+  Sound/XRSound/src/miniaudio.h
+  Src/Celbody/Atmosphere/EarthAtm2006/EarthAtm2006.h
+  Src/Celbody/Atmosphere/EarthAtmJ71G/EarthAtmJ71G.h
+  Src/Celbody/Atmosphere/MarsAtm2006/MarsAtm2006.h
+  Src/Celbody/Atmosphere/VenusAtm2006/VenusAtm2006.h
+  Src/Orbiter/CollisionCore.h
+read them with: git -C upstream diff 2024 df8e7281cb -- <file>

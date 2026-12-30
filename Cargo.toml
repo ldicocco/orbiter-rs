@@ -2,14 +2,14 @@
 resolver = "3"
 # The simulator lives in crates/. Every volume of the book has a package with its
 # examples in volume-N/code/, and figures/ draws the book's figures.
-members = ["crates/*", "figures", "volume-1/code", "volume-2/code", "volume-3/code"]
+members = ["crates/*", "figures", "volume-1/code", "volume-2/code", "volume-3/code", "volume-4/code", "templates/*"]
 # `cargo run --release` in the root starts the simulator. For everything else, name the
 # package (`cargo test -p orbiter-core`) or change to its folder. Avoid `--workspace`:
 # it builds Bevy's renderer also for the crates that do without it.
 default-members = ["crates/orbiter-app"]
 
 [workspace.package]
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT OR Apache-2.0"
@@ -17,8 +17,11 @@ repository = "https://github.com/ldicocco/orbiter-rs"
 publish = false
 
 [workspace.dependencies]
+orbiter-app = { path = "crates/orbiter-app" }
 orbiter-core = { path = "crates/orbiter-core" }
+orbiter-extras = { path = "crates/orbiter-extras" }
 orbiter-golden = { path = "crates/orbiter-golden" }
+orbiter-script = { path = "crates/orbiter-script" }
 orbiter-sim = { path = "crates/orbiter-sim" }
 orbiter-view = { path = "crates/orbiter-view" }
 
@@ -42,3 +45,10 @@ opt-level = 1
 
 [profile.dev.package."*"]
 opt-level = 2
+
+# What tools/package.py builds for everybody else: takes longer, and gives a smaller program.
+[profile.dist]
+inherits = "release"
+lto = "thin"
+codegen-units = 1
+strip = true

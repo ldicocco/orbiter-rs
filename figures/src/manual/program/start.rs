@@ -148,7 +148,7 @@ pub fn distances() -> Canvas {
     c
 }
 
-/// The five milestones, and what a pilot gets from each.
+/// The five milestones, and what a pilot got from each.
 pub fn milestones() -> Canvas {
     let mut c = Canvas::points(440.0, 170.0);
     let stages: [(&str, &[&str]); 5] = [
@@ -166,14 +166,12 @@ pub fn milestones() -> Canvas {
         c.dot(v(x, 60.0), Color::Orbit);
         title(&mut c, v(x - 9.0, 151.0), name);
     }
-    // Behind the fourth milestone.
-    let today = 80.0 + 3.5 * 79.6;
-    c.dot(v(today, 60.0), Color::Motion);
-    c.arrow(v(today, 30.0), v(today, 54.0), Color::Motion);
+    let last = 80.0 + 4.0 * 79.6;
+    c.arrow(v(last, 30.0), v(last, 54.0), Color::Motion);
     lines(
         &mut c,
-        v(today, 21.0),
-        &["today: fly in space and air"],
+        v(last, 21.0),
+        &["version 1.0"],
         Anchor::Center,
         Color::Motion,
     );

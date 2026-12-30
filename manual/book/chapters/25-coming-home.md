@@ -1,10 +1,10 @@
 # Chapter 25 · Coming Home
 
 > [!NOTE]
-> **Status.** This mission works today, without the heat: nothing burns if you do it wrong. The
-> numbers in this chapter come from a flight in the simulator: a small program was the pilot and
-> followed the steps that you read here (`volume-3/code/examples/manual_ch25.rs`). Radiators do not
-> move yet, and ships do not break.
+> **About the numbers.** They come from a flight in the simulator: a small program was the pilot and
+> followed the steps that you read here (`volume-3/code/examples/manual_ch25.rs`). Heat does no harm
+> in this simulator, as in the original, so nothing burns if you do it wrong. The wings of the
+> Delta-glider can break if damage is switched on (Chapter 4).
 
 On the way up you had engines. On the way down you have height and speed, far more than you want,
 and eighty minutes later both must be zero, on a strip of concrete 5 kilometers long. This chapter

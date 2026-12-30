@@ -59,33 +59,42 @@
 //! | Question | Modules |
 //! |---|---|
 //! | Where is a ship after some time? | [`kepler`], [`elements`] for one planet; [`gravity`], [`sources`], [`harmonics`], [`integrators`] for everything else; [`flight`], [`encke`] among moving planets; [`forecast`] ahead of the clock |
-//! | Where are the planets and moons? | [`almanac`] for all of them; [`vsop87`], [`elp82`], [`e15`], [`tass17`] for one theory; [`ephemeris`] to ask it often |
+//! | Where are the planets and moons? | [`almanac`] for all of them; [`vsop87`], [`elp82`], [`e15`], [`tass17`] for one theory; [`spice`], [`spk`], [`chebyshev`] for NASA's files; [`ephemeris`] to ask it often |
 //! | Which way is up, and what is below? | [`frames`], [`attitude`], [`rotation`], [`ground`] |
 //! | How high is the ground, and what covers it? | [`tiles`], [`archive`], [`elevation`]; [`cover`], [`patch`] |
-//! | How does a ship turn, and what is it made of? | [`attitude`], [`rigid`]; [`vessel`], [`ships`], [`engine`] |
-//! | What does the air do? | [`atmosphere`], [`jacchia`]; [`aerodynamics`], [`surroundings`] |
+//! | How does a ship turn, and what is it made of? | [`attitude`], [`rigid`]; [`vessel`], [`ships`], [`engine`], [`ramjet`] |
+//! | What does the air do? | [`atmosphere`], [`jacchia`]; [`aerodynamics`], [`surroundings`], [`parachute`] |
 //! | What happens if a ship touches something? | [`contact`] for the ground; [`hull`], [`collision`] for another ship |
+//! | What can break, and what do people breathe? | [`damage`], [`dice`]; [`cabin`] |
 //! | How does a ship get somewhere else? | [`maneuvers`], [`lambert`] |
 //! | How do ships meet, and how do they stay together? | [`rendezvous`], [`docking`], [`composite`], [`attachment`] |
-//! | What does the pilot see, and who helps? | [`mfd`], [`hud`], [`sketch`], [`canvas`]; [`radio`], [`autopilot`] |
+//! | What does the pilot see, and who helps? | [`mfd`], [`hud`], [`panel`], [`ball`]; [`sketch`], [`canvas`]; [`radio`], [`autopilot`] |
 //! | What day is it, and how far is that? | [`time`], [`dates`]; [`units`] |
-//! | What is in the original's files? | [`files`], [`config`], [`table`], [`system`], [`scenario`], [`stars`], [`constellations`] |
-//! | What does a body look like, and from where? | [`looks`], [`pictures`], [`sunlight`]; [`skylight`], [`clouds`]; [`mesh`], [`animation`], [`exhaust`]; [`camera`] |
+//! | What is in the original's files? | [`files`], [`config`], [`table`], [`system`], [`scenario`], [`blocks`], [`stars`], [`constellations`] |
+//! | Which flights are there, and how shall they be? | [`catalog`], [`description`]; [`settings`], [`stick`] |
+//! | What does a body look like, and from where? | [`looks`], [`pictures`], [`sunlight`]; [`skylight`], [`clouds`]; [`mesh`], [`animation`], [`exhaust`], [`lamps`]; [`camera`] |
 //! | Where does a small body keep up with two large ones? | [`lagrange`] |
 
 pub mod aerodynamics;
 pub mod almanac;
 pub mod animation;
 pub mod archive;
+pub mod ascent;
 pub mod atlas;
 pub mod atmosphere;
 pub mod attachment;
 pub mod attitude;
 pub mod autopilot;
+pub mod ball;
 pub mod base;
+pub mod blocks;
+pub mod blueprint;
 pub mod bodies;
+pub mod cabin;
 pub mod camera;
 pub mod canvas;
+pub mod catalog;
+pub mod chebyshev;
 pub mod clouds;
 pub mod collision;
 pub mod composite;
@@ -94,9 +103,14 @@ pub mod constants;
 pub mod constellations;
 pub mod contact;
 pub mod cover;
+pub mod curves;
+pub mod damage;
 pub mod dates;
+pub mod description;
+pub mod dice;
 pub mod docking;
 pub mod e15;
+pub mod editing;
 pub mod elements;
 pub mod elevation;
 pub mod elp82;
@@ -108,6 +122,7 @@ pub mod files;
 pub mod flight;
 pub mod forecast;
 pub mod frames;
+pub mod gimbal;
 pub mod gravity;
 pub mod ground;
 pub mod ground_track;
@@ -119,23 +134,36 @@ pub mod jacchia;
 pub mod kepler;
 pub mod lagrange;
 pub mod lambert;
+pub mod lamps;
 pub mod looks;
 pub mod maneuvers;
+pub mod markers;
 pub mod mesh;
 pub mod mfd;
+pub mod neighbors;
+pub mod panel;
+pub mod parachute;
 pub mod patch;
 pub mod pictures;
+pub mod radiation;
 pub mod radio;
+pub mod ramjet;
+pub mod recording;
 pub mod rendezvous;
 pub mod rigid;
 pub mod rotation;
 pub mod scenario;
+pub mod settings;
 pub mod ships;
 pub mod sketch;
 pub mod skylight;
+pub mod sound;
 pub mod sources;
+pub mod spice;
+pub mod spk;
 pub mod stars;
 pub mod stations;
+pub mod stick;
 pub mod sunlight;
 pub mod surroundings;
 pub mod system;
@@ -143,6 +171,7 @@ pub mod table;
 pub mod tass17;
 pub mod tiles;
 pub mod time;
+pub mod timing;
 pub mod units;
 pub mod vessel;
 pub mod vsop87;

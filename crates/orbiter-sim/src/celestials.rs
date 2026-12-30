@@ -2,12 +2,12 @@
 //!
 //! Port of: Src/Orbiter/Body.h, Src/Orbiter/Celbody.cpp, Src/Orbiter/Psys.cpp
 //! Not ported: bodies that move by integration, which the original has planned and not
-//!   finished; surface bases (Volume 3)
+//!   finished
 
 use std::sync::Arc;
 
 use bevy::prelude::*;
-use orbiter_core::almanac::Almanac;
+use orbiter_core::almanac::{Almanac, Curves};
 use orbiter_core::system::{Spin, System};
 
 use crate::air::{Envelope, Terrain};
@@ -64,6 +64,10 @@ pub struct Sky {
     almanac: Almanac,
 }
 
+/// The curves on which the bodies move during the flight.
+#[derive(Resource)]
+pub(crate) struct Paths(Curves);
+
 impl Sky {
     /// All bodies in the order of the catalogue, also those that are gone.
     pub fn entities(&self) -> &[Entity] {
@@ -75,8 +79,45 @@ impl Sky {
         let states = self.almanac.states_at(date).into_iter().map(State::from);
         self.entities.iter().copied().zip(states)
     }
+
+    /// New curves for a way through time, on which [`Self::on`] is fast.
+    pub fn curves(&self) -> Curves {
+        self.almanac.curves()
+    }
+
+    /// Like [`Self::at`], but the curves know most of it, and the theories are asked only
+    /// now and then.
+    pub fn on(
+        &self,
+        curves: &mut Curves,
+        date: f64,
+    ) -> impl Iterator<Item = (Entity, State)> {
+        let states = self.almanac.states_on(curves, date);
+        let states = states.into_iter().map(State::from);
+        self.entities.iter().copied().zip(states)
+    }
 }
 // ANCHOR_END: sky
+
+/// Where all bodies of the world are at a date, on the curves of the flight.
+pub(crate) fn places_at(world: &mut World, date: f64) -> Vec<(Entity, State)> {
+    let places = world.try_resource_scope(|world, mut paths: Mut<Paths>| {
+        let sky = world.get_resource::<Sky>()?;
+        Some(sky.on(&mut paths.0, date).collect())
+    });
+    places.flatten().unwrap_or_default()
+}
+
+// ANCHOR: reach
+impl Sky {
+    /// Whether some bodies should be where a kernel says, and it does not know this date.
+    /// They follow a theory then, or an ellipse.
+    pub fn is_outside(&self, date: f64) -> bool {
+        let reach = self.almanac.reach();
+        reach.is_some_and(|[begin, end]| !(begin..=end).contains(&date))
+    }
+}
+// ANCHOR_END: reach
 
 // ANCHOR: spawn
 /// Fills the world with the bodies of a system, at the places where they are at the date
@@ -86,7 +127,10 @@ impl Sky {
 ///
 /// If the world was not set up by [`SimulationPlugin`](crate::SimulationPlugin).
 pub fn spawn_system(world: &mut World, system: &System, almanac: Almanac) {
-    let states = almanac.states_at(world.resource::<Clock>().date());
+    // On the curves, like everything later: a flight that is saved and loaded goes on
+    // with the same bits.
+    let mut curves = almanac.curves();
+    let states = almanac.states_on(&mut curves, world.resource::<Clock>().date());
     let mut entities: Vec<Entity> = Vec::with_capacity(system.bodies.len());
     for (index, (body, state)) in system.bodies.iter().zip(states).enumerate() {
         let mut entity = world.spawn((
@@ -109,6 +153,7 @@ pub fn spawn_system(world: &mut World, system: &System, almanac: Almanac) {
         }
         entities.push(entity.id());
     }
+    world.insert_resource(Paths(curves));
     world.insert_resource(Sky { entities, almanac });
 }
 // ANCHOR_END: spawn
@@ -117,10 +162,11 @@ pub fn spawn_system(world: &mut World, system: &System, almanac: Almanac) {
 /// Moves all bodies to the end of the step. C++: `CelestialBody::Update`.
 pub(crate) fn move_celestials(
     sky: Res<Sky>,
+    mut paths: ResMut<Paths>,
     clock: Res<Clock>,
     mut bodies: Query<&mut NextState, With<Celestial>>,
 ) {
-    for (entity, state) in sky.at(clock.next_date()) {
+    for (entity, state) in sky.on(&mut paths.0, clock.next_date()) {
         // A body that is gone needs no place.
         if let Ok(mut next) = bodies.get_mut(entity) {
             next.0 = state;

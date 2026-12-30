@@ -1,0 +1,38 @@
+  13  2026 Edition
+   4  Challenges
+   4  Checklists
+  16  Delta-glider
+  14  Demo
+   4  Dragonfly
+   4  Launch sites and spaceports
+  15  Navigation
+   4  Playback
+   1  Quadcopter
+   0  Quicksave
+   6  Satellites and Probes
+   6  Shuttle-A
+  11  Space Shuttle Atlantis
+   4  Space Stations
+   3  Tests
+  31  The Solar System
+   7  Tutorials
+   5  Views
+ 152  in all
+
+flights with ships that cannot do everything:
+  Dragonfly/Dragonfly: [("Dragonfly", Partial("its fuel cells, its air, its antennas and its panels"))]
+  Dragonfly/Dragonfly021118: [("Dragonfly", Partial("its fuel cells, its air, its antennas and its panels"))]
+  Dragonfly/Station building: [("Dragonfly", Partial("its fuel cells, its air, its antennas and its panels"))]
+  Dragonfly/v1.0.0b PoweredUp: [("Dragonfly", Partial("its fuel cells, its air, its antennas and its panels"))]
+  Navigation/Space Physics/Solar sail: [("SolarSail", WithoutModule)]
+  Navigation/Special orbits/Molniya orbit: [("Dragonfly", Partial("its fuel cells, its air, its antennas and its panels"))]
+  Quadcopter/Quadcopter at KSC: [("Quadcopter", WithoutModule)]
+
+Scenarios/Delta-glider/Docked at ISS.scn
+  begins on Wed Mar 14 00:40:41 2001 in GL-02
+  # Delta-glider: Docked at ISS
+    Start in a glider docked to the International Space Station.
+    Undock with Ctrl-D. Use the RCS in linear mode to back away from the station.
+    Get some docking practice by targeting a different docking port on the station and flying an approach to the dock.
+    Plan a return to a surface base and deorbit with a retrograde burn.
+    Current location: above central China.

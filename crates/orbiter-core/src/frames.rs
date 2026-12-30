@@ -218,7 +218,8 @@ mod tests {
             let point = DVec3::from(numbers::<3>(&case["loc"]));
             assert_near(place.into(), point, 1e-15);
             let back = Place::from(point);
-            // The last digit of an arc tangent depends on the system: Windows has another one.
+            // The last digit of an arc tangent depends on the system: Windows has
+            // another one.
             assert_close(back.longitude, number(&case["lng2"]), 1e-15);
             assert_close(back.latitude, number(&case["lat2"]), 1e-15);
             assert_close(back.radius, number(&case["rad2"]), 0.0);

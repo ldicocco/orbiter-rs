@@ -16,9 +16,9 @@ use crate::orbit::{Ellipse, Projection};
 use crate::plot::{Axis, Plot};
 use crate::shapes::{planet, sun};
 
-/// The amplitudes of the longest series of the Earth's heliocentric longitude in VSOP87, in
-/// units of 1e-8 radians, as abridged by J. Meeus (*Astronomical Algorithms*, Appendix III).
-/// The first, constant term is left out.
+/// The amplitudes of the longest series of the Earth's heliocentric longitude in
+/// VSOP87, in units of 1e-8 radians, as abridged by J. Meeus (*Astronomical
+/// Algorithms*, Appendix III). The first, constant term is left out.
 const EARTH_L0: [f64; 63] = [
     3_341_656.0,
     34_894.0,

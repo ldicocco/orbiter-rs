@@ -1,12 +1,13 @@
 //! How a ship points, in numbers for the computer and in angles for people.
 //!
 //! Port of: Src/Orbiter/Vecmat.cpp, Src/Orbiter/Util.h, Src/Orbiter/Vesselbase.cpp
-//! Not ported: the attitude as a matrix, which the original keeps beside the quaternion; what
-//!   the ship measures near the ground (`SurfParam`), except for the angles
+//! Not ported: the attitude as a matrix, which the original keeps beside the
+//!   quaternion; what the ship measures near the ground (`SurfParam`), except for the
+//!   angles
 //!
-//! An attitude is a [`DQuat`] that takes a direction from the ship's axes (x to the right, y
-//! up, z forward) to those of the frame around it. New turns come from [`turn`], which has
-//! the original's signs.
+//! An attitude is a [`DQuat`] that takes a direction from the ship's axes (x to the
+//! right, y up, z forward) to those of the frame around it. New turns come from
+//! [`turn`], which has the original's signs.
 
 use std::f64::consts::TAU;
 
@@ -27,8 +28,8 @@ pub fn change(attitude: DQuat, spin: DVec3) -> DQuat {
 // ANCHOR_END: change
 
 // ANCHOR: angles
-/// The three angles, in radians, with which a scenario describes an attitude. The way back is
-/// [`frames::attitude`](crate::frames::attitude). C++: `EulerAngles`.
+/// The three angles, in radians, with which a scenario describes an attitude. The way
+/// back is [`frames::attitude`](crate::frames::attitude). C++: `EulerAngles`.
 ///
 /// If y is a quarter turn, x and z mean the same, and only their sum or their difference is
 /// right.
@@ -65,8 +66,8 @@ impl From<DQuat> for Leveled {
     /// Reads the angles of an attitude in the frame of the horizon.
     /// C++: `SurfParam::Set`.
     fn from(attitude: DQuat) -> Self {
-        /// Nearer to the vertical than this, the nose has no heading. The belly or the back,
-        /// which are level then, have it.
+        /// Nearer to the vertical than this, the nose has no heading. The belly or the
+        /// back, which are level then, have it.
         const VERTICAL: f64 = 1e-6;
         let [belly, forward] = [-DVec3::Y, DVec3::Z].map(|axis| attitude * axis);
         // The vertical in the axes of the ship.

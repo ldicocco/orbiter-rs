@@ -3,5 +3,5 @@ that turn it, the keys and the stick with which you command them, the autopilots
 direction, and the air, which helps you as soon as there is some.
 
 One idea runs through all of them. **In space, turning and moving are two different things.** Where
-your nose points does not matter to where you go, until an engine fires. Pilots of aircraft have
-to unlearn something here, and everybody else is lucky.
+your nose points does not matter to where you go, until an engine fires. Pilots of aircraft have to
+unlearn something here, and everybody else is lucky.

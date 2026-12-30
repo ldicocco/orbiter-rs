@@ -53,8 +53,8 @@ pub struct Foot {
     /// The coefficient of friction to the side, or for a wheel whose brake is pulled.
     /// C++: `mu`.
     pub grip: f64,
-    /// The coefficient of friction in the direction in which a wheel rolls. C++:
-    /// `mu_lng`.
+    /// The coefficient of friction in the direction in which a wheel rolls.
+    /// C++: `mu_lng`.
     pub roll: f64,
 }
 
@@ -71,8 +71,8 @@ pub struct Gear {
 ```
 
 A ship can have as many feet as it wants. The first three of them are the legs on which it stands.
-The others are the ends of the wings, the fins, the nose: everything that should not touch the
-ground, and sometimes does.
+(A freighter in Volume 4 has four, and needs one idea more.) The others are the ends of the wings,
+the fins, the nose: everything that should not touch the ground, and sometimes does.
 
 How does it stand? Each leg $i$ sinks in by some depth $x_i$ and carries $k_i x_i$. Nothing moves if
 the three together carry the weight, and if their torques cancel each other in both directions,
@@ -567,6 +567,8 @@ impl Load for Tread<'_> {
         /// The part of a radian of a swing, or of a second of braking, that a piece may
         /// cover.
         const PART: f64 = 0.5;
+        /// Gravity and engines rarely pull a ship down harder than this, in m/s².
+        const STEEP: f64 = 30.0;
         let feet = self.gear.feet.iter();
         // How fast the hardest of the springs swings, and how fast it brakes.
         let fastest = feet.map(|foot| {
@@ -576,11 +578,14 @@ impl Load for Tread<'_> {
         });
         let shortest = PART / fastest.fold(0.0, f64::max);
         let below = self.below(time, course);
-        // Half of the way down. In front of the ship, a mountain may rise as steeply as a
-        // stair.
+        // Half of the way down with the speed of now. In front of the ship, a mountain
+        // may rise as steeply as a stair.
         let closing = below.velocity.length() - below.climb.max(0.0);
         let way = (below.height - self.reach()).max(0.0);
-        shortest + way / (2.0 * closing.max(1.0))
+        let flight = way / (2.0 * closing.max(1.0));
+        // And no more than the other half by falling.
+        let fall = (way / STEEP).sqrt();
+        shortest + flight.min(fall)
     }
 
     fn resting(
@@ -605,6 +610,20 @@ warp of 100, a step is longer than a second. At the beginning of the step the sh
 high, and at the end one kilometer below the ground. To avoid this, a piece is never longer than
 half of the time to the ground, plus one short piece. The ship comes closer with steps that shrink
 like those of Achilles behind his tortoise. But because of the short piece, it does arrive.
+
+The time to the ground is the height divided by the speed. But a ship that hangs still in the air,
+or that is at the top of a jump, has no speed, and this rule alone gives it a very long time. It
+would be wrong, since the ship starts to fall at once. In the time $t$ it falls by
+$\tfrac{1}{2}at^2$, and this is half of the height $h$ if $t = \sqrt{h/a}$. So a piece is not longer
+than this either. For $a$ we take 30 m/s², three times the gravity of the Earth, because we do not
+know what the engines do.
+
+> [!WARNING]
+> The first version of this method did not have the second rule, and no test noticed it. A glider
+> that hung 20 meters above the ground was allowed a piece of 8 seconds, in which it falls 340
+> meters. Springs that are pressed together so far push with a force that has nothing to do with
+> physics. In an example of Volume 4, a crash on the Moon threw the ship away with 8,300 km/s. The
+> test at the end of this chapter lets 36 gliders crash, and looks for such wonders.
 
 Speed here means the whole speed over the ground and not only the sink rate. In front of a ship that
 flies low there may be a mountain.
@@ -731,7 +750,12 @@ bounce, the speed is zero for a moment, too.
 
 ```rust
 /// A ship that moves, and all that are docked to it.
-type Moving = (Without<Landed>, Without<FliesWith>, Without<AttachedTo>);
+type Moving = (
+    Without<Landed>,
+    Without<FliesWith>,
+    Without<AttachedTo>,
+    Without<Playing>,
+);
 
 /// Lets a ship stand for good that has not moved for a while.
 /// C++: `VesselBase::CheckLanded`.
@@ -757,7 +781,7 @@ fn settle_down(
 }
 
 /// Lets a ship stand where it is, and as it is.
-fn hold_still(world: &mut World, ship: Entity) {
+pub(crate) fn hold_still(world: &mut World, ship: Entity) {
     let date = world.resource::<Clock>().next_date();
     let Some((&Course(course), &NextAttitude(turning), &Orbits(body))) = world
         .entity(ship)
@@ -791,13 +815,15 @@ fn ground_under(
 
 `hold_still` changes nothing about where the ship is. It writes down the place and the attitude that
 the ship has, crooked or not. If ships are docked, one of them that stands still is enough, and all
-of them stop together.
+of them stop together. (The filter `Without<Playing>` leaves out ships that repeat a recorded
+flight, a subject of Volume 4.)
 
-The way back is short. An engine works, or the wheels move, and the component is taken away:
+The way back is short. An engine works, or the wheels move, and the component is taken away. Only
+the space shuttle of Volume 4 stays on its pad until the boosters burn, because bolts hold it there:
 
 ```rust
 /// A ship that stands so still that nobody computes it.
-type Asleep = (With<Landed>, Without<AttachedTo>);
+type Asleep = (With<Landed>, Without<AttachedTo>, Without<Playing>);
 
 /// Lets go of a ship that stands on the ground if an engine of it works.
 /// C++: `VesselBase::UpdatePassive`.
@@ -811,11 +837,11 @@ fn wake(ships: Query<(Entity, &Push), Asleep>, mut commands: Commands) {
 
 /// The same if the wheels are up or down now.
 fn unfold(
-    mut ships: Query<(Entity, &mut Feet, &Switches, &AnimationStates)>,
+    mut ships: Query<(Entity, &mut Feet, &Switches, &AnimationStates, Has<Playing>)>,
     mut commands: Commands,
 ) {
-    for (ship, mut feet, switches, states) in &mut ships {
-        if feet.follow(switches, states) {
+    for (ship, mut feet, switches, states, is_playing) in &mut ships {
+        if feet.follow(switches, states) && !is_playing {
             commands.queue(move |world: &mut World| let_go(world, ship));
         }
     }
@@ -824,7 +850,17 @@ fn unfold(
 /// From now on, a ship and all that are docked to it have to keep themselves up.
 pub(crate) fn let_go(world: &mut World, ship: Entity) {
     let lead = lead_of(world, ship);
-    for ship in company_of(world, lead) {
+    let ships = company_of(world, lead);
+    // Bolts hold a rocket on its pad until the boosters burn.
+    // New: in the original it is only too heavy for its main engines.
+    let shuttles = ships.iter().filter_map(|&ship| world.get::<Shuttle>(ship));
+    if shuttles
+        .into_iter()
+        .any(|shuttle| shuttle.stage == Stage::Pad)
+    {
+        return;
+    }
+    for ship in ships {
         world.entity_mut(ship).remove::<(Landed, Standing)>();
     }
 }
@@ -834,7 +870,9 @@ This works without a jerk only if a ship that is tied down has the same place an
 that rests on its springs. After five seconds of rest it does. But most ships do not come to their
 base by landing there. They come from a scenario, and there is only a longitude, a latitude and a
 heading in it. For them we need the three equations from the beginning of the chapter. `stand_up`
-puts the ship on its feet, with its springs already compressed and its axes tilted as the ground is:
+puts the ship on its feet, with its springs already compressed and its axes tilted as the ground is.
+(`come_down` does the same for a ship at the end of a recorded flight, if its ground was at another
+height.)
 
 ```rust
 impl Landed {
@@ -883,6 +921,31 @@ pub(crate) fn stand_up(world: &mut World, ship: Entity) {
         let ship = &mut world.entity_mut(ship);
         ship.insert((landed, standing, course, state, turning));
     }
+}
+
+/// Puts a ship that stands somewhere above the ground, or in it, onto its feet. Its nose
+/// stays where it is.
+// New: the ground of a recorded flight may be that of an older version. A film of the
+// original lands 200 meters above Brighton Beach.
+pub(crate) fn come_down(world: &mut World, ship: Entity) {
+    /// So far can the feet be from where the weight wants them, in meters.
+    const NEAR: f64 = 0.3;
+    let mut entity = world.entity_mut(ship);
+    let parts = entity.get_components_mut::<(&mut Landed, &Standing, &Feet, &Mass)>();
+    let Ok((mut landed, standing, feet, mass)) = parts else {
+        return;
+    };
+    // On every body, a ship is nearly as high as at home.
+    let height = feet.gear().stance(mass.0 * 9.81).height;
+    let above = landed.place.length() - landed.ground;
+    if (above - height).abs() < NEAR {
+        return;
+    }
+    let horizon = Place::from(landed.place).horizon().rotation;
+    let Leveled { heading, .. } = Leveled::from(horizon.inverse() * standing.0);
+    landed.spot.heading = Some(heading.to_degrees());
+    stand_up(world, ship);
+    look_around(world);
 }
 
 /// A ship on its feet, and everything that follows from it.
@@ -1100,6 +1163,33 @@ fn a_glider_that_falls_comes_to_rest_on_its_springs() {
         assert!(up.angle_between(stance.up) < 1e-4);
         // The springs are 2.4 to 11 centimeters shorter than without weight.
         assert!((2.46..2.52).contains(&stance.height), "{}", stance.height);
+    }
+}
+```
+
+Not every ship comes down on its wheels. The next test throws gliders to the ground, on their noses,
+their sides and their backs, with up to 740 km/h. What becomes of them is hard to say, and the test
+does not try. But it knows one thing: a crash costs energy. No ship may have more of it afterwards
+than before.
+
+```rust
+#[test]
+fn nobody_leaves_a_crash_faster_than_before() {
+    let energy = |speed: f64, height: f64| 0.5 * speed.powi(2) + 9.82 * height;
+    for speed in [0.0, 50.0, 200.0] {
+        for [pitch, bank] in [[0.0, 0.0], [1.2, 0.0], [0.4, 1.5], [0.1, 3.0]] {
+            let turn = DQuat::from_rotation_x(pitch) * DQuat::from_rotation_z(bank);
+            for (height, seconds) in [(20.0, 2.6), (100.0, 7.0), (430.0, 17.0)] {
+                let start = DVec3::new(speed, -speed / 4.0, 0.0);
+                let (stance, below, ..) = throw(height, start, turn, seconds);
+                let before = energy(start.length(), height + stance.height);
+                let after = energy(below.velocity.length(), below.height);
+                assert!(
+                    after < 0.7 * before,
+                    "{before} {after}: {height} m, {turn}"
+                );
+            }
+        }
     }
 }
 ```

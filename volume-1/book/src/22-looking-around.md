@@ -275,8 +275,8 @@ who the target is, and to what the camera is tied.
 
 An `enum` with data is exactly right here. A camera follows, or it stands. If it stands, there is a
 planet and a place. If it follows, there is a tracker. (The third way is the seat of a pilot, in
-Volume 2.) The original has one class with the fields for all cases, and a comment next to them says
-when they are valid.
+Volume 2, who can also lean, in Volume 4.) The original has one class with the fields for all cases,
+and a comment next to them says when they are valid.
 
 A journey remembers where it began:
 

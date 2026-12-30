@@ -1,0 +1,22 @@
+1. an engine three kilometers away
+   Earth: 340.3 m/s, after  8.8 s, -27.6 dB
+    Mars: 218.3 m/s, after 13.7 s, -52.0 dB
+   Venus: 426.8 m/s, after  7.0 s, -27.6 dB
+2. a ship flies past
+Mach 0.10: 1.22 times,  3.5 semitones
+Mach 0.33: 2.00 times, 12.0 semitones
+Mach 0.50: 3.00 times, 19.0 semitones
+Mach 0.80: 9.00 times, 38.0 semitones
+3. in the middle of a transition
+  a half of each: hiss -3.0 dB, tone  0.0 dB
+      √½ of each: hiss  0.0 dB, tone  3.0 dB
+4. booms that never arrive
+  3.0 km: up to Mach 1.04
+  7.6 km: up to Mach 1.10
+ 11.0 km: up to Mach 1.15
+ 20.0 km: up to Mach 1.15
+5. two ears
+        left: 1.00 and 0.00
+       ahead: 0.71 and 0.71
+  half right: 0.23 and 0.97
+       right: 0.00 and 1.00

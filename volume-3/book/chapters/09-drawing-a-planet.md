@@ -341,6 +341,8 @@ pub struct GroundMaterial {
     #[texture(102, dimension = "2d_array")]
     #[sampler(103)]
     glows: Handle<Image>,
+    #[storage(104, read_only)]
+    beams: Handle<ShaderBuffer>,
 }
 
 /// The light on a planet, and where the planet is.
@@ -371,7 +373,7 @@ impl Material for GroundMaterial {
 
 The shader is the one of Volume 1, Chapter 21, with three additions. (The lines with `air`,
 `ceiling` and `embers` are for the sky, the clouds and the red light of an eclipse. Chapters 14 and
-15 come back to them.)
+15 come back to them. `lamplight` is the landing light of a ship, in Volume 4, Chapter 1.)
 
 ```rust
 @fragment
@@ -442,7 +444,8 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let night = 1.0 - smoothstep(-0.1, 0.05, sun_up);
     let color = light.illuminance * ground * facing * view.exposure
         + on_film(light.illuminance * mirrored)
-        + lamps * night * 0.3;
+        + lamps * night * 0.3
+        + texel.rgb * mix(spots, 0.2, sea) * lamplight(in.world_position.xyz, surface);
     return vec4(seen(color, in.world_position.xyz, in.position.xy), 1.0);
 }
 ```

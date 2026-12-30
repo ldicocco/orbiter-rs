@@ -1,13 +1,5 @@
 # What Orbiter-rs Is
 
-> [!NOTE]
-> **Status.** Milestone M4 is reached. Today you can fly two ships, the Delta-glider and the
-> ShuttlePB, with autopilots, a head-up display and all the standard instruments. You can take off
-> from a runway, reach orbit, dock at the Space Station, go to the Moon and to Mars, and come back
-> through the air to a landing. Around you is the solar system as it is on any date, with real
-> mountains, clouds and city lights if you have the large maps (Chapter 2). The launchpad, saving,
-> sound, joysticks and more ships are planned for M5. This chapter describes the whole plan.
-
 Orbiter-rs is a space flight simulator for one person at a computer. It puts you into the seat of a
 spacecraft somewhere in the solar system and leaves you there. What happens next is decided by the
 laws of physics and by you.
@@ -47,7 +39,7 @@ A ship in a low orbit needs less than a second for the length of a runway. For t
 it needs days, and for the way to Mars most of a year. Nobody wants to wait that long, so time can
 be made to run up to 100,000 times faster (Chapter 5).
 
-## What will be in it
+## What is in it
 
 - The Sun, the planets and their large moons, with atmospheres where there are any, and real terrain
   on the Earth, the Moon and Mars.
@@ -78,16 +70,13 @@ It is not a construction kit. You fly ships; you do not build them from parts.
 program about space that respected Newton. The first version appeared in late 2000, and it was free
 from the start. Teachers used it in classrooms, and pilots all over the world built ships for it,
 from Vostok to the Apollo missions. In July 2021 the source code was published under an open
-license. The current version, Orbiter 2024, was released on the last day of that year.
+license. The current version, Orbiter 2026, appeared on December 29, 2026.
 
 Orbiter is made for Windows and written in C++. **Orbiter-rs** is a new program that does the same
-things, written in the language Rust, which explains the two letters. It is developed on a Mac and
-will also run on Linux and Windows. The physics follows the original so closely that the results of
+things, written in the language Rust, which explains the two letters. It is developed on a Mac, and it also runs on Linux and Windows. The physics follows the original so closely that the results of
 both programs are compared with each other, digit by digit.
 
-Orbiter-rs is an independent project. It is not made or endorsed by the people who make Orbiter. If
-you use Windows and want to fly today, take the original. You find it, and a friendly crowd, at
-these places:
+Orbiter-rs is an independent project. It is not made or endorsed by the people who make Orbiter. On Windows, the original is the safer choice: it is complete, and people have flown it there for more than twenty years. You find it, and a friendly crowd, at these places:
 
 | Where | What |
 |---|---|
@@ -101,24 +90,24 @@ the differences.
 
 > [!IMPORTANT]
 > Additional ships for Orbiter usually contain a program for Windows, a DLL. Orbiter-rs cannot use
-> those, on any computer. Scenarios, simple ships and stations that consist only of text files,
-> meshes and pictures are supposed to work.
+> those, on any computer. Scenarios, simple ships and stations that consist only of text files, meshes and pictures work.
 
-## What you can do when
+## How it has grown
 
-The program grows in five steps.
+The program grew in five steps, and the fifth one is version 1.0.
 
-![The five milestones of the simulator, with what a pilot gets from each of them; the fourth one is reached.](../images/ch01-milestones.svg)
+![The five milestones of the simulator, with what a pilot got from each of them.](../images/ch01-milestones.svg)
 
-| Milestone | For you as a pilot | In this manual |
+| Milestone | What it brought for you as a pilot | In this manual |
 |---|---|---|
-| M1 Ephemerides | little: the program learns where the planets are | |
-| M2 Orrery | fly a camera through the solar system, at any date, at any speed of time | Chapters 5 and 6 |
-| M3 First flight | fly in space with instruments and autopilots, dock, go to the Moon | Chapters 9 to 11, 13 to 15, 17 to 19, 22 to 24 |
-| M4 Air and ground | take off, reach orbit, come back, land | Chapters 12, 16, 20, 21, 25 |
-| M5 Version 1.0 | launchpad, cockpits with switches, recordings, sound, more ships, packages to download | Chapters 4, 7, 8 |
+| M1 Ephemerides | little: the program knew where the planets are | |
+| M2 Orrery | a camera that flies through the solar system, at any date, at any speed of time | Chapters 5 and 6 |
+| M3 First flight | flights in space with instruments and autopilots, docking, the way to the Moon | Chapters 9 to 11, 13 to 15, 17 to 19, 22 to 24 |
+| M4 Air and ground | take-off, the way to orbit, reentry and landing | Chapters 12, 16, 20, 21, 25 |
+| M5 Version 1.0 | the launchpad, cockpits with switches, recordings, sound, more ships, scripts, packages to download | Chapters 4, 7, 8, 26 |
 
-There are no dates. The note at the beginning of each chapter is the truth about it.
+Version 1.0 does not mean that everything is there. What pilots of the original will miss is in
+Appendix F, and what comes next is in the file `ROADMAP.md` of the program's repository.
 
 ## What it costs
 

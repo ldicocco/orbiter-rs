@@ -1,0 +1,12 @@
+Apple M4 Pro, macOS 27.2; the program before it had `neighbors.rs`
+
+   1 ships      10.4 us
+   2 ships      14.7 us
+   5 ships      29.0 us
+  10 ships      56.0 us
+  20 ships     125.0 us
+  50 ships     443.0 us
+ 100 ships    1382.0 us
+ 200 ships    4883.0 us
+ 500 ships   28279.0 us
+1000 ships  111934.0 us

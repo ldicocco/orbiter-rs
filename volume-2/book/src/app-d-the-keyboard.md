@@ -1,8 +1,8 @@
 # The Keyboard
 
 These are the actions that a port needs, with the default keys of the original, from
-`Src/Orbiter/Keymap.cpp`. The table for pilots, with all explanations, is in the User Manual,
-Appendix A. `Num` means a key of the numeric pad.
+`Src/Orbiter/Keymap.cpp`. The table for pilots, with all explanations, is in the
+User Manual, Appendix A. `Num` means a key of the numeric pad.
 
 ## How it works
 
@@ -18,8 +18,8 @@ HUDTarget = R CTRL ALT
 
 - The modifiers are `SHIFT`, `CTRL` and `ALT`, and with a letter in front only the left or the right
   key: `LSHIFT`, `RCTRL`.
-- The keys are *places*, not letters. On a German keyboard the action on `Z` is on the key with
-  the Y. Bevy's `KeyCode` works the same way. On the screen the port should show the letter that is
+- The keys are *places*, not letters. On a German keyboard the action on `Z` is on the key with the
+  Y. Bevy's `KeyCode` works the same way. On the screen the port should show the letter that is
   printed on the key.
 - Some actions work as long as the key is held, others once when it is pressed. In the original they
   are asked in different functions of `Orbiter.cpp` (`KbdInputImmediate_…` and
@@ -108,11 +108,10 @@ The defaults are from 2000 and for a big keyboard under Windows. Three things do
 
 - **macOS** takes `Ctrl` with the arrows to switch between desktops, uses the F keys for brightness
   and sound, and has `Cmd` where Windows has `Ctrl`. The port keeps `Ctrl` for flying, and from
-  outside the arrow keys turn the camera without it. When there is something to save and a menu,
-  `Cmd` will work as well (`Cmd`+`S`, `Cmd`+`Q`).
-- **Two actions on one key.** `Ctrl`+`C` starts the recorder, and in the original a vessel also
-  uses it to ask for the clearance to land. In the port the recorder will be started from its
-  dialog, `Ctrl`+`F5`.
+  outside the arrow keys turn the camera without it. The shortcuts of the program are those with
+  `Ctrl` on all systems.
+- **Two actions on one key.** `Ctrl`+`C` starts the recorder, and in the original a vessel also uses
+  it to ask for the clearance to land. In the port it only starts and stops the recorder.
 - **No numeric pad.** Most portable computers have none, and the pad is where the ship is flown.
 
 ## The compact layout
@@ -134,8 +133,8 @@ A short tap on the space bar locks it, and another one releases it.
 `Ctrl` has the same meaning as with the pad.
 
 A layout without a switch would be one key less to hold, but it does not work. The block has the
-keys of the autopilots, and the Delta-glider uses `U`, `O` and `K` for its doors. Other ships
-use others, and we do not know which. The original gives the space bar a meaning only together with
+keys of the autopilots, and the Delta-glider uses `U`, `O` and `K` for its doors. Other ships use
+others, and we do not know which. The original gives the space bar a meaning only together with
 `Ctrl`.
 
 Not every keyboard reports four keys at once. If a combination does not arrive, lock the pad with a
@@ -152,4 +151,5 @@ keymap. The simulation sees only what the hands of a pilot do:
 ```
 
 `cargo run --release -- --keys` prints all actions that the port knows, with their keys. If you save
-the lines as `keymap.cfg` in the folder with the original's files, you can change them there.
+the lines as `keymap.cfg` in the folder with the original's files or in that of your settings
+(Volume 4, Appendix C), you can change them there.

@@ -1,9 +1,5 @@
 # A Pilot's Glossary
 
-> [!NOTE]
-> **Status.** The words hold for every simulator of space flight. The instruments that they describe
-> all work today.
-
 The first part explains the abbreviations on the instruments, ordered by instrument. The second part
 explains the words of this manual from A to Z, in the sense in which a pilot needs them. The exact
 definitions with formulas are in Volume 1, Appendix H.

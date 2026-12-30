@@ -112,19 +112,26 @@ speed of the clock. The list of bodies and the bar at the bottom are ours.
 
 ### The program
 
-Here is `main`. After all the chapters it is surprisingly short:
+Here is the whole program, without Bevy itself. After all the chapters it is surprisingly short:
 
 ```rust
-{{#include ../../../crates/orbiter-app/src/main.rs:main}}
+{{#include ../../../crates/orbiter-app/src/lib.rs:program}}
 ```
 
-It reads the command line, puts plugins together, loads a world and runs. Each plugin is one of the
-parts of this volume. (The lines about `screenshots` are for the pictures in this book, and `--bare`
-leaves out all text for them.) If the files of the original are missing, the program does not end
-but shows the small scene of Chapter 1, because the first thing that a new reader does should work.
+It is a list of plugins. `SimulationPlugin` is Part IV of this volume, `ViewPlugin` and the camera
+are Chapters 20 to 22, and `control` and `panel` belong to this chapter. The others came later: the
+Launchpad, the joystick and the stages between them are in Volume 4, Chapter 6. (The lines about
+`screenshots` are for the pictures in this book, and the option `--bare` leaves out all text for
+them.)
 
-`orrery::load` reads a scenario, or takes an empty one if nobody has named one. This is a nice
-property of Chapter 19: a solar system without ships is only a scenario with nothing in it.
+Before that, `main` reads the command line and loads a world:
+
+```rust
+{{#include ../../../crates/orbiter-app/src/lib.rs:load}}
+```
+
+It reads a scenario, or takes an empty one if nobody has named one. This is a nice property of
+Chapter 19: a solar system without ships is only a scenario with nothing in it.
 
 ### One wish, many hands
 
@@ -138,8 +145,8 @@ We give the wish a type:
 {{#include ../../../crates/orbiter-app/src/control.rs:wish}}
 ```
 
-The last kind, an `Order` for the ship, belongs to Volume 2. And there is one function that fulfills
-wishes:
+The last four came later: an `Order` for the ship in Volume 2, and `Save`, `Leave` and `Work` in
+Volume 4. And there is one function that fulfills wishes:
 
 ```rust
 {{#include ../../../crates/orbiter-app/src/control.rs:grant}}

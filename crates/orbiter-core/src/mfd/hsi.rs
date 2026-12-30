@@ -66,7 +66,7 @@ const ORANGE: Ink = Ink([255, 128, 0]);
 
 // ANCHOR: needles
 /// The angle at which one shall glide down, in degrees.
-const GLIDE: f64 = 4.0;
+pub const GLIDE: f64 = 4.0;
 
 /// How far the needle is from the middle, to the right. It stops at ten degrees.
 fn needle(deviation: f64) -> f64 {

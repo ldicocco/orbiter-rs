@@ -1,0 +1,23 @@
+1. Seen from the stars, five hours later:
+   latitude  0.0°: 75.21°
+   latitude 23.0°: 68.34°
+   latitude 51.6°: 44.55°
+   latitude 90.0°:  0.00°
+2. Escape from a circle at 400 km:
+   7673 m/s, 10851 m/s: 3178 more
+   factor 1.414214
+3. The station over Habana:
+   now        Wed Mar 14 00:40:41 2001
+   next pass  Wed Mar 14 06:24:41 2001, 1.5° away
+   the search has moved the station by less than a meter: true
+4. There and back:
+   one change to go back: true
+   moved by less than a millimeter: true
+   Fill(Some(0), 1.0)
+   Fill(Some(1), 1.0)
+5. Typed:
+   warp 100               Ok(Warp(100.0))
+   later -2.5             Ok(Later(-2.5))
+   date 2026-12-31 18:00  Ok(Date(Date { year: 2026, month: 12, day: 31, hour: 18, minute: 0, second: 0 }))
+   pause                  Ok(Pause)
+   warp x                 Err(NotACommand)

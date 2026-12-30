@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="440" height="315" viewBox="0 0 440 315" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="349" viewBox="0 0 440 349" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
 <rect width="100%" height="100%" fill="#ffffff"/>
 <polyline points="67.64,58.79 78.84,50.11 91.44,58.09" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="67.64,58.79 78.84,67.47 91.44,59.49" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
@@ -8,12 +8,11 @@
 <polyline points="288.62,246.41 285.84,253.96" fill="none" stroke="#c2410c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="332.21" y="190.21" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">screen</text>
 <text x="298.75" y="256.18" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">a row of buttons:</text>
-<text x="298.75" y="270.05" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">quadrilateral</text>
+<text x="298.75" y="270.05" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">one area for each</text>
 <polyline points="77.44,58.79 282.80,246.14" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <polygon points="287.23,250.19 282.40,240.64 277.28,246.25" fill="#1d4ed8"/>
 <text x="159.89" y="159.10" text-anchor="end" font-size="14" fill="#1d4ed8" xml:space="preserve">ray</text>
-<circle cx="210.32" cy="286.80" r="16.73" fill="none" stroke="#15803d" stroke-width="1.4"/>
-<circle cx="210.32" cy="286.80" r="5.74" fill="#15803d"/>
-<text x="181.64" y="292.99" text-anchor="end" font-size="11.5" fill="#15803d" xml:space="preserve">a lever: sphere</text>
+<polyline points="278.57,275.27 245.14,321.88" fill="none" stroke="#15803d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="252.29" y="302.38" text-anchor="end" font-size="11.5" fill="#15803d" xml:space="preserve">a lever: one area</text>
 <text x="77.44" y="36.30" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">eye</text>
 </svg>

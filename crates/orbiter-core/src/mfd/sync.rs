@@ -1,7 +1,6 @@
 //! The Sync Orbit MFD: when the ship and its target will be at the same place.
 //!
 //! Port of: Src/Orbiter/MfdSync.cpp
-//! Not ported: a length of the list that is typed as a number
 
 use std::array;
 use std::f64::consts::{PI, TAU};

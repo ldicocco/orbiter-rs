@@ -166,7 +166,8 @@ own.
 
 Each ship still computes its own forces, in its own axes, as if it were alone. The composite
 collects them. It turns each force into the common axes, and gives it the lever arm from the common
-center:
+center. (`loaded` are the ships with their cargo, for one that wants to feel it. That is a subject
+of Volume 4.)
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/composites.rs:forces}}

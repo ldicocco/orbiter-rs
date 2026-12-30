@@ -1,11 +1,11 @@
 # Chapter 24 · To the Moon and Back
 
 > [!NOTE]
-> **Status.** This mission works today. The way out is computed with the gravity of the Earth and
-> the Moon, on a round lunar orbit. The landing, the start and the way home come from a flight in
-> the simulator: a small program was the pilot and followed the steps that you read here
+> **About the numbers.** The way out is computed with the gravity of the Earth and the Moon, on a
+> round lunar orbit. The landing, the start and the way home come from a flight in the simulator: a
+> small program was the pilot and followed the steps that you read here
 > (`volume-3/code/examples/manual_ch24.rs`). Every start day will give you slightly different
-> numbers. The airlocks and the radiators do not move yet.
+> numbers.
 
 Three days there, three days back, and one landing on hover engines in the light of the Earth. The
 Delta-glider can do it with one tank, and you need not be a better pilot than in the last two
@@ -75,11 +75,11 @@ END
 END_SHIPS
 ```
 
-The original has flights to the Moon, too, but they are not the best place to begin today. In
-`Navigation/Lunar transfer/Lunar transfer 1` you sit in a Shuttle-A, whose engines do not work here
-yet. `Challenges/Challenge 2 - Lunar transfer` begins on the day on which you start it, so its plane
-contains the Moon only on a few days of the month. `Tutorials/DG to the moon` is a recorded flight,
-and recordings cannot be played yet; it lands at the same base as we do.
+The original has flights to the Moon, too, but they are not the best place to begin. In
+`Navigation/Lunar transfer/Lunar transfer 1` you sit in a Shuttle-A, for which the numbers of this
+chapter do not hold. `Challenges/Challenge 2 - Lunar transfer` begins on the day on which you start
+it, so its plane contains the Moon only on a few days of the month. `Tutorials/DG to the moon` is a
+recorded flight that lands at the same base as we do. It is worth watching first (Chapter 8).
 
 ![The whole flight to scale: the Moon moves 43° during the three days, and the burn takes place when it is still 129° ahead of the place where you start.](../images/ch24-transfer.svg)
 
@@ -185,10 +185,9 @@ way back, or brake later and accept a long ellipse.
 The Moon turns under your orbit, but only by about one degree per loop. One loop takes two hours.
 
 > [!TIP]
-> In the original, with the setting for nonspherical gravity, do not leave a ship in a low orbit for
-> weeks. (This program does not have the setting yet.) The Moon is lumpy, and an orbit 100
-> kilometers high can come down by itself: with an inclination of 11 degrees within three weeks.
-> With 86 degrees it stayed up for all three months of our test.
+> With the setting `uneven-gravity` (Appendix C), do not leave a ship in a low orbit for weeks. The
+> Moon is lumpy, and an orbit 100 kilometers high can come down by itself: with an inclination of 11
+> degrees within three weeks. With 86 degrees it stayed up for all three months of our test.
 
 ## The landing
 
@@ -212,9 +211,9 @@ MHz.
    brake, and the hover engines carry you (`Numpad 0`). You need little at first, because at this
    speed the ship nearly flies around the Moon, and 26 kN at the end.
 5. After **85 seconds** you have 100 m/s left, are 13.7 kilometers above the base, and have 6
-   kilometers to go. Engines off. Turn the nose forward and level the ship with `L`. From 3
-   kilometers on take away the rest of the speed with the retro engines, so that you stand above the
-   pad.
+   kilometers to go. Engines off. Turn the nose forward and level the ship with `L`, and open the
+   doors of the retro engines with `Ctrl`+`K`. From 3 kilometers on take away the rest of the speed
+   with the retro engines, so that you stand above the pad.
 6. Go down with 85 m/s, straight. Below 1.3 kilometers above the pad slow down: a good rule is *one
    fifteenth of the altitude*, 40 m/s at 600 meters, 10 at 150, 1 at 15.
 7. Gear down with `G` at 2 kilometers. In the VTOL display center the cross with the thrusters in
@@ -235,6 +234,10 @@ most of it for braking. Hovering is the part that you can waste: each minute cos
 More than half of the round trip's fuel is gone before you are in your first orbit. The reserve of
 2.2 tons is worth nearly 7 km/s, because the ship is light by then. So use it: hover longer, fly to
 another pad, take the faster way home.
+
+These numbers are for a flight without help. With the usual settings, the landing pad on the Moon
+fills your tanks, and then there is more than enough. If you want to do it like us, switch off *Landing
+pads fill the tanks* on the launchpad (Chapter 4).
 
 ## Back to the Earth
 
@@ -267,7 +270,7 @@ another pad, take the faster way home.
 > [!NOTE]
 > The original does not calculate heat, so a direct entry with 11 km/s would not burn your ship. The
 > loads would still be there: without lift in the right direction the ship would either dive too
-> steeply or skip out again. Try it when saving works (`Ctrl`+`S`, planned for M5).
+> steeply or skip out again. Save the flight before (`Ctrl`+`S`), and try it.
 
 ## If it goes wrong
 

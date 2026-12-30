@@ -1,7 +1,8 @@
 //! Ships that dock, and ships that leave.
 //!
 //! Port of: Src/Orbiter/Vessel.cpp, Src/Orbiter/Psys.cpp
-//! Not ported: ports that move with their ship's parts, and those that a module keeps closed
+//! Not ported: ports that move with their ship's parts, and those that a module keeps
+//!   closed
 //!
 //! What docked ships do together is in [`composites`](crate::composites).
 
@@ -13,6 +14,7 @@ use orbiter_core::docking::{Approach, Capture, Site};
 use orbiter_core::frames::Frame;
 use orbiter_core::glam::DVec3;
 use orbiter_core::mfd::docking::Source;
+use orbiter_core::neighbors::{Span, neighbors};
 use orbiter_core::radio::Channel;
 use orbiter_core::scenario::Notes;
 
@@ -22,6 +24,7 @@ use crate::composites::{company_of, lead_of, motions, regroup, start};
 use crate::displays::Cockpit;
 use crate::ground::Landed;
 use crate::radio::Sender;
+use crate::session::FlightResources;
 use crate::ships::Course;
 use crate::turning::Attitude;
 use crate::vessels::{DockingPort, PartOf, Parts};
@@ -61,6 +64,11 @@ fn let_go(
 }
 // ANCHOR_END: docked
 
+/// A port with this does not catch another one by itself. C++: `PortSpec::autodock`, the
+/// other way round.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CatchesNothing;
+
 // ANCHOR: sites
 impl Cockpit<'_> {
     /// The docking ports of a ship, in the order of its design.
@@ -82,6 +90,12 @@ impl Cockpit<'_> {
         self.world.get::<PartOf>(port).map(|part| part.0)
     }
 
+    /// The ship that is docked at one of the ports, by the number of the port.
+    pub fn partner(self, ship: Entity, port: usize) -> Option<Entity> {
+        let port = self.ports(ship).nth(port)?;
+        self.ship_of(self.docked_to(port)?)
+    }
+
     /// Where a port is and how it moves, relative to the body around which this ship
     /// flies.
     fn site(self, port: Entity) -> Option<Site> {
@@ -89,12 +103,7 @@ impl Cockpit<'_> {
         let ship = self.ship_of(port)?;
         let DockingPort(port) = self.world.get(port)?;
         let Attitude(turning) = self.world.get(ship)?;
-        // A ship knows its way around its own planet better than its place in space.
-        let state = match (self.world.get::<Course>(ship), self.center(ship)) {
-            (Some(course), Some(own)) if own == center => course.0,
-            _ => self.motion(ship, center)?,
-        };
-        Some(Site::new(port, state, *turning))
+        Some(Site::new(port, self.course(ship, center)?, *turning))
     }
 
     /// How a port of this ship stands to a port of another one.
@@ -167,6 +176,47 @@ pub struct Goal {
 }
 
 impl Guide {
+    /// Reads the guide of a display from its notes in a scenario. A ship can have the
+    /// number of a port behind its name. C++: `HUD_Docking::ReadParams`.
+    pub(crate) fn read(
+        notes: &Notes,
+        target: &str,
+        find: &dyn Fn(&str) -> Option<Entity>,
+    ) -> Self {
+        if notes.get("VIS").is_some() {
+            return Self::Sight;
+        }
+        let Some(target) = notes.get(target) else {
+            let number = notes.get("NAV").and_then(|text| text.trim().parse().ok());
+            return Self::Receiver(number.unwrap_or(0));
+        };
+        match target.split_once(char::is_whitespace) {
+            Some((ship, _)) => find(target)
+                .map(Self::Port)
+                .or_else(|| find(ship).map(Self::Ship)),
+            None => find(target).map(Self::Ship),
+        }
+        .unwrap_or_default()
+    }
+
+    /// Writes it down. C++: `HUD_Docking::WriteParams`.
+    pub(crate) fn write(
+        self,
+        notes: &mut Notes,
+        target: &str,
+        name: &dyn Fn(Entity) -> String,
+    ) {
+        let [mut receiver, mut sight, mut goal] = [None, None, None];
+        match self {
+            Self::Receiver(number) => receiver = Some(number.to_string()),
+            Self::Sight => sight = Some(String::new()),
+            Self::Ship(thing) | Self::Port(thing) => goal = Some(name(thing)),
+        }
+        notes.put("NAV", receiver);
+        notes.put("VIS", sight);
+        notes.put(target, goal);
+    }
+
     /// Where it leads, for a pilot who wants to dock with the port `own`.
     pub fn goal(self, cockpit: Cockpit, own: Option<Entity>) -> Option<Goal> {
         /// How near a port must be to be seen, in meters.
@@ -261,7 +311,8 @@ pub(crate) fn catch(world: &World, mut commands: Commands) {
             let is_new = world
                 .get::<Released>(*port)
                 .is_some_and(|released| clock.now() <= released.0 + PAUSE);
-            !is_new && world.get::<DockedTo>(*port).is_none()
+            let is_open = world.get::<CatchesNothing>(*port).is_none();
+            is_open && !is_new && world.get::<DockedTo>(*port).is_none()
         })
         .filter_map(|(port, &PartOf(ship))| {
             let cockpit = Cockpit { world, ship };
@@ -277,18 +328,32 @@ pub(crate) fn catch(world: &World, mut commands: Commands) {
         .collect();
     // A query promises no order.
     free.sort_by_key(|port| port.port);
-    for (number, own) in free.iter().enumerate() {
-        for other in &free[number + 1..] {
-            if own.lead == other.lead || own.center != other.center {
-                continue;
-            }
-            let approach = Approach::new(&own.site, &other.site);
-            if rules.holds(&approach, clock.step()) {
-                let [own, other] = [own.port, other.port];
-                commands.queue(move |world: &mut World| dock(world, own, other));
-            }
+    for [own, other] in near(&free, clock.step()) {
+        if own.lead == other.lead || own.center != other.center {
+            continue;
+        }
+        let approach = Approach::new(&own.site, &other.site);
+        if rules.holds(&approach, clock.step()) {
+            let [own, other] = [own.port, other.port];
+            commands.queue(move |world: &mut World| dock(world, own, other));
         }
     }
+}
+
+/// All pairs of ports that were perhaps near each other during the step, in order.
+fn near(free: &[Free], step: f64) -> impl Iterator<Item = [&Free; 2]> {
+    let first = free.first().map(|port| port.site);
+    let first = first.map_or(DVec3::ZERO, |site| site.velocity);
+    let spins = free.iter().map(|port| port.site.spin.length());
+    let fastest = spins.fold(0.0, f64::max);
+    let spans = free.iter().map(|Free { site, .. }| {
+        let way = (site.velocity - first) * step;
+        // For somebody who turns, a straight way is a curve.
+        let curve = way.length() * fastest * step;
+        Span::new(site.frame.origin, way, Capture::REACH + curve)
+    });
+    let pairs = neighbors(&spans.collect::<Vec<_>>());
+    pairs.into_iter().map(|pair| pair.map(|place| &free[place]))
 }
 // ANCHOR_END: catch
 
@@ -484,7 +549,7 @@ impl Connection {
 // ANCHOR_END: notes
 
 pub(crate) fn plugin(app: &mut App) {
-    app.init_resource::<DockingRules>()
+    app.init_flight_resource::<DockingRules>()
         .add_systems(SimStep, catch.after(StepPhase::Publish).after(follow))
         .add_observer(let_go);
 }
@@ -501,6 +566,7 @@ pub(crate) mod tests {
     use super::*;
     use crate::advance;
     use crate::composites::{Company, FliesWith};
+    use crate::engines::parts_with;
     use crate::ships::launch;
     use crate::ships::tests::{MU, circle, seen, world};
     use crate::vessels::equip;
@@ -584,6 +650,24 @@ pub(crate) mod tests {
         }
     }
     // ANCHOR_END: test_dock
+
+    #[test]
+    fn a_port_that_catches_nothing_lets_a_ship_pass() {
+        for catches in [true, false] {
+            let (mut app, _, glider) = glider();
+            let world = app.world_mut();
+            if !catches {
+                let port = parts_with::<DockingPort>(world, glider)[0];
+                world.entity_mut(port).insert(CatchesNothing);
+            }
+            let velocity = DVec3::new(0.0, 0.0, -0.1);
+            let ship = before(&mut app, &shuttle_pb(), glider, DVec3::Z, velocity);
+            for _ in 0..15 {
+                advance(app.world_mut(), 1.0);
+            }
+            assert_eq!(app.world().get::<FliesWith>(ship).is_some(), catches);
+        }
+    }
 
     // ANCHOR: test_momentum
     #[test]

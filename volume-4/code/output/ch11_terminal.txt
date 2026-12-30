@@ -1,0 +1,28 @@
+  0 s  > v = vessel.get_interface('Cricket')
+  2 s  > print(v:get_name(), v:get_mass())
+  2 s  Cricket	1050
+  4 s  > function count(n) for i = n, 1, -1 do print(i) proc.wait_simdt(1) end end
+  6 s  > count(3) print('go')
+  6 s  3
+  7 s  2
+  8 s  1
+  9 s  go
+ 12 s  > proc.bg(count, 2) print('this does not wait')
+ 12 s  job id=1 (1 jobs)
+ 12 s  2
+ 12 s  this does not wait
+ 13 s  1
+ 17 s  > v:get_mas()
+ 17 s  line:1: attempt to call method 'get_mas' (a nil value)
+ 19 s  > v:add_pointlight()
+ 19 s  line:1: v.add_pointlight is not there yet: it needs lights that a script puts on a ship
+ 21 s  > os.execute('ls')
+ 21 s  line:1: os.execute: a script cannot do this here
+ 23 s  > print(io.open('../../secret.txt'))
+ 23 s  nil	../../secret.txt: No such file or directory
+ 25 s  > while true do end
+ 25 s  line:1: the script works without a pause, call proc.skip()
+ 27 s  > x = string.rep('x', 1e9)
+ 27 s  the script needs too much memory
+ 29 s  > table.sort({2, 1}, function(a, b) proc.skip() return a < b end)
+ 29 s  attempt to yield across metamethod/C-call boundary

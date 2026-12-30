@@ -366,8 +366,8 @@ and the switch for the Earth's torque. The fourth part, the `load`, is what the 
 do to a ship. In this volume there is none:
 
 ```rust
-/// The flight and the turn of a ship at the end of the step. C++:
-/// `RigidBody::Update`.
+/// The flight and the turn of a ship at the end of the step.
+/// C++: `RigidBody::Update`.
 pub fn after_with(
     self,
     turning: Turning,
@@ -452,16 +452,19 @@ pub(crate) struct Turner {
     pub(crate) push: &'static Push,
     pub(crate) winged: Winged,
     pub(crate) shod: Shod,
+    pub(crate) stowed: Option<&'static Stowed>,
 }
 
-/// A ship that flies by itself: it is not docked to another one, and no other one
-/// carries it.
+/// A ship that flies by itself: it is not docked to another one, no other one carries it,
+/// if it carries something, this does not move its center of mass, and it follows no track.
 type Alone = (
     With<Ship>,
     Without<Landed>,
     Without<Company>,
     Without<FliesWith>,
     Without<AttachedTo>,
+    Without<Stowed>,
+    Without<Playing>,
 );
 
 /// Moves and turns all these ships to the end of the step.
@@ -521,7 +524,9 @@ fn fly(
 
 Three pieces of this system are for Volume 3: `Winged` are the wings of the ship, `Shod` are its
 feet, and `outside` is everything that touches them. For a ship in empty space, `outside` is `None`,
-and `buried` finds nothing.
+and `buried` finds nothing. The type `Alone` says which ships this system moves: those that stand on
+the ground, or are tied to another ship, or repeat a recorded flight belong to other systems, which
+come later.
 
 `Voyage` contains what this system shares with `fall`, its brother for points. Every system in the
 phase `Forces` may add something to `Push`, and at the end of the step it is set back to zero.

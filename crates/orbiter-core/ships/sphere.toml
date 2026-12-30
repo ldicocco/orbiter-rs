@@ -1,0 +1,37 @@
+# A ball of half a ton for experiments. Port of: Src/Vessel/Sphere/Sphere.cpp
+
+size = 1
+mass = 500
+inertia = [0.4, 0.4, 0.4]
+eyes = [0, 0.8, 0]
+
+[[mesh]]
+name = "Sphere3"
+
+# The feet of a ship that says nothing about them, but with another friction.
+[ground]
+feet = [[0, -2, 10], [-3, -2, -5], [3, -2, -5]]
+grip = 0.2
+roll = 0.2
+
+[air]
+cross-sections = [3.141592653589793, 3.141592653589793, 3.141592653589793]
+turning-drag = [0, 0, 0]
+
+[[air.wing]]
+lift = "vertical"
+chord = 2
+area = 2
+table = [[-180, 0], [180, 0]]
+least-drag = 0.005
+aspect-ratio = 2
+waves = false
+
+[[air.wing]]
+lift = "horizontal"
+chord = 2
+area = 2
+table = [[-180, 0], [180, 0]]
+least-drag = 0.005
+aspect-ratio = 2
+waves = false

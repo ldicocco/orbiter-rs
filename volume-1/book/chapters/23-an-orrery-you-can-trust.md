@@ -77,7 +77,8 @@ struct InOrbit {
     is_ship: Has<Ship>,
 }
 
-/// Draws the ellipse on which every body would go on, if there were only the one in the middle.
+/// Draws the ellipse on which every body would go on, if there were only the one in the
+/// middle.
 fn draw_orbits(
     eye: Res<Eye>,
     observer: Option<Res<Observer>>,
@@ -220,69 +221,62 @@ speed of the clock. The list of bodies and the bar at the bottom are ours.
 
 ### The program
 
-Here is `main`. After all the chapters it is surprisingly short:
+Here is the whole program, without Bevy itself. After all the chapters it is surprisingly short:
 
 ```rust
-fn main() -> AppExit {
-    let options = match Options::parse(std::env::args_os().skip(1)) {
-        Ok(Some(options)) => options,
-        Ok(None) => {
-            print!("{HELP}");
-            return AppExit::Success;
-        }
-        Err(mistake) => {
-            eprintln!("{mistake}\n\n{HELP}");
-            return AppExit::error();
-        }
-    };
-    let folder = options.data.clone().unwrap_or_else(|| "data".into());
-    let orbiter = Installation::new(&folder);
-    let keymap = keymap(&orbiter);
-    if options.keys {
-        print!("{keymap}");
-        return AppExit::Success;
-    }
-    let mut app = App::new();
-    app.add_plugins(window())
-        .add_plugins(SimulationPlugin { start: MJD_J2000 })
-        .add_plugins(control::plugin);
-
+/// Everything except Bevy itself.
+fn program(app: &mut App) {
+    app.add_plugins(SimulationPlugin { start: MJD_J2000 })
+        .add_plugins(ScriptPlugin::default())
+        .add_plugins((ViewPlugin, camera::plugin))
+        .add_plugins((
+            (stage::plugin, gauge::plugin),
+            control::plugin,
+            (desk::plugin, questions::plugin),
+            films::plugin,
+            pictures::plugin,
+            sounds::plugin,
+            panel::plugin,
+            joystick::plugin,
+            scripts::plugin,
+            launchpad::plugin,
+            first_light::plugin,
+        ));
     #[cfg(feature = "screenshots")]
-    if std::env::var_os("ORBITER_OFFSCREEN").is_some() {
+    if offscreen::is_wanted() {
         app.add_plugins(offscreen::plugin);
-    }
-
-    if options.data.is_none() && orbiter.find("Config/Sol.cfg").is_err() {
-        // DIVERGES: the original does not start without its files.
-        app.add_plugins((ViewPlugin, first_light::plugin));
-        return app.run();
-    }
-    match orrery::load(&orbiter, &options) {
-        Ok(loaded) => {
-            app.insert_resource(keymap);
-            app.insert_resource(Pictures(orbiter))
-                .add_plugins((ViewPlugin, camera::plugin));
-            if !options.bare {
-                app.add_plugins(panel::plugin);
-            }
-            orrery::open(app.world_mut(), loaded, &options);
-            app.run()
-        }
-        Err(error) => {
-            eprintln!("{error}");
-            AppExit::error()
-        }
     }
 }
 ```
 
-It reads the command line, puts plugins together, loads a world and runs. Each plugin is one of the
-parts of this volume. (The lines about `screenshots` are for the pictures in this book, and `--bare`
-leaves out all text for them.) If the files of the original are missing, the program does not end
-but shows the small scene of Chapter 1, because the first thing that a new reader does should work.
+It is a list of plugins. `SimulationPlugin` is Part IV of this volume, `ViewPlugin` and the camera
+are Chapters 20 to 22, and `control` and `panel` belong to this chapter. The others came later: the
+Launchpad, the joystick and the stages between them are in Volume 4, Chapter 6. (The lines about
+`screenshots` are for the pictures in this book, and the option `--bare` leaves out all text for
+them.)
 
-`orrery::load` reads a scenario, or takes an empty one if nobody has named one. This is a nice
-property of Chapter 19: a solar system without ships is only a scenario with nothing in it.
+Before that, `main` reads the command line and loads a world:
+
+```rust
+/// Reads the scenario of the command line, or the solar system without ships.
+fn load(
+    world: &World,
+    folder: &Path,
+    start: &Start,
+) -> Result<(Loaded, String), LoadError> {
+    let orbiter = extensions::installation(world, folder);
+    let flights = world.resource::<Flights>().installation();
+    let settings = &world.resource::<Choices>().now;
+    let choice = Choice::named(start.scenario.as_deref(), &orbiter, flights.as_ref());
+    let file = choice.read(&orbiter, flights.as_ref())?;
+    let mut loaded = stage::load(&orbiter, flights.as_ref(), file, settings)?;
+    loaded.scenario.date = start.date.or(loaded.scenario.date);
+    Ok((loaded, choice.name().to_owned()))
+}
+```
+
+It reads a scenario, or takes an empty one if nobody has named one. This is a nice property of
+Chapter 19: a solar system without ships is only a scenario with nothing in it.
 
 ### One wish, many hands
 
@@ -294,7 +288,7 @@ We give the wish a type:
 
 ```rust
 /// Something that people can ask for. A button carries its wish as a component.
-#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Component, Clone, Debug, PartialEq)]
 pub(crate) enum Wish {
     /// The next slower power of ten. C++: `Orbiter::DecWarpFactor`.
     SlowDown,
@@ -312,6 +306,12 @@ pub(crate) enum Wish {
     Visit(Entity),
     /// Something for the ship of the pilot.
     Ship(Order),
+    /// Saves the flight. C++: `Orbiter::Quicksave`.
+    Save,
+    /// Ends the flight. C++: `Orbiter::CloseSession`.
+    Leave,
+    /// Something that needs more words than fit on a button (Volume 4).
+    Work(Work),
 }
 
 /// A step in the calendar, forward or back.
@@ -327,11 +327,14 @@ pub(crate) enum Layer {
     Orbits,
     Names,
     Sky,
+    Places,
+    Forces,
+    Axes,
 }
 ```
 
-The last kind, an `Order` for the ship, belongs to Volume 2. And there is one function that fulfills
-wishes:
+The last four came later: an `Order` for the ship in Volume 2, and `Save`, `Leave` and `Work` in
+Volume 4. And there is one function that fulfills wishes:
 
 ```rust
 /// Whether the time stands still. C++: `Orbiter::bRunning`, the other way round.
@@ -342,7 +345,9 @@ pub(crate) struct Paused(pub(crate) bool);
 pub(crate) fn grant(world: &mut World, wish: Wish) {
     match wish {
         // As in the original, the speed cannot be changed while the time stands still.
-        Wish::SlowDown | Wish::SpeedUp if world.resource::<Paused>().0 => {}
+        // During a film it is that of the recording.
+        Wish::SlowDown | Wish::SpeedUp
+            if world.resource::<Paused>().0 || decides_warp(world) => {}
         Wish::SlowDown => world.resource_mut::<Clock>().slow_down(),
         Wish::SpeedUp => world.resource_mut::<Clock>().speed_up(),
         Wish::Pause => {
@@ -364,6 +369,9 @@ pub(crate) fn grant(world: &mut World, wish: Wish) {
             world.resource_mut::<Observer>().travel_to(body, &now);
         }
         Wish::Ship(order) => obey(world, order),
+        Wish::Save => save(world),
+        Wish::Leave => stage::leave(world),
+        Wish::Work(work) => work::carry_out(world, work),
     }
 }
 
@@ -386,6 +394,9 @@ impl Layer {
             Self::Orbits => &mut shown.orbits,
             Self::Names => &mut shown.names,
             Self::Sky => &mut shown.sky,
+            Self::Places => &mut shown.places,
+            Self::Forces => &mut shown.forces,
+            Self::Axes => &mut shown.axes,
         }
     }
 }
@@ -402,7 +413,7 @@ fn panel(place: Node) -> impl Bundle {
         padding: UiRect::axes(px(8), px(4)),
         ..place
     };
-    (Panel, node, BackgroundColor(BOX))
+    (Panel, Overlay, node, BackgroundColor(BOX))
 }
 
 fn text(text: impl Into<String>) -> impl Bundle {
@@ -436,7 +447,7 @@ fn button(name: &str, wish: Wish) -> impl Bundle {
 }
 
 fn grant_on_click(click: On<Activate>, wishes: Query<&Wish>, mut commands: Commands) {
-    if let Ok(&wish) = wishes.get(click.entity) {
+    if let Ok(wish) = wishes.get(click.entity).cloned() {
         commands.queue(move |world: &mut World| grant(world, wish));
     }
 }
@@ -455,8 +466,8 @@ What is one month after January 31? The calendar has no good answer, and differe
 different ones. Ours stays in February:
 
 ```rust
-/// The same day and time some months later, or earlier. If that month is too short, it is
-/// its last day.
+/// The same day and time some months later, or earlier. If that month is too short,
+/// it is its last day.
 #[must_use]
 pub fn plus_months(self, months: i32) -> Self {
     let first = |months: i32| {
@@ -533,7 +544,8 @@ fn write_digits(
         ..1000.0 => 3,
         _ => 4,
     };
-    let behind = digits.saturating_sub(before_the_point);
+    // Somebody who asks for less than that gets six, as in C.
+    let behind = digits.checked_sub(before_the_point).unwrap_or(6);
     write!(f, "{number:.behind$}")
 }
 ```

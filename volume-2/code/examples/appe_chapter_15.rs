@@ -23,8 +23,8 @@ fn flying(velocity: DVec3) -> StateVector {
 }
 
 // ANCHOR: spring
-/// The speeds and the spins in °/s with which a glider and a ShuttlePB part, if the spring in
-/// the port pushes them where the port is.
+/// The speeds and the spins in °/s with which a glider and a ShuttlePB part, if the
+/// spring in the port pushes them where the port is.
 fn pushed_apart(speed: f64) -> ([[f64; 2]; 2], f64) {
     let ships = [(delta_glider(false), GLIDER), (shuttle_pb(), SHUTTLE)];
     let frame = mated(&ships[0].0.ports[0], &ships[1].0.ports[0]);

@@ -26,7 +26,8 @@ fifty of them. A station has docking ports and no engine. The empty tank has not
 
 So there is a short list of facts that every ship needs, and several lists of parts, which may be
 empty. We call the whole description a **design**. Four of its lists belong to the next volume: the
-flames and puffs of the engines, and what the air and the ground can touch:
+flames and puffs of the engines, and what the air and the ground can touch. The last ones, from
+`ramjets` on, are for the large ships of Volume 4, and for ships that other people add:
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/vessel.rs:design}}
@@ -67,7 +68,9 @@ we will do better.
 
 Thrusters rarely work alone. To lift the nose, a ShuttlePB fires four of its small thrusters, two in
 front that push up and two behind that push down. Such a team is a **group**. The original has 15
-kinds of groups with a fixed meaning, and the pilot commands groups, never single thrusters:
+kinds of groups with a fixed meaning, and the pilot commands groups, never single thrusters. (We add
+two for ships of Volume 4: engines that breathe air, and engines that turn. In the original they are
+the private matter of one ship.)
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/vessel.rs:group}}
@@ -110,6 +113,9 @@ they are asked for one key after the other:
 {{#include ../../../crates/orbiter-core/src/vessel.rs:read}}
 ```
 
+The first lines and those about modules are for later: a class can also have a file of a new kind,
+which says more, or it can belong to a program that somebody has added (Volume 4, Chapter 10).
+
 A class can name another one as its base. Then the file of the base is read first, and the lines of
 the class itself come after it and replace what they repeat. A class whose file is missing is an
 error, as in the original. A scenario with an unknown ship is not worth starting.
@@ -149,9 +155,11 @@ names:
 ```
 
 A turning group must have no force, and its torque must point along the right axis. A moving group
-must have no torque. (The retro engines have a test of their own.) The Delta-glider is on trial
-here, too. Its three hover engines are not alike, and the author of the original has chosen the
-thrust of the two rear ones so that they balance the one in front.
+must have no torque. (The retro engines have a test of their own.) A ship may have no main engines
+or none for hovering, but it must be able to turn to all sides. `fleet` lists all ships that we have
+ported, so the Delta-glider is on trial here, too. Its three hover engines are not alike, and the
+author of the original has chosen the thrust of the two rear ones so that they balance the one in
+front.
 
 ## Parts as entities
 
@@ -194,7 +202,8 @@ The function `equip` builds all of this from a design:
 
 You need not understand every line yet. Some of the parts belong to later chapters: `Pilot` to
 Chapter 5, `Shape` and `AnimationStates` to Chapter 6, and the radios to Chapter 14. `Wings`, `Feet`
-and `Fire` belong to Volume 3.
+and `Fire` belong to Volume 3. The functions `furnish` and `fit` add what only some ships have, such
+as a cabin with air or lamps. They are for Volume 4.
 
 The order of the loops matters. The tanks come first, so that the thrusters can refer to them, and
 the thrusters come before the groups. Bevy keeps the parts in the order in which they were added, so
@@ -254,7 +263,8 @@ wait for the integrator. It takes the propellant out of the tank, and notes how 
 original the two sums are called `Flin_add` and `Amom_add`. (`Nearby` is the air around the ship. In
 empty space its pressure is zero.)
 
-After that the ships move, and at the very end `weigh` puts them on the scales.
+After that the ships move, and at the very end `weigh` puts them on the scales. (Its lines about the
+crew and the cargo are for the ships of Volume 4.)
 
 There is a detail here that is easy to miss. The integrator of Chapter 2 looks at gravity several
 times per step, at the places where the ship will be a little later. It does not ask the engines
@@ -331,10 +341,10 @@ their engines, as far as the port knows their classes.
 
 ## What it leaves out
 
-- Of the ships with a module, the port knows the ShuttlePB and the two versions of the Delta-glider.
-  Others, such as Atlantis and the Shuttle-A, take part with what their files say, which is not
-  much. They are heavier or lighter than they should be, and have no engines. Volume 4 returns to
-  them.
+- Of the ships with a module, this volume has the ShuttlePB and the two versions of the
+  Delta-glider. Volume 4 adds the Shuttle-A and Atlantis. Others, such as the Dragonfly, take part
+  with what their files say, which is not much. They are heavier or lighter than they should be, and
+  have no engines.
 - Wings are missing in the designs (Volume 3). The meshes and the parts that move on them are there,
   and Chapter 6 brings them to life.
 - A ship cannot get a new design in flight through a command. The function `equip` is ready for it,

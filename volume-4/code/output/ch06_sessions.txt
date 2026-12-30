@@ -1,0 +1,15 @@
+a new world has 30 entities
+  flight 1:  283 entities, then 42
+  flight 2:  283 entities, then 42
+  flight 3:  283 entities, then 42
+  flight 4:  283 entities, then 42
+with a lamp that belongs to the flight
+  flight 1:  284 entities, then 42
+  flight 2:  284 entities, then 42
+  flight 3:  284 entities, then 42
+  flight 4:  284 entities, then 42
+with a lamp that belongs to nobody
+  flight 1:  284 entities, then 43
+  flight 2:  285 entities, then 44
+  flight 3:  286 entities, then 45
+  flight 4:  287 entities, then 46

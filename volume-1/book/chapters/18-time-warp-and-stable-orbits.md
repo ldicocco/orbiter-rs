@@ -126,8 +126,8 @@ pub fn around_ellipse(self, field: &Field) -> Self {
 At the start of a part, `Orbit::from_state` lays an ellipse through the state of the ship. It is
 called the **osculating** ellipse, the kissing one, because it touches the path and has the same
 speed there. The deviation begins with zero, and so does its speed. RK8 integrates it. Then the part
-ends, the sum of both becomes the new state, and the next part gets a new ellipse. This is known as
-**rectification**. It keeps the deviation small, which was the purpose.
+ends, the sum of both becomes the new state, and the next part gets a new ellipse. This is known as **rectification**.
+It keeps the deviation small, which was the purpose.
 
 In what sense is this better than integrating everything? The deviation is about a thousand times
 smaller than the change of the whole path, so the same relative error is a thousand times smaller,
@@ -423,62 +423,66 @@ work at all. The clock jumps as in Chapter 3. And the ships?
 /// The bodies are where their theories say. A ship moves along its ellipse, if this
 /// ellipse does not touch the ground. If it does, or if the ship has landed, it stays
 /// at the same place above the ground.
-/// C++: `PlanetarySystem::Timejump`, with the choice that the original's scenario editor
-/// suggests.
 ///
 /// # Panics
 ///
 /// If the world was not set up by [`SimulationPlugin`](crate::SimulationPlugin).
 pub fn jump_to(world: &mut World, date: f64) {
+    jump(world, date, Moves::default());
+}
+
+/// The same, with a choice of what happens to the ships that fly.
+/// C++: `PlanetarySystem::Timejump`.
+///
+/// # Panics
+///
+/// If the world was not set up by [`SimulationPlugin`](crate::SimulationPlugin).
+pub fn jump(world: &mut World, date: f64, moves: Moves) {
+    note_jump(world, date);
     let mut clock = world.resource_mut::<Clock>();
-    let before = clock.date();
-    let seconds = clock.jump_to(date);
-    let sky = world.get_resource::<Sky>();
-    let places: Vec<_> = sky.into_iter().flat_map(|sky| sky.at(date)).collect();
-    for (body, state) in places {
+    let leap = Leap {
+        dates: [clock.date(), date],
+        seconds: clock.jump_to(date),
+        moves,
+    };
+    for (body, state) in places_at(world, date) {
         // `insert` also sets the state at the end of the step.
         if let Ok(mut body) = world.get_entity_mut(body) {
             body.insert(state);
         }
     }
-    let mut ships = world
-        .query_filtered::<(Entity, &Course, &Orbits, Option<&Landed>), With<Ship>>();
-    let ships: Vec<_> = ships
-        .iter(world)
-        .map(|(ship, course, orbits, landed)| {
-            (ship, *course, orbits.0, landed.cloned())
-        })
-        .collect();
-    for (ship, course, center, landed) in ships {
-        let body = world.entity(center);
-        let parts = body.get_components::<(&State, &Mass, &Radius, &Rotation)>();
-        let Ok((state, mass, radius, Rotation(spin))) = parts else {
+    // Ships that belong together stay together.
+    let mut leads = world.query_filtered::<Entity, Lead>();
+    let leads: Vec<_> = leads.iter(world).collect();
+    for lead in leads {
+        let company = company_of(world, lead);
+        if leap.travel(world, lead).is_none() {
+            let everybody = company.iter().flat_map(|ship| with_loads(world, *ship));
+            for (ship, _) in everybody.collect::<Vec<_>>() {
+                destroy(world, ship);
+            }
             continue;
-        };
-        let mu = GRAVITATIONAL_CONSTANT * mass.0;
-        let orbit = Orbit::from_state(course.0, mu);
-        let course = if let Some(landed) = landed {
-            Course(landed.state_at(spin, date))
-        } else if orbit.periapsis_distance() > radius.0 {
-            Course(orbit.state_at(seconds))
-        } else {
-            let turn = spin.attitude_at(date) * spin.attitude_at(before).inverse();
-            Course(turn * course.0)
-        };
-        let state = State::from(StateVector::from(*state) + course.0);
-        world.entity_mut(ship).insert((course, state));
+        }
+        for ship in company {
+            carry(world, ship);
+        }
     }
     world.resource_mut::<Collisions>().forget();
     look_around(world);
 }
 ```
 
-A ship in an orbit moves along its ellipse. A ship whose ellipse touches the ground cannot do that,
-because it would have crashed long before. It might stand on a runway, or it is just climbing. The
+First come the bodies, and then the ships. `travel` moves a ship. If its orbit does not touch the
+ground, it moves along its ellipse. A ship whose ellipse touches the ground cannot do that, because
+it would have crashed long before. It might stand on a runway, or it is just climbing. The
 original's editor suggests to leave it above the same place of the planet, and we do that. The turn
-of the planet between the two dates does it. The last two lines belong to Volume 3: ships that were
-far apart before the jump cannot have bumped into each other on the way, and the air around a ship
-is another one now.
+of the planet between the two dates does it. `Moves` holds these two choices, and in Volume 4 the
+pilot can make others.
+
+The rest belongs to later volumes. Ships that are docked to each other travel as one, and so do
+ships and their cargo (Volume 2). The last two lines are about the ground and the air: ships that
+were far apart before the jump cannot have bumped into each other on the way, and the air around a
+ship is another one now (Volume 3).
 
 A jump is not a flight. It forgets all that disturbs, and for a low orbit around the Earth the plane
 is wrong by five degrees for every day of the jump. For a ship on its way to Mars, or for planets,

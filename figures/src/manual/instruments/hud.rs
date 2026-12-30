@@ -32,8 +32,8 @@ struct View {
 }
 
 impl View {
-    /// A view turned by angles in degrees from three axes: first to the right, then up, then
-    /// rolled with the right wing down.
+    /// A view turned by angles in degrees from three axes: first to the right, then up,
+    /// then rolled with the right wing down.
     fn turned(axes: [DVec3; 3], [right, up, roll]: [f64; 3]) -> Self {
         let [forward, side, above] = axes;
         let (sin_r, cos_r) = right.to_radians().sin_cos();

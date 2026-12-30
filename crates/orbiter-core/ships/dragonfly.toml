@@ -1,0 +1,130 @@
+# A tug for space stations. Port of: Src/Vessel/Dragonfly/Dragonfly.cpp, Dragonfly.h
+# Not ported: everything inside
+
+size = 4
+mass = 7000
+inertia = [5.4, 5.4, 2.5]
+eyes = [0, 1.5, 0]
+exhaust-speed = 4000
+missing = "its fuel cells, its air, its antennas and its panels"
+
+[[mesh]]
+name = "Dragonfly/Dragonfly"
+
+[[tank]]
+capacity = 4000
+
+[[port]]
+at = [0, 0, 3.2]
+direction = [0, 0, 1]
+up = [0, 1, 0]
+
+[air]
+cross-sections = [23.7, 22.5, 17.3]
+
+# The thrusters of the left pod.
+[[engine]]
+groups = ["right"]
+at = [-3.5, 0, 0]
+push = [1, 0, 0]
+thrust = 2000
+flames = [
+  { at = [-3.5, 0.18, -0.18], length = 1, width = 0.15 },
+  { at = [-3.5, -0.18, 0.18], length = 1, width = 0.15 },
+]
+
+[[engine]]
+groups = ["forward"]
+at = [-2.98, 0, -0.8]
+push = [0, 0, 1]
+thrust = 1000
+flames = [{ length = 1, width = 0.15 }]
+
+[[engine]]
+groups = ["back"]
+at = [-2.98, 0, 0.8]
+push = [0, 0, -1]
+thrust = 1000
+flames = [{ length = 1, width = 0.15 }]
+
+[[engine]]
+groups = ["up", "bank-right"]
+at = [-2.98, -0.8, 0]
+push = [0, 1, 0]
+thrust = 1000
+flames = [{ length = 1, width = 0.15 }]
+
+[[engine]]
+groups = ["down", "bank-left"]
+at = [-2.98, 0.8, 0]
+push = [0, -1, 0]
+thrust = 1000
+flames = [{ length = 1, width = 0.15 }]
+
+# The thrusters of the right pod.
+[[engine]]
+groups = ["left"]
+at = [3.5, 0, 0]
+push = [-1, 0, 0]
+thrust = 2000
+flames = [
+  { at = [3.5, -0.18, -0.18], length = 1, width = 0.15 },
+  { at = [3.5, 0.18, 0.18], length = 1, width = 0.15 },
+]
+
+[[engine]]
+groups = ["forward"]
+at = [2.98, 0, -0.8]
+push = [0, 0, 1]
+thrust = 1000
+flames = [{ length = 1, width = 0.15 }]
+
+[[engine]]
+groups = ["back"]
+at = [2.98, 0, 0.8]
+push = [0, 0, -1]
+thrust = 1000
+flames = [{ length = 1, width = 0.15 }]
+
+[[engine]]
+groups = ["up", "bank-left"]
+at = [2.98, -0.8, 0]
+push = [0, 1, 0]
+thrust = 1000
+flames = [{ length = 1, width = 0.15 }]
+
+[[engine]]
+groups = ["down", "bank-right"]
+at = [2.98, 0.8, 0]
+push = [0, -1, 0]
+thrust = 1000
+flames = [{ length = 1, width = 0.15 }]
+
+# The thrusters far behind, which turn the ship.
+[[engine]]
+groups = ["yaw-left"]
+at = [-0.8, 0, -11.1]
+push = [1, 0, 0]
+thrust = 1000
+flames = [{ length = 1, width = 0.15 }]
+
+[[engine]]
+groups = ["yaw-right"]
+at = [0.8, 0, -11.1]
+push = [-1, 0, 0]
+thrust = 1000
+flames = [{ length = 1, width = 0.15 }]
+
+[[engine]]
+groups = ["pitch-down"]
+at = [0, -0.8, -11.1]
+push = [0, 1, 0]
+thrust = 1000
+flames = [{ length = 1, width = 0.15 }]
+
+[[engine]]
+groups = ["pitch-up"]
+at = [0, 0.8, -11.1]
+push = [0, -1, 0]
+thrust = 1000
+flames = [{ length = 1, width = 0.15 }]

@@ -1,0 +1,47 @@
+41 bodies in the kernel, from Sat Jan 01 00:00:00 2000 to Fri Dec 31 23:59:59 2049
+
+The theories of Volume 1, compared with the kernel:
+  body      theory       largest error   that is a delay of
+  Sun       VSOP87             1365 km           123669 s
+  Mercury   VSOP87              687 km               12 s
+  Venus     VSOP87              813 km               23 s
+  Earth     VSOP87               68 km                2 s
+  Moon      ELP82                63 km               62 s
+  Mars      VSOP87             1852 km               71 s
+  Phobos    ellipse            2826 km             1323 s
+  Deimos    ellipse            1484 km             1098 s
+  Vesta     ellipse         4028939 km           192629 s
+  Jupiter   VSOP87             1491 km              110 s
+  Io        E15                 720 km               41 s
+  Europa    E15                1200 km               88 s
+  Ganymede  E15                1955 km              179 s
+  Callisto  E15                1592 km              193 s
+  Saturn    VSOP87             2885 km              312 s
+  Mimas     TASS17             2869 km              203 s
+  Enceladus TASS17             1063 km               84 s
+  Tethys    TASS17              264 km               23 s
+  Dione     TASS17              477 km               48 s
+  Rhea      TASS17              443 km               52 s
+  Titan     TASS17              442 km               80 s
+  Hyperion  ellipse         3252797 km           731548 s
+  Iapetus   TASS17             1333 km              418 s
+  Uranus    VSOP87            19928 km             2867 s
+  Miranda   ellipse          260003 km            38957 s
+  Ariel     ellipse          382100 km            69402 s
+  Umbriel   ellipse          533439 km           114739 s
+  Titania   ellipse          872935 km           240031 s
+  Oberon    ellipse          360848 km           114358 s
+  Neptune   VSOP87            46378 km             8445 s
+  Triton    ellipse          709927 km           161738 s
+  Proteus   ellipse            2789 km              366 s
+  Nereid    ellipse         1612026 km           655079 s
+
+The kernel, compared with Horizons on 1 January 2000 and 28 December 2026:
+  Mercury            0.9 m         8.2 m
+  Venus              2.8 m        11.3 m
+  Earth              3.2 m        18.0 m
+  Moon               0.8 m         2.8 m
+  Io                 0.0 m         0.0 m
+  Titan              0.0 m         0.0 m
+  Miranda            0.0 m         0.0 m
+  Proteus            0.0 m         0.0 m

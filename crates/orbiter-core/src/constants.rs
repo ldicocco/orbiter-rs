@@ -29,6 +29,9 @@ pub const MJD_J2000: f64 = 51_544.5;
 pub const DAY: f64 = 86_400.0;
 // ANCHOR_END: constants
 
+/// The pressure of the air at sea level on Earth, in pascals. C++: `ATMP`.
+pub const SEA_LEVEL_PRESSURE: f64 = 101.4e3;
+
 /// The gravity that engineers use to turn an exhaust speed into seconds, in m/s².
 pub const STANDARD_GRAVITY: f64 = 9.806_65;
 

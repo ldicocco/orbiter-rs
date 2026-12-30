@@ -52,7 +52,8 @@ pub struct Offer {
 // ANCHOR_END: route
 
 impl<'a> Route<'a> {
-    /// The way from a circle at home to a circle at the goal, with these altitudes in meters.
+    /// The way from a circle at home to a circle at the goal, with these altitudes in
+    /// meters.
     pub fn new(voyage: &'a Voyage, altitudes: [f64; 2]) -> Option<Self> {
         let cockpit = voyage.flight.cockpit();
         let sun = voyage.flight.body("Sun")?;
@@ -140,8 +141,9 @@ impl Route<'_> {
         let offers = pairs.filter_map(|(start, end)| self.offer(start, end));
         let mut best = offers.min_by(|a, b| price(a).total_cmp(&price(b)))?;
 
-        // From there, go to a better neighbor as long as there is one, in shorter and shorter
-        // steps. The valleys are narrow and lie across the map, so look two steps around.
+        // From there, go to a better neighbor as long as there is one, in shorter and
+        // shorter steps. The valleys are narrow and lie across the map, so look two
+        // steps around.
         let mut step = 2.0;
         while step > 0.01 {
             let [start, end] = best.dates;
@@ -285,8 +287,8 @@ mod tests {
         let cockpit = voyage.flight.cockpit();
         let moon = voyage.flight.body("Moon").unwrap();
         let pair = [voyage.home, moon].map(|body| (body, cockpit.mu(body).unwrap()));
-        // For NASA the flight begins at the common center of mass of the Earth and the Moon.
-        // The Earth goes around it with 12 m/s.
+        // For NASA the flight begins at the common center of mass of the Earth and the
+        // Moon. The Earth goes around it with 12 m/s.
         let center = |date: f64| {
             let states: Vec<_> = route.sky.at(date).collect();
             let state = |body| {

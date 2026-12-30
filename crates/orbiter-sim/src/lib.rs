@@ -7,34 +7,64 @@
 //! server or in a terminal.
 
 pub mod air;
+pub mod air_pilot;
 pub mod animations;
+pub mod arm;
+pub mod ascent;
 pub mod attachments;
 pub mod autopilots;
 pub mod bases;
+pub mod bay;
+pub mod cabin;
+pub mod cargo;
 pub mod celestials;
+pub mod cockpit_light;
 pub mod collisions;
 pub mod composites;
+mod cues;
+pub mod damage;
 pub mod displays;
 pub mod docking;
+pub mod editing;
 pub mod engines;
+pub mod facts;
 pub mod feet;
+pub mod forces;
 pub mod ground;
 pub mod hud;
 pub mod jump;
+pub mod lamps;
 pub mod loading;
+pub mod modules;
+pub mod noises;
+pub mod orders;
 mod outfit;
+pub mod panels;
+pub mod parachutes;
 pub mod pilot;
+pub mod playback;
+pub mod pods;
 pub mod predictions;
+pub mod radiation;
 pub mod radio;
+pub mod ramjets;
+pub mod recorder;
+pub mod session;
 pub mod ships;
+pub mod stack;
+pub mod trial;
 pub mod turning;
 pub mod vessels;
 
-use bevy::ecs::schedule::ScheduleLabel;
+use bevy::ecs::schedule::{ScheduleLabel, SingleThreadedExecutor};
 use bevy::prelude::*;
 use orbiter_core::glam::DVec3;
 use orbiter_core::gravity::StateVector;
 use orbiter_core::time::SimClock;
+
+use crate::modules::LongestStep;
+use crate::pilot::Pilot;
+use crate::playback::Playing;
 
 // ANCHOR: schedule
 /// The schedule that computes one step of the simulation.
@@ -108,7 +138,12 @@ impl Plugin for SimulationPlugin {
     fn build(&self, app: &mut App) {
         use StepPhase::*;
         app.insert_resource(Clock(SimClock::new(self.start)))
-            .init_schedule(SimStep)
+            // ANCHOR: executor
+            // Waking up a thread takes longer than most of the systems.
+            .edit_schedule(SimStep, |step| {
+                step.set_executor(SingleThreadedExecutor::new());
+            })
+            // ANCHOR_END: executor
             .configure_sets(
                 SimStep,
                 (Celestials, Forces, Composites, Vessels, Publish).chain(),
@@ -123,9 +158,17 @@ impl Plugin for SimulationPlugin {
                     feet::plugin,
                 ),
                 (turning::plugin, engines::plugin, air::plugin),
+                (
+                    (ramjets::plugin, damage::plugin, cabin::plugin),
+                    (modules::plugin, radiation::plugin),
+                ),
                 composites::plugin,
                 docking::plugin,
-                (attachments::plugin, collisions::plugin),
+                (attachments::plugin, cargo::plugin, collisions::plugin),
+                (pods::plugin, parachutes::plugin),
+                (stack::plugin, ascent::plugin, arm::plugin),
+                (session::plugin, loading::plugin, bases::plugin),
+                (recorder::plugin, playback::plugin),
                 pilot::plugin,
                 autopilots::plugin,
                 animations::plugin,
@@ -145,8 +188,43 @@ pub fn advance(world: &mut World, frame: f64) {
     world.resource_mut::<Clock>().begin_step(frame);
     world.run_schedule(SimStep);
     world.resource_mut::<Clock>().end_step();
+    playback::leap(world);
 }
 // ANCHOR_END: advance
+
+// ANCHOR: frame
+/// Computes everything that happens during a frame. This is one step, except if a ship
+/// needs shorter ones.
+///
+/// # Panics
+///
+/// If the world was not set up by [`SimulationPlugin`].
+pub fn advance_frame(world: &mut World, frame: f64) {
+    /// So many steps fit into a frame. If this is not enough, they become longer.
+    const MOST: f64 = 100.0;
+    let seconds = frame * world.resource::<Clock>().warp();
+    let mut own = world.query_filtered::<&LongestStep, Without<Playing>>();
+    let own = own.iter(world).map(|LongestStep(longest)| *longest);
+    let longest = own.fold(f64::INFINITY, f64::min);
+    let longest =
+        stack::longest_step(world).map_or(longest, |other| longest.min(other));
+    let steps = (seconds / longest).ceil().clamp(1.0, MOST);
+    let mut pilots = world.query::<(Entity, &Pilot)>();
+    let pilots: Vec<_> = pilots
+        .iter(world)
+        .map(|(ship, pilot)| (ship, pilot.clone()))
+        .collect();
+    for _ in 0..steps as usize {
+        // The hands stay on the stick during the whole frame.
+        for (ship, hands) in &pilots {
+            if let Some(mut pilot) = world.get_mut::<Pilot>(*ship) {
+                pilot.clone_from(hands);
+            }
+        }
+        advance(world, frame / steps);
+    }
+}
+// ANCHOR_END: frame
 
 fn publish(mut bodies: Query<(&mut State, &NextState)>) {
     for (mut state, next) in &mut bodies {

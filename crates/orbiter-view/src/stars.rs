@@ -21,6 +21,7 @@ use orbiter_core::stars::{Star, StarBrightness};
 use orbiter_core::sunlight::illuminance;
 use orbiter_sim::State;
 use orbiter_sim::celestials::{Celestial, Orbits};
+use orbiter_sim::session::{BeginFlight, OfFlight};
 
 use crate::air::{Airs, Daylights};
 use crate::globes::Pictures;
@@ -131,7 +132,9 @@ fn light_up(
         return Ok(());
     };
     let (_, bytes) = orbiter.read_bytes("Config/CSphere/Data/star.bin")?;
-    let Airs { airs, rays, glows } = airs.clone();
+    let Airs {
+        airs, rays, glows, ..
+    } = airs.clone();
     let material = StarMaterial {
         visible: 1.0,
         airs,
@@ -145,6 +148,7 @@ fn light_up(
         MeshMaterial3d(materials.add(material)),
         // Stars are everywhere, and not where the corners of the mesh are.
         NoFrustumCulling,
+        OfFlight,
     ));
     Ok(())
 }
@@ -180,7 +184,7 @@ fn fade(
 pub(crate) fn plugin(app: &mut App) {
     embedded_asset!(app, "stars.wesl");
     app.add_plugins(MaterialPlugin::<StarMaterial>::default())
-        .add_systems(Startup, light_up)
+        .add_systems(BeginFlight, light_up)
         .add_systems(PostUpdate, fade.in_set(crate::Place));
 }
 

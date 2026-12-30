@@ -1,0 +1,53 @@
+            interval     error    half a meter, on
+                 (s)       (m)      a circle (s)
+Sun           100000      0.01
+Mercury         6000      0.27             11502
+Venus          20000      0.52             19886
+Earth          25000      0.52             29440
+Moon           10000      0.90              9645
+Mars           30000      0.41             55998
+Phobos           300      0.60               296
+Deimos           900      0.44               929
+Vesta         100100      0.77             95627
+Ceres         100000      0.77             99759
+Jupiter         7000      0.50            243626
+Io               600      0.42               634
+Europa          1100      0.51              1136
+Ganymede        2000      0.52              2030
+Callisto        4000      0.56              4070
+Amalthea         200      0.35               219
+Himalia         7000      0.49             45486
+Saturn         23000      1.31            495241
+Mimas            400      0.51               419
+Enceladus        550      0.47               568
+Tethys           730      0.49               738
+Dione            970      0.44              1007
+Rhea            1510      0.48              1525
+Titan           4100      0.49              4437
+Hyperion        4450      0.42              5243
+Iapetus        17520      1.06             16308
+Phoebe         24000      1.56             67355
+Uranus         15000      5.34           1225944
+Miranda          670      0.49               679
+Ariel           1070      0.46              1098
+Umbriel         1610      0.47              1667
+Titania         3040      0.55              3089
+Oberon          4140      0.57              4441
+Neptune        17000      2.81           2099748
+Triton          2160      0.47              2192
+Proteus          515      0.38               552
+Nereid         18000      8.57             17740
+Pluto           8000      0.38           2620820
+Charon          4755      0.44              4911
+Nix             8600      0.72             15481
+Hydra           8350      0.51             22282
+20 of 41 are above half a meter
+
+With the same intervals, in meters:
+              of the   of the barycenter    the planet is so far
+              planet     with the moons     from the barycenter
+Mars           0.411             0.037                  0.21
+Jupiter        0.497             0.005             220314.78
+Saturn         1.314             0.004             309371.64
+Uranus         5.339             0.002              43980.65
+Neptune        2.805             0.003              74183.31

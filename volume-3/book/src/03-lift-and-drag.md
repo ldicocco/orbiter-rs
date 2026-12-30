@@ -120,7 +120,8 @@ begins to fall, and how high it is. Add this to a table for the lift, and you ha
 ```
 
 The drag has four parts. The first two are the wing itself, once pointing into the flow and once
-standing across it. Then come the price of the lift and the shock waves.
+standing across it. Then come the price of the lift and the shock waves. (`has_waves` is there for a
+freighter of Volume 4, whose author did without them.)
 
 > [!NOTE]
 > **Different from the original.** There, a wing is a C++ function in the library of the ship, which
@@ -136,6 +137,10 @@ that it can stick out into the air: the landing gear, the nose cone, and the air
 ```rust
 {{#include ../../../crates/orbiter-core/src/aerodynamics.rs:airframe}}
 ```
+
+The `profile` of an airfoil is a `Section`. For all ships of this volume it is the `Profile` from
+above. There is a second kind, for a wing that somebody knows only as a function in a script. We
+will put such a wing into a wind tunnel (Volume 4, Chapter 11).
 
 Each part has a `place`, and that is what makes a ship out of numbers. A force that does not attack
 at the center of mass turns the ship (Volume 2, Chapter 2). So we need no extra formula for "the

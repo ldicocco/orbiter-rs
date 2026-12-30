@@ -10,20 +10,22 @@ use std::collections::BTreeMap;
 use std::f64::consts::PI;
 
 use bevy::asset::RenderAssetUsages;
+use bevy::camera::visibility::RenderLayers;
 use bevy::ecs::system::SystemParam;
 use bevy::image::{ImageAddressMode, ImageSampler};
-use bevy::light::CascadeShadowConfigBuilder;
+use bevy::light::{CascadeShadowConfig, CascadeShadowConfigBuilder};
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
-use orbiter_core::files::Installation;
+use orbiter_core::files::{FileError, Installation};
 use orbiter_core::glam::{DAffine3, DVec3};
 use orbiter_core::mesh::{MeshGroup, Model, Paint};
 use orbiter_core::pictures::Picture;
 use orbiter_core::sunlight::{Ball, illuminance};
 use orbiter_sim::State;
-use orbiter_sim::animations::{AnimationStates, Shape};
+use orbiter_sim::animations::{AnimationStates, Hidden, Shape};
 use orbiter_sim::celestials::{Celestial, Orbits, Radius};
+use orbiter_sim::session::{BeginFlight, FlightResources, OfFlight};
 use orbiter_sim::turning::Attitude;
 
 use crate::air::{Airs, Coat, Daylights};
@@ -139,15 +141,18 @@ fn opacity(picture: &Picture) -> AlphaMode {
 // ANCHOR: workshop
 /// A mesh file and its pictures.
 #[derive(Default)]
-struct Drawing {
-    model: Model,
-    pictures: Vec<Option<Picture>>,
+pub(crate) struct Drawing {
+    pub(crate) model: Model,
+    pub(crate) pictures: Vec<Option<Picture>>,
 }
 
 impl Drawing {
     /// Reads everything that belongs to a mesh. What cannot be read is left out.
-    fn read(orbiter: &Installation, name: &str) -> Self {
-        let model = Model::load(orbiter, name).unwrap_or_else(|error| {
+    pub(crate) fn read(
+        orbiter: &Installation,
+        model: Result<Model, FileError>,
+    ) -> Self {
+        let model = model.unwrap_or_else(|error| {
             warn!("{error}");
             Model::default()
         });
@@ -208,7 +213,9 @@ fn order(
         for (name, _) in &shape.meshes {
             workshop.0.entry(name.clone()).or_insert_with(|| {
                 let (orbiter, name) = (orbiter.clone(), name.clone());
-                let read = async move { Drawing::read(&orbiter, &name) };
+                let read = async move {
+                    Drawing::read(&orbiter, Model::load(&orbiter, &name))
+                };
                 Work::Reading(AsyncComputeTaskPool::get().spawn(read))
             });
         }
@@ -322,25 +329,68 @@ fn pose(
 }
 // ANCHOR_END: pose
 
+// ANCHOR: hide
+/// The meshes of a ship that are in sight, by their numbers, if these are not all.
+#[derive(Component, Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct InSight(pub(crate) Option<Vec<usize>>);
+
+/// What a system asks to find out whether a part appears or disappears.
+type Appeared = Or<(Changed<Hidden>, Changed<InSight>, Changed<Children>)>;
+
+/// Shows and hides the parts of the ships, such as the passengers in their seats.
+fn hide(
+    ships: Query<(Option<&Hidden>, &InSight, &Children), Appeared>,
+    mut pieces: Query<(&Piece, &mut Visibility)>,
+) {
+    for (hidden, InSight(meshes), children) in &ships {
+        for &child in children {
+            let Ok((Piece(piece), mut visibility)) = pieces.get_mut(child) else {
+                continue;
+            };
+            let is_away = hidden.is_some_and(|hidden| hidden.contains(*piece));
+            let is_covered =
+                meshes.as_ref().is_some_and(|all| !all.contains(&piece[0]));
+            visibility.set_if_neq(if is_away || is_covered {
+                Visibility::Hidden
+            } else {
+                Visibility::Inherited
+            });
+        }
+    }
+}
+// ANCHOR_END: hide
+
 // ANCHOR: sunlight
 /// The lamp for everything with one of Bevy's materials. The globes have their own light.
 #[derive(Component)]
-struct Sunlight;
+pub(crate) struct Sunlight;
 
-fn hang_lamp(mut commands: Commands) {
-    let shadows = CascadeShadowConfigBuilder {
-        minimum_distance: 1.0,
-        first_cascade_far_bound: 30.0,
+/// For something that no camera sees, but that throws a shadow.
+pub(crate) const SHADOWS_ONLY: RenderLayers = RenderLayers::layer(2);
+
+/// Up to which distances the shadows are drawn, and how finely. In a cockpit, the first
+/// piece of the shadows is much smaller.
+pub(crate) fn shadows(in_cockpit: bool) -> CascadeShadowConfig {
+    let [nearest, first] = if in_cockpit { [0.05, 3.0] } else { [1.0, 30.0] };
+    let builder = CascadeShadowConfigBuilder {
+        minimum_distance: nearest,
+        first_cascade_far_bound: first,
         maximum_distance: 1000.0,
         ..default()
     };
+    builder.build()
+}
+
+fn hang_lamp(mut commands: Commands) {
     commands.spawn((
         Sunlight,
         DirectionalLight {
             shadow_maps_enabled: true,
             ..default()
         },
-        shadows.build(),
+        shadows(false),
+        RenderLayers::layer(0).union(&SHADOWS_ONLY),
+        OfFlight,
     ));
 }
 
@@ -389,11 +439,12 @@ fn color(light: DVec3) -> Color {
 // ANCHOR_END: sunlight
 
 pub(crate) fn plugin(app: &mut App) {
-    app.init_resource::<Workshop>()
-        .add_systems(Startup, hang_lamp)
+    app.init_flight_resource::<Workshop>()
+        .register_required_components::<Shape, InSight>()
+        .add_systems(BeginFlight, hang_lamp)
         .add_systems(
             PostUpdate,
-            (order, finish, dress, turn, pose, shine)
+            (order, finish, dress, turn, pose, hide, shine)
                 .chain()
                 .in_set(Place)
                 .before(crate::place_bodies),

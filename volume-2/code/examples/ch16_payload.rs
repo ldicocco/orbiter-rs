@@ -27,8 +27,8 @@ const SHOULDER: DVec3 = DVec3::new(0.0, 1.4, 2.0);
 /// The lengths of its upper part and of its lower part, in meters.
 const LENGTH: f64 = 3.0;
 
-/// A ShuttlePB with a place for a load on its back, and with a robot arm. When it is at rest,
-/// the arm looks forward. Both joints turn up and back, by half a circle.
+/// A ShuttlePB with a place for a load on its back, and with a robot arm. When it is at
+/// rest, the arm looks forward. Both joints turn up and back, by half a circle.
 fn lorry() -> Design {
     let mut design = shuttle_pb();
     let mut parent = None;
@@ -102,9 +102,10 @@ fn add_weight(flight: &mut Flight, mass: f64) {
 // ANCHOR_END: weight
 
 // ANCHOR: let_go
-/// Turns the ship so that its back and its nose look to these directions in the axes of the
-/// orbit, lets the load go with 0.1 m/s while the nose rises with `pitch` radians per second,
-/// and returns how far away the load is at most, and where it is after one revolution.
+/// Turns the ship so that its back and its nose look to these directions in the axes of
+/// the orbit, lets the load go with 0.1 m/s while the nose rises with `pitch` radians
+/// per second, and returns how far away the load is at most, and where it is after one
+/// revolution.
 fn let_go(flight: &mut Flight, [back, nose]: [DVec3; 2], pitch: f64) -> (f64, DVec3) {
     let [ship, load] = [flight.ship, flight.station];
     let axes = DMat3::from_cols(back.cross(nose), back, nose);
@@ -137,8 +138,8 @@ fn let_go(flight: &mut Flight, [back, nose]: [DVec3; 2], pitch: f64) -> (f64, DV
 // ANCHOR_END: let_go
 
 // ANCHOR: joints
-/// How far shoulder and elbow have to turn so that the hand comes to a place above the ship,
-/// as parts of half a circle.
+/// How far shoulder and elbow have to turn so that the hand comes to a place above the
+/// ship, as parts of half a circle.
 fn joints(place: DVec3) -> [f64; 2] {
     let way = place - SHOULDER;
     // Two equal sides and the way between their ends: the law of cosines.
@@ -194,7 +195,7 @@ fn main() -> Result<(), Failure> {
     // ANCHOR: load
     let (mut flight, [back, _, below, _]) = begin()?;
     println!("before      {:>5.1}", place(&flight));
-    let near = flight.cockpit().hook_near(back, 0.5).is_some();
+    let near = !flight.cockpit().hooks_near(back, 0.5).is_empty();
     println!("in reach    {near:>5}");
     println!(
         "attached    {:>5}",
@@ -237,7 +238,7 @@ fn main() -> Result<(), Failure> {
     // The upper hook of the capsule, in the axes of the ship.
     let goal = place(&flight) + DVec3::new(0.0, 0.9, 0.1);
     move_arm(&mut flight, joints(goal));
-    let found = flight.cockpit().hook_near(hand, 0.5) == Some(above);
+    let found = flight.cockpit().hooks_near(hand, 0.5).first() == Some(&above);
     println!("found the upper hook: {found}");
     attach(flight.app.world_mut(), hand, above);
     for degrees in [[60.0, 120.0], [60.0, 60.0], [60.0, 0.0], [20.0, 0.0]] {

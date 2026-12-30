@@ -185,9 +185,9 @@ pub struct Passage {
 }
 
 impl Passage {
-    /// The flight that takes `time` seconds and less than one revolution. There are two ways
-    /// around the body, and the ship takes the one with its angular momentum on the side of
-    /// `normal`.
+    /// The flight that takes `time` seconds and less than one revolution. There are two
+    /// ways around the body, and the ship takes the one with its angular momentum on
+    /// the side of `normal`.
     ///
     /// The answer is `None` if both places are exactly opposite, or in the same direction.
     /// Then nobody knows in which plane the ship shall fly.
@@ -204,8 +204,8 @@ impl Passage {
             return None;
         }
 
-        // Everything follows from one number `z`. For an ellipse it is the square of the angle
-        // that the eccentric anomaly goes through.
+        // Everything follows from one number `z`. For an ellipse it is the square of
+        // the angle that the eccentric anomaly goes through.
         let size = |z: f64| {
             let [c, s] = stumpff(z);
             r1 + r2 + plane * (z * s - 1.0) / c.sqrt()
@@ -257,8 +257,8 @@ The two functions of Karl Stumpff need care near zero. There $1 - \cos\sqrt z$ i
 two nearly equal numbers, and most digits would be lost. Series have no such problem:
 
 ```rust
-/// The functions C and S of Karl Stumpff: for a positive `z` they are made of a cosine and a
-/// sine, for a negative one of their hyperbolic sisters, and at zero both agree.
+/// The functions C and S of Karl Stumpff: for a positive `z` they are made of a cosine
+/// and a sine, for a negative one of their hyperbolic sisters, and at zero both agree.
 fn stumpff(z: f64) -> [f64; 2] {
     let root = z.abs().sqrt();
     if z.abs() < 1.0 {
@@ -385,8 +385,9 @@ impl Route<'_> {
         let offers = pairs.filter_map(|(start, end)| self.offer(start, end));
         let mut best = offers.min_by(|a, b| price(a).total_cmp(&price(b)))?;
 
-        // From there, go to a better neighbor as long as there is one, in shorter and shorter
-        // steps. The valleys are narrow and lie across the map, so look two steps around.
+        // From there, go to a better neighbor as long as there is one, in shorter and
+        // shorter steps. The valleys are narrow and lie across the map, so look two
+        // steps around.
         let mut step = 2.0;
         while step > 0.01 {
             let [start, end] = best.dates;
@@ -496,7 +497,8 @@ fn leave(voyage: &mut Voyage, offer: &Offer) -> Option<()> {
     let wait = orbit.time_to(orbit.anomaly_toward(excess) - angle, 0.0)?;
     let time = voyage.duration(burn);
     println!(
-        "\nburn of {burn:.1} m/s in {wait:.0} s, for {time:.0} s, {:.0}° before the way out",
+        "\nburn of {burn:.1} m/s in {wait:.0} s, for {time:.0} s, {:.0}° before \
+         the way out",
         angle.to_degrees()
     );
     voyage.flight.point(Direction::Prograde);
@@ -661,8 +663,8 @@ fn the_flights_of_nasas_handbook_cost_the_same() {
     let cockpit = voyage.flight.cockpit();
     let moon = voyage.flight.body("Moon").unwrap();
     let pair = [voyage.home, moon].map(|body| (body, cockpit.mu(body).unwrap()));
-    // For NASA the flight begins at the common center of mass of the Earth and the Moon.
-    // The Earth goes around it with 12 m/s.
+    // For NASA the flight begins at the common center of mass of the Earth and the
+    // Moon. The Earth goes around it with 12 m/s.
     let center = |date: f64| {
         let states: Vec<_> = route.sky.at(date).collect();
         let state = |body| {

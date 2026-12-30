@@ -1,0 +1,26 @@
+1. where the air alone is too hot
+   3200 K at Mach 8.29
+   3500 K at Mach 8.70
+
+3. from 100 kPa to one
+      0.2 m³/s: 92.103 s
+     1000 m³/s: 0.018 s
+
+4. as long as nine of ten ships are whole
+   0.35 s, and the check: 10 % are broken
+
+5. an intake that takes only what it meets, 20 km high
+   Mach    swallowed     thrust of both        with the honest one     drag
+      3      44 kg/s             104 kN      44 kg/s     104 kN      85 kN
+      4     152 kg/s             321 kN     105 kg/s     222 kN     140 kN
+      5     405 kg/s             557 kN     131 kg/s     226 kN     208 kN
+      6     805 kg/s             550 kN     157 kg/s     196 kN     291 kN
+      7     973 kg/s             504 kN     184 kg/s     132 kN     386 kN
+
+6. other corridors
+   pressure   handover       main    ramjets     both
+     40 kPa   Mach 3.5    4818 kg     627 kg  5445 kg
+     70 kPa   Mach 3.5    4819 kg     618 kg  5438 kg
+    100 kPa   Mach 3.5    4835 kg     654 kg  5489 kg
+     70 kPa   Mach 3.0    4730 kg     761 kg  5491 kg
+    100 kPa   Mach 3.0    4754 kg     775 kg  5529 kg

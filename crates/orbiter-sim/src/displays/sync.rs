@@ -1,7 +1,6 @@
 //! The Sync Orbit mode of a display.
 //!
 //! Port of: Src/Orbiter/MfdSync.cpp
-//! Not ported: a length of the list that is typed as a number
 //!
 //! What it shows is decided in [`orbiter_core::mfd::sync`].
 
@@ -24,6 +23,13 @@ pub struct SyncMode {
 }
 
 impl SyncMode {
+    /// A length for the list, as a number that somebody has typed. There is room for 18
+    /// rows.
+    fn length(text: &str) -> Option<u32> {
+        let number: i64 = text.trim().parse().ok()?;
+        u32::try_from(number.clamp(1, 18)).ok()
+    }
+
     /// The screen, unless the ship is on its way through space between the bodies.
     fn screen(&self, cockpit: Cockpit) -> Option<Sketch> {
         let center = cockpit.center(cockpit.ship)?;
@@ -65,11 +71,7 @@ impl Instrument for SyncMode {
 
     // ANCHOR: press
     fn press(&mut self, key: char, world: &mut World, ship: Entity) -> Answer {
-        let Settings {
-            axis,
-            angle,
-            length,
-        } = &mut self.settings;
+        let Settings { axis, angle, .. } = &mut self.settings;
         match key {
             'T' => {
                 let cockpit = Cockpit { world, ship };
@@ -82,8 +84,7 @@ impl Instrument for SyncMode {
                 let next = names.skip_while(|other| other != axis).nth(1);
                 *axis = next.unwrap_or_default();
             }
-            // DIVERGES: in the original the pilot types a number here.
-            'N' => *length = *length % 15 + 5,
+            'N' => return Answer::Type("Transit list length:"),
             ',' | '.' if *axis == Axis::Manual => {
                 let step = if key == ',' { -1.0 } else { 1.0_f64 };
                 *angle = (*angle + step.to_radians()).rem_euclid(TAU);
@@ -98,6 +99,13 @@ impl Instrument for SyncMode {
         self.target = Some(choice);
     }
 
+    /// C++: `Instrument_OSync::CallbackNorbit`.
+    fn enter(&mut self, _key: char, text: &str) -> bool {
+        let length = Self::length(text);
+        self.settings.length = length.unwrap_or(self.settings.length);
+        length.is_some()
+    }
+
     /// C++: `Instrument_OSync::ReadParams`.
     fn read(&mut self, notes: &Notes, find: &dyn Fn(&str) -> Option<Entity>) {
         self.target = notes.get("TARGET").and_then(find);
@@ -106,13 +114,45 @@ impl Instrument for SyncMode {
             .iter()
             .find(|(_, other)| other.eq_ignore_ascii_case(name));
         let number = |name| notes.get(name)?.trim().parse::<f64>().ok();
-        let length = notes
-            .get("LISTLEN")
-            .and_then(|text| text.trim().parse().ok());
+        let length = notes.get("LISTLEN").and_then(Self::length);
         self.settings = Settings {
             axis: axis.map(|(axis, _)| *axis).unwrap_or_default(),
             angle: number("MANUALREF").unwrap_or_default().to_radians(),
-            length: length.map_or(5, |length: u32| length.clamp(1, 18)),
+            length: length.unwrap_or(5),
         };
+    }
+
+    fn write(&self, notes: &mut Notes, name: &dyn Fn(Entity) -> String) {
+        let Settings {
+            axis,
+            angle,
+            length,
+        } = self.settings;
+        notes.put("TARGET", self.target.map(name));
+        let known = Axis::ALL.iter().find(|(other, _)| *other == axis);
+        notes.put("MODE", known.map(|(_, name)| name));
+        let by_hand = (axis == Axis::Manual).then_some(angle.to_degrees());
+        notes.put("MANUALREF", by_hand);
+        notes.set("LISTLEN", length);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_list_is_as_long_as_somebody_types() {
+        let mut mode = SyncMode::default();
+        for (text, is_number, length) in [
+            ("12", true, 12),
+            ("twelve", false, 12),
+            (" 100 ", true, 18),
+            ("-3", true, 1),
+            ("", false, 1),
+        ] {
+            assert_eq!(mode.enter('N', text), is_number, "{text}");
+            assert_eq!(mode.settings.length, length, "{text}");
+        }
     }
 }

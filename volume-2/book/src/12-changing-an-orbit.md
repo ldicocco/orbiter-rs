@@ -213,6 +213,16 @@ The mode itself is only glue. It keeps the plan between two pictures:
 {{#include ../../../crates/orbiter-sim/src/displays/align.rs:observe}}
 ```
 
+The target can also be a plane in which nobody flies. The button `ELS` asks for its inclination and
+for the longitude of its ascending node. Must `Plan` know about this? No. We invent something that
+flies in this plane, and the instrument treats it like every other target:
+
+```rust
+{{#include ../../../crates/orbiter-sim/src/displays/align.rs:plane}}
+```
+
+How large the invented orbit is does not matter, because only its plane is used.
+
 ## At work
 
 Now a flight without a pilot. The program `ch12_maneuvers` loads the scenario `to-the-station.scn`
@@ -294,7 +304,6 @@ still be there.
   the problem of the next chapter.
 - The turn and the second burn of a climb can be done together, with one push in a direction between
   both. For flights to high orbits this saves a lot. Appendix B has the numbers.
-- A plane from typed numbers, without a target.
 
 ## Summary
 

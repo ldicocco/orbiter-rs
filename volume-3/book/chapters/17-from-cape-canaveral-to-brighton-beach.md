@@ -385,7 +385,9 @@ and toward the wrong side, which costs 0.35 km/s compared with Chapter 5. And th
 instead of 1.7, because of the long braking and because the ship hangs on its hover engines for
 another minute and a half at the end. The correction is not cheap, either: Volume 2 needed 7 m/s,
 and here it is 35, most of it for the plane that leads over the pad. All the same, 5.3 tonnes of
-fuel are left. That is enough to fly home (Exercise 6).
+fuel are left. That is enough to fly home (Exercise 6). In the program you do not need them: like the
+original, it fills the tanks of a ship that lands on a pad, unless you switch this off. Our example
+does.
 
 ![Pad 5 at Brighton Beach, 12 centimeters beside the middle. The Sun is 9 degrees high.](../images/screens/ch17-pad.png)
 

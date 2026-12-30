@@ -503,7 +503,7 @@ pub fn draw(speed: Speed, facts: &Facts) -> Sketch {
         names: ["AOA", "deg"],
         ..SHORT
     };
-    let angle = around.stream.angle_of_attack().to_degrees();
+    let angle = around.stream.shown_angle_of_attack().to_degrees();
     speed_tape.draw(&mut sketch, now.filter(|speed| *speed < 1e6), [100.0, 10.0]);
     vertical_speed.draw(&mut sketch, Some(around.velocity.y), [100.0, 10.0]);
     accelerometer.draw(&mut sketch, now.map(|_| acceleration), [100.0, 10.0]);

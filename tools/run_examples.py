@@ -15,10 +15,15 @@ volume-N/code/examples/chNN_*.rs
                                         compared with volume-N/code/output/<name>.txt
     // harness: run data                the same, but the program reads the original's files
                                         and gets their folder, data/, as its argument.
-                                        Without that folder it is skipped
+                                        Without that folder it is skipped. It never sees the
+                                        maps of an installation, even if data/ has them, so
+                                        that everybody gets the same numbers
     // harness: run tiles               the same with the pictures and heights of an
                                         installation of Orbiter, which are too large for
                                         data/ and are only linked there
+    // harness: run kernel              like data, with the add-on of tools/kernels.py
+                                        for the years 2000 to 2050. The program looks for it
+                                        in Add-ons/SPICE below data/
     // harness: run last-digits=3,6-8   these lines of the output show rounding errors, and
                                         every system has a sine of its own. The snapshot
                                         comes from macOS. Elsewhere, only the words of these
@@ -38,6 +43,7 @@ import argparse
 import difflib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -56,6 +62,9 @@ TRAILER_RE = re.compile(
 NUMBER_RE = re.compile(r"\d+(?:\.\d+)?(?:e-?\d+)?")
 DATA = ROOT / "data"
 TILES = DATA / "Textures" / "Earth" / "Archive"
+KERNEL = DATA / "Add-ons" / "SPICE" / "Kernels" / "orbiter.bsp"
+# The same folder without the maps, made of links.
+WITHOUT_MAPS = TARGET / "data-without-maps"
 ENV = {**os.environ, "CARGO_TERM_COLOR": "never"}
 
 
@@ -113,11 +122,14 @@ def run_example(vol: Volume, path: Path, bless: bool, patience: float) -> Result
     if mode != "run":
         return Result("example", name, "line 1 must be '// harness: run'")
     timeout = patience * next((float(o[8:]) for o in options if o.startswith("timeout=")), 60.0)
-    arguments = [str(DATA)] if {"data", "tiles"} & set(options) else []
+    data = DATA if "tiles" in options or not TILES.exists() else WITHOUT_MAPS
+    arguments = [str(data)] if {"data", "tiles", "kernel"} & set(options) else []
     if arguments and not DATA.exists():
         return Result("example", name, skipped="needs data/: tools/upstream.py fetch, then data")
     if "tiles" in options and not TILES.exists():
         return Result("example", name, skipped="needs an installation: tools/upstream.py tiles")
+    if "kernel" in options and not KERNEL.exists():
+        return Result("example", name, skipped="needs a kernel: tools/kernels.py")
     try:
         done = run([str(TARGET / "examples" / name), *arguments], vol.code, timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -128,6 +140,23 @@ def run_example(vol: Volume, path: Path, bless: bool, patience: float) -> Result
         last_digits = next((line_numbers(o[12:]) for o in options if o.startswith("last-digits=")), set())
         problem = compare(vol.output / f"{name}.txt", done.stdout, bless, last_digits)
     return Result("example", name, problem, time.time() - start)
+
+
+def hide_maps() -> None:
+    """Makes a folder with links to everything in data/, except for the maps of planets."""
+    maps = set(DATA.glob("Textures/*/Archive"))
+    around = {folder for archive in maps for folder in archive.parents}
+
+    def link(source: Path, copy: Path) -> None:
+        copy.mkdir(parents=True)
+        for entry in source.iterdir():
+            if entry in around:
+                link(entry, copy / entry.name)
+            elif entry not in maps:
+                (copy / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
+
+    shutil.rmtree(WITHOUT_MAPS, ignore_errors=True)
+    link(DATA, WITHOUT_MAPS)
 
 
 def run_compile_fail(vol: Volume, path: Path, bless: bool) -> Result:
@@ -205,6 +234,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.need_data and not DATA.exists():
         parser.error("there is no data/: tools/upstream.py fetch, then data")
+    if TILES.exists():
+        hide_maps()
     results = [r for vol in volumes.select(args.volume) for r in check_volume(vol, args.only, args.bless, args.patience)]
     failed = sum(bool(r.problem) for r in results)
     skipped = sum(bool(r.skipped) for r in results)

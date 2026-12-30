@@ -24,7 +24,8 @@ const SHORTEST: f64 = 1e3 / 60.0;
 /// How many of them make ten days, so that the longest steps fit, too.
 const COUNT: u32 = 87 * 600;
 
-/// The fields of all steps of the flight. `states` has the bodies after every shortest step.
+/// The fields of all steps of the flight. `states` has the bodies after every shortest
+/// step.
 fn fields(system: &System, states: &[Vec<StateVector>], stride: usize) -> Vec<Field> {
     let chosen: Vec<_> = states.iter().step_by(stride).collect();
     let step = stride as f64 * SHORTEST;

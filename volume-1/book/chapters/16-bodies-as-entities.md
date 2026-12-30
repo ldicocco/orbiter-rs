@@ -182,6 +182,10 @@ pub struct Sky {
     almanac: Almanac,
 }
 
+/// The curves on which the bodies move during the flight.
+#[derive(Resource)]
+pub(crate) struct Paths(Curves);
+
 impl Sky {
     /// All bodies in the order of the catalogue, also those that are gone.
     pub fn entities(&self) -> &[Entity] {
@@ -191,6 +195,23 @@ impl Sky {
     /// All bodies and their states at a date, in the order of the catalogue.
     pub fn at(&self, date: f64) -> impl Iterator<Item = (Entity, State)> {
         let states = self.almanac.states_at(date).into_iter().map(State::from);
+        self.entities.iter().copied().zip(states)
+    }
+
+    /// New curves for a way through time, on which [`Self::on`] is fast.
+    pub fn curves(&self) -> Curves {
+        self.almanac.curves()
+    }
+
+    /// Like [`Self::at`], but the curves know most of it, and the theories are asked only
+    /// now and then.
+    pub fn on(
+        &self,
+        curves: &mut Curves,
+        date: f64,
+    ) -> impl Iterator<Item = (Entity, State)> {
+        let states = self.almanac.states_on(curves, date);
+        let states = states.into_iter().map(State::from);
         self.entities.iter().copied().zip(states)
     }
 }
@@ -207,7 +228,10 @@ belong. A function fills the world:
 ///
 /// If the world was not set up by [`SimulationPlugin`](crate::SimulationPlugin).
 pub fn spawn_system(world: &mut World, system: &System, almanac: Almanac) {
-    let states = almanac.states_at(world.resource::<Clock>().date());
+    // On the curves, like everything later: a flight that is saved and loaded goes on
+    // with the same bits.
+    let mut curves = almanac.curves();
+    let states = almanac.states_on(&mut curves, world.resource::<Clock>().date());
     let mut entities: Vec<Entity> = Vec::with_capacity(system.bodies.len());
     for (index, (body, state)) in system.bodies.iter().zip(states).enumerate() {
         let mut entity = world.spawn((
@@ -230,13 +254,14 @@ pub fn spawn_system(world: &mut World, system: &System, almanac: Almanac) {
         }
         entities.push(entity.id());
     }
+    world.insert_resource(Paths(curves));
     world.insert_resource(Sky { entities, almanac });
 }
 ```
 
 The promise of Chapter 10 pays off for the second time. A parent comes before its children in the
-catalogue, so when the Moon arrives, `entities[parent]` is already there. (`Envelope` is the air of a
-body and `Terrain` are its mountains. Both belong to Volume 3.)
+catalogue, so when the Moon arrives, `entities[parent]` is already there. (`Envelope` is the air of
+a body and `Terrain` are its mountains. Both belong to Volume 3.)
 
 After that, a single system moves everything in the sky:
 
@@ -244,10 +269,11 @@ After that, a single system moves everything in the sky:
 /// Moves all bodies to the end of the step. C++: `CelestialBody::Update`.
 pub(crate) fn move_celestials(
     sky: Res<Sky>,
+    mut paths: ResMut<Paths>,
     clock: Res<Clock>,
     mut bodies: Query<&mut NextState, With<Celestial>>,
 ) {
-    for (entity, state) in sky.at(clock.next_date()) {
+    for (entity, state) in sky.on(&mut paths.0, clock.next_date()) {
         // A body that is gone needs no place.
         if let Ok(mut next) = bodies.get_mut(entity) {
             next.0 = state;
@@ -261,11 +287,14 @@ only of entities that are `Celestial`. It says nothing about `State`, so it cann
 uses this contract to decide which systems may run at the same time, and we use it as documentation
 that is never out of date.
 
-The function asks the theories at every step. The original does not dare to: as we saw in Chapter
-11, it computes samples some minutes apart and lays a curve through them. For the computers of
-twenty years ago that was necessary. Today one call for all 33 bodies takes 70 microseconds on the
-Mac on which this book is written, less than half a percent of a frame. `Sampled` stays in the
-library, for programs that ask more often.
+What is this `Paths`? One call of all theories takes some 55 microseconds on the Mac on which this
+book is written. That is less than half a percent of a frame, and for most of this book the function
+asked them at every step. The original does not dare to: as we saw in Chapter 11, it computes
+samples some minutes apart and lays a curve through them. In the end we do something similar.
+`Paths` holds a curve for each body, a polynomial that is good for some hours or days, and the
+theory is asked only when a new piece begins. How this works, and why it became worth the trouble,
+is told in Volume 4, Chapter 13. You can read on as if `on` were `at`: the difference is a few
+centimeters at most.
 
 ## In which order?
 
@@ -287,12 +316,11 @@ says so. Mostly that does not matter. It matters when we add numbers:
 /// Adds up the pull of all bodies on a ship, in the order of the query and in that of the
 /// catalogue.
 fn add_up(
-    ship: In<DVec3>,
-    sky: Res<Sky>,
+    (In(ship), In(catalogue)): (In<DVec3>, In<Vec<Entity>>),
     bodies: Query<(&Name, &Mass, &State), With<Celestial>>,
 ) {
     let sum = |sum: DVec3, (_, mass, state): (&Name, &Mass, &State)| {
-        sum + pull(state.position - *ship, GRAVITATIONAL_CONSTANT * mass.0)
+        sum + pull(state.position - ship, GRAVITATIONAL_CONSTANT * mass.0)
     };
     let last: Vec<_> = bodies.iter().map(|(name, ..)| name.as_str()).collect();
     println!(
@@ -301,7 +329,7 @@ fn add_up(
         last[last.len() - 1]
     );
     println!("             {:?}", bodies.iter().fold(DVec3::ZERO, sum).x);
-    let in_order = bodies.iter_many(sky.entities()).flatten();
+    let in_order = bodies.iter_many(&catalogue).flatten();
     let in_order = in_order.fold(DVec3::ZERO, sum);
     println!("  catalogue: {:?}", in_order.x);
 }
@@ -309,30 +337,33 @@ fn add_up(
 
 The same sum, once in the order of the query and once in the order of the catalogue. `iter_many`
 goes through a list of entities and looks up each one. Then the program gives the Sun a component
-`Selected`, as a click of the mouse might do, and adds up again:
+`Selected`, as a click of the mouse might do, and adds up again. (It does this with a copy of the
+bodies in an empty world. In a world with a library around it, the order would change with every new
+version of the library, and then this page would be wrong.)
 
 ```text
 The pull on a ship, in m/s^2
-  query:     Sun, Earth, Mars ... Nereid
+  query:     Sun, Mercury, Venus ... Neptune
              -0.005976010371801061
   catalogue: -0.005976010371801061
 After the Sun got one more component
-  query:     Earth, Mars, Jupiter ... Sun
+  query:     Mercury, Venus, Moon ... Sun
              -0.00597601037180106
   catalogue: -0.005976010371801061
 ```
 
-The query begins with the Sun. Then comes the table of the planets that have moons, and Mercury has
-to wait. The first sum happens to be that of the catalogue. After the click the Sun is the last to be
-added, and the last digit has changed, although the ship is pulled by exactly the same bodies at
-exactly the same places. Chapter 3 explained why: every sum is rounded, so $(a + b) + c$ is not
-always $a + (b + c)$. Only the order of the catalogue is certain to give the same number twice.
+The query begins with the Sun. Then comes the table of Mercury, Venus and the moons, and the Earth
+has to wait until the end, with the other planets that have moons. The first sum happens to be that
+of the catalogue. After the click the Sun is the last to be added, and the last digit has changed,
+although the ship is pulled by exactly the same bodies at exactly the same places. Chapter 3
+explained why: every sum is rounded, so $(a + b) + c$ is not always $a + (b + c)$. Only the order of
+the catalogue is certain to give the same number twice.
 
 One unit in the last digit is nothing for a pilot. It is a disaster for a simulator that wants to
 repeat a flight. In Chapter 14 we saw paths on which an error grows by a factor of ten every few
-days, and there a click of the mouse would decide where the ship ends. Therefore we have a rule:
-**whoever adds up something about all bodies goes through `Sky::entities`.** In the original the
-order is safe by itself, because its lists are arrays.
+days, and there a click of the mouse would decide where the ship ends. Therefore we have a rule: **whoever
+adds up something about all bodies goes through `Sky::entities`.** In the original the order is safe
+by itself, because its lists are arrays.
 
 ## A world without a window
 
@@ -357,9 +388,9 @@ fn solar_system(orbiter: &Installation, date: f64) -> Result<App> {
 }
 ```
 
-`without_air` takes the atmospheres and the mountains away, because this volume does not need them yet.
-There is no call of `app.run()`. In a game, `run` starts a loop that ends with the program. We do
-not want a loop. We want a world that takes a step when we say so:
+`without_air` takes the atmospheres and the mountains away, because this volume does not need them
+yet. There is no call of `app.run()`. In a game, `run` starts a loop that ends with the program. We
+do not want a loop. We want a world that takes a step when we say so:
 
 ```rust
 /// Computes one step, for a frame that took `frame` seconds of real time.
@@ -371,15 +402,17 @@ pub fn advance(world: &mut World, frame: f64) {
     world.resource_mut::<Clock>().begin_step(frame);
     world.run_schedule(SimStep);
     world.resource_mut::<Clock>().end_step();
+    playback::leap(world);
 }
 ```
 
-`advance` tells the clock how long the frame was and runs one schedule. A **schedule** is a list of
-systems with an order. Bevy has several, and runs them once per frame: `Update`, `FixedUpdate` and
-others. `SimStep` is our own, and nobody runs it except this function. A test calls it a thousand
-times in a row, the program with a window calls it once per frame, and a program that computes a
-flight to Mars calls it as fast as it can. Which systems are in it, and in which order, is the
-subject of the next chapter.
+`advance` tells the clock how long the frame was and runs one schedule. (`playback::leap` is for
+recorded flights, in which the date can jump. It does nothing before Volume 4.) A **schedule** is a
+list of systems with an order. Bevy has several, and runs them once per frame: `Update`,
+`FixedUpdate` and others. `SimStep` is our own, and nobody runs it except this function. A test
+calls it a thousand times in a row, the program with a window calls it once per frame, and a program
+that computes a flight to Mars calls it as fast as it can. Which systems are in it, and in which
+order, is the subject of the next chapter.
 
 ## At work
 
@@ -436,14 +469,14 @@ Sun
     Ganymede     1072415 km  10.86 km/s
     Callisto     1871207 km   8.25 km/s
   Saturn          9.4077 AU   9.78 km/s
-    Mimas         186990 km  14.21 km/s
+    Mimas         186990 km  14.20 km/s
     Enceladus     238882 km  12.59 km/s
     Tethys        294681 km  11.35 km/s
     Dione         377953 km  10.01 km/s
     Rhea          526772 km   8.49 km/s
     Titan        1237810 km   5.50 km/s
     Hyperion     1378302 km   5.42 km/s
-    Iapetus      3506037 km   3.31 km/s
+    Iapetus      3506037 km   3.32 km/s
   Uranus         19.4251 AU   6.73 km/s
     Miranda       129851 km   6.68 km/s
     Ariel         190974 km   5.51 km/s

@@ -1,14 +1,13 @@
 # Chapter 20 · The COM/NAV MFD and Radio Navigation
 
 > [!NOTE]
-> **Status.** The COM/NAV MFD works, and so do all transmitters: those of ships, docking ports, bases
-> and runways, and more than 3,000 beacons on the Earth. The simulator's own code has drawn the screen
-> in this chapter, with other colors and numbered marks.
+> **About the pictures.** The simulator's own code has drawn the screen in this chapter, but with
+> other colors and with numbered marks.
 
-Some instruments compute what they show. Others *listen*. The HSI, the VOR/VTOL MFD, the Docking MFD and
-the docking mode of the HUD need a radio signal from the place where you want to go. Your
-ship has a few radio receivers for this, called NAV1, NAV2 and so on. If an instrument
-stays empty, the reason is almost always here: a receiver that is not tuned.
+Some instruments compute what they show. Others *listen*. The HSI, the VOR/VTOL MFD, the Docking MFD
+and the docking mode of the HUD need a radio signal from the place where you want to go. Your ship
+has a few radio receivers for this, called NAV1, NAV2 and so on. If an instrument stays empty, the
+reason is almost always here: a receiver that is not tuned.
 
 ## The COM/NAV MFD
 
@@ -48,41 +47,41 @@ The frequencies go from 108.00 to 140.00 MHz in steps of 0.05 MHz.
 
 ![How far the five kinds of transmitters reach: the transponders of ships and stations farthest, the docking ports least.](../images/ch20-ranges.svg)
 
-The ranges have a reason: they fit the work. A transponder leads you to a station; the
-docking system takes over when you are near. A VOR leads you to a base; the ILS takes over for the
-last kilometers.
+The ranges have a reason: they fit the work. A transponder leads you to a station; the docking
+system takes over when you are near. A VOR leads you to a base; the ILS takes over for the last
+kilometers.
 
 ### VOR: a lighthouse with directions
 
-A VOR sends in all directions, and your receiver can tell in which direction from the beacon
-you are. The lines around the beacon are called *radials* and are counted like a compass. The
+A VOR sends in all directions, and your receiver can tell in which direction from the beacon you
+are. The lines around the beacon are called *radials* and are counted like a compass. The
 instruments turn this around and show the direction *to* the beacon, the bearing.
 
 ![The radials around a beacon, counted clockwise from north: a ship on radial 240 has the beacon in the direction 060, and it does not matter where its nose points.](../images/ch20-radials.svg)
 
-With one VOR you can fly to a place. The signal also carries the distance, so one beacon is enough to know
-where you are.
+With one VOR you can fly to a place. The signal also carries the distance, so one beacon is enough
+to know where you are.
 
 ### ILS: two beams to the runway
 
-A runway sends two beams. One lies over the center line and shows left and right. The other
-rises from the threshold at 4° and shows too high and too low. Where they cross is the way
-down.
+A runway sends two beams. One lies over the center line and shows left and right. The other rises
+from the threshold at 4° and shows too high and too low. Where they cross is the way down.
 
 ![The two beams of a runway: from above, the needle reaches its stop at ten degrees to the side; from the side, drawn steeper than it is, the glide slope at four degrees with its limits of two degrees.](../images/ch20-landing-system.svg)
 
-On the 4° slope your altitude is **70 m for each kilometer** that is left: 700 m at 10 km,
-350 m at 5 km. This rule works even if the instrument does not.
+On the 4° slope your altitude is **70 m for each kilometer** that is left: 700 m at 10 km, 350 m at
+5 km. This rule works even if the instrument does not.
 
-Both ends of a runway may send on the same frequency, like those of Cape Canaveral. Then you hear the end
-that is nearer, and this is the one ahead of you. If they have two frequencies, tune the right one, or
-you are led to the other end.
+Both ends of a runway may send on the same frequency, like those of Cape Canaveral. Then you hear
+the end that is nearer, and this is the one ahead of you. If they have two frequencies, tune the
+right one, or you are led to the other end.
 
 ### IDS and XPDR: docking
 
-An IDS belongs to one port. A station with five ports has up to five frequencies. The XPDR belongs to
-the whole ship and does not know anything about ports. That is why it gives you only the distance and the
-speed (Chapter 17). Tune both: NAV1 to the transponder for the long way, NAV2 to the port for the end.
+An IDS belongs to one port. A station with five ports has up to five frequencies. The XPDR belongs
+to the whole ship and does not know anything about ports. That is why it gives you only the distance
+and the speed (Chapter 17). Tune both: NAV1 to the transponder for the long way, NAV2 to the port
+for the end.
 
 ## The five boxes
 
@@ -98,8 +97,8 @@ is as exact as one with five.
 - The scenario file has the frequencies of ships and stations, in the lines `XPDR` and `IDS`. They
   are channels: 0 is 108.00 MHz, and each step is 0.05 MHz (Appendix B).
 - Later, with the windows of Chapter 8, `Ctrl`+`I` will open the object information of a ship, a
-  station or a base, and `Ctrl`+`M` a map with all beacons. The Map MFD shows
-  beacons, too, if you turn on *Navaid markers* (Chapter 16).
+  station or a base, and `Ctrl`+`M` a map with all beacons. The Map MFD shows beacons, too, if you
+  turn on *Navaid markers* (Chapter 16).
 
 These frequencies are used in the chapters of this book:
 
@@ -120,9 +119,9 @@ These frequencies are used in the chapters of this book:
 
 ## Reading it: the screen
 
-The ship flies 950 km ahead of the ISS. NAV1 is selected and hears the transponder of the
-station. There is only one box, because 950 km is almost the end of its range of 1,000 km. The other
-three receivers are already tuned to ports of the station: 137.30, 137.00 and 137.40 MHz. They hear
+The ship flies 950 km ahead of the ISS. NAV1 is selected and hears the transponder of the station.
+There is only one box, because 950 km is almost the end of its range of 1,000 km. The other three
+receivers are already tuned to ports of the station: 137.30, 137.00 and 137.40 MHz. They hear
 nothing, and this is right, because the ports are much too far away. When the ship comes near, the
 names will appear by themselves.
 
@@ -143,25 +142,26 @@ You come home to Cape Canaveral and want runway 33 on NAV2.
 
 1. Hold the left `Shift` and press `F1`, then `C`: the COM/NAV MFD appears on the left.
 2. Press `.` with `Shift` until NAV2 is yellow.
-3. Suppose it stands at 112.70. Press `=` with `Shift` twenty-two times, or hold it, until you read 134.70.
+3. Suppose it stands at 112.70. Press `=` with `Shift` twenty-two times, or hold it, until you read
+   134.70.
 4. Press `[` with `Shift` ten times: 134.20.
 5. Beyond 30 km there is only the line of dashes. Go on flying, and tune NAV1 to the VOR in the
    meantime: 112.70.
 6. Open the HSI (`F1`, `H`), and choose the receivers for the two dials with `NAV`.
-7. At 30 km the name *ILS Rwy 33 Cape Canaveral* appears, and the bar of the glide slope comes to life.
+7. At 30 km the name *ILS Rwy 33 Cape Canaveral* appears, and the bar of the glide slope comes to
+   life.
 
-Do the tuning in orbit, where you have time, and not during the approach, where you have
-none.
+Do the tuning in orbit, where you have time, and not during the approach, where you have none.
 
 ## Common mistakes
 
 - **Expecting a signal too early.** The dashes do not mean that the frequency is wrong. Compare the
   distance with the table of ranges.
-- **Tuning the transponder instead of a receiver.** The last line of the list is what *you*
-  send. Changing it does not find anything.
-- **The right frequency in the wrong receiver.** The instruments each listen to the receiver
-  that you chose *in the instrument*. Press its `NAV` button until the name appears.
-- **Two transmitters on one frequency.** Then you hear the stronger one, which is not always the
-  one you want. Read the name.
-- **Looking for runways on the Moon.** Most bases without air have pads, not runways. Tune
-  a VTOL frequency.
+- **Tuning the transponder instead of a receiver.** The last line of the list is what *you* send.
+  Changing it does not find anything.
+- **The right frequency in the wrong receiver.** The instruments each listen to the receiver that
+  you chose *in the instrument*. Press its `NAV` button until the name appears.
+- **Two transmitters on one frequency.** Then you hear the stronger one, which is not always the one
+  you want. Read the name.
+- **Looking for runways on the Moon.** Most bases without air have pads, not runways. Tune a VTOL
+  frequency.

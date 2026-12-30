@@ -161,8 +161,8 @@ impl<'a> Land<'a> {
         self.rise(point) - self.site.fall(point)
     }
 
-    /// How far an object is moved up from the place in the file. C++:
-    /// `BaseObject::Setup`.
+    /// How far an object is moved up from the place in the file.
+    /// C++: `BaseObject::Setup`.
     pub fn lift(&self, point: DVec3) -> f64 {
         if self.follows_globe {
             self.ground(point)
@@ -728,13 +728,14 @@ fn meet_walls(
     let (course, turning) = ground.seen(course, turning);
     let way = course.velocity * step;
     let reach = world.get::<Shell>(ship)?.reach + walls.reach + NEAR;
-    if nearest(course.position, way) > reach {
+    if nearest(course.position, way) > reach || is_playing(world, lead) {
         return None;
     }
 
-    let own = placed(world, ship, turning.attitude, course.position)?;
+    let here = |place| placed(world, ship, turning.attitude, place);
+    let own = here(course.position)?;
     let is_ghost = match before {
-        None => own.touches(&walls.hull, 0.0),
+        None => here(course.position - way)?.touches(&walls.hull, 0.0),
         Some(Pair::Ghosts) => own.touches(&walls.hull, PARTED),
         Some(Pair::Solid) => false,
     };

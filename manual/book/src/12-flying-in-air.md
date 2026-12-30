@@ -1,9 +1,9 @@
 # Flying in Air
 
 > [!NOTE]
-> **Status.** All of this works today, except for damage: no ship breaks yet, however hard you pull.
-> The box with your ship shows `Gear`, `Brake` and `Trim`. The numbers in this chapter are
-> calculated from the data of Orbiter's Delta-glider, or measured in the simulator.
+> **About the numbers.** They are calculated from the data of Orbiter's Delta-glider, or measured in
+> the simulator. The Delta-glider breaks only if damage is switched on in the settings (Chapter 4),
+> and the other ships never do.
 
 In space nothing holds you back, and nothing helps you. In air, both change. The air slows you down,
 heats you and shakes you. But it also carries you for free, stops your turning, and lets you steer
@@ -124,7 +124,7 @@ in the same steps. Its flaps split open and the rudders spread, and the drag gro
 change in the lift. Use it to come down steeply without getting faster, and to become slow after
 touchdown. Close it before you give thrust.
 
-The original can also simulate damage, and orbiter-rs will from M5 on. Then the ship has limits. The
+The Delta-glider can also break, if damage is switched on in the settings. Then it has limits. The
 wing of a full Delta-glider breaks at about 6.7 times its normal load, and the hull at the pressure
 that the air has at sea level at 700 meters per second. In other words: do not dive with full
 thrust, and do not pull hard at high speed.

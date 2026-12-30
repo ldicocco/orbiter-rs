@@ -130,12 +130,12 @@ fn density(part: Part, altitude: f32) -> f32 {
     return exp(-altitude / part.middle);
 }
 
-/// The most steps along a line of sight, and the fewest.
-const STEPS: vec2<f32> = vec2(4.0, 20.0);
+/// The fewest steps along a line of sight, and the most.
+const STEPS: vec2<f32> = vec2(3.0, 8.0);
 
 /// Adds up the light between two places on a line of sight through one atmosphere:
 /// `march` in `tables.rs`. `chance` is a number from 0 to 1, different for neighboring
-/// points of the picture. It turns the edges of the steps into a fine noise.
+/// points of the picture. It moves the borders between the steps, so that nobody sees them.
 fn march(
     i: u32,
     direction: vec3<f32>,
@@ -163,21 +163,25 @@ fn march(
     let all = end - begin;
     // Without the square of the radius, in which the small altitude would drown.
     let above = altitude * (2.0 * radius + altitude);
-    let last = above + all * (2.0 * from_center * up + all);
-    let is_rising = last > above;
-    // On a short way the air is everywhere the same.
-    let steps = ceil(clamp(20.0 * sqrt(all / top), STEPS.x, STEPS.y));
+    // Short steps where the air is thick: around the lowest place of the line.
+    let lowest = clamp(-from_center * up, 0.0, all);
+    let before = sqrt(lowest);
+    let roots = before + sqrt(all - lowest);
+    // On a short way the air is everywhere the same. A line that comes down and goes up
+    // again gets up to twice as many steps.
+    let few = clamp(20.0 * sqrt(all / top), STEPS.x, STEPS.y);
+    let steps = ceil(few * roots * roots / all);
     let is_shaded = airs[i].shades[0].w > 0.0;
 
     var light = vec3(0.0);
     var left = vec3(1.0);
-    var step_begin = 0.0;
-    for (var step = 0.0; step < steps; step += 1.0) {
-        let share = (vec2(step) + vec2(chance, 1.0)) / steps;
-        // Short steps at the lower end.
-        let far = 1.0 - (1.0 - share) * (1.0 - share);
-        let ways = all * select(far, share * share, is_rising);
-        let way = ways.x;
+    var begin_root = -before;
+    var begin_way = 0.0;
+    for (var step = 1.0; step <= steps + 1.0; step += 1.0) {
+        let end_root = clamp((step - chance) / steps, 0.0, 1.0) * roots - before;
+        let end_way = lowest + end_root * abs(end_root);
+        let middle = 0.5 * (begin_root + end_root);
+        let way = lowest + middle * abs(middle);
         let square = above + way * (2.0 * from_center * up + way);
         let high = square / (sqrt(radius * radius + square) + radius);
         let sun_here = (from_center * sun_up + way * ahead) / (radius + high);
@@ -194,10 +198,11 @@ fn march(
             lost += dense * parts[part].extinction;
             source += dense * parts[part].scattering * (direct * phases[part] + echo);
         }
-        let through = exp(-lost * (ways.y - step_begin));
+        let through = exp(-lost * (end_way - begin_way));
         light += left * source * (1.0 - through) / lost;
         left *= through;
-        step_begin = ways.y;
+        begin_root = end_root;
+        begin_way = end_way;
     }
     return Veil(light * airs[i].illuminance, left);
 }

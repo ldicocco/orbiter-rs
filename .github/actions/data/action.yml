@@ -1,0 +1,27 @@
+name: The original's files
+description: Fetches what the program reads of the original, or takes it from GitHub's cache
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      id: data
+      with:
+        # Every folder in the list `data` of upstream.toml.
+        path: |
+          data/Config
+          data/Flights
+          data/GravityModels
+          data/Meshes
+          data/Scenarios
+          data/Script
+          data/Textures
+          data/Textures2
+        key: data-2-${{ hashFiles('upstream.toml', 'tools/upstream.py') }}
+        # One cache for all systems.
+        enableCrossOsArchive: true
+    - if: steps.data.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        python3 tools/upstream.py fetch
+        python3 tools/upstream.py data

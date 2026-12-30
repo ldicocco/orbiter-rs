@@ -1,9 +1,8 @@
 //! Dates: the calendar, the count of days, and the two times of a simulator.
 //!
 //! Port of: Src/Orbiter/Astro.h, Src/Orbiter/Astro.cpp
-//! Not ported: `FloatStr` and `SciStr`, which write numbers for the instruments (Volume 2,
-//!   Chapter 10); `DistStr` (`units.rs`); `Obliquity`, which nobody calls; the frames
-//!   (`frames.rs`)
+//! Not ported: `FloatStr`, `SciStr` and `DistStr`, which write numbers for the instruments
+//!   (`units.rs`); `Obliquity`, which nobody calls; the frames (`frames.rs`)
 //!
 //! A date in the simulator is a Modified Julian Date, an `f64` that counts days since
 //! midnight on 17 November 1858. It is in *terrestrial time*, the time of the planets. Only
@@ -137,8 +136,8 @@ impl Date {
     // ANCHOR_END: read
 
     // ANCHOR: months
-    /// The same day and time some months later, or earlier. If that month is too short, it is
-    /// its last day.
+    /// The same day and time some months later, or earlier. If that month is too short,
+    /// it is its last day.
     #[must_use]
     pub fn plus_months(self, months: i32) -> Self {
         let first = |months: i32| {

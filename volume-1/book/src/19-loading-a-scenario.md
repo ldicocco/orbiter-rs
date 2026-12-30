@@ -70,7 +70,8 @@ The first one reads everything and touches no world. Its result is a value of th
 you have one, then every file was there and every ship has a place. (An `Outfit` is what a ship gets
 besides its place, such as fuel. The pilot's instruments also come from the file. All of this is for
 Volume 2, and you can read over it here. So are the bases, except for the places of their pads, and
-`atlases`, the maps for an instrument. They wait for Volume 3.)
+`atlases`, the maps for an instrument. They wait for Volume 3. The rules, the recorded flight and
+the fields of bodies that are no balls belong to Volume 4.)
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/loading.rs:loaded}}
@@ -98,7 +99,8 @@ Whatever goes wrong here has a name:
 The second step fills the world, and nothing can go wrong any more. It uses what we have,
 `spawn_system` from Chapter 16 and `launch` from Chapter 17. `Focus` is the ship of the pilot, and
 `connect` belongs to the outfit. `settle`, `chart` and `look_around` prepare the bases, the maps and
-the air of Volume 3:
+the air of Volume 3. What you see about a film and about the `Shipyard`, from which more ships can
+come during the flight, belongs to Volume 4:
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/loading.rs:spawn}}
@@ -230,8 +232,17 @@ has a function that writes its lines. If a part would write the same as at the b
 flight, its old lines stay.
 
 ```rust
+{{#include ../../../crates/orbiter-sim/src/loading.rs:current}}
+```
+
+And with this, saving is a comparison and nothing else:
+
+```rust
 {{#include ../../../crates/orbiter-sim/src/loading.rs:save}}
 ```
+
+`with_displays` does the same for the instruments of the pilot: it exchanges their blocks if they
+show something else now.
 
 ## At work
 
@@ -254,26 +265,28 @@ A negative longitude is west. The program lets an hour go by and saves:
 These are all lines that have changed, the old ones first:
 
 ```text
-{{#include ../../code/output/ch19_scenario.txt:12:28}}
+{{#include ../../code/output/ch19_scenario.txt:12:29}}
 ```
 
-The date and the three stations. Five ships stand where they stood. The elements became states,
-because after an hour under the pull of Sun and Moon the old ellipse is not right any more.
-`Luna-OB1` is a wheel that turns by ten degrees per second. In an hour it has turned exactly a
-hundred times, so its `AROT` is the same again, except for the eighth digit behind the point. (How
-ships turn is the beginning of Volume 2.) The last line is the one that counts.
+The date, a radio and the three stations. The line `NAV 0` belongs to the display on the left
+(Volume 2, Chapter 14): it now says to which of the receivers it listens. Five ships stand where
+they stood. The elements became states, because after an hour under the pull of Sun and Moon the old
+ellipse is not right any more. `Luna-OB1` is a wheel that turns by ten degrees per second. In an
+hour it has turned exactly a hundred times, so its `AROT` is the same again, except for the eighth
+digit behind the point. (How ships turn is the beginning of Volume 2.) The last line is the one that
+counts.
 
 Then a stone is thrown at a height of 400 kilometers, with a quarter of the necessary speed. Ten
 minutes later it is a line in a file:
 
 ```text
-{{#include ../../code/output/ch19_scenario.txt:30:35}}
+{{#include ../../code/output/ch19_scenario.txt:31:36}}
 ```
 
 And four broken files:
 
 ```text
-{{#include ../../code/output/ch19_scenario.txt:37:41}}
+{{#include ../../code/output/ch19_scenario.txt:38:42}}
 ```
 
 ## How we know

@@ -1,8 +1,8 @@
 //! The orbit that leads from one place to another in a given time.
 //!
-//! New: the original has nothing that searches for a flight. Johann Heinrich Lambert wrote
-//! about this problem in 1761. The solution is the one of the textbooks, with a universal
-//! variable, and with the simplest search that cannot fail.
+//! New: the original has nothing that searches for a flight. Johann Heinrich Lambert
+//!   wrote about this problem in 1761. The solution is the one of the textbooks, with a
+//!   universal variable, and with the simplest search that cannot fail.
 
 use std::f64::consts::TAU;
 
@@ -19,9 +19,9 @@ pub struct Passage {
 }
 
 impl Passage {
-    /// The flight that takes `time` seconds and less than one revolution. There are two ways
-    /// around the body, and the ship takes the one with its angular momentum on the side of
-    /// `normal`.
+    /// The flight that takes `time` seconds and less than one revolution. There are two
+    /// ways around the body, and the ship takes the one with its angular momentum on
+    /// the side of `normal`.
     ///
     /// The answer is `None` if both places are exactly opposite, or in the same direction.
     /// Then nobody knows in which plane the ship shall fly.
@@ -38,8 +38,8 @@ impl Passage {
             return None;
         }
 
-        // Everything follows from one number `z`. For an ellipse it is the square of the angle
-        // that the eccentric anomaly goes through.
+        // Everything follows from one number `z`. For an ellipse it is the square of
+        // the angle that the eccentric anomaly goes through.
         let size = |z: f64| {
             let [c, s] = stumpff(z);
             r1 + r2 + plane * (z * s - 1.0) / c.sqrt()
@@ -78,8 +78,8 @@ impl Passage {
 // ANCHOR_END: passage
 
 // ANCHOR: stumpff
-/// The functions C and S of Karl Stumpff: for a positive `z` they are made of a cosine and a
-/// sine, for a negative one of their hyperbolic sisters, and at zero both agree.
+/// The functions C and S of Karl Stumpff: for a positive `z` they are made of a cosine
+/// and a sine, for a negative one of their hyperbolic sisters, and at zero both agree.
 fn stumpff(z: f64) -> [f64; 2] {
     let root = z.abs().sqrt();
     if z.abs() < 1.0 {

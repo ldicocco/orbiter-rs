@@ -1,13 +1,13 @@
 # Chapter 17 · The Docking and VOR/VTOL MFDs
 
 > [!NOTE]
-> **Status.** Both instruments work. The simulator's own code has drawn their screens here, with
-> other colors and numbered marks.
+> **About the pictures.** The simulator's own code has drawn the screens in this chapter, but with
+> other colors and with numbered marks.
 
-Docking and landing on a pad are the same task in two directions. You have to arrive at a
-point, at the right place, slowly, and with the right side first. Both instruments show it in
-the same way: a round dial that says how far you are off to the side, and two bars that say
-how far away you are and how fast you come.
+Docking and landing on a pad are the same task in two directions. You have to arrive at a point, at
+the right place, slowly, and with the right side first. Both instruments show it in the same way: a
+round dial that says how far you are off to the side, and two bars that say how far away you are and
+how fast you come.
 
 ## The Docking MFD
 
@@ -23,8 +23,7 @@ line says which one is in use:
 | XPDR | the transponder of a ship or station | 1,000 km | only the distance and the closing speed |
 | TGT | you have chosen a ship with the button `TGT` | any | everything, without a radio |
 
-When the ports are joined the tag says DOCKED. NO SIGNAL means that the receiver hears no
-station.
+When the ports are joined the tag says DOCKED. NO SIGNAL means that the receiver hears no station.
 
 ![The Docking MFD: 62 meters before port 2 of the space station, a little off the approach path and rolled by six degrees.](../images/ch17-docking.svg)
 
@@ -41,8 +40,8 @@ station.
 | 9 | bar CVEL | the *closing velocity* in m/s: yellow when you approach, green when you go away |
 | 10 | Y, P, B | the angles that are still missing: *yaw*, *pitch* and *bank*, in degrees |
 
-The small arrows in the numbers say which way: hD →1.85 means that the path is 1.85 m to your
-right, vV ↓0.050 that you drift down at five centimeters per second.
+The small arrows in the numbers say which way: hD →1.85 means that the path is 1.85 m to your right,
+vV ↓0.050 that you drift down at five centimeters per second.
 
 ![The approach from the side: the vertical distance to the path, the drift, the pitch angle, the distance and the closing speed, and the cone that gets narrower toward the port.](../images/ch17-corridor.svg)
 
@@ -53,8 +52,7 @@ obvious ever after:
 
 ![The three signs on the dial and what to do about each of them: move toward the cross, brake against the arrow, turn toward the oblique cross.](../images/ch17-corrections.svg)
 
-- The **cross** and the **arrow** are about *moving*. You need the thrusters in translation
-  mode.
+- The **cross** and the **arrow** are about *moving*. You need the thrusters in translation mode.
 - The **×** and the **triangle** are about *turning*. You need them in rotation mode.
 
 `Numpad /` changes between the two. The keys do different things in the two modes:
@@ -69,8 +67,8 @@ obvious ever after:
 With `Ctrl` the thrusters use a tenth of their force. For docking this is the normal case.
 
 > [!IMPORTANT]
-> Turn first, then move. The thrusters push along the axes of the *ship*. As long as the × is
-> not in the middle, "right" on the dial is not quite "right" of your thrusters.
+> Turn first, then move. The thrusters push along the axes of the *ship*. As long as the × is not in
+> the middle, "right" on the dial is not quite "right" of your thrusters.
 
 ### The scales
 
@@ -148,27 +146,27 @@ moves. It also shows the way to a radio beacon (VOR), as a second HSI that is ea
 | 6 | bar ALT | your altitude above the pad in m |
 | 7 | bar VSPD | the vertical speed in m/s: yellow when you sink, green when you rise, red when you sink too fast |
 
-The rings and the bars again count in powers of ten: the ring with the white 2 is
-100 m for the cross, and the same ring with the yellow 1 is 10 m/s for the arrow.
+The rings and the bars again count in powers of ten: the ring with the white 2 is 100 m for the
+cross, and the same ring with the yellow 1 is 10 m/s for the arrow.
 
 ![The cone over a landing pad, and the fastest descent that is still allowed at each altitude: a tenth of the altitude per second.](../images/ch17-cone.svg)
 
 Two rules are built into the colors:
 
-- **Stay in the cone.** It is 20 m wide on each side at the ground and gets wider by 20 m for
-  every 100 m of altitude.
-- **Sink no faster than a tenth of your altitude per second.** 30 m/s at 300 m, 3 m/s at 30 m. If you
-  keep the rule, the bar never turns red, and you touch down gently.
+- **Stay in the cone.** It is 20 m wide on each side at the ground and gets wider by 20 m for every
+  100 m of altitude.
+- **Sink no faster than a tenth of your altitude per second.** 30 m/s at 300 m, 3 m/s at 30 m. If
+  you keep the rule, the bar never turns red, and you touch down gently.
 
 There is one button, `NAV` (`N`), which takes the next receiver.
 
 ### Reading it
 
-You hover down to Brighton Beach on the Moon. The altitude is 312 m, and you sink at 8.60 m/s;
-31 m/s would be allowed, so the bar is yellow, not red. The pad is 184 m away, 24° to the right
-of the nose. At 312 m the cone is 82 m wide on each side. The circle is red, because you are
-outside. The arrow points a little farther to the right than the pad, with 12.40 m/s. In about 15
-seconds you will be there, and by then you must have stopped.
+You hover down to Brighton Beach on the Moon. The altitude is 312 m, and you sink at 8.60 m/s; 31
+m/s would be allowed, so the bar is yellow, not red. The pad is 184 m away, 24° to the right of the
+nose. At 312 m the cone is 82 m wide on each side. The circle is red, because you are outside. The
+arrow points a little farther to the right than the pad, with 12.40 m/s. In about 15 seconds you
+will be there, and by then you must have stopped.
 
 ### Using it
 

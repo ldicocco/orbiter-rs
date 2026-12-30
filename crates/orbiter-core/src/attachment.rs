@@ -28,9 +28,9 @@ impl Attachment {
         Port::from(self).frame()
     }
 
-    /// How a load sits here that hangs with its `hook` on this point: its axes in those of
-    /// the point. A loose point lets it keep its `attitude` in the axes of the ship. C++:
-    /// `Vessel::InitAttachmentToParent`.
+    /// How a load sits here that hangs with its `hook` on this point: its axes in those
+    /// of the point. A loose point lets it keep its `attitude` in the axes of the ship.
+    /// C++: `Vessel::InitAttachmentToParent`.
     pub fn grip(&self, hook: &Attachment, attitude: Option<DQuat>) -> Frame {
         let load = match attitude.filter(|_| self.is_loose) {
             Some(rotation) => Frame {

@@ -1,7 +1,7 @@
 //! The simulation's clock: time that can be stopped, stretched and moved.
 //!
 //! Port of: Src/Orbiter/TimeData.h, Src/Orbiter/TimeData.cpp
-//! Not ported: the counter of frames per second (Bevy measures it)
+//! Not ported: the counter of frames per second, which is in `timing.rs`
 
 use crate::constants::DAY;
 
@@ -120,6 +120,12 @@ impl SimClock {
     /// How many seconds pass in the simulation for one second of real time.
     pub fn warp(&self) -> f64 {
         self.warp.factor
+    }
+
+    /// Where the warp factor is going, and in how many seconds of real time it changes by a
+    /// factor of ten.
+    pub fn wanted_warp(&self) -> (f64, f64) {
+        (self.warp.target, self.warp.delay)
     }
 
     /// Changes the warp factor to `target`, a factor of ten in `delay` seconds of real

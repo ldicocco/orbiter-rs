@@ -3,8 +3,8 @@
 //! What the instruments show is drawn by the simulator's own code, see [`live`]. Only a few
 //! screens that explain the frame itself are drawn here.
 //!
-//! Positions on the glass are measured in points from its upper left corner, with y pointing
-//! down, because that is how the original lays out its screens.
+//! Positions on the glass are measured in points from its upper left corner, with y
+//! pointing down, because that is how the original lays out its screens.
 
 use orbiter_core::glam::DVec2;
 use orbiter_core::mfd::CELL;

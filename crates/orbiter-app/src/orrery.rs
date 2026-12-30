@@ -3,58 +3,27 @@
 //!
 //! New: the original has no such view. It always has a ship to look at.
 
-use std::path::Path;
-
 use bevy::prelude::*;
-use orbiter_core::camera::{Heading, Tied, TrackMode, Tracker};
+use orbiter_core::camera::{Heading, TrackMode, Tracker};
 use orbiter_core::dates::{unix_to_utc, utc_to_tt};
-use orbiter_core::docking::Capture;
-use orbiter_core::files::{Installation, TextFile};
+use orbiter_core::settings::Settings;
+use orbiter_script::scripts;
 use orbiter_sim::celestials::Celestial;
-use orbiter_sim::docking::DockingRules;
 use orbiter_sim::hud::HeadUp;
-use orbiter_sim::loading::{LoadError, Loaded};
+use orbiter_sim::loading::Loaded;
+use orbiter_sim::modules::Complaints;
 use orbiter_sim::pilot::Focus;
 use orbiter_sim::ships::Ship;
-use orbiter_sim::{Clock, State};
+use orbiter_sim::{Clock, State, session};
 use orbiter_view::camera::{Observer, Shutter, Tie};
 use orbiter_view::lines::Shown;
+use orbiter_view::panels::{Deck, Interior};
+use orbiter_view::quality::Quality;
+use orbiter_view::saving::{self, Presets};
 
-use crate::control::Paused;
-use crate::options::Options;
+use crate::options::Start;
 
-// ANCHOR: load
-/// Reads the scenario of the command line, or the solar system without ships.
-pub(crate) fn load(
-    orbiter: &Installation,
-    options: &Options,
-) -> Result<Loaded, LoadError> {
-    let mut loaded = match &options.scenario {
-        Some(name) if Path::new(name).is_file() => {
-            // A file of somebody's own, which need not be in the folder.
-            let folder =
-                Installation::new(Path::new(name).parent().unwrap_or(Path::new("")));
-            let name = Path::new(name).file_name().unwrap_or_default();
-            Loaded::from_file(orbiter, folder.read(&name.to_string_lossy())?)?
-        }
-        Some(name) => {
-            let name = name.strip_suffix(".scn").unwrap_or(name);
-            Loaded::read(orbiter, &format!("Scenarios/{name}.scn"))?
-        }
-        None => Loaded::from_file(
-            orbiter,
-            TextFile {
-                path: "nothing".into(),
-                text: String::new(),
-            },
-        )?,
-    };
-    if options.date.is_some() {
-        loaded.scenario.date = options.date;
-    }
-    Ok(loaded)
-}
-
+// ANCHOR: now
 /// This moment, in terrestrial time.
 pub(crate) fn now() -> f64 {
     let since_1970 = std::time::SystemTime::UNIX_EPOCH
@@ -62,13 +31,13 @@ pub(crate) fn now() -> f64 {
         .unwrap_or_default();
     utc_to_tt(unix_to_utc(since_1970.as_secs_f64()))
 }
-// ANCHOR_END: load
+// ANCHOR_END: now
 
 // ANCHOR: find
 /// The planet, moon or ship with this name.
-fn find(world: &mut World, name: &str) -> Option<Entity> {
-    let mut things =
-        world.query_filtered::<(Entity, &Name), Or<(With<Celestial>, With<Ship>)>>();
+pub(crate) fn find(world: &World, name: &str) -> Option<Entity> {
+    let mut things = world
+        .try_query_filtered::<(Entity, &Name), Or<(With<Celestial>, With<Ship>)>>()?;
     let (entity, _) = things
         .iter(world)
         .find(|(_, other)| other.eq_ignore_ascii_case(name))?;
@@ -78,9 +47,20 @@ fn find(world: &mut World, name: &str) -> Option<Entity> {
 
 // ANCHOR: open
 /// Fills the world, and points the camera as the scenario and the command line say.
-pub(crate) fn open(world: &mut World, loaded: Loaded, options: &Options) {
+pub(crate) fn open(
+    world: &mut World,
+    loaded: Loaded,
+    start: &Start,
+    settings: &Settings,
+) {
     let setting = loaded.camera.clone();
-    let display = loaded.display;
+    let interior = if loaded.has_cockpit {
+        Interior::Room(0)
+    } else if loaded.has_panel {
+        Interior::Panel(0)
+    } else {
+        Interior::Glass
+    };
     let first_ship = loaded.scenario.ships.first().map(|ship| ship.name.clone());
     for mistake in &loaded.mistakes {
         warn!("{mistake}");
@@ -90,46 +70,62 @@ pub(crate) fn open(world: &mut World, loaded: Loaded, options: &Options) {
             warn!("{}, line {line}: `{text}` means nothing", base.name);
         }
     }
-    loaded.spawn(world, now());
-    if let Some(warp) = options.warp {
+    let presets = loaded.presets.clone();
+    session::begin(world, loaded, now());
+    if let Some(script) = &start.script {
+        scripts::run(world, script);
+    }
+    for complaint in &world.resource::<Complaints>().0 {
+        warn!("{complaint}");
+    }
+    world.insert_resource(Presets(presets));
+    if let Some(warp) = start.warp {
         world.resource_mut::<Clock>().set_warp(warp, 0.0);
     }
-    world.resource_mut::<Paused>().0 = options.paused;
-    world.insert_resource(Shutter(options.exposure));
-    let mut shown = world.resource_mut::<Shown>();
-    shown.sky = options.planetarium;
-    if options.bare {
-        (shown.orbits, shown.names) = (false, false);
-    }
-    if let Some(mode) = options.hud.or(display) {
+    world.insert_resource(Shutter(start.exposure));
+    world.insert_resource(Quality(settings.picture.clone()));
+    let view = &settings.view;
+    world.insert_resource(Shown {
+        orbits: view.orbits && !start.bare,
+        names: view.names && !start.bare,
+        sky: view.planetarium || start.planetarium,
+        ..Shown::from(view)
+    });
+    if let Some(mode) = start.hud {
         world.insert_resource(HeadUp::showing(mode));
     }
-    if options.strict_docking {
-        world.insert_resource(DockingRules(Capture::Strict));
-    }
+    world.resource_mut::<HeadUp>().color = view.head_up_color;
+    let mut deck = world.resource_mut::<Deck>();
+    deck.interior = start.interior.unwrap_or(interior);
+    deck.lift = start.lift;
     // DIVERGES: a scenario without a camera begins outside, and not in the cockpit.
     let is_inside = setting.as_ref().is_some_and(|setting| !setting.external);
-    let looks_elsewhere = options.look_at.is_some() || options.from.is_some();
+    let looks_elsewhere = start.look_at.is_some() || start.from.is_some();
     let given = setting.as_ref().filter(|_| !looks_elsewhere);
-    if let Some(aperture) = options.aperture.or(given.map(|given| given.aperture)) {
+    if let Some(aperture) = start.aperture.or(given.map(|given| given.aperture)) {
         world.resource_mut::<Observer>().aperture = aperture;
     }
     let ship = world.resource::<Focus>().0;
-    if let Some(ship) =
-        ship.filter(|_| options.cockpit || is_inside && !looks_elsewhere)
+    if let Some(ship) = ship.filter(|_| start.cockpit || is_inside && !looks_elsewhere)
     {
-        world.resource_mut::<Observer>().sit_down(ship);
+        let mut observer = world.resource_mut::<Observer>();
+        observer.sit_down(ship);
+        if let (Tie::Cockpit(sitter), Some([left, up])) =
+            (&mut observer.tie, start.direction)
+        {
+            sitter.turn(left.to_radians(), up.to_radians());
+        }
         return;
     }
 
-    let mut find = |name: &str| {
+    let find = |name: &str| {
         let entity = find(world, name);
         if entity.is_none() {
             warn!("there is no `{name}` in this world");
         }
         entity
     };
-    let named = options
+    let named = start
         .look_at
         .clone()
         .or_else(|| setting.as_ref()?.target.clone());
@@ -139,18 +135,10 @@ pub(crate) fn open(world: &mut World, loaded: Loaded, options: &Options) {
         .into_iter()
         .flatten()
         .find_map(|name| find(&name));
-    let tie = match (&options.from, setting) {
+    let tie = match (&start.from, setting) {
         (Some(name), _) => track(TrackMode::TargetFrom, find(name)),
-        (None, Some(setting)) if options.look_at.is_none() && setting.external => {
-            match setting.mode {
-                Tied::Ground(name, observer) => {
-                    find(&name).map(|on| Tie::Ground(on, observer))
-                }
-                Tied::Track(mode, name) => {
-                    let other = name.and_then(|name| find(&name));
-                    Some(Tie::Track(setting.tracker.tied(mode), other))
-                }
-            }
+        (None, Some(setting)) if start.look_at.is_none() && setting.external => {
+            saving::tie(&setting, find)
         }
         _ => None,
     };
@@ -163,7 +151,7 @@ pub(crate) fn open(world: &mut World, loaded: Loaded, options: &Options) {
         )
     });
     if let Tie::Track(tracker, _) = &mut tie {
-        if let Some([azimuth, elevation]) = options.direction {
+        if let Some([azimuth, elevation]) = start.direction {
             *tracker = Tracker::new(
                 tracker.distance,
                 Heading {
@@ -173,7 +161,7 @@ pub(crate) fn open(world: &mut World, loaded: Loaded, options: &Options) {
             )
             .tied(tracker.mode());
         }
-        if let Some(distance) = options.distance {
+        if let Some(distance) = start.distance {
             tracker.distance = distance;
         }
     }

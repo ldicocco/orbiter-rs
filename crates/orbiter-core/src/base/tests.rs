@@ -153,7 +153,8 @@ fn cabins_are_where_the_original_has_them() {
         let length = number(&golden["length"]);
         for moment in cases(&golden["way"]) {
             let [time, distance] = numbers(moment);
-            assert_near([train.distance(length, time)], [distance], 1.5);
+            let error = (train.distance(length, time) - distance).abs();
+            assert!(error < 1.0, "{error} m after {time} s");
         }
     }
 }
@@ -236,16 +237,9 @@ fn a_point_in_the_base_is_over_its_place_on_the_globe() {
     assert_near([height], [25e6 / (2.0 * site.radius)], 1e-3);
     // The angles of the original are those of a flat map: a good approximation.
     let [below, exact] = [site.below(point), Place::from(from_center)];
-    assert_near(
-        [below.latitude * site.radius],
-        [exact.latitude * site.radius],
-        1.0,
-    );
-    assert_near(
-        [below.longitude * site.radius],
-        [exact.longitude * site.radius],
-        2.0,
-    );
+    let north = (below.latitude - exact.latitude).abs() * site.radius;
+    let east = (below.longitude - exact.longitude).abs() * site.radius;
+    assert!(north < 1.0 && east < 2.0, "{north} m and {east} m");
 }
 
 #[test]

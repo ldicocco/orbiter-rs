@@ -1,0 +1,22 @@
+1. a wheel that turns twice in a minute
+   Earth: 223.6 m,  0.8 % less at the head
+    Mars:  84.8 m,  2.1 % less at the head
+    Moon:  36.9 m,  4.9 % less at the head
+2. the best tilt of a sail
+    ours: 35.26°, where ours has 0.385 to the side
+original: 45.00°, where ours has 0.354 to the side
+3. the hatch in air
+    0.00 outside: 1.268
+    0.30 outside: 0.968
+    0.50 outside: 0.768
+    0.60 outside: 0.660
+    0.80 outside: 0.369
+    0.95 outside: 0.098
+    1.00 outside: 0.000
+4. IKAROS
+  a mirror near the Earth: 1.79 mN
+  measured: 63 % of it
+  400 m/s need 1281 days
+5. a Cricket for the Moon
+  thrust 3400 N, weight 1701 N
+  it hovers at 50 %

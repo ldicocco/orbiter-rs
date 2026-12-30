@@ -467,9 +467,9 @@ const PILOT: Steering = Steering {
     step: 1.0 / 60.0,
 };
 
-/// The torque of a ship's thrusters, in newton meters, for the level that an autopilot asks
-/// for about each axis. A thruster that works for two axes gets both wishes, and it has only
-/// one full thrust.
+/// The torque of a ship's thrusters, in newton meters, for the level that an autopilot
+/// asks for about each axis. A thruster that works for two axes gets both wishes, and
+/// it has only one full thrust.
 fn torque(ship: &Design, levels: DVec3) -> DVec3 {
     const TURNS: [[Group; 2]; 3] = [
         [Group::PitchUp, Group::PitchDown],

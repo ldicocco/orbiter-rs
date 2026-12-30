@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="446" height="230" viewBox="0 0 446 230" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="178.00,196.00 178.00,28.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="178.00" y="209.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10 cm</text>
+<polyline points="238.00,196.00 238.00,28.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="238.00" y="209.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10 m</text>
+<polyline points="298.00,196.00 298.00,28.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="298.00" y="209.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">1 km</text>
+<polyline points="358.00,196.00 358.00,28.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="358.00" y="209.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">100 km</text>
+<polyline points="418.00,196.00 418.00,28.00" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="418.00" y="209.79" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">10,000 km</text>
+<polyline points="178.00,196.00 418.00,196.00" fill="none" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="170.00" y="43.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">GL-01, DG to the moon, 73 h</text>
+<circle cx="301.33" cy="35.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="407.65" cy="40.00" r="3.20" fill="#c2410c"/>
+<circle cx="407.75" cy="45.00" r="3.20" fill="#fbbf24"/>
+<text x="170.00" y="67.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">GL-01, DG to the moon, 6 h</text>
+<circle cx="269.62" cy="59.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="269.62" cy="64.00" r="3.20" fill="#c2410c"/>
+<circle cx="281.18" cy="69.00" r="3.20" fill="#fbbf24"/>
+<text x="170.00" y="91.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">ISS, DG to the moon, 86 h</text>
+<circle cx="300.03" cy="83.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="392.54" cy="88.00" r="3.20" fill="#c2410c"/>
+<circle cx="392.31" cy="93.00" r="3.20" fill="#fbbf24"/>
+<text x="170.00" y="115.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">ISS, DG-ISS Sync Dock, 7 h</text>
+<circle cx="270.57" cy="107.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="359.96" cy="112.00" r="3.20" fill="#c2410c"/>
+<circle cx="360.04" cy="117.00" r="3.20" fill="#fbbf24"/>
+<text x="170.00" y="139.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Mir, DG-ISS Sync Dock, 7 h</text>
+<circle cx="260.35" cy="131.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="377.22" cy="136.00" r="3.20" fill="#c2410c"/>
+<circle cx="377.31" cy="141.00" r="3.20" fill="#fbbf24"/>
+<text x="170.00" y="163.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">ISS, Space Shuttle to ISS, 8 h</text>
+<circle cx="370.19" cy="155.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="224.32" cy="160.00" r="3.20" fill="#c2410c"/>
+<circle cx="311.92" cy="165.00" r="3.20" fill="#fbbf24"/>
+<text x="170.00" y="187.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Hubble, Welcome, 5 min</text>
+<circle cx="288.91" cy="179.00" r="3.20" fill="#1d4ed8"/>
+<circle cx="178.00" cy="184.00" r="3.20" fill="#c2410c"/>
+<circle cx="227.00" cy="189.00" r="3.20" fill="#fbbf24"/>
+<circle cx="238.00" cy="12.00" r="3.20" fill="#1d4ed8"/>
+<text x="246.00" y="15.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">ball</text>
+<circle cx="298.00" cy="12.00" r="3.20" fill="#c2410c"/>
+<text x="306.00" y="15.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">J₂ to J₄</text>
+<circle cx="370.00" cy="12.00" r="3.20" fill="#fbbf24"/>
+<text x="378.00" y="15.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">whole model</text>
+</svg>

@@ -3,6 +3,12 @@ MIT License
 Copyright (c) 2000-2026 Martin Schweiger
 Copyright (c) Matthew Hume (Src/Orbiter/PinesGrav.cpp, ported in
 crates/orbiter-core/src/harmonics.rs)
+Copyright (c) 2018-2026 Douglas Beachy and contributors (Sound/XRSound,
+ported in crates/orbiter-core/src/sound.rs and sound/book.rs,
+crates/orbiter-sim/src/noises.rs, crates/orbiter-view/src/sound.rs and
+sound/*.rs, and crates/orbiter-app/src/sounds.rs)
+Copyright (c) 2026 Alex Frost (Src/Celbody/SPICE/spice.cpp, ported in
+crates/orbiter-core/src/spice.rs)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

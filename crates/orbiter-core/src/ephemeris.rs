@@ -109,3 +109,34 @@ pub fn between([start, end]: [StateVector; 2], duration: f64, u: f64) -> StateVe
     }
 }
 // ANCHOR_END: between
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::elements::{Elements, Orbit};
+
+    // ANCHOR: test_slope
+    #[test]
+    fn a_curve_moves_as_fast_as_it_says() {
+        /// Seconds between two samples, and a small part of them.
+        const INTERVAL: f64 = 100.0;
+        const PART: f64 = 1e-3;
+        // Like Europa around Jupiter.
+        let elements = Elements {
+            semi_major_axis: 6.711e8,
+            eccentricity: 0.0094,
+            ..Elements::default()
+        };
+        let moon = Orbit::new(elements, 1.2669e17);
+        let ends = [0.0, INTERVAL].map(|time| moon.state_at(time));
+        for number in 1..100 {
+            let u = f64::from(number) / 100.0;
+            let [before, now, after] =
+                [u - PART, u, u + PART].map(|u| between(ends, INTERVAL, u));
+            let moved = (after.position - before.position) / (2.0 * PART * INTERVAL);
+            let error = (moved - now.velocity).length();
+            assert!(error < 1e-5, "{error} m/s at {u}");
+        }
+    }
+    // ANCHOR_END: test_slope
+}

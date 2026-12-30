@@ -33,9 +33,9 @@ fn visits() {
         let [there, there_year] = year(body(name));
         let every = 1.0 / (1.0 / home_year - 1.0 / there_year).abs();
         let flight = Hohmann::new(body("Sun").mu(), home, there).time / DAY;
-        // How far the planet is ahead of the Earth when the ship arrives, in revolutions. When
-        // the way back begins, the Earth has to be ahead of the planet by the same angle. Both
-        // are negative if the Earth is the faster one.
+        // How far the planet is ahead of the Earth when the ship arrives, in
+        // revolutions. When the way back begins, the Earth has to be ahead of the
+        // planet by the same angle. Both are negative if the Earth is the faster one.
         let ahead = 0.5 - flight / home_year;
         let stay =
             (2.0 * ahead * every * (there_year - home_year).signum()).rem_euclid(every);

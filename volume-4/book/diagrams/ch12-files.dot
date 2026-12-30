@@ -2,14 +2,14 @@ digraph ch12_files {
   rankdir=TB; nodesep=0.3; ranksep=0.4; 
   node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
   edge [color="#475569", fontname="Helvetica", fontsize=10];
-  naif [label="kernels of NASA\nde442, mar099, jup365, …", fillcolor="#fff7ed", color="#c2410c"];
-  leap [label="leap seconds\nnaif0012.tls", fillcolor="#fff7ed", color="#c2410c"];
-  tool [label="a command of the port\ncuts out 1800 to 2199"];
-  file [label="orbiter.bsp", fillcolor="#f8fafc", color="#475569"];
-  core [label="orbiter-core\nreads segments,\nadds Chebyshev series", fillcolor="#f0fdf4", color="#15803d"];
-  model [label="Ephemeris\none entry for each body"];
-  fallback [label="VSOP87, ELP,\nKepler elements", fillcolor="#f8fafc", color="#475569"];
+  naif [label="ten kernels of JPL, 7.5 GB\nde442, mar099, jup365, …", fillcolor="#fff7ed", color="#c2410c"];
+  config [label="the original's files\nfor SPICE: Earth.cfg, …", fillcolor="#fff7ed", color="#c2410c"];
+  tool [label="tools/kernels.py\nfetches your years only"];
+  file [label="an add-on with\norbiter.bsp, 273 MB", fillcolor="#f8fafc", color="#475569"];
+  core [label="orbiter-core::spice\nfinds the way from body to body,\nadds Chebyshev series", fillcolor="#f0fdf4", color="#15803d"];
+  model [label="Almanac\none entry for each body"];
+  fallback [label="theories of Volume 1,\nor the last ellipse", fillcolor="#f8fafc", color="#475569"];
   naif -> tool -> file -> core -> model;
-  leap -> tool [label="to read dates"];
-  fallback -> model [label="outside the time span,\nor without kernels", style=dashed];
+  config -> tool;
+  fallback -> model [label="outside of the years,\nor without kernels", style=dashed];
 }

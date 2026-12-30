@@ -52,7 +52,8 @@ builds. Nobody has looked at its window on Windows yet.
 
 | Command | What it does |
 |---|---|
-| `cargo run --release` | starts the simulator |
+| `cargo run --release` | starts the simulator with its list of flights |
+| `cargo run --release -- --look-at Earth` | starts it with the planets as they are now |
 | `cargo run -p volume-1 --example ch01_orbit` | runs an example of this volume |
 | `cargo test -p orbiter-core` | tests the formulas, with the golden vectors |
 | `cargo test -p orbiter-sim` | tests the simulated world, without a window |

@@ -1,10 +1,15 @@
 digraph ch14_release {
-  rankdir=LR; nodesep=0.3; ranksep=0.5; 
+  rankdir=LR; nodesep=0.3; ranksep=0.45;
   node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
   edge [color="#475569", fontname="Helvetica", fontsize=10];
   tag [label="a tag\nv1.0.0", fillcolor="#fff7ed", color="#c2410c"];
-  mac [label="macOS\narm64 and x86-64"]; win [label="Windows\nx86-64"]; lx [label="Linux\nx86-64"]; la [label="Linux\narm64"];
-  app [label="universal bundle,\nsigned, notarized\n.dmg", fillcolor="#f0fdf4", color="#15803d"]; msi [label="signed installer", fillcolor="#f0fdf4", color="#15803d"]; deb [label=".tar.gz, .deb,\nAppImage", fillcolor="#f0fdf4", color="#15803d"];
-  rel [label="one release page\nwith checksums", fillcolor="#fff7ed", color="#c2410c"];
-  tag -> mac -> app -> rel; tag -> win -> msi -> rel; tag -> lx -> deb; tag -> la -> deb; deb -> rel;
+  mac [label="macOS\narm64"]; win [label="Windows\nx86-64"]; lx [label="Linux\nx86-64"]; la [label="Linux\narm64"];
+  app [label="app in a .dmg", fillcolor="#f0fdf4", color="#15803d"];
+  exe [label="installer, .zip", fillcolor="#f0fdf4", color="#15803d"];
+  deb [label=".deb, .tar.gz", fillcolor="#f0fdf4", color="#15803d"];
+  test [label="install, start,\nfly a minute"];
+  draft [label="draft of a release\nwith checksums", fillcolor="#fff7ed", color="#c2410c"];
+  you [label="a person\npublishes it", fillcolor="#fff7ed", color="#c2410c"];
+  tag -> mac -> app -> test; tag -> win -> exe -> test; tag -> lx -> deb; tag -> la -> deb; deb -> test;
+  test -> draft -> you;
 }

@@ -16,6 +16,8 @@ use orbiter_core::glam::DVec3;
 use orbiter_sim::State;
 use orbiter_view::{Eye, frame};
 
+use crate::stage::Stage;
+
 /// Where the camera looks from: around the Earth, in the original's frame.
 #[derive(Resource)]
 struct Orbit {
@@ -28,16 +30,26 @@ struct Orbit {
 /// The place of the Earth in this scene.
 const EARTH: DVec3 = DVec3::new(1.496e11, 0.0, 0.0);
 
-pub(crate) fn plugin(app: &mut App) {
-    app.insert_resource(ClearColor(Color::BLACK))
-        .insert_resource(GlobalAmbientLight::NONE)
-        .insert_resource(Orbit {
+impl Default for Orbit {
+    fn default() -> Self {
+        Self {
             longitude: 2.35,
             latitude: 0.25,
             distance: 3.2,
-        })
-        .add_systems(Startup, spawn_scene)
-        .add_systems(Update, (look_around, place_camera).chain());
+        }
+    }
+}
+
+pub(crate) fn plugin(app: &mut App) {
+    let scene = Stage::FirstLight;
+    app.init_resource::<Orbit>()
+        .add_systems(OnEnter(scene), spawn_scene)
+        .add_systems(
+            Update,
+            (look_around, place_camera, go_back)
+                .chain()
+                .run_if(in_state(scene)),
+        );
 }
 
 fn body(name: &str) -> &'static Body {
@@ -54,6 +66,7 @@ fn spawn_scene(
         let radius = body.radius as f32;
         (
             Name::new(body.name),
+            DespawnOnExit(Stage::FirstLight),
             State {
                 position,
                 ..default()
@@ -79,13 +92,14 @@ fn spawn_scene(
             ..Atmosphere::earth(media.add(ScatteringMedium::earth(256, 256)))
         },
     ));
-    // Unlit, because Bevy looks up the sunlight's color for a surface inside the atmosphere,
-    // also for one that is far outside, and would paint the Moon dark red.
+    // Unlit, because Bevy looks up the sunlight's color for a surface inside the
+    // atmosphere, also for one that is far outside, and would paint the Moon dark red.
     let gray = Color::srgb(0.5, 0.48, 0.45);
     commands.spawn(globe(body("Moon"), gray, EARTH + to_moon, true));
 
     // The Sun is at the origin, so its light travels in the direction of the Earth.
     commands.spawn((
+        DespawnOnExit(Stage::FirstLight),
         DirectionalLight {
             illuminance: lux::RAW_SUNLIGHT,
             ..default()
@@ -94,6 +108,7 @@ fn spawn_scene(
     ));
 
     commands.spawn((
+        DespawnOnExit(Stage::FirstLight),
         Camera3d::default(),
         Hdr,
         Msaa::Off,
@@ -107,7 +122,11 @@ fn spawn_scene(
         Tonemapping::AcesFitted,
     ));
     commands.spawn((
-        Text::new("orbiter-rs: first light. Drag to look around, scroll to change the distance."),
+        DespawnOnExit(Stage::FirstLight),
+        Text::new(
+            "The Earth and the Moon. Drag to look around, scroll to change the distance, \
+             press Escape to go back.",
+        ),
         TextFont {
             font_size: FontSize::Px(14.0),
             ..default()
@@ -136,6 +155,12 @@ fn look_around(
     if scroll.delta.y != 0.0 {
         let zoom = (f64::from(scroll.delta.y) * -0.05).exp();
         orbit.distance = (orbit.distance * zoom).clamp(1.05, 100.0);
+    }
+}
+
+fn go_back(keys: Res<ButtonInput<KeyCode>>, mut next: ResMut<NextState<Stage>>) {
+    if keys.just_pressed(KeyCode::Escape) {
+        next.set(Stage::Launchpad);
     }
 }
 

@@ -1,9 +1,8 @@
 # Chapter 9 · Engines and Thrusters
 
 > [!NOTE]
-> **Status.** This chapter works today, in space and in air. Not yet there are the levers for the
-> mouse, the switch for *limited fuel*, and *refuel on pad*. The box with your ship says
-> `Thrusters turn`, `move` or `off` instead of `ROT`, `LIN` and `OFF`.
+> **Different from the original.** Levers for the mouse are only in the cockpits with panels. The
+> box with your ship says `Thrusters turn`, `move` or `off` instead of `ROT`, `LIN` and `OFF`.
 
 A ship has two kinds of machinery for moving. **Engines** are strong and change where you go. **Thrusters**
 are weak and change where you look. This chapter is about both, with the Delta-glider as the
@@ -17,7 +16,8 @@ example, because most people learn on it.
   changes of the orbit, the way to the Moon.
 - The **retro engines** point forward and push the ship backward. They are much weaker, a fifth of
   the main engines in the Delta-glider. You use them to brake in front of a station without turning
-  around.
+  around. In the Delta-glider they sit behind two doors in the wings, and nothing happens until
+  these are open: `Ctrl`+`K`.
 - The **hover engines** point down and carry the ship. You need them for landing where there is no
   air, and for taking off without a runway.
 
@@ -93,15 +93,15 @@ tanks, so on Earth you use a runway. On the Moon, a quarter of the hover thrust 
 
 ## Fuel
 
-Fuel is limited, unless you say otherwise. The launchpad and the options (`F6`) have a switch for *limited
-fuel*. Switch it off for your first flights. The engines then run as long as you like, and the ship
-keeps its weight.
+Fuel is limited, unless you say otherwise. The launchpad has a switch *Tanks stay full* on its page
+with the settings. Switch it on for your first flights. The engines then run as long as you like,
+and the ship keeps its weight.
 
 The Delta-glider has two tanks. The main tank holds 12,900 kilograms for main, retro and hover
 engines, and lasts about 27 minutes at full main thrust. A small one holds 600 kilograms for the
 thrusters. They are separate. A ship can have plenty of fuel and still be unable to turn, because
 someone played with the thrusters. When the ship stands on a landing pad, its tanks are filled again
-by themselves, if *refuel on pad* is on.
+by themselves, unless you have switched off *Landing pads fill the tanks*.
 
 ## Turning: the thrusters
 

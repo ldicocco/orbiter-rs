@@ -1501,8 +1501,12 @@ two bodies went around each other.
 **2.** Every planet with moons is a row:
 
 ```rust
-fn families(planets: Query<(&Name, &Mass, &Satellites)>, masses: Query<&Mass>) {
-    for (name, own, satellites) in &planets {
+fn families(
+    sky: Res<Sky>,
+    planets: Query<(&Name, &Mass, &Satellites)>,
+    masses: Query<&Mass>,
+) {
+    for (name, own, satellites) in planets.iter_many(sky.entities()).flatten() {
         let sum: f64 = masses
             .iter_many(satellites.iter())
             .flatten()
@@ -1531,13 +1535,15 @@ from the way in which moons grow in the disk around a young planet.
 **3.** The Moon leaves the table of the bodies without satellites:
 
 ```text
-Sun, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Mercury, Venus, Moon, Phobos, Deimos
-Sun, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Moon, Mercury, Venus, Nereid, Phobos
+Sun, Mercury, Venus, Moon, Phobos, Deimos, Vesta, Io, Europa, Ganymede, Callisto, Mimas
+Sun, Mercury, Venus, Nereid, Phobos, Deimos, Vesta, Io, Europa, Ganymede, Callisto, Mimas
 ```
 
-The Moon now stands in the table of the planets with moons, behind Neptune. Nereid was the last row
-of its old table, and has filled the gap. So a satellite of the Moon changes the place of a moon of
-Neptune. This is the reason why a query promises nothing.
+The Moon now stands in the table of the planets with moons, behind Neptune and far behind these
+first twelve. (The program copies the bodies into an empty world first, where no library has a
+history of its own.) Nereid was the last row of its old table, and has filled the gap. So a
+satellite of the Moon changes the place of a moon of Neptune. This is the reason why a query
+promises nothing.
 
 **4.** A component, a system, and a place in the schedule:
 
@@ -1708,7 +1714,8 @@ clock ends its step last. The wrong pairs are wrong by one step, and at a second
 up to 96 meters in height.
 
 **4.** The careless comet writes `NextState` in no particular order with the ships, and Bevy cannot
-know that no comet is a ship:
+know that no comet is a ship. We let it move after the forces. Two autopilots of Volume 4 work in
+that phase, need the whole world for themselves, and would race with any system beside them:
 
 ```rust
 #[derive(Component)]
@@ -1728,19 +1735,13 @@ fn careful(mut comets: Query<&mut NextState, (With<Comet>, Without<Ship>)>) {
 ```
 
 ```rust
-let anywhere = || {
-    careless
-        .after(StepPhase::Celestials)
-        .before(StepPhase::Publish)
-};
+let anywhere = || careless.after(StepPhase::Forces).before(StepPhase::Publish);
 println!("  careless: {}", races(anywhere())?);
 println!(
     "  with an order: {}",
     races(anywhere().before(StepPhase::Composites))?
 );
-let anywhere = careful
-    .after(StepPhase::Celestials)
-    .before(StepPhase::Publish);
+let anywhere = careful.after(StepPhase::Forces).before(StepPhase::Publish);
 println!("  with a filter: {}", races(anywhere)?);
 ```
 
@@ -1951,7 +1952,7 @@ fly(&mut second, 3600);
 ```
 
 ```text
-the Earth is 0.01864 m away, and so is the ISS:
+the Earth is 0.01862 m away, and so is the ISS:
 seen from the Earth, it is 0.0000000 m away
 ```
 
@@ -2191,7 +2192,8 @@ for light_travels in [false, true] {
     }
     let average = sum / NEW.len() as f64;
     println!(
-        "light travels: {light_travels:<5}  on average {average:>5.0} s later than the observatory"
+        "light travels: {light_travels:<5}  on average {average:>5.0} s later than \
+         the observatory"
     );
 }
 ```
@@ -2433,8 +2435,8 @@ and look.
 covered:
 
 ```rust
-/// For how many seconds the Sun is covered entirely, at a place around a date. The valleys
-/// at the edge of the Moon make its radius a little smaller.
+/// For how many seconds the Sun is covered entirely, at a place around a date. The
+/// valleys at the edge of the Moon make its radius a little smaller.
 fn seconds_of_darkness(&self, place: Place, date: f64, valleys: f64) -> f64 {
     const STEP: f64 = 0.1;
     let is_dark = |step: &i32| {

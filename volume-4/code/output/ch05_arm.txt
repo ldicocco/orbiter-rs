@@ -1,0 +1,21 @@
+the joints, and how far the hand moves if one of them turns by a degree
+  ShoulderYaw     360°   282 mm
+  ShoulderPitch   147°   282 mm
+  ElbowPitch      162°   168 mm
+  WristPitch      240°    51 mm
+  WristYaw        240°    28 mm
+  WristRoll       894°     0 mm
+
+after 430 tries, the hand would be
+  15 mm from the handle, 0.0° away from straight down
+  joints 0.5369 0.3840 0.5275 0.2459 0.5000 0.5000
+
+the arm moves, one joint after the other
+  ShoulderYaw       7 s   6.35 m to the handle
+  ShoulderPitch    77 s  14.15 m to the handle
+  ElbowPitch      106 s   2.99 m to the handle
+  WristPitch       51 s   0.01 m to the handle
+  the clamp has the satellite
+  now the hand has it
+  after 20 s more, it is 2.5 m higher
+  now nobody has it

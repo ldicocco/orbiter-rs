@@ -1,0 +1,24 @@
+The original (.cpp, .c and .h), without the library of NASA and the graphics client
+
+                                   all files         files that we have ported
+                               files     lines     files     lines   code only
+The core: Src/Orbiter            189    89,114        82    68,438      55,978
+Ships: Src/Vessel                148    44,028        63    31,777      22,908
+Lua: Src/Module                    6    23,081         2    20,985      10,984
+Headers: Orbitersdk/include       19    23,096         3    14,934       2,486
+Planets: Src/Celbody              71    20,071        13     4,710       3,260
+Plugins: Src/Plugin               91    19,473         4     3,733       3,182
+Sound: Sound/XRSound/src          33     7,912         9     5,029       3,296
+all                              557   226,775       176   149,606     102,094
+
+
+The port (.rs and .wesl)
+
+                               files     lines   code only    tests
+orbiter-core                     138    49,305      26,900   10,929
+orbiter-sim                       76    30,184      17,231    6,916
+orbiter-view                      43    12,938       9,202    1,100
+orbiter-app                       43    10,610       7,463    1,240
+orbiter-script                    39     8,890       6,420      915
+orbiter-extras                     3       555         285      132
+all                              342   112,482      67,501   21,232

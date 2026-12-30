@@ -1,0 +1,25 @@
+[package]
+name = "orbiter-script"
+description = "Scripts in Lua, with the names that the original has"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bevy.workspace = true
+# lua51: the version of the original, whose scripts use what later ones have dropped.
+# send: a script may sit in the world of Bevy, which goes from thread to thread.
+# zlib-rs: a script can expect the same bytes as from zlib in the original.
+flate2 = { version = "1.2", default-features = false, features = ["zlib-rs"] }
+mlua = { version = "0.12.3", features = ["lua51", "vendored", "send"] }
+orbiter-core.workspace = true
+orbiter-sim.workspace = true
+
+[dev-dependencies]
+orbiter-golden.workspace = true
+
+[lints]
+workspace = true

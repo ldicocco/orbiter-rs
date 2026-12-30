@@ -23,7 +23,8 @@ fn turning_points(state: &StateVector, mu: f64) -> (f64, Option<f64>) {
 }
 // ANCHOR_END: turning
 
-/// One step of Chapter 1: gravity changes the velocity, and the new velocity moves the ship.
+/// One step of Chapter 1: gravity changes the velocity, and the new velocity moves the
+/// ship.
 fn step(state: &mut StateVector, mu: f64, seconds: f64) {
     state.velocity += pull(-state.position, mu) * seconds;
     state.position += state.velocity * seconds;

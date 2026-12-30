@@ -1,7 +1,7 @@
 //! The Map mode of a display.
 //!
 //! Port of: Src/Orbiter/MfdMap.cpp, Src/Orbiter/VectorMap.cpp
-//! Not ported: a target whose name is typed; writing the settings into a scenario
+//! Not ported: a target whose name is typed
 //!
 //! What it shows is decided in [`orbiter_core::mfd::map`].
 
@@ -11,11 +11,11 @@ use std::f64::consts::{FRAC_PI_2, PI, TAU};
 use bevy::prelude::*;
 use orbiter_core::elements::Orbit;
 use orbiter_core::frames::Place;
-use orbiter_core::glam::{DQuat, DVec3};
+use orbiter_core::glam::{DQuat, DVec2, DVec3};
 use orbiter_core::ground_track::{Globe, Track};
 use orbiter_core::mfd::Button;
 use orbiter_core::mfd::map::{
-    Facts, Mark, Show, Target, Traveler, View, draw, settings,
+    Caption, Facts, Mark, Show, Target, Traveler, View, captions, chart, draw, settings,
 };
 use orbiter_core::scenario::Notes;
 use orbiter_core::sketch::Sketch;
@@ -32,13 +32,15 @@ use crate::radio::Stations;
 pub struct MapMode {
     /// The body that the pilot has chosen, or none for the one around which the ship
     /// flies.
-    reference: Option<Entity>,
+    pub reference: Option<Entity>,
     /// A base, a ship or a moon.
-    target: Option<Entity>,
-    view: View,
+    pub target: Option<Entity>,
+    /// The part of the map that is on the screen.
+    pub view: View,
     /// Whether the ship stays in the middle.
-    is_tracking: bool,
-    show: Show,
+    pub is_tracking: bool,
+    /// What is on the map.
+    pub show: Show,
     /// The selected line of the page with the settings, if this page is on the screen.
     page: Option<usize>,
     /// Where the ship and the target have been.
@@ -50,10 +52,7 @@ impl Default for MapMode {
         Self {
             reference: None,
             target: None,
-            view: View {
-                center: [0.0; 2],
-                zoom: 1.0,
-            },
+            view: View::default(),
             is_tracking: false,
             show: Show::default(),
             page: None,
@@ -62,6 +61,13 @@ impl Default for MapMode {
     }
 }
 // ANCHOR_END: mode
+
+/// The center of a body.
+const ZERO: Place = Place {
+    longitude: 0.0,
+    latitude: 0.0,
+    radius: 0.0,
+};
 
 // ANCHOR: trail
 /// The places below something that the instrument has watched.
@@ -188,15 +194,15 @@ impl MapMode {
         let Some(ground) = self.ground(cockpit) else {
             return Vec::new();
         };
-        let Some(own) = ground.below(cockpit.ship) else {
-            return Vec::new();
-        };
+        let own = ground.below(cockpit.ship).map(|own| own.place);
+        // Without a ship there is no nearest thing, and any place is as good.
+        let own = DVec3::from(own.unwrap_or(ZERO));
         let position = |mark: Mark| DVec3::from(mark.place);
         let around = cockpit.around(ground.body).into_iter();
         let things = around.filter_map(|thing| Some((thing, ground.below(thing)?)));
         let mut things: Vec<_> = things
             .chain(Self::bases(ground))
-            .map(|(thing, mark)| (position(own).distance(position(mark)), thing))
+            .map(|(thing, mark)| (own.distance(position(mark)), thing))
             .collect();
         things.sort_by(|(one, _), (other, _)| one.total_cmp(other));
         things.into_iter().map(|(_, thing)| thing).collect()
@@ -211,11 +217,12 @@ impl MapMode {
             let things = things.into_iter().filter(is_here);
             things.filter_map(|thing| ground.below(thing)).collect()
         };
-        let own = ground.traveler(cockpit.ship, &self.trails[0])?;
+        let own = ground.traveler(cockpit.ship, &self.trails[0]);
         let bases = Self::bases(ground);
         let target = self.target.and_then(|target| {
             if let Some((_, mark)) = bases.iter().find(|(base, _)| *base == target) {
-                let fix = Fix::new(own.at.place, mark.place);
+                let from = own.as_ref().map_or(mark.place, |own| own.at.place);
+                let fix = Fix::new(from, mark.place);
                 return Some(Target::Base(*mark, fix));
             }
             let traveler = ground.traveler(target, &self.trails[1])?;
@@ -248,6 +255,62 @@ impl MapMode {
     }
 }
 // ANCHOR_END: facts
+
+// ANCHOR: chart
+/// The map without an instrument around it, for a window. C++: `DlgMap`.
+impl MapMode {
+    /// The map on a screen of any size, and a few lines about what is important on it.
+    pub fn chart(&self, cockpit: Cockpit) -> Option<(Sketch, Vec<Caption>)> {
+        let facts = self.facts(self.ground(cockpit)?)?;
+        Some((chart(&facts, &self.view, self.show), captions(&facts)))
+    }
+
+    /// The body of the map.
+    pub fn body(&self, cockpit: Cockpit) -> Option<Entity> {
+        Some(self.ground(cockpit)?.body)
+    }
+
+    /// The bases, the ships and the moons that can be on it, by their names.
+    pub fn things(&self, cockpit: Cockpit) -> Vec<(String, Entity)> {
+        let targets = self.targets(cockpit).into_iter();
+        let mut things: Vec<_> = targets
+            .map(|thing| (self.name(cockpit, thing).to_owned(), thing))
+            .collect();
+        things.sort_unstable();
+        things
+    }
+
+    /// The name of a thing. A base has it in its own component.
+    fn name<'w>(&self, cockpit: Cockpit<'w>, thing: Entity) -> &'w str {
+        match cockpit.world.get::<SurfaceBase>(thing) {
+            Some(SurfaceBase { base, .. }) => &base.name,
+            None => cockpit.name(thing),
+        }
+    }
+
+    /// What is nearest to a place on the screen, but not more than `reach` away.
+    pub fn pick(&self, cockpit: Cockpit, at: DVec2, reach: f64) -> Option<Entity> {
+        let away = self.things(cockpit).into_iter().filter_map(|(_, thing)| {
+            let place = self.place(cockpit, thing)?;
+            let away = self.view.visible(place)?.distance(at);
+            (away <= reach).then_some((away, thing))
+        });
+        let nearest = away.min_by(|(one, _), (other, _)| one.total_cmp(other));
+        nearest.map(|(_, thing)| thing)
+    }
+
+    /// Where something is on the map.
+    pub fn place(&self, cockpit: Cockpit, thing: Entity) -> Option<Place> {
+        let ground = self.ground(cockpit)?;
+        match cockpit.world.get::<SurfaceBase>(thing) {
+            Some(SurfaceBase { base, .. }) => {
+                Some(base.place(cockpit.radius(ground.body)?))
+            }
+            None => Some(ground.below(thing)?.place),
+        }
+    }
+}
+// ANCHOR_END: chart
 
 impl Instrument for MapMode {
     fn about(&self) -> About {
@@ -391,6 +454,21 @@ impl Instrument for MapMode {
         if let [flags, ..] = *numbers("DISP") {
             self.show = Show::from_flags(flags as u32);
         }
+    }
+
+    fn write(&self, notes: &mut Notes, name: &dyn Fn(Entity) -> String) {
+        notes.put("REF", self.reference.map(name));
+        for old in ["OTARGET", "BTARGET", "TRACK"] {
+            notes.remove(old);
+        }
+        notes.put("TARGET", self.target.map(name));
+        let is_near = self.view.zoom > 1.0;
+        notes.put("ZOOM", is_near.then_some(self.view.zoom));
+        let [longitude, latitude] = self.view.center;
+        let place = (!self.is_tracking).then(|| format!("{longitude} {latitude}"));
+        notes.put("POS", place);
+        let is_usual = self.show == Show::default();
+        notes.put("DISP", (!is_usual).then(|| self.show.flags()));
     }
 }
 

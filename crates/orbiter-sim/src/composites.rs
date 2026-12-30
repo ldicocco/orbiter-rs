@@ -8,7 +8,7 @@ use std::iter::once;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use orbiter_core::composite::{Composite, Member, Moving, Together};
+use orbiter_core::composite::{Composite, Member, Moving, Together, carried};
 use orbiter_core::docking::mated;
 use orbiter_core::engine::mean_mass;
 use orbiter_core::flight::Flight;
@@ -18,10 +18,13 @@ use orbiter_core::gravity::StateVector;
 use orbiter_core::rigid::{Craft, RigidBody, Turning};
 use orbiter_core::surroundings::Formation;
 
+use crate::attachments::AttachedTo;
+use crate::cargo::Stowed;
 use crate::celestials::{Mass, Orbits};
 use crate::displays::Cockpit;
 use crate::docking::DockedTo;
 use crate::ground::Landed;
+use crate::playback::Playing;
 use crate::ships::{Course, Integration, Ship, Voyage};
 use crate::turning::{Attitude, Push, Rigid, Standing, Tides, Turner};
 use crate::vessels::{DockingPort, PartOf, Parts};
@@ -122,15 +125,27 @@ pub(crate) fn frames(world: &World, lead: Entity) -> Vec<(Entity, Frame)> {
         .collect()
 }
 
+/// A ship as a part of a composite, with everything that it carries.
+fn member(world: &World, ship: Entity, frame: Frame) -> Option<Member> {
+    let ship = world.entity(ship);
+    let member = Member {
+        frame,
+        mass: ship.get::<Mass>()?.0,
+        body: ship.get::<Rigid>()?.0,
+    };
+    Some(loaded(member, ship.get()))
+}
+
+/// The same with cargo whose place counts.
+fn loaded(ship: Member, cargo: Option<&Stowed>) -> Member {
+    cargo.map_or(ship, |cargo| cargo.with(ship))
+}
+
 /// Ships as one body, with those of them that have a mass.
 pub(crate) fn whole(world: &World, ships: &[(Entity, Frame)]) -> Composite {
-    let members = ships.iter().filter_map(|&(ship, frame)| {
-        Some(Member {
-            frame,
-            mass: world.get::<Mass>(ship)?.0,
-            body: world.get::<Rigid>(ship)?.0,
-        })
-    });
+    let members = ships
+        .iter()
+        .filter_map(|&(ship, frame)| member(world, ship, frame));
     Composite::new(&members.collect::<Vec<_>>())
 }
 
@@ -148,8 +163,9 @@ pub(crate) fn motions(
             None => Cockpit { world, ship }.motion(ship, center)?,
         };
         let &Attitude(turning) = world.get(ship)?;
-        let &Rigid(body) = world.get(ship)?;
-        Some((world.get::<Mass>(ship)?.0, body, state, turning))
+        let Member { frame, mass, body } = member(world, ship, Frame::default())?;
+        let (state, turning) = carried((state, turning), &frame);
+        Some((mass, body, state, turning))
     };
     ships.iter().filter_map(motion).collect()
 }
@@ -233,29 +249,43 @@ pub(crate) fn place(
 // ANCHOR_END: start
 
 // ANCHOR: fly
+/// A ship that moves others with it: some are docked to it, or some hang on it and their
+/// place counts.
+type Lead = (
+    With<Ship>,
+    Or<(With<Company>, With<Stowed>)>,
+    Without<Landed>,
+    Without<FliesWith>,
+    Without<AttachedTo>,
+    Without<Playing>,
+);
+
 /// Moves the ships of every lead as one body. C++: `SuperVessel::Update`.
-fn fly_together(
+pub(crate) fn fly_together(
     integration: Res<Integration>,
     tides: Res<Tides>,
     mut voyage: Voyage,
-    leads: Query<(Entity, &Company), Without<Landed>>,
+    leads: Query<(Entity, Option<&Company>), Lead>,
     rides: Query<&FliesWith>,
     mut ships: Query<Turner, With<Ship>>,
     mut commands: Commands,
 ) {
     for (lead, company) in &leads {
-        let others = company.0.iter().filter_map(|&ship| {
+        let others = company.into_iter().flat_map(Company::iter);
+        let others = others.filter_map(|ship| {
             let ride = rides.get(ship).ok()?;
             Some((ship, ride.frame))
         });
         let frames: Vec<_> = once((lead, Frame::default())).chain(others).collect();
         let members = frames.iter().filter_map(|&(ship, frame)| {
             let ship = ships.get(ship).ok()?;
-            Some((ship.member(frame), *ship.push))
+            let member = ship.member(frame);
+            Some((member, (*ship.push, loaded(member, ship.stowed))))
         });
-        let (members, pushes): (Vec<_>, Vec<_>) = members.unzip();
+        let (members, more): (Vec<_>, Vec<_>) = members.unzip();
+        let (pushes, loaded): (Vec<_>, Vec<_>) = more.into_iter().unzip();
         // ANCHOR: forces
-        let whole = Composite::new(&members);
+        let whole = Composite::new(&loaded);
         let push =
             members
                 .iter()
@@ -359,7 +389,7 @@ fn fly_together(
 pub(crate) struct Bodies<'w, 's> {
     rides: Query<'w, 's, &'static FliesWith>,
     companies: Query<'w, 's, &'static Company>,
-    ships: Query<'w, 's, (&'static Mass, &'static Rigid)>,
+    ships: Query<'w, 's, (&'static Mass, &'static Rigid, Option<&'static Stowed>)>,
 }
 
 impl Bodies<'_, '_> {
@@ -377,8 +407,8 @@ impl Bodies<'_, '_> {
             });
         let members = once((lead, Frame::default())).chain(others);
         let members = members.filter_map(|(ship, frame)| {
-            let (&Mass(mass), &Rigid(body)) = self.ships.get(ship).ok()?;
-            Some(Member { frame, mass, body })
+            let (&Mass(mass), &Rigid(body), cargo) = self.ships.get(ship).ok()?;
+            Some(loaded(Member { frame, mass, body }, cargo))
         });
         let whole = Composite::new(&members.collect::<Vec<_>>());
         whole.inertia_for(&frame) * whole.mass
@@ -391,7 +421,7 @@ pub(crate) fn plugin(app: &mut App) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use orbiter_core::autopilot::Direction;
     use orbiter_core::ships::{delta_glider, shuttle_pb};
     use orbiter_core::vessel::Group;
@@ -406,7 +436,7 @@ mod tests {
     use crate::vessels::equip;
 
     /// A Delta-glider with a ShuttlePB on its nose, in a low orbit, and the spin of both.
-    fn pair(spin: DVec3) -> (App, Entity, [Entity; 2]) {
+    pub(crate) fn pair(spin: DVec3) -> (App, Entity, [Entity; 2]) {
         let (mut app, [_, planet, _]) = world();
         let world = app.world_mut();
         let ships = [("GL-01", delta_glider(false)), ("PB-01", shuttle_pb())];

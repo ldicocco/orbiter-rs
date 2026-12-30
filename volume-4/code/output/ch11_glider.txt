@@ -1,0 +1,37 @@
+  time altitude     speed  heading     bank
+   0 s    3000 m   200.0 m/s    90.0°     0.0°
+  20 s    3710 m   250.0 m/s    90.2°     0.0°
+  40 s    4403 m   250.0 m/s    90.3°     0.0°
+  60 s    4739 m   250.0 m/s    90.5°     0.0°
+  80 s    4887 m   250.0 m/s    90.7°    -0.1°
+ 100 s    4952 m   250.0 m/s    90.9°    -0.1°
+ 120 s    4979 m   250.0 m/s    91.1°    -0.1°
+ 140 s    4991 m   250.0 m/s    91.3°    -0.1°
+ 160 s    4996 m   250.0 m/s    91.6°    -0.1°
+ 180 s    4998 m   250.0 m/s    91.8°    -0.1°
+ 200 s    4999 m   250.0 m/s    92.0°    -0.1°
+ 220 s    4970 m   250.0 m/s   142.1°   -54.0°
+ 240 s    5009 m   250.0 m/s   175.6°    -9.1°
+ 260 s    5013 m   250.0 m/s   179.3°    -9.8°
+ 280 s    5007 m   250.0 m/s   180.3°    -0.3°
+ 300 s    5003 m   250.0 m/s   180.3°     9.9°
+ 320 s    5001 m   250.0 m/s   179.5°    -2.4°
+ 340 s    5001 m   250.0 m/s   179.8°    -9.7°
+ 360 s    5000 m   250.0 m/s   180.5°     5.8°
+ 380 s    5000 m   250.0 m/s   180.0°     8.3°
+ 400 s    5000 m   250.0 m/s   179.4°    -8.5°
+
+what the panel has typed, and the answers:
+> aap.alt(5000)
+> aap.spd(250)
+DG: Atmospheric autopilot loaded.
+For help, type: help(dg_aap)
+AP: altitude target 5000 m
+job id=1 (1 jobs)
+AP: airspeed target 250 m/s
+job id=2 (2 jobs)
+> aap.hdg(180)
+AP: heading target 180 deg
+job id=3 (3 jobs)
+AP: bank target 0 deg
+job id=4 (4 jobs)

@@ -1,8 +1,8 @@
 //! What the ground does to a ship that touches it: feet, wheels, and a hull that scrapes.
 //!
 //! Port of: Src/Orbiter/Vessel.cpp
-//! Not ported: a nose wheel that steers, which the original has switched off; its older model
-//!   of the contact, the only one that knows a largest force of the brakes
+//! Not ported: a nose wheel that steers, which the original has switched off; its older
+//!   model of the contact, the only one that knows a largest force of the brakes
 
 use glam::{DMat3, DQuat, DVec3};
 
@@ -27,8 +27,8 @@ pub struct Foot {
     /// The coefficient of friction to the side, or for a wheel whose brake is pulled.
     /// C++: `mu`.
     pub grip: f64,
-    /// The coefficient of friction in the direction in which a wheel rolls. C++:
-    /// `mu_lng`.
+    /// The coefficient of friction in the direction in which a wheel rolls.
+    /// C++: `mu_lng`.
     pub roll: f64,
 }
 
@@ -156,6 +156,41 @@ impl Stance {
     }
 }
 // ANCHOR_END: stance
+
+// ANCHOR: many_legs
+impl Gear {
+    /// A ship that stands on four legs, whose ends are in one plane.
+    ///
+    /// Three equations are not enough for the lengths of four springs. But the ship is
+    /// rigid: the ends of its legs stay in one plane, which has a height and two slopes.
+    /// These are three numbers again.
+    // DIVERGES: the original lets every ship stand on its first three feet. One with four
+    // legs leans until it is woken, because its weight is not between those three.
+    pub fn on_legs(legs: &[Foot; 4], hull: &[Foot]) -> Self {
+        let [nose, left, right, last] = *legs;
+        let first = [nose, left, right];
+        let others: Vec<_> = std::iter::once(&last).chain(hull).copied().collect();
+        let mut gear = Self::new(first, &others);
+        let ahead = gear.up.any_orthogonal_vector();
+        let aside = gear.up.cross(ahead);
+        let lever =
+            |foot: &Foot| DVec3::new(1.0, foot.place.dot(ahead), foot.place.dot(aside));
+        // How much weight and torque the springs give for a plane one meter lower, and for
+        // each of the two slopes.
+        let springs: DMat3 = legs
+            .iter()
+            .map(|foot| {
+                let lever = lever(foot);
+                DMat3::from_cols(lever * lever.x, lever * lever.y, lever * lever.z)
+                    * foot.stiffness
+            })
+            .sum();
+        let plane = springs.inverse() * DVec3::X;
+        gear.softness = DVec3::from(first.map(|foot| lever(&foot).dot(plane)));
+        gear
+    }
+}
+// ANCHOR_END: many_legs
 
 // ANCHOR: touch
 /// A ship that is close to the ground. All directions are in the axes of the ship.
@@ -415,6 +450,8 @@ impl Load for Tread<'_> {
         /// The part of a radian of a swing, or of a second of braking, that a piece may
         /// cover.
         const PART: f64 = 0.5;
+        /// Gravity and engines rarely pull a ship down harder than this, in m/s².
+        const STEEP: f64 = 30.0;
         let feet = self.gear.feet.iter();
         // How fast the hardest of the springs swings, and how fast it brakes.
         let fastest = feet.map(|foot| {
@@ -424,11 +461,14 @@ impl Load for Tread<'_> {
         });
         let shortest = PART / fastest.fold(0.0, f64::max);
         let below = self.below(time, course);
-        // Half of the way down. In front of the ship, a mountain may rise as steeply as a
-        // stair.
+        // Half of the way down with the speed of now. In front of the ship, a mountain
+        // may rise as steeply as a stair.
         let closing = below.velocity.length() - below.climb.max(0.0);
         let way = (below.height - self.reach()).max(0.0);
-        shortest + way / (2.0 * closing.max(1.0))
+        let flight = way / (2.0 * closing.max(1.0));
+        // And no more than the other half by falling.
+        let fall = (way / STEEP).sqrt();
+        shortest + flight.min(fall)
     }
 
     fn resting(
@@ -568,6 +608,17 @@ mod tests {
 
     /// A glider with full tanks on a ball that turns, `height` meters above its stance.
     fn drop(height: f64, seconds: f64) -> (Stance, Below, Turning, StateVector) {
+        throw(height, DVec3::ZERO, DQuat::IDENTITY, seconds)
+    }
+
+    /// The same with a velocity to the north, up, and to the east, and turned out of its
+    /// stance.
+    fn throw(
+        height: f64,
+        velocity: DVec3,
+        turn: DQuat,
+        seconds: f64,
+    ) -> (Stance, Below, Turning, StateVector) {
         const RADIUS: f64 = 6.371e6;
         const MASS: f64 = 24_500.0;
         let spin = Spin {
@@ -603,9 +654,11 @@ mod tests {
         let attitude = spin.attitude_at(tread.date);
         let start = StateVector {
             position: attitude * DVec3::from(place),
-            velocity: attitude * spin.velocity_of_ground(place.into()),
+            velocity: attitude
+                * (spin.velocity_of_ground(place.into())
+                    + place.horizon().rotation * velocity),
         };
-        let standing = place.horizon().rotation * stance.attitude(1.0, DVec3::Y);
+        let standing = place.horizon().rotation * stance.attitude(1.0, DVec3::Y) * turn;
         let turning = Turning::carried(standing, &spin, tread.date);
         let craft = Craft {
             body,
@@ -653,4 +706,26 @@ mod tests {
         }
     }
     // ANCHOR_END: test_drop
+
+    // ANCHOR: test_crash
+    #[test]
+    fn nobody_leaves_a_crash_faster_than_before() {
+        let energy = |speed: f64, height: f64| 0.5 * speed.powi(2) + 9.82 * height;
+        for speed in [0.0, 50.0, 200.0] {
+            for [pitch, bank] in [[0.0, 0.0], [1.2, 0.0], [0.4, 1.5], [0.1, 3.0]] {
+                let turn = DQuat::from_rotation_x(pitch) * DQuat::from_rotation_z(bank);
+                for (height, seconds) in [(20.0, 2.6), (100.0, 7.0), (430.0, 17.0)] {
+                    let start = DVec3::new(speed, -speed / 4.0, 0.0);
+                    let (stance, below, ..) = throw(height, start, turn, seconds);
+                    let before = energy(start.length(), height + stance.height);
+                    let after = energy(below.velocity.length(), below.height);
+                    assert!(
+                        after < 0.7 * before,
+                        "{before} {after}: {height} m, {turn}"
+                    );
+                }
+            }
+        }
+    }
+    // ANCHOR_END: test_crash
 }

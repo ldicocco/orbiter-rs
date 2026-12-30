@@ -1,0 +1,78 @@
+GL-02
+  Designation
+    Name                             GL-02
+    Class                            DeltaGlider
+    Transponder                      108.00 MHz
+  Body
+    Mass                             24500 kg
+    Empty mass                       11000 kg
+    Propellant                       13500 kg
+    Size                             10.0 m
+    Moments of inertia per mass      15.50 / 22.10 / 7.70 m²
+  Orbit
+    Around                           Earth
+    Lowest altitude                  357.9 km
+    Highest altitude                 370.0 km
+    Period                           91.7 min
+    Eccentricity                     0.00090
+    Inclination to the equator       51.59°
+  Over the ground
+    Place                            44.131°N 114.368°E
+    Altitude                         359.8 km
+    Height above the ground          359.8 km
+    Speed                            7.395 km/s
+    Climb                            -5.08 m/s
+    Heading                          283°
+    Pitch                            -34°
+    Bank                             +139°
+  Air
+    Temperature                      900.3 K
+    Density                          4.6655e-12 kg/m³
+    Pressure                         0.00 Pa
+    Dynamic pressure                 0.00 Pa
+    Mach number                      12.297
+    Angle of attack                  -142.6°
+    Lift                             0.00 N
+    Drag                             0.00 N
+    Lift per drag                    0.04
+    Weight                           215.6 kN
+  Docking ports
+    Port 1                           docked to ISS
+Mars
+  Designation
+    Name                             Mars
+    Moves around                     Sun
+  Body
+    Mass                             6.4185e23 kg
+    Mean radius                      3.390 Mm
+    Gravity on the ground            3.727 m/s²
+    Escape velocity                  5.027 km/s
+    Sidereal day                     24.62 h
+    Tilt of the axis to the ecliptic 26.72°
+  Air
+    Pressure at mean radius          610.0 Pa
+    Density there                    0.0200 kg/m³
+    Temperature there                195.0 K
+    Reaches up to                    280.0 km
+  Orbit
+    Around                           Sun
+    Lowest altitude                  206.0 Gm
+    Highest altitude                 248.5 Gm
+    Period                           687.00 d
+    Eccentricity                     0.09340
+    Inclination to the equator       1.85°
+  Seen from the Earth
+    Distance                         160.5 Gm
+    Right ascension                  16 h 48.0 min
+    Declination                      -21.73°
+Habana
+  Designation
+    Name                             Habana
+    On                               Earth
+    Place                            23.000°N 82.400°W
+  Landing aids
+    Pad 1                            136.00 MHz
+    Pad 2                            136.10 MHz
+    Pad 3                            136.20 MHz
+    Pad 4                            136.30 MHz
+    Runway 06                        110.50 MHz

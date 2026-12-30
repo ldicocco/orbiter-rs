@@ -1,10 +1,9 @@
 # Chapter 27 · Bases and Stations
 
 > [!NOTE]
-> **Status.** The bases and the stations work today, with their buildings, runways and pads, their
-> docking ports and all their transmitters. The information window, the large map and the names on
-> the ground are planned for M5. Positions, frequencies and orbits on these pages are read from the
-> files of the original simulator; where those differ from the real places, the files count here.
+> **About the data.** Positions, frequencies and orbits on these pages are read from the files of
+> the original simulator. Where those differ from the real places, the files count here. The
+> information window and the map of Chapter 8 show most of this during a flight.
 
 Where can you start, and where can you land? This chapter is the address book: all bases of the
 standard installation, their runways and frequencies, and the stations above them. Keep it next to

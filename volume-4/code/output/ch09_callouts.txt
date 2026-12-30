@@ -1,0 +1,40 @@
+    0.0 s  Wind begins
+   72.8 s  Subsonic
+   83.9 s  Altitude(5000)
+   94.8 s  Altitude(4000)
+  106.4 s  Altitude(3000)
+  118.8 s  Altitude(2000)
+  126.0 s  ClearedToLand
+  134.3 s  Altitude(1000)
+  136.2 s  Altitude(900)
+  138.2 s  Altitude(800)
+  140.2 s  Altitude(700)
+  142.4 s  Altitude(600)
+  143.4 s  Door(Speedbrake, Opening)
+  143.4 s  Door(Speedbrake, Moving) begins
+  144.7 s  Altitude(500)
+  147.3 s  Altitude(400)
+  148.3 s  Door(Speedbrake, Moving) ends
+  148.3 s  Door(Speedbrake, Open)
+  150.4 s  Altitude(300)
+  151.2 s  GearIsUp
+  155.2 s  GearIsUp
+  156.7 s  Door(Gear, Opening)
+  156.8 s  Door(Gear, Moving) begins
+  159.4 s  GearIsUp
+  160.0 s  Door(Gear, Moving) ends
+  160.0 s  Door(Gear, Open)
+  160.1 s  Altitude(75)
+  161.6 s  Altitude(50)
+  163.1 s  Altitude(30)
+  164.5 s  Altitude(15)
+  165.6 s  Altitude(7)
+  166.7 s  Altitude(2)
+  167.2 s  LandedWind begins
+  167.2 s  Chirp
+  167.2 s  Touchdown
+  167.2 s  Tires begins
+  195.0 s  HundredKnots
+  201.2 s  Wind ends
+  217.1 s  Tires ends
+  217.3 s  WheelStop

@@ -1,0 +1,28 @@
+1. orbits around the Earth
+   space station:     88 s    1.8 m
+   geostationary:   1371 s   11.0 m
+            Moon:  37749 s  100.1 m
+
+2. a burn of 1.2 seconds
+   the rules of the original: 6 places, 0.464 m
+             with the engine: 7 places, 0.000 m
+
+3. a ship that sways
+    1.00 s: 0.007°, rule 0.007°
+    2.00 s: 0.027°, rule 0.027°
+    3.82 s: 0.100°, rule 0.100°
+    8.00 s: 0.430°, rule 0.439°
+
+4. from Mojave to Edwards
+  GL-01S: 336 s
+    highest after 85 s: 2229 m
+    fastest after 64 s: 381 m/s
+        4.6 s  TAKEOFF Earth
+       29.8 s  GEAR UP
+      276.9 s  GEAR DOWN
+      279.0 s  AIRBRAKE OPEN
+      330.4 s  LANDED Earth
+
+5. a part of it
+  40 of 216 places
+  at most 0.0002 m apart

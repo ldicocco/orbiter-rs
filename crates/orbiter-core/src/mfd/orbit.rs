@@ -105,8 +105,8 @@ pub struct Share {
 }
 
 impl Share {
-    /// The share of a body that attracts with the strength `own`, if these are the strengths
-    /// of all bodies. Their directions do not count.
+    /// The share of a body that attracts with the strength `own`, if these are the
+    /// strengths of all bodies. Their directions do not count.
     pub fn new(own: f64, all: impl IntoIterator<Item = f64>) -> Self {
         let [sum, largest] = all.into_iter().fold([0.0; 2], |[sum, most], pull| {
             [sum + pull, f64::max(most, pull)]

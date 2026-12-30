@@ -13,7 +13,7 @@ mod views;
 use orbiter_core::glam::DVec2;
 
 use crate::Figure;
-use crate::canvas::{Anchor, Canvas, Color, Font, Text, rectangle, unit, v};
+use crate::canvas::{Anchor, Canvas, Color, Font, Text, unit, v};
 
 pub const FIGURES: &[Figure] = &[
     ("ch01-no-brakes", start::no_brakes),
@@ -22,7 +22,6 @@ pub const FIGURES: &[Figure] = &[
     ("ch03-dragging", start::dragging),
     ("ch03-true-scale", start::true_scale),
     ("ch03-ten-keys", start::ten_keys),
-    ("ch04-launchpad", screens::launchpad),
     ("ch04-scenario", screens::scenario),
     ("ch04-saving", screens::saving),
     ("ch05-clock", time::clock),
@@ -37,10 +36,7 @@ pub const FIGURES: &[Figure] = &[
     ("ch07-glass", views::glass),
     ("ch07-panels", views::panels),
     ("ch07-lean", views::lean),
-    ("ch08-screen", screens::screen),
-    ("ch08-menu", screens::menu),
     ("ch08-info-bars", screens::info_bars),
-    ("ch08-forces", screens::forces),
     ("ch08-recording", screens::recording),
     ("ch09-engines", ships::engines),
     ("ch09-throttle", ships::throttle),
@@ -135,24 +131,6 @@ fn camera(c: &mut Canvas, at: DVec2, toward: f64, color: Color) {
     let [body, lens] = [body, lens].map(|part| part.map(|(x, y)| place(x, y)));
     c.fill(body, color, 1.0);
     c.fill(lens, color, 1.0);
-}
-
-/// A window of the planned program: a title bar and an empty area.
-fn window(c: &mut Canvas, low: DVec2, high: DVec2, name: &str) {
-    c.panel(low, high, Color::Paper, Color::Neutral);
-    let bar = v(low.x, high.y - 18.0);
-    c.fill(rectangle(bar, high), Color::Neutral, 0.16);
-    for (i, color) in (0..).zip([Color::Red, Color::Amber, Color::Phosphor]) {
-        c.disc(
-            v(low.x + 11.0 + 12.0 * f64::from(i), high.y - 9.0),
-            3.6,
-            color,
-        );
-    }
-    // In a narrow window the name makes room for the three dots.
-    let room = if high.x - low.x < 150.0 { 16.0 } else { 0.0 };
-    let middle = v(low.midpoint(high).x + room, high.y - 9.0);
-    sans(c, middle, name, 10.0, Anchor::Center, Color::Neutral);
 }
 
 /// The exhaust of an engine: a flame that starts at `from`.

@@ -1,8 +1,8 @@
 //! Clouds: a layer around a planet that turns on its own, and the map of its holes.
 //!
 //! Port of: Src/Orbiter/Planet.cpp
-//! Not ported: `BrightenClouds` and `CloudMicrotextureAlt`, which tell a graphics client how
-//!   to paint
+//! Not ported: `BrightenClouds` and `CloudMicrotextureAlt`, which tell a graphics
+//!   client how to paint
 
 use std::f64::consts::{PI, TAU};
 

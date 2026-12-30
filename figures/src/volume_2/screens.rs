@@ -186,8 +186,8 @@ pub fn refresh() -> Canvas {
     plot.finish()
 }
 
-/// A ship and a station around the Earth, as the Orbit MFD sees them: distances in meters from
-/// the center, and angles in degrees.
+/// A ship and a station around the Earth, as the Orbit MFD sees them: distances in
+/// meters from the center, and angles in degrees.
 fn two_orbits(orbits: [([f64; 2], [f64; 4]); 2]) -> Facts<'static> {
     let earth = find("Earth").expect("a body");
     let [ship, target] = orbits.map(|([low, high], angles)| {

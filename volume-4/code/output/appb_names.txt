@@ -1,0 +1,112 @@
+table     here  missing
+oapi       141       68
+v          207       85
+vi          28        0
+vessel       5        0
+proc        13        0
+term         2        0
+vec         10        0
+mat          5        0
+bit         12        0
+together   395      153  (without vi)
+
+missing in oapi:
+  pictures that a script draws
+    get_texturehandle load_texture release_texture create_surface destroy_surface
+    save_surface clear_surface get_sketchpad release_sketchpad create_font
+    create_pen create_brush release_font release_pen release_brush blt
+    blt_panelareabackground
+  pictures of flames and puffs that a script chooses
+    register_exhausttexture register_reentrytexture register_particletexture
+  puffs that a script controls
+    particle_getlevelref
+  meshes that a script changes
+    load_meshglobal mesh_group create_mesh delete_mesh add_meshgroupblock
+    edit_meshgroup get_meshgroup create_ntvertexarray del_ntvertexarray
+    create_indexarray del_indexarray set_materialex set_material set_meshproperty
+    set_texture
+  cockpits that a script draws
+    VC_trigger_redrawarea VC_set_areaclickmode_quadrilateral
+    VC_set_areaclickmode_spherical VC_register_area VC_set_neighbours VC_registerHUD
+    VC_registermfd set_panelneighbours render_hud
+  displays that a script draws
+    register_mfd get_mfdmodespec disable_mfdmode
+  a panel for every ship
+    set_defnavdisplay set_defrcsdisplay
+  a head-up display with a brightness
+    get_hudintensity set_hudintensity inc_hudintensity dec_hudintensity
+  an information line that hides itself
+    get_maininfovisibilitymode set_maininfovisibilitymode
+  a window for the help of an add-on
+    open_help
+  an input box that calls a function
+    open_inputboxex
+  keys that a script holds down
+    simulateimmediatekey
+  the single numbers of an uneven gravity
+    get_planetjcoeffcount get_planetjcoeff
+  a camera that a script moves by hand
+    move_groundcamera set_cameracockpitdir
+  cameras on ships
+    setup_customcamera delete_customcamera customcamera_overlay customcamera_onoff
+  lights that a script puts on a ship
+    create_beacon
+
+missing in a ship:
+  lights that a script puts on a ship
+    add_pointlight add_spotlight get_lightemitter del_lightemitter
+    clear_lightemitters add_beacon del_beacon clear_beacons
+  parts that change while a ship flies
+    del_propellantresource clear_propellantresources set_default_propellantresource
+    del_thruster clear_thrusters del_thrustergroup del_dock clear_dockdefinitions
+    del_attachment clear_attachments edit_airfoil del_airfoil del_controlsurface
+    create_variabledragelement clear_variabledragelements del_exhaust
+    del_exhauststream add_particlestream add_reentrystream insert_mesh del_mesh
+    clear_meshes del_animation del_animationcomponent shift_mesh shift_meshes
+    shift_centreofmass shiftCG get_superstructureCG
+  an animation that the script moves itself
+    register_animation unregister_animation
+  the look of a ship from far away
+    set_visibilitylimit set_albedoRGB set_clipradius get_clipradius
+  meshes that hide
+    set_mesh_visibility_mode
+  meshes that a script changes
+    get_devmesh
+  the wings of very old ships
+    get_wingaspect set_wingaspect get_wingeffectiveness set_wingeffectiveness
+    get_pitchmomentscale set_pitchmomentscale get_yawmomentscale set_yawmomentscale
+    get_trimscale set_trimscale
+  a wheel in front that steers
+    set_nosewheelsteering get_nosewheelsteering
+  brakes with a largest force
+    set_maxwheelbrakeforce
+  a head that turns
+    set_cameradefaultdirection set_cameracatchangle set_camerarotationrange
+    set_camerashiftrange set_cameramovement get_cameradefaultdirection
+  cockpits that a script draws
+    trigger_panelredrawarea trigger_redrawarea register_panelarea
+    register_panelmfdgeometry set_panelscaling set_panelbackground
+  displays that a script draws
+    register_mfdmode unregister_mfdmode
+  own events in a recording
+    record_event
+
+missing in clbk:
+  cockpits that a script draws
+    loadgenericcockpit loadpanel2d panelmouseevent panelredrawevent loadVC
+    VCmouseevent VCredrawevent
+  a head-up display that a script draws
+    drawHUD renderHUD
+  pictures of a ship that a script knows
+    visualcreated visualdestroyed
+  autopilots that a script replaces
+    navprocess
+  light that pushes in an own way
+    getradiationforce
+  own events in a recording
+    playbackevent
+
+only while a script describes its ship:
+    add_animationcomponent add_exhaust add_exhauststream add_mesh create_airfoil
+    create_animation create_attachment create_controlsurface create_dock
+    create_propellantresource create_thruster create_thrustergroup

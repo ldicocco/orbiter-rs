@@ -125,14 +125,10 @@ pub fn screen() -> Canvas {
         beacons: Vec::new(),
         moons: Vec::new(),
         ships: Vec::new(),
-        own: traveler("GL-02", ship),
+        own: Some(traveler("GL-02", ship)),
         target: Some(Target::Traveler(traveler("ISS", station))),
     };
-    let view = View {
-        center: [0.0, 0.0],
-        zoom: 1.0,
-    };
-    let sketch = map::draw(&facts, &view, Show::default(), false);
+    let sketch = map::draw(&facts, &View::default(), Show::default(), false);
     glass::live(&BUTTONS, &sketch, |g| {
         for (number, at) in [
             (1, place(now(&ship)) + v(6.0, 17.0)),

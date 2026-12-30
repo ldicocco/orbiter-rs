@@ -1,8 +1,7 @@
 //! What the pilot wants, apart from the keys that say it.
 //!
 //! Port of: Src/Orbiter/Keymap.cpp, Src/Orbiter/Keymap.h
-//! Not ported: the actions that need an instrument panel or a dialog; writing the file
-//!   `keymap.cfg` when the program ends
+//! Not ported: writing the file `keymap.cfg` when the program ends
 
 use std::fmt;
 
@@ -13,9 +12,73 @@ use orbiter_core::config::Config;
 use orbiter_core::vessel::{Device, Group};
 use orbiter_sim::animations::Turn;
 use orbiter_sim::autopilots::Program;
+use orbiter_sim::orders::Order;
 use orbiter_sim::pilot::{Control, Lever, Wheel};
 
 use crate::pad::Keyboard;
+
+// ANCHOR: tool
+/// A window over the scene. C++: the classes that begin with `Dlg`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Tool {
+    /// The ships, to change to another one. C++: `DlgFocus`.
+    Ships,
+    /// Where the camera is, and what it looks at. C++: `DlgCamera`.
+    Camera,
+    /// How fast the time goes, and which date it is. C++: `DlgTacc`.
+    Time,
+    /// What is known about a ship, a body or a base. C++: `DlgInfo`.
+    Facts,
+    /// A large map of a planet. C++: `DlgMap`.
+    Map,
+    /// The settings that count at once. C++: `DlgOptions`.
+    Settings,
+    /// Lines, names and arrows in the scene.
+    Helpers,
+    /// The devices of the ship. C++: the dialogs of the ships.
+    Controls,
+    /// Tools that not every flight needs. C++: `DlgFunction`.
+    Functions,
+    /// Changes the ships of the scenario. C++: `ScnEditor`.
+    Editor,
+    /// How long the last frames have taken. C++: `Framerate`.
+    Meter,
+    /// Records the flight, and shows recordings. C++: `DlgRecorder`.
+    Recorder,
+    /// Saves what the camera sees. C++: `DlgCapture`.
+    Pictures,
+    /// Saves the flight under a name.
+    Save,
+    /// What the keys do. C++: `DlgHelp`.
+    Keys,
+    /// A window of a plugin, with its title. C++: `oapiRegisterCustomCmd`.
+    Own(&'static str),
+}
+
+/// The title of the window.
+impl fmt::Display for Tool {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.pad(match self {
+            Self::Ships => "Ships",
+            Self::Camera => "Camera",
+            Self::Time => "Time",
+            Self::Facts => "Object information",
+            Self::Map => "Map",
+            Self::Settings => "Settings",
+            Self::Helpers => "Visual helpers",
+            Self::Controls => "Ship controls",
+            Self::Functions => "Functions",
+            Self::Editor => "Scenario editor",
+            Self::Meter => "Performance meter",
+            Self::Recorder => "Recorder",
+            Self::Pictures => "Pictures",
+            Self::Save => "Save",
+            Self::Keys => "Keys",
+            Self::Own(title) => title,
+        })
+    }
+}
+// ANCHOR_END: tool
 
 // ANCHOR: action
 /// Something that a key can do.
@@ -25,18 +88,12 @@ pub enum Action {
     Hold(Control),
     /// The same with a tenth of the force.
     HoldGently(Control),
-    /// Small thrusters turn the ship, or move it. C++: `OAPI_LKEY_RCSMode`.
-    ChangeThrusterMode,
-    /// Small thrusters off, or on again. C++: `OAPI_LKEY_RCSEnable`.
-    SwitchThrusters,
-    /// Connects the rudders with the stick, or not. C++: `Vessel::ToggleADCtrlMode`.
-    SwitchRudders,
-    /// Opens or closes something on the ship.
-    Operate(Device, Turn),
-    /// Starts or ends an autopilot. C++: `OAPI_LKEY_NMKillrot` and its neighbors.
-    Autopilot(Program),
-    /// To the next ship. C++: `OAPI_LKEY_DlgSelectVessel`.
-    NextShip,
+    /// Something that the ship does at once, such as opening its landing gear.
+    Ship(Order),
+    /// Shows the menu, or hides it. C++: `OAPI_LKEY_MainMenu`.
+    Menu,
+    /// Opens a window, or closes it. C++: `OAPI_LKEY_DlgCamera` and others.
+    Open(Tool),
     /// Back to the ship before. C++: `OAPI_LKEY_SelectPrevVessel`.
     PreviousShip,
     /// Moves the camera around its target. C++: `OAPI_LKEY_TrackRotateLeft`.
@@ -65,12 +122,39 @@ pub enum Action {
     LookDown,
     /// The head straight again. C++: `OAPI_LKEY_CockpitResetCam`.
     LookAhead,
+    /// In a virtual cockpit: to the instruments. C++: `OAPI_LKEY_CockpitLeanForward`.
+    LeanForward,
+    /// To the window on the left. C++: `OAPI_LKEY_CockpitLeanLeft`.
+    LeanLeft,
+    /// To that on the right. C++: `OAPI_LKEY_CockpitLeanRight`.
+    LeanRight,
+    /// Back into the seat. C++: `OAPI_LKEY_CockpitDontLean`.
+    LeanBack,
     /// Closer to the target. C++: `OAPI_LKEY_TrackAdvance`.
     Advance,
     /// Away from it. C++: `OAPI_LKEY_TrackRetreat`.
     Retreat,
     /// Into the cockpit, or out of it. C++: `OAPI_LKEY_ToggleCamInternal`.
     Cockpit,
+    /// Moves the view to the left over the instrument panel.
+    /// C++: `OAPI_LKEY_PanelShiftLeft`.
+    ShiftLeft,
+    /// C++: `OAPI_LKEY_PanelShiftRight`.
+    ShiftRight,
+    /// C++: `OAPI_LKEY_PanelShiftUp`.
+    ShiftUp,
+    /// C++: `OAPI_LKEY_PanelShiftDown`.
+    ShiftDown,
+    /// To the panel beside this one. C++: `OAPI_LKEY_PanelSwitchLeft`.
+    PanelToLeft,
+    /// C++: `OAPI_LKEY_PanelSwitchRight`.
+    PanelToRight,
+    /// C++: `OAPI_LKEY_PanelSwitchUp`.
+    PanelAbove,
+    /// C++: `OAPI_LKEY_PanelSwitchDown`.
+    PanelBelow,
+    /// Glass around the pilot, a panel or a room. C++: `OAPI_LKEY_TogglePanelMode`.
+    NextInterior,
     /// The head-up display on or off. C++: `OAPI_LKEY_HUD`.
     HeadUp,
     /// Its next mode. C++: `OAPI_LKEY_HUDMode`.
@@ -79,8 +163,8 @@ pub enum Action {
     NextHeadUpColor,
     /// What it shows the way to. C++: `OAPI_LKEY_HUDReference`.
     HeadUpReference,
-    /// Lets a docked ship go. C++: `OAPI_LKEY_Undock`.
-    Undock,
+    /// The ship to which it shows the way, by its name. C++: `OAPI_LKEY_HUDTarget`.
+    HeadUpTarget,
     /// The next way to follow a target. C++: `OAPI_LKEY_ToggleTrackMode`.
     NextTrackMode,
     /// A larger field of view. C++: `OAPI_LKEY_IncFOV`.
@@ -99,6 +183,15 @@ pub enum Action {
     Pause,
     /// Lines and names in the sky. C++: `OAPI_LKEY_TogglePlanetarium`.
     Planetarium,
+    /// Names of places on the ground. C++: `OAPI_LKEY_ToggleSurfaceLabels`.
+    Places,
+    /// Begins to record, or ends the recording or the film.
+    /// C++: `OAPI_LKEY_ToggleRecPlay`.
+    Record,
+    /// Saves the flight. C++: `OAPI_LKEY_Quicksave`.
+    Quicksave,
+    /// Ends the flight. C++: `OAPI_LKEY_Quit`.
+    Quit,
 }
 // ANCHOR_END: action
 
@@ -227,12 +320,29 @@ const NAMES: [(&str, KeyCode); 95] = [
     ("DELETE", KeyCode::Delete),
 ];
 
+/// The key with this name.
+pub fn key_named(name: &str) -> Option<KeyCode> {
+    let mut names = NAMES.iter();
+    let (_, key) = names.find(|(other, _)| other.eq_ignore_ascii_case(name))?;
+    Some(*key)
+}
+
+/// The name of a key, if it has one.
+pub fn name_of(key: KeyCode) -> Option<&'static str> {
+    let (name, _) = NAMES.iter().find(|(_, other)| *other == key)?;
+    Some(name)
+}
+
 /// The letter, the digit or the sign on a key.
 pub fn letter(key: KeyCode) -> Option<char> {
-    let (name, _) = NAMES.iter().find(|(_, other)| *other == key)?;
-    match *name {
+    match name_of(key)? {
         "MINUS" => Some('-'),
         "EQUALS" => Some('='),
+        "COMMA" => Some(','),
+        "PERIOD" => Some('.'),
+        "SEMICOLON" => Some(';'),
+        "APOSTROPHE" => Some('\''),
+        "SLASH" => Some('/'),
         name => name.chars().next().filter(|_| name.len() == 1),
     }
 }
@@ -242,12 +352,8 @@ pub fn letter(key: KeyCode) -> Option<char> {
 // DIVERGES: the original can ask for one of two modifiers, as in `LCTRL`. Here both do.
 fn chord(text: &str) -> Option<Chord> {
     let mut words = text.split_whitespace();
-    let name = words.next()?;
-    let (_, key) = NAMES
-        .iter()
-        .find(|(other, _)| other.eq_ignore_ascii_case(name))?;
     let mut chord = Chord {
-        key: *key,
+        key: key_named(words.next()?)?,
         shift: false,
         ctrl: false,
         alt: false,
@@ -267,8 +373,7 @@ fn chord(text: &str) -> Option<Chord> {
 /// C++: `Keymap::PrintStr`.
 impl fmt::Display for Chord {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let name = NAMES.iter().find(|(_, key)| *key == self.key);
-        f.write_str(name.map_or("", |(name, _)| name))?;
+        f.write_str(name_of(self.key).unwrap_or_default())?;
         let modifiers = [
             (self.shift, "SHIFT"),
             (self.ctrl, "CTRL"),
@@ -302,12 +407,19 @@ impl Default for Keymap {
             Back, BankLeft, BankRight, Down, Forward, Left, Main, PitchDown, PitchUp,
             Retro, Right, Up, YawLeft, YawRight,
         };
-        let toward = |direction| Autopilot(Program::Toward(direction));
+        let program = |program| Ship(Order::Autopilot(program));
+        let toward = |direction| program(Program::Toward(direction));
+        let turn = |device| Ship(Order::Operate(device, Turn::Other));
+        let brake = |turn| Ship(Order::Operate(Device::AirBrake, turn));
         let bindings = [
             ("CockpitCamRotateLeft", LookLeft, "LEFT ALT"),
             ("CockpitCamRotateRight", LookRight, "RIGHT ALT"),
             ("CockpitCamRotateUp", LookUp, "UP ALT"),
             ("CockpitCamRotateDown", LookDown, "DOWN ALT"),
+            ("CockpitCamDontLean", LeanBack, "DOWN CTRL ALT"),
+            ("CockpitCamLeanForward", LeanForward, "UP CTRL ALT"),
+            ("CockpitCamLeanLeft", LeanLeft, "LEFT CTRL ALT"),
+            ("CockpitCamLeanRight", LeanRight, "RIGHT CTRL ALT"),
             ("CockpitResetCam", LookAhead, "HOME"),
             ("TrackCamRotateLeft", RotateLeft, "LEFT CTRL"),
             ("TrackCamRotateRight", RotateRight, "RIGHT CTRL"),
@@ -319,6 +431,15 @@ impl Default for Keymap {
             ("GroundCamTiltRight", TiltRight, "RIGHT"),
             ("GroundCamTiltUp", TiltUp, "UP"),
             ("GroundCamTiltDown", TiltDown, "DOWN"),
+            ("PanelShiftLeft", Action::ShiftLeft, "LEFT"),
+            ("PanelShiftRight", Action::ShiftRight, "RIGHT"),
+            ("PanelShiftUp", ShiftUp, "UP"),
+            ("PanelShiftDown", ShiftDown, "DOWN"),
+            ("PanelSwitchLeft", PanelToLeft, "LEFT CTRL"),
+            ("PanelSwitchRight", PanelToRight, "RIGHT CTRL"),
+            ("PanelSwitchUp", PanelAbove, "UP CTRL"),
+            ("PanelSwitchDown", PanelBelow, "DOWN CTRL"),
+            ("TogglePanelMode", NextInterior, "F8"),
             ("IncMainThrust", Hold(Raise(Lever::Main)), "ADD CTRL"),
             ("DecMainThrust", Hold(Lower(Lever::Main)), "SUBTRACT CTRL"),
             ("KillMainRetroThrust", Hold(Cut), "MULTIPLY"),
@@ -326,8 +447,8 @@ impl Default for Keymap {
             ("OverrideFullRetroThrust", Hold(Fire(Retro)), "SUBTRACT"),
             ("IncHoverThrust", Hold(Raise(Lever::Hover)), "NUMPAD0"),
             ("DecHoverThrust", Hold(Lower(Lever::Hover)), "DECIMAL"),
-            ("RCSEnable", SwitchThrusters, "DIVIDE CTRL"),
-            ("RCSMode", ChangeThrusterMode, "DIVIDE"),
+            ("RCSEnable", Ship(Order::SwitchThrusters), "DIVIDE CTRL"),
+            ("RCSMode", Ship(Order::ChangeThrusterMode), "DIVIDE"),
             ("RCSPitchUp", Hold(Fire(PitchUp)), "NUMPAD2"),
             ("RCSPitchDown", Hold(Fire(PitchDown)), "NUMPAD8"),
             ("RCSYawLeft", Hold(Fire(YawLeft)), "NUMPAD1"),
@@ -360,33 +481,68 @@ impl Default for Keymap {
             ("LPRCSRight", HoldGently(Fire(Right)), "NUMPAD3 CTRL"),
             ("LPRCSForward", HoldGently(Fire(Forward)), "NUMPAD6 CTRL"),
             ("LPRCSBack", HoldGently(Fire(Back)), "NUMPAD9 CTRL"),
-            ("NMHoldAltitude", Autopilot(Program::HoldAltitude), "A"),
-            ("NMHLevel", Autopilot(Program::HoldLevel), "L"),
+            ("NMHoldAltitude", program(Program::HoldAltitude), "A"),
+            ("NMHLevel", program(Program::HoldLevel), "L"),
             ("NMPrograde", toward(Direction::Prograde), "LBRACKET"),
             ("NMRetrograde", toward(Direction::Retrograde), "RBRACKET"),
             ("NMNormal", toward(Direction::Normal), "SEMICOLON"),
             ("NMAntinormal", toward(Direction::Antinormal), "APOSTROPHE"),
-            ("NMKillrot", Autopilot(Program::KillRotation), "NUMPAD5"),
+            ("NMKillrot", program(Program::KillRotation), "NUMPAD5"),
             ("IncElevatorTrim", Hold(Raise(Lever::Trim)), "DELETE"),
             ("DecElevatorTrim", Hold(Lower(Lever::Trim)), "INSERT"),
             ("WheelbrakeLeft", Hold(Brake(Wheel::Left)), "COMMA"),
             ("WheelbrakeRight", Hold(Brake(Wheel::Right)), "PERIOD"),
             // New: in the original these keys are fixed, most of them in the module of
             // the Delta-glider, and have no names.
-            ("ControlSurfaces", SwitchRudders, "DIVIDE ALT"),
-            ("Gear", Operate(Device::Gear, Turn::Other), "G"),
-            ("NoseCone", Operate(Device::NoseCone, Turn::Other), "K"),
-            ("AirBrakeOpen", Operate(Device::AirBrake, Turn::Open), "B"),
-            (
-                "AirBrakeClose",
-                Operate(Device::AirBrake, Turn::Close),
-                "B CTRL",
-            ),
+            ("ControlSurfaces", Ship(Order::SwitchRudders), "DIVIDE ALT"),
+            ("Gear", turn(Device::Gear), "G"),
+            ("NoseCone", turn(Device::NoseCone), "K"),
+            ("AirBrakeOpen", brake(Turn::Open), "B"),
+            ("AirBrakeClose", brake(Turn::Close), "B CTRL"),
+            ("OuterAirlock", turn(Device::OuterLock), "O"),
+            ("InnerAirlock", turn(Device::InnerLock), "O CTRL"),
+            ("TopHatch", turn(Device::Hatch), "U"),
+            ("Radiator", turn(Device::Radiator), "D"),
+            ("IncScramThrust", Hold(Raise(Lever::Ramjet)), "ADD ALT"),
+            ("DecScramThrust", Hold(Lower(Lever::Ramjet)), "SUBTRACT ALT"),
+            ("IncPodThrust", Hold(Raise(Lever::Pods)), "NUMPAD0 CTRL"),
+            ("DecPodThrust", Hold(Lower(Lever::Pods)), "DECIMAL CTRL"),
+            // New: in the original these are only switches on the panel.
+            ("RetroDoors", turn(Device::RetroDoors), "K CTRL"),
+            ("Ladder", turn(Device::Ladder), "K ALT"),
+            ("PodsAhead", Hold(Raise(Lever::Tilt(None))), "NUMPAD0 ALT"),
+            ("PodsBack", Hold(Lower(Lever::Tilt(None))), "DECIMAL ALT"),
+            ("CargoDoors", turn(Device::CargoDoors), "K"),
+            ("Antenna", turn(Device::Antenna), "U CTRL"),
+            ("Speedbrake", turn(Device::Speedbrake), "B CTRL"),
+            ("Device1", turn(Device::Own(1)), "1 CTRL"),
+            ("Device2", turn(Device::Own(2)), "2 CTRL"),
+            ("Device3", turn(Device::Own(3)), "3 CTRL"),
+            ("Device4", turn(Device::Own(4)), "4 CTRL"),
+            ("Device5", turn(Device::Own(5)), "5 CTRL"),
+            ("Device6", turn(Device::Own(6)), "6 CTRL"),
+            ("Device7", turn(Device::Own(7)), "7 CTRL"),
+            ("Device8", turn(Device::Own(8)), "8 CTRL"),
+            ("Device9", turn(Device::Own(9)), "9 CTRL"),
+            ("Jettison", Ship(Order::Jettison), "J"),
+            ("Grapple", Ship(Order::Grapple), "8"),
+            ("FoldArm", Ship(Order::FoldArm), "9"),
+            ("Walk", Ship(Order::Walk), "E"),
+            ("ArmClamps", Ship(Order::Arm), "C ALT"),
+            ("Clamp1", Ship(Order::Clamp(0)), "1 ALT"),
+            ("Clamp2", Ship(Order::Clamp(1)), "2 ALT"),
+            ("Clamp3", Ship(Order::Clamp(2)), "3 ALT"),
+            ("Clamp4", Ship(Order::Clamp(3)), "4 ALT"),
+            ("Clamp5", Ship(Order::Clamp(4)), "5 ALT"),
+            ("Clamp6", Ship(Order::Clamp(5)), "6 ALT"),
+            ("Beacons", Ship(Order::Beacons), "L CTRL"),
+            ("SearchLight", Ship(Order::SearchLight), "L ALT"),
             ("HUD", HeadUp, "H CTRL"),
             ("HUDMode", NextHeadUpMode, "H"),
             ("HUDColour", NextHeadUpColor, "H ALT"),
             ("HUDReference", HeadUpReference, "R CTRL"),
-            ("Undock", Undock, "D CTRL"),
+            ("HUDTarget", HeadUpTarget, "R CTRL ALT"),
+            ("Undock", Ship(Order::Undock), "D CTRL"),
             ("IncSimSpeed", Faster, "T"),
             ("DecSimSpeed", Slower, "R"),
             ("IncFOV", WidenView, "X"),
@@ -396,8 +552,25 @@ impl Default for Keymap {
             ("ToggleCamInternal", Cockpit, "F1"),
             ("ToggleTrackMode", NextTrackMode, "F2"),
             ("TogglePlanetarium", Planetarium, "F9"),
+            ("ToggleSurfaceLabels", Places, "F9 ALT"),
             ("Pause", Action::Pause, "P CTRL"),
-            ("DlgSelectVessel", NextShip, "F3"),
+            ("Quicksave", Quicksave, "S CTRL"),
+            ("Quit", Quit, "Q CTRL"),
+            ("MainMenu", Menu, "F4"),
+            ("DlgHelp", Open(Tool::Keys), "F1 ALT"),
+            ("DlgCamera", Open(Tool::Camera), "F1 CTRL"),
+            ("DlgSimspeed", Open(Tool::Time), "F2 CTRL"),
+            ("DlgCustomCmd", Open(Tool::Functions), "F4 CTRL"),
+            ("DlgVisualHelpers", Open(Tool::Helpers), "F9 CTRL"),
+            ("DlgRecorder", Open(Tool::Recorder), "F5 CTRL"),
+            ("ToggleRecPlay", Record, "C CTRL"),
+            ("DlgCapture", Open(Tool::Pictures), "SYSRQ CTRL"),
+            ("DlgInfo", Open(Tool::Facts), "I CTRL"),
+            ("DlgMap", Open(Tool::Map), "M CTRL"),
+            ("DlgOptions", Open(Tool::Settings), "F6"),
+            // New: a fixed key in the modules of the ships.
+            ("ShipControls", Open(Tool::Controls), "SPACE CTRL"),
+            ("DlgSelectVessel", Open(Tool::Ships), "F3"),
             ("SelectPrevVessel", PreviousShip, "F3 CTRL"),
         ];
         let bindings = bindings.into_iter().map(|(name, action, key)| Binding {
@@ -429,6 +602,18 @@ impl Keymap {
         }
     }
 
+    // ANCHOR: lines
+    /// All actions, with their names in the file and their keys.
+    pub fn lines(&self) -> impl Iterator<Item = (&'static str, Option<Chord>)> {
+        self.0.iter().map(|binding| (binding.name, binding.chord))
+    }
+
+    /// The key of the action with this name.
+    pub fn key(&self, action: Action) -> Option<Chord> {
+        self.chords(action).next()
+    }
+    // ANCHOR_END: lines
+
     fn chords(&self, action: Action) -> impl Iterator<Item = Chord> {
         let bindings = self.0.iter().filter(move |other| other.action == action);
         bindings.filter_map(|binding| binding.chord)
@@ -446,6 +631,15 @@ impl Keymap {
     fn presses(&self, keys: &ButtonInput<KeyCode>, action: Action) -> bool {
         self.chords(action)
             .any(|chord| keys.just_pressed(chord.key) && chord.fits(keys))
+    }
+
+    /// Everything whose key has just been pressed.
+    fn pressed(&self, keys: &ButtonInput<KeyCode>) -> impl Iterator<Item = Action> {
+        self.0.iter().filter_map(|binding| {
+            let chord = binding.chord?;
+            let is_pressed = keys.just_pressed(chord.key) && chord.fits(keys);
+            is_pressed.then_some(binding.action)
+        })
     }
 
     // ANCHOR: balance
@@ -485,6 +679,11 @@ impl fmt::Display for Keymap {
     }
 }
 
+/// The small cross on a joystick: to the right and up, from -1 to 1. It turns the
+/// camera, as the arrow keys do.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct Hat(pub [f64; 2]);
+
 /// The keys and what they mean, for systems that ask for actions.
 #[derive(SystemParam)]
 pub struct Controls<'w> {
@@ -503,6 +702,24 @@ impl Controls<'_> {
         self.keymap.balance(&self.keys.0, pair)
     }
 
+    /// What has just been asked of the ship.
+    pub fn orders(&self) -> impl Iterator<Item = Order> {
+        let pressed = self.keymap.pressed(&self.keys.0);
+        pressed.filter_map(|action| match action {
+            Action::Ship(order) => Some(order),
+            _ => None,
+        })
+    }
+
+    /// The windows that somebody has just asked for.
+    pub fn tools(&self) -> impl Iterator<Item = Tool> {
+        let pressed = self.keymap.pressed(&self.keys.0);
+        pressed.filter_map(|action| match action {
+            Action::Open(tool) => Some(tool),
+            _ => None,
+        })
+    }
+
     /// What the hands of a pilot do at the moment.
     pub fn hands(&self) -> impl Iterator<Item = (Control, f64)> {
         self.keymap.hands(&self.keys.0)
@@ -512,6 +729,10 @@ impl Controls<'_> {
 
 #[cfg(test)]
 mod tests {
+    use orbiter_core::ships::atlantis::orbiter;
+    use orbiter_core::ships::glider::delta_glider;
+    use orbiter_core::ships::shuttle_a::shuttle_a;
+
     use super::*;
 
     #[test]
@@ -540,7 +761,22 @@ mod tests {
 
     // ANCHOR: test_keys
     #[test]
-    fn a_key_turns_or_moves_and_nothing_else_is_shared() {
+    fn no_ship_does_two_things_with_one_key() {
+        /// Whether some ship has both things.
+        fn are_together(one: Action, two: Action) -> bool {
+            let [
+                Action::Ship(Order::Operate(one, _)),
+                Action::Ship(Order::Operate(two, _)),
+            ] = [one, two]
+            else {
+                return true;
+            };
+            let ships = [delta_glider(true), shuttle_a(), orbiter()];
+            ships.iter().any(|ship| {
+                let has = |device| ship.switches.iter().any(|s| s.device == device);
+                has(one) && has(two)
+            })
+        }
         /// Whether an action turns the ship (true) or moves it (false).
         fn turns(action: Action) -> Option<bool> {
             let (Action::Hold(control) | Action::HoldGently(control)) = action else {
@@ -552,16 +788,24 @@ mod tests {
                 _ => None,
             }
         }
+        /// The arrows move a camera outside, or a panel inside. Both are never there.
+        fn is_elsewhere(action: Action) -> bool {
+            use Action::*;
+            let around = [RotateLeft, RotateRight, RotateUp, RotateDown];
+            let tilt = [TiltLeft, TiltRight, TiltUp, TiltDown];
+            around.contains(&action) || tilt.contains(&action)
+        }
         let Keymap(bindings) = Keymap::default();
         assert!(bindings.iter().all(|binding| binding.chord.is_some()));
         for (index, one) in bindings.iter().enumerate() {
             for two in bindings[..index]
                 .iter()
-                .filter(|two| two.chord == one.chord)
+                .filter(|two| two.chord == one.chord && !is_elsewhere(two.action))
             {
                 let modes = [one, two].map(|binding| turns(binding.action));
                 let differ = matches!(modes, [Some(a), Some(b)] if a != b);
-                assert!(differ, "{} and {}", one.name, two.name);
+                let clash = !differ && are_together(one.action, two.action);
+                assert!(!clash, "{} and {}", one.name, two.name);
             }
         }
     }

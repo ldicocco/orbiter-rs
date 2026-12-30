@@ -1,10 +1,13 @@
 //! The shapes of ships and buildings: the text files in the folder `Meshes`.
 //!
 //! Port of: Src/Orbiter/Mesh.cpp
-//! Not ported: writing them; everything that prepares a mesh for Direct3D
+//! Not ported: everything that prepares a mesh for Direct3D
 //!
-//! Places are in meters in the axes of the ship, which are left-handed: x to the right, y up,
-//! z forward. The renderer gets them through `orbiter_view::frame`, like everything else.
+//! Places are in meters in the axes of the ship, which are left-handed: x to the right,
+//! y up, z forward. The renderer gets them through `orbiter_view::frame`, like
+//! everything else.
+
+use std::fmt::{self, Display};
 
 use glam::{DVec2, DVec3};
 
@@ -143,8 +146,8 @@ fn whole(line: Line) -> Item {
 
 // ANCHOR: texture
 impl Installation {
-    /// Reads a picture that belongs on a mesh. The folder `Textures2` has larger versions of
-    /// some of them.
+    /// Reads a picture that belongs on a mesh. The folder `Textures2` has larger
+    /// versions of some of them.
     pub fn texture(&self, name: &str) -> Result<Option<Picture>, FileError> {
         for folder in ["Textures2", "Textures"] {
             let picture = self.read_picture(&format!("{folder}/{name}"), |bytes| {
@@ -230,6 +233,62 @@ impl Model {
     }
 }
 // ANCHOR_END: read
+
+// ANCHOR: write
+/// The text of a mesh file. C++: `operator<< (ostream &os, const Mesh &mesh)`.
+// DIVERGES: the original counts the textures from 0 when it writes them and from 1 when it
+// reads them, and it forgets the names of the materials.
+impl Display for Model {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let words = |numbers: &[f64]| {
+            let words: Vec<_> = numbers.iter().map(f64::to_string).collect();
+            words.join(" ")
+        };
+        let index = |index: Option<usize>| index.map_or(0, |index| index + 1);
+        writeln!(f, "MSHX1\nGROUPS {}", self.groups.len())?;
+        for group in &self.groups {
+            if let Some(label) = &group.label {
+                writeln!(f, "LABEL {label}")?;
+            }
+            writeln!(f, "MATERIAL {}", index(group.material))?;
+            writeln!(f, "TEXTURE {}", index(group.texture))?;
+            if group.flags != 0 {
+                writeln!(f, "FLAG {:X}", group.flags)?;
+            }
+            let [corners, triangles] = [group.corners.len(), group.triangles.len()];
+            writeln!(f, "GEOM {corners} {triangles}")?;
+            for Corner {
+                place,
+                normal,
+                picture,
+            } in &group.corners
+            {
+                let [place, normal] = [place, normal].map(|v| words(&v.to_array()));
+                writeln!(f, "{place} {normal} {}", words(&picture.to_array()))?;
+            }
+            for [a, b, c] in &group.triangles {
+                writeln!(f, "{a} {b} {c}")?;
+            }
+        }
+        writeln!(f, "MATERIALS {}", self.materials.len())?;
+        for paint in &self.materials {
+            writeln!(f, "{}", paint.name)?;
+        }
+        for paint in &self.materials {
+            writeln!(f, "MATERIAL {}", paint.name)?;
+            writeln!(f, "{}", words(&paint.diffuse))?;
+            writeln!(f, "{}", words(&paint.ambient))?;
+            writeln!(f, "{} {}", words(&paint.specular), paint.sharpness)?;
+            writeln!(f, "{}", words(&paint.emissive))?;
+        }
+        writeln!(f, "TEXTURES {}", self.textures.len())?;
+        for texture in &self.textures {
+            writeln!(f, "{}", texture.as_deref().unwrap_or("0"))?;
+        }
+        Ok(())
+    }
+}
+// ANCHOR_END: write
 
 // ANCHOR: group
 impl MeshGroup {
@@ -414,6 +473,14 @@ sign.dds D
         assert_eq!(model.textures, [Some("sign.dds".to_owned()), None]);
     }
     // ANCHOR_END: test_text
+
+    // ANCHOR: test_write
+    #[test]
+    fn a_mesh_that_is_written_can_be_read_again() {
+        let model = Model::read(ROOF).expect("a mesh");
+        assert_eq!(Model::read(&model.to_string()).as_ref(), Ok(&model));
+    }
+    // ANCHOR_END: test_write
 
     #[test]
     fn missing_normals_are_computed() {

@@ -4,6 +4,7 @@
 //!   another license (LGPL), so nothing here is taken from it.
 
 pub mod air;
+pub mod arrows;
 pub mod bases;
 pub mod camera;
 pub mod clouds;
@@ -14,15 +15,23 @@ pub mod globes;
 pub mod hud;
 pub mod input;
 pub mod labels;
+pub mod lamps;
+pub mod landmarks;
+mod letters;
 pub mod lines;
 pub mod models;
 pub mod pad;
+pub mod panels;
+pub mod quality;
+pub mod saving;
+pub mod sound;
 pub mod stars;
 pub mod terrain;
 
 use bevy::prelude::*;
 use orbiter_core::glam::DVec3;
 use orbiter_sim::State;
+use orbiter_sim::session::FlightResources;
 
 // ANCHOR: eye
 /// Where the camera is in the simulated world.
@@ -37,7 +46,7 @@ pub struct ViewPlugin;
 
 impl Plugin for ViewPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<Eye>()
+        app.init_flight_resource::<Eye>()
             .configure_sets(
                 PostUpdate,
                 (Look, Place).chain().before(TransformSystems::Propagate),
@@ -52,6 +61,9 @@ impl Plugin for ViewPlugin {
                 models::plugin,
                 bases::plugin,
                 fire::plugin,
+                lamps::plugin,
+                letters::plugin,
+                quality::plugin,
             ))
             .add_systems(PostUpdate, place_bodies.in_set(Place));
     }

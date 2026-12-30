@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="198" viewBox="0 0 432 198" font-family="STIX Two Math, Cambria Math, serif" font-size="14">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="91.80" y="89.10" width="236.70" height="10.80" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>
+<polygon points="328.50,80.10 369.00,83.70 380.70,98.10 328.50,108.90" fill="#334155" fill-opacity="1"/>
+<rect x="228.42" y="76.50" width="43.20" height="36.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<rect x="160.38" y="76.50" width="43.20" height="36.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<rect x="112.50" y="76.50" width="43.20" height="36.00" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<polyline points="333.00,171.00 333.00,133.26" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="333.00,127.26 329.20,137.26 336.80,137.26" fill="#c2410c"/>
+<text x="339.30" y="156.72" text-anchor="start" font-size="14" fill="#c2410c" xml:space="preserve">75 %</text>
+<polyline points="99.00,171.00 99.00,118.50" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="99.00,112.50 95.20,122.50 102.80,122.50" fill="#c2410c"/>
+<text x="105.30" y="156.72" text-anchor="start" font-size="14" fill="#c2410c" xml:space="preserve">100 %</text>
+<polyline points="199.11,94.50 199.11,144.30" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="199.11,150.30 202.91,140.30 195.31,140.30" fill="#1d4ed8"/>
+<circle cx="199.11" cy="94.50" r="3.20" fill="#1d4ed8"/>
+<circle cx="216.00" cy="94.50" r="4.05" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="199.11,94.50 199.11,47.70" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="216.00,90.00 216.00,26.10" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="221.40" y="33.49" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">center of the ship</text>
+<text x="194.61" y="55.09" text-anchor="end" font-size="11.5" fill="#1d4ed8" xml:space="preserve">center of ship and cargo</text>
+<polyline points="205.11,184.50 327.00,184.50" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="333.00,184.50 323.00,180.70 323.00,188.30" fill="#334155"/>
+<polygon points="199.11,184.50 209.11,188.30 209.11,180.70" fill="#334155"/>
+<text x="266.06" y="178.12" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">14.9 m</text>
+<polyline points="105.00,184.50 193.11,184.50" fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="199.11,184.50 189.11,180.70 189.11,188.30" fill="#334155"/>
+<polygon points="99.00,184.50 109.00,188.30 109.00,180.70" fill="#334155"/>
+<text x="149.06" y="178.12" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">11.1 m</text>
+</svg>

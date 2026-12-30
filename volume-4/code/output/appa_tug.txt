@@ -1,0 +1,5 @@
+after a minute with the lever at 1: 160 s
+after a minute with the lever at 0: 160 s
+
+in the scenario:
+  METER 160

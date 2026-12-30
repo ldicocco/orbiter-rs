@@ -2,11 +2,13 @@
 //!
 //! Port of: Src/Orbiter/Vessel.cpp
 //!
-//! In the original a part can also be a list of points without a mesh, such as the hand of a
-//! robot arm. Here the point says on which part it sits: see `vessel::Attachment`.
+//! In the original a part can also be a list of points without a mesh, such as the hand
+//! of a robot arm. Here the point says on which part it sits: see `vessel::Attachment`.
 //!
 //! The original moves the corners of a mesh step by step, from where the last step left
 //! them. Here the place of a part is computed from the state alone, every time.
+
+use std::borrow::Cow;
 
 use glam::{DAffine3, DQuat, DVec3};
 
@@ -21,14 +23,14 @@ pub struct Animations {
 }
 
 /// Something with a state between 0 and 1, such as a landing gear. C++: `ANIMATION`.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Animation {
     /// The state in which the ship is drawn in its mesh file. C++: `defstate`.
     pub drawn: f64,
     /// The state in which the ship begins.
     pub start: f64,
-    /// The word in front of its state in a scenario.
-    pub word: Option<&'static str>,
+    /// How a scenario writes its state.
+    pub word: Option<Word>,
 }
 
 /// One movement of some groups of a mesh. C++: `ANIMATIONCOMP`, `MGROUP_TRANSFORM`.
@@ -71,6 +73,79 @@ pub enum Motion {
     },
 }
 // ANCHOR_END: animation
+
+// ANCHOR: word
+/// How a scenario writes the state of an animation. The ships of the original have learned
+/// this at different times.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Word {
+    /// `GEAR 1 0`: the state, and how much it changes in a second. C++: `AnimState2`.
+    Speed(Cow<'static, str>),
+    /// `GEAR 3 0.5`: 0 for closed, 1 for open, 2 for closing and 3 for opening, and
+    /// then the state. C++: `AnimState`, `ShuttleA::DoorStatus`.
+    Door {
+        /// The word.
+        word: Cow<'static, str>,
+        /// How much the state changes in a second while it does.
+        speed: f64,
+        /// Whether what the file calls closed is the state 1 here.
+        is_reversed: bool,
+    },
+    /// `PODANGLE 1.5708 1.5708`: angles in radians, one for each of several animations.
+    Angle {
+        /// The word.
+        word: Cow<'static, str>,
+        /// The place of this one in the line.
+        place: usize,
+        /// The angle at the state 1.
+        whole: f64,
+    },
+}
+// ANCHOR_END: word
+
+// ANCHOR: meaning
+impl Word {
+    /// The word itself.
+    pub fn key(&self) -> &str {
+        match self {
+            Self::Speed(word) | Self::Door { word, .. } | Self::Angle { word, .. } => {
+                word
+            }
+        }
+    }
+
+    /// The state for the numbers behind the word, and how much it changes in a second.
+    /// C++: `AnimState::State`.
+    pub fn meaning(&self, numbers: &[f64]) -> Option<(f64, f64)> {
+        match *self {
+            Self::Speed(_) => {
+                let speed = numbers.get(1).copied().unwrap_or(0.0);
+                Some((*numbers.first()?, speed))
+            }
+            Self::Door {
+                speed, is_reversed, ..
+            } => {
+                let &[status, state, ..] = numbers else {
+                    return None;
+                };
+                let speed = match status {
+                    2.0 => -speed,
+                    3.0 => speed,
+                    _ => 0.0,
+                };
+                Some(if is_reversed {
+                    (1.0 - state, -speed)
+                } else {
+                    (state, speed)
+                })
+            }
+            Self::Angle { place, whole, .. } => {
+                Some((numbers.get(place)? / whole, 0.0))
+            }
+        }
+    }
+}
+// ANCHOR_END: meaning
 
 // ANCHOR: motion
 impl Motion {
@@ -181,8 +256,8 @@ mod tests {
     // ANCHOR_END: test_arm
 
     // ANCHOR: test_flaps
-    /// With the elevator at 1 the nose shall go up, so the ends of the flaps go up, into the
-    /// air that comes from the front.
+    /// With the elevator at 1 the nose shall go up, so the ends of the flaps go up,
+    /// into the air that comes from the front.
     #[test]
     fn the_flaps_of_the_shuttle_pb() {
         let animations = shuttle_pb().animations;

@@ -175,7 +175,7 @@ They have two movements with opposite angles. The nose wheel waits until its doo
 has to program this sequence: it is in the numbers.
 
 ```rust
-{{#include ../../../crates/orbiter-core/src/ships.rs:gear}}
+{{#include ../../../crates/orbiter-core/src/ships/glider.rs:gear}}
 ```
 
 Some parts hang on others, as a hand hangs on an arm. When the arm turns, the hinge of the hand
@@ -289,6 +289,10 @@ moons cover:
 {{#include ../../../crates/orbiter-view/src/models.rs:sunlight}}
 ```
 
+(`in_cockpit` and the second layer of the lamp are for the shadows inside a virtual cockpit, in
+Volume 4, Chapter 3. `OfFlight` marks what disappears when a flight ends, in Chapter 6 of the same
+volume.)
+
 In space there is no other light, because the `sky` in the last lines is black there. The side of a
 ship that faces away from the Sun is black, too, as in photographs from the Moon, where there is no
 air to scatter the light. In a low orbit this is not the whole truth, as you will see in Exercise 4.
@@ -312,8 +316,8 @@ on the side of the normals:
 ```
 
 One file is empty, and it is empty in the original, too. No picture is missing. One of them, in the
-cockpit of the Delta-glider, is of a third kind, DXT5, which `Picture::dds` learned for the clouds of
-Volume 3, Chapter 15.
+cockpit of the Delta-glider, is of a third kind, DXT5, which `Picture::dds` learned for the clouds
+of Volume 3, Chapter 15.
 
 The last part of the program follows the lowest corner of two wheels while the gear comes out:
 

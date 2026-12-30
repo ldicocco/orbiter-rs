@@ -1,19 +1,26 @@
 //! What the pilot of a ship wants, and how the ship obeys.
 //!
 //! Port of: Src/Orbiter/Orbiter.cpp, Src/Orbiter/Vessel.cpp
-//! Not ported: joysticks
 
-use std::fmt;
+use std::{fmt, mem};
 
 use bevy::ecs::query::QueryData;
 use bevy::prelude::*;
 use orbiter_core::config::Mistake;
+use orbiter_core::glam::DVec3;
 use orbiter_core::scenario::Notes;
+use orbiter_core::stick::Hands;
 use orbiter_core::vessel::Group;
 
 use crate::air::Rudders;
+use crate::animations::AnimationStates;
+use crate::arm::{Arm, Joint};
 use crate::engines::{Helm, Thrust};
 use crate::feet::Brakes;
+use crate::playback::Playing;
+use crate::pods::Pods;
+use crate::session::FlightResources;
+use crate::stack::Shuttle;
 use crate::{Clock, SimStep};
 
 // ANCHOR: control
@@ -30,6 +37,8 @@ pub enum Control {
     Cut,
     /// Pulls the brake of a wheel.
     Brake(Wheel),
+    /// Puts the lever of the main engines where that of a joystick is.
+    Throttle,
 }
 
 /// The wheels that have a brake.
@@ -50,6 +59,14 @@ pub enum Lever {
     Hover,
     /// The wheel that trims the elevator.
     Trim,
+    /// The engines that breathe. C++: `ScramSubsystem::clbkConsumeDirectKey`.
+    Ramjet,
+    /// The engines that turn. C++: `ShuttleA::clbkConsumeDirectKey`.
+    Pods,
+    /// The angle of one of them, or of all: up is ahead.
+    Tilt(Option<usize>),
+    /// A joint of the arm of a shuttle. C++: `RMSDialog::OnDraw`.
+    Joint(Joint),
 }
 
 /// The pilot of a ship. A ship without this component listens to nobody.
@@ -66,12 +83,67 @@ impl Pilot {
         self.hands.push((control, strength.clamp(0.0, 1.0)));
     }
 
+    /// Where the hands hold the stick for the next step: the nose up, to the left, and
+    /// the right wing down, each from −1 to 1. A module that steers in its own way asks
+    /// for this at the moment [`Steer`](crate::modules::Moment::Steer).
+    pub fn stick(&self) -> DVec3 {
+        let ways = self.hands.iter().map(|&(control, strength)| match control {
+            Control::Fire(Group::PitchUp) => DVec3::X * strength,
+            Control::Fire(Group::PitchDown) => DVec3::NEG_X * strength,
+            Control::Fire(Group::YawLeft) => DVec3::Y * strength,
+            Control::Fire(Group::YawRight) => DVec3::NEG_Y * strength,
+            Control::Fire(Group::BankRight) => DVec3::Z * strength,
+            Control::Fire(Group::BankLeft) => DVec3::NEG_Z * strength,
+            _ => DVec3::ZERO,
+        });
+        ways.sum::<DVec3>().clamp(DVec3::NEG_ONE, DVec3::ONE)
+    }
+
     /// Takes the hands off everything.
     pub fn let_go(&mut self) {
         self.hands.clear();
     }
 }
 // ANCHOR_END: control
+
+// ANCHOR: steer
+impl Pilot {
+    /// Does during the next step what the hands do with a joystick. The same way of the
+    /// stick turns the ship or shifts it. Its mode decides which of the thrusters obey.
+    /// C++: `Orbiter::UserJoyInput_OnRunning`.
+    pub fn steer(&mut self, hands: Hands) {
+        use Group::*;
+        let ways = [
+            (hands.roll, &[BankLeft][..], &[BankRight][..]),
+            (hands.pitch, &[PitchDown, Down], &[PitchUp, Up]),
+            (hands.yaw, &[YawLeft, Left], &[YawRight, Right]),
+        ];
+        for (way, back, forward) in ways {
+            let groups = if way < 0.0 { back } else { forward };
+            if way != 0.0 {
+                for group in groups {
+                    self.hold(Control::Fire(*group), way.abs());
+                }
+            }
+        }
+        if let Some(level) = hands.throttle {
+            self.hold(Control::Throttle, level);
+        }
+    }
+}
+// ANCHOR_END: steer
+
+// ANCHOR: strength
+impl Pilot {
+    /// How strongly the hands fire a group during the next step, from 0 to 1. A ship can
+    /// ask for this although it has no such thrusters. C++: `Orbiter::ManCtrlLevel`.
+    pub fn strength(&self, group: Group) -> f64 {
+        let hands = self.hands.iter();
+        let hands = hands.filter(|(control, _)| *control == Control::Fire(group));
+        hands.map(|(_, strength)| strength).sum::<f64>().min(1.0)
+    }
+}
+// ANCHOR_END: strength
 
 // ANCHOR: mode
 /// What the small thrusters are for at the moment. C++: `Vessel::attmode`.
@@ -158,6 +230,30 @@ pub(crate) struct Flown {
     small: &'static SmallThrusters,
     rudders: Option<&'static mut Rudders>,
     brakes: Option<&'static mut Brakes>,
+    pods: Option<(&'static Pods, &'static mut AnimationStates)>,
+    shuttle: Option<&'static mut Shuttle>,
+    arm: Option<&'static mut Arm>,
+    is_playing: Has<Playing>,
+}
+
+impl FlownItem<'_, '_> {
+    /// Moves a joint of the arm, if there is one.
+    fn bend(&mut self, joint: Joint, way: f64) {
+        if let Some(arm) = &mut self.arm {
+            arm.push(joint, way);
+        }
+    }
+}
+
+/// Turns pods for some seconds, ahead or back.
+fn tilt(
+    pods: &mut Option<(&Pods, Mut<AnimationStates>)>,
+    which: Option<usize>,
+    seconds: f64,
+) {
+    if let Some((pods, states)) = pods {
+        pods.push(states, which, seconds);
+    }
 }
 
 /// Lets every ship do what its pilot wants. C++: `Orbiter::KbdInputImmediate_OnRunning`.
@@ -168,7 +264,12 @@ pub(crate) fn obey(clock: Res<Clock>, mut helm: Helm, mut ships: Query<Flown>) {
     const TRIM_SPEED: f64 = 0.25;
     for mut flown in &mut ships {
         let ship = flown.ship;
-        for (control, strength) in flown.pilot.hands.drain(..) {
+        let hands = mem::take(&mut flown.pilot.hands);
+        if flown.is_playing {
+            // Another pilot has flown this flight already.
+            continue;
+        }
+        for (control, strength) in hands {
             let way = SPEED * strength * clock.step();
             if let Some(rudders) = &mut flown.rudders {
                 let way = TRIM_SPEED * strength * clock.step();
@@ -178,6 +279,10 @@ pub(crate) fn obey(clock: Res<Clock>, mut helm: Helm, mut ships: Query<Flown>) {
                     Control::Lower(Lever::Trim) => rudders.trim(-way),
                     _ => {}
                 }
+            }
+            if let (Some(shuttle), Control::Fire(group)) = (&mut flown.shuttle, control)
+            {
+                shuttle.hold(group, strength);
             }
             match control {
                 Control::Fire(group) if flown.small.allow(group) => {
@@ -195,6 +300,26 @@ pub(crate) fn obey(clock: Res<Clock>, mut helm: Helm, mut ships: Query<Flown>) {
                 Control::Raise(Lever::Hover) => helm.shift(ship, Group::Hover, way),
                 Control::Lower(Lever::Hover) => helm.shift(ship, Group::Hover, -way),
                 Control::Raise(Lever::Trim) | Control::Lower(Lever::Trim) => {}
+                Control::Raise(Lever::Joint(joint)) => flown.bend(joint, strength),
+                Control::Lower(Lever::Joint(joint)) => flown.bend(joint, -strength),
+                Control::Raise(Lever::Pods) => helm.shift(ship, Group::Pods, way),
+                Control::Lower(Lever::Pods) => helm.shift(ship, Group::Pods, -way),
+                Control::Raise(Lever::Tilt(which)) => {
+                    tilt(&mut flown.pods, which, strength * clock.step());
+                }
+                Control::Lower(Lever::Tilt(which)) => {
+                    tilt(&mut flown.pods, which, -strength * clock.step());
+                }
+                Control::Raise(Lever::Ramjet) => {
+                    helm.shift(ship, Group::Ramjet, 1.5 * way);
+                }
+                Control::Lower(Lever::Ramjet) => {
+                    helm.shift(ship, Group::Ramjet, -1.5 * way);
+                }
+                Control::Throttle => {
+                    helm.set(ship, Group::Main, strength);
+                    helm.set(ship, Group::Retro, 0.0);
+                }
                 Control::Cut => {
                     helm.set(ship, Group::Main, 0.0);
                     helm.set(ship, Group::Retro, 0.0);
@@ -211,7 +336,7 @@ pub(crate) fn obey(clock: Res<Clock>, mut helm: Helm, mut ships: Query<Flown>) {
 // ANCHOR_END: obey
 
 pub(crate) fn plugin(app: &mut App) {
-    app.init_resource::<Focus>()
+    app.init_flight_resource::<Focus>()
         .add_systems(SimStep, obey.in_set(Thrust::Command));
 }
 
@@ -220,9 +345,13 @@ mod tests {
     use orbiter_core::ships::delta_glider;
 
     use super::*;
+    use crate::animations::leave_open;
     use crate::engines::parts_with;
+    use crate::ships::launch;
+    use crate::ships::tests::{MU, circle, world};
     use crate::vessels::{Throttle, equip};
     use crate::{SimulationPlugin, advance};
+    use orbiter_core::vessel::Device;
 
     /// A Delta-glider, and what its main, retro and hover levers show.
     fn glider() -> (App, Entity) {
@@ -230,6 +359,7 @@ mod tests {
         app.add_plugins(SimulationPlugin { start: 0.0 });
         let ship = app.world_mut().spawn_empty().id();
         equip(app.world_mut(), ship, &delta_glider(false));
+        leave_open(app.world_mut(), ship, Device::RetroDoors);
         (app, ship)
     }
 
@@ -267,6 +397,36 @@ mod tests {
         }
     }
     // ANCHOR_END: test_lever
+
+    #[test]
+    fn a_joystick_turns_and_opens_the_engines() {
+        let (mut app, [_, planet, _]) = world();
+        let start = circle(MU, 7e6);
+        let ship = launch(app.world_mut(), "GL-01", planet, start).expect("a planet");
+        equip(app.world_mut(), ship, &delta_glider(false));
+        let mut steer = |hands| {
+            let mut pilot = app.world_mut().get_mut::<Pilot>(ship).expect("a pilot");
+            pilot.let_go();
+            pilot.steer(hands);
+            advance(app.world_mut(), 0.1);
+            let spin = app.world().get::<crate::turning::Attitude>(ship);
+            (spin.expect("a ship").0.spin, levers(&mut app, ship))
+        };
+        let (spin, engines) = steer(Hands {
+            pitch: 0.5,
+            throttle: Some(0.75),
+            ..Hands::default()
+        });
+        assert_eq!(engines, [0.75, 0.0, 0.0]);
+        assert!(spin.x != 0.0 && spin.y == 0.0 && spin.z == 0.0, "{spin}");
+        // Twice as far to the other side: back to where it was, and as fast once more.
+        let (back, engines) = steer(Hands {
+            pitch: -1.0,
+            ..Hands::default()
+        });
+        assert_eq!(engines, [0.75, 0.0, 0.0], "the lever stays");
+        assert!((back.x / spin.x + 1.0).abs() < 1e-2, "{back} after {spin}");
+    }
 
     #[test]
     fn a_key_for_one_engine_silences_the_other() {

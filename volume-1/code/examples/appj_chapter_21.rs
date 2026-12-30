@@ -86,7 +86,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         let average = sum / NEW.len() as f64;
         println!(
-            "light travels: {light_travels:<5}  on average {average:>5.0} s later than the observatory"
+            "light travels: {light_travels:<5}  on average {average:>5.0} s later than \
+             the observatory"
         );
     }
     // ANCHOR_END: travel

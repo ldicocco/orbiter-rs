@@ -188,13 +188,30 @@ pub struct SunAt {
     pub ahead: f64,
 }
 
+/// How a line of sight is cut.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Steps {
+    /// The number of its parts.
+    pub count: u32,
+    /// How far all borders between the steps move toward the eye, in steps, from 0 to 1.
+    pub shift: f64,
+}
+
+impl Steps {
+    /// Steps whose borders stay in place.
+    pub fn of(count: u32) -> Self {
+        Self { count, shift: 0.0 }
+    }
+}
+
 impl Sky {
     /// What the air does along a line of sight, up to a place this way ahead.
     pub fn veil(&self, sight: Sight, way: f64, sun: SunAt) -> Veil {
-        self.march(sight, way, sun, 64)
+        self.march(sight, way, sun, Steps::of(64))
     }
 
-    fn march(&self, sight: Sight, way: f64, sun: SunAt, steps: u32) -> Veil {
+    /// The same with a number of steps of your own.
+    pub fn march(&self, sight: Sight, way: f64, sun: SunAt, steps: Steps) -> Veil {
         let mixture = &self.mixture;
         let phases = mixture.parts.map(|part| phase(part.forward, sun.ahead));
         self.sum(sight, way, sun.up, sun.ahead, steps, |sun, place| {
@@ -213,27 +230,29 @@ impl Sky {
         way: f64,
         sun_up: f64,
         sun_ahead: f64,
-        steps: u32,
+        steps: Steps,
         source: impl Fn(Sight, [f64; 2]) -> [Colors; 3],
     ) -> Veil {
         let Mixture { radius, parts, .. } = self.mixture;
         let from_center = radius + sight.altitude;
-        // Short steps where the air is thick: at the lower end of the line.
-        let is_rising = sight.altitude_after(way, radius) > sight.altitude;
-        let after = |step: f64| {
-            let part = step / f64::from(steps);
-            way * if is_rising {
-                part * part
-            } else {
-                1.0 - (1.0 - part).powi(2)
-            }
+        // ANCHOR: steps
+        // Short steps where the air is thick: around the lowest place of the line.
+        let lowest = (-from_center * sight.up).clamp(0.0, way);
+        let [before, behind] = [lowest.sqrt(), (way - lowest).sqrt()];
+        let root = |step: f64| {
+            let part = ((step - steps.shift) / f64::from(steps.count)).clamp(0.0, 1.0);
+            part * (before + behind) - before
         };
+        let after = |root: f64| lowest + root * root.abs();
+        // ANCHOR_END: steps
         let mut veil = Veil {
             light: DVec3::ZERO,
             left: DVec3::ONE,
         };
-        for step in (0..steps).map(f64::from) {
-            let [begin, middle, end] = [0.0, 0.5, 1.0].map(|half| after(step + half));
+        for step in (0..=steps.count).map(f64::from) {
+            let roots = [step, step + 1.0].map(root);
+            let [begin, end] = roots.map(after);
+            let middle = after(0.5 * (roots[0] + roots[1]));
             let altitude = sight.altitude_after(middle, radius);
             let sun = Sight {
                 altitude,
@@ -301,7 +320,8 @@ impl Sky {
         let mut again = DVec3::ZERO;
         for direction in directions(rings, columns) {
             let (sight, way, sun, meets_ground) = self.line(hour, direction);
-            let first = self.sum(sight, way, sun.up, sun.ahead, 20, |sun, _| {
+            let steps = Steps::of(20);
+            let first = self.sum(sight, way, sun.up, sun.ahead, steps, |sun, _| {
                 [self.ray(sun) * EVEN; 3]
             });
             once += first.light;
@@ -312,7 +332,7 @@ impl Sky {
             }
             // The same for a light that is 1 everywhere.
             again += self
-                .sum(sight, way, sun.up, sun.ahead, 20, |_, _| [DVec3::ONE; 3])
+                .sum(sight, way, sun.up, sun.ahead, steps, |_, _| [DVec3::ONE; 3])
                 .light;
         }
         let count = f64::from(rings * columns);
@@ -326,7 +346,7 @@ impl Sky {
         let above = directions(rings, columns).filter(|[up, _]| *up > 0.0);
         let light = above.map(|direction| {
             let (sight, way, sun, _) = self.line(hour, direction);
-            self.march(sight, way, sun, 16).light * direction[0]
+            self.march(sight, way, sun, Steps::of(16)).light * direction[0]
         });
         light.sum::<DVec3>() * 4.0 * PI / f64::from(rings * columns)
     }

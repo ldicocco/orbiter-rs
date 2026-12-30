@@ -1,0 +1,23 @@
+            e  semi-major axis        error of a(1-e)     of the distance
+            0       6.771000e6 m           1.9e-9 m            0.0e0 m
+          0.7       2.257000e7 m           3.7e-9 m           1.9e-9 m
+        0.999       6.771000e9 m          -8.8e-7 m           1.9e-9 m
+     0.999999      6.771000e12 m           1.2e-3 m          9.3e-10 m
+ 0.9999999999      6.771029e16 m          -5.4e-1 m           2.8e-9 m
+            1      2.674959e22 m           -8.3e5 m           1.9e-9 m
+     1.000001     -6.771000e12 m          -1.1e-3 m          9.3e-10 m
+            2      -6.771000e6 m            0.0e0 m           2.8e-9 m
+
+The speed at the lowest point:
+  circle       7672.6 m/s
+  ellipse     10003.8 m/s
+  parabola    10850.7 m/s
+
+Two heights, typed the wrong way round:
+  lowest point      250.0 km
+  highest point   35786.0 km
+  eccentricity  0.728525
+
+Orbits that do not exist:
+  a hyperbola, behind its last direction: None
+  a lowest point below the center: None

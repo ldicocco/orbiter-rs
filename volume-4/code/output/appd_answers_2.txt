@@ -1,0 +1,22 @@
+1. there and back
+   the pointer is at [400.0, 222.0] on the panel
+   the button is at [1356.2, 447.5] in the window
+
+2. what the tape shows at 12 m/s
+   from -21.3 to 45.3 m/s
+
+4. the panel grows by a half
+   the corner goes from [0.00, 422.50] to [-250.00, 283.75]
+   under the pointer is still [400.0, 222.0]
+
+5. what a hand can do on the main panel
+   30 x button of a display
+    3 x lever that follows
+   27 x orders at once
+   10 x works while held
+   the smallest one has 196 square units: Order(Follow(Altitude))
+   the largest one has 7420 square units: the lever Hover
+
+6. a second with the thrusters for the pitch, and a second without
+   thrust: 113 to 126 corners in a picture, 120 in the middle
+   drift: 112 to 124 corners in a picture, 116 in the middle

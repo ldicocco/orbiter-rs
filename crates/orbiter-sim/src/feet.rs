@@ -3,13 +3,13 @@
 //!
 //! Port of: Src/Orbiter/Vessel.cpp, Src/Orbiter/Vesselbase.cpp,
 //!   Src/Vessel/DeltaGlider/DeltaGlider.cpp
-//! Not ported: a wheel brake that stays pulled (Volume 4)
 
 use std::iter::once;
 use std::mem;
 
 use bevy::ecs::query::QueryData;
 use bevy::prelude::*;
+use orbiter_core::attitude::Leveled;
 use orbiter_core::composite::Member;
 use orbiter_core::constants::GRAVITATIONAL_CONSTANT;
 use orbiter_core::contact::{Gear, Tread};
@@ -20,15 +20,18 @@ use orbiter_core::rigid::Turning;
 use orbiter_core::surroundings::{Neighborhood, Outside};
 use orbiter_core::vessel::Device;
 
-use crate::air::{WingedItem, Worlds};
+use crate::air::{WingedItem, Worlds, look_around};
 use crate::animations::{AnimationStates, Switches};
 use crate::attachments::AttachedTo;
 use crate::celestials::{Mass, Orbits};
 use crate::composites::{Company, FliesWith, company_of, lead_of, stand_with};
 use crate::engines::{self, Thrust};
 use crate::ground::Landed;
+use crate::modules::Moment;
 use crate::pilot::Wheel;
+use crate::playback::Playing;
 use crate::ships::{Course, Passage};
+use crate::stack::{Shuttle, Stage};
 use crate::turning::{self, Attitude, NextAttitude, Push, Standing};
 use crate::{Clock, SimStep, State, StepPhase, publish};
 
@@ -58,6 +61,22 @@ impl Feet {
         let belly = self.belly.as_ref().filter(|_| !self.is_down);
         belly.unwrap_or(&self.wheels)
     }
+
+    /// Changes the points that can touch the ground at the moment. As soon as the landing
+    /// gear moves, the ship has its other ones.
+    pub fn set_gear(&mut self, gear: Gear) {
+        match &mut self.belly {
+            Some(belly) if !self.is_down => *belly = gear,
+            _ => self.wheels = gear,
+        }
+    }
+
+    /// Whether the wheels are down, or `None` for a ship without wheels that go up.
+    /// Skids are no wheels: they do not roll.
+    pub fn wheels(&self) -> Option<bool> {
+        let rolls = self.wheels.legs().iter().any(|foot| foot.roll < foot.grip);
+        (rolls && self.belly.is_some()).then_some(self.is_down)
+    }
 }
 
 /// The brakes of the left and of the right wheel.
@@ -65,6 +84,8 @@ impl Feet {
 pub struct Brakes {
     /// What the pilot does during the next step, from 0 to 1. C++: `wbrake_override`.
     held: [f64; 2],
+    /// How far they stay pulled. C++: `wbrake_permanent`.
+    stay: [f64; 2],
     /// How far they are pulled in this step. C++: `wbrake`.
     levels: [f64; 2],
 }
@@ -79,6 +100,23 @@ impl Brakes {
         *held = held.max(strength).min(1.0);
     }
 
+    /// Pulls a brake that stays so until somebody changes it. C++: `SetWheelbrakeLevel`.
+    pub fn pull(&mut self, wheel: Wheel, strength: f64) {
+        let wheel = match wheel {
+            Wheel::Left => 0,
+            Wheel::Right => 1,
+        };
+        self.stay[wheel] = strength.clamp(0.0, 1.0);
+    }
+
+    /// How far one of them is pulled.
+    pub fn level(&self, wheel: Wheel) -> f64 {
+        match wheel {
+            Wheel::Left => self.levels[0],
+            Wheel::Right => self.levels[1],
+        }
+    }
+
     /// How far they are pulled.
     pub fn levels(&self) -> [f64; 2] {
         self.levels
@@ -90,7 +128,8 @@ fn brake(mut ships: Query<&mut Brakes>) {
     for mut brakes in &mut ships {
         let next = Brakes {
             held: [0.0; 2],
-            levels: brakes.held,
+            levels: [0, 1].map(|wheel| brakes.held[wheel].max(brakes.stay[wheel])),
+            ..*brakes
         };
         brakes.set_if_neq(next);
     }
@@ -218,7 +257,12 @@ fn feel(clock: Res<Clock>, worlds: Worlds, mut ships: Query<Footed>) {
 
 // ANCHOR: rest
 /// A ship that moves, and all that are docked to it.
-type Moving = (Without<Landed>, Without<FliesWith>, Without<AttachedTo>);
+type Moving = (
+    Without<Landed>,
+    Without<FliesWith>,
+    Without<AttachedTo>,
+    Without<Playing>,
+);
 
 /// Lets a ship stand for good that has not moved for a while.
 /// C++: `VesselBase::CheckLanded`.
@@ -244,7 +288,7 @@ fn settle_down(
 }
 
 /// Lets a ship stand where it is, and as it is.
-fn hold_still(world: &mut World, ship: Entity) {
+pub(crate) fn hold_still(world: &mut World, ship: Entity) {
     let date = world.resource::<Clock>().next_date();
     let Some((&Course(course), &NextAttitude(turning), &Orbits(body))) = world
         .entity(ship)
@@ -278,7 +322,7 @@ fn ground_under(
 
 // ANCHOR: wake
 /// A ship that stands so still that nobody computes it.
-type Asleep = (With<Landed>, Without<AttachedTo>);
+type Asleep = (With<Landed>, Without<AttachedTo>, Without<Playing>);
 
 /// Lets go of a ship that stands on the ground if an engine of it works.
 /// C++: `VesselBase::UpdatePassive`.
@@ -292,11 +336,11 @@ fn wake(ships: Query<(Entity, &Push), Asleep>, mut commands: Commands) {
 
 /// The same if the wheels are up or down now.
 fn unfold(
-    mut ships: Query<(Entity, &mut Feet, &Switches, &AnimationStates)>,
+    mut ships: Query<(Entity, &mut Feet, &Switches, &AnimationStates, Has<Playing>)>,
     mut commands: Commands,
 ) {
-    for (ship, mut feet, switches, states) in &mut ships {
-        if feet.follow(switches, states) {
+    for (ship, mut feet, switches, states, is_playing) in &mut ships {
+        if feet.follow(switches, states) && !is_playing {
             commands.queue(move |world: &mut World| let_go(world, ship));
         }
     }
@@ -305,7 +349,17 @@ fn unfold(
 /// From now on, a ship and all that are docked to it have to keep themselves up.
 pub(crate) fn let_go(world: &mut World, ship: Entity) {
     let lead = lead_of(world, ship);
-    for ship in company_of(world, lead) {
+    let ships = company_of(world, lead);
+    // Bolts hold a rocket on its pad until the boosters burn.
+    // New: in the original it is only too heavy for its main engines.
+    let shuttles = ships.iter().filter_map(|&ship| world.get::<Shuttle>(ship));
+    if shuttles
+        .into_iter()
+        .any(|shuttle| shuttle.stage == Stage::Pad)
+    {
+        return;
+    }
+    for ship in ships {
         world.entity_mut(ship).remove::<(Landed, Standing)>();
     }
 }
@@ -360,6 +414,31 @@ pub(crate) fn stand_up(world: &mut World, ship: Entity) {
     }
 }
 
+/// Puts a ship that stands somewhere above the ground, or in it, onto its feet. Its nose
+/// stays where it is.
+// New: the ground of a recorded flight may be that of an older version. A film of the
+// original lands 200 meters above Brighton Beach.
+pub(crate) fn come_down(world: &mut World, ship: Entity) {
+    /// So far can the feet be from where the weight wants them, in meters.
+    const NEAR: f64 = 0.3;
+    let mut entity = world.entity_mut(ship);
+    let parts = entity.get_components_mut::<(&mut Landed, &Standing, &Feet, &Mass)>();
+    let Ok((mut landed, standing, feet, mass)) = parts else {
+        return;
+    };
+    // On every body, a ship is nearly as high as at home.
+    let height = feet.gear().stance(mass.0 * 9.81).height;
+    let above = landed.place.length() - landed.ground;
+    if (above - height).abs() < NEAR {
+        return;
+    }
+    let horizon = Place::from(landed.place).horizon().rotation;
+    let Leveled { heading, .. } = Leveled::from(horizon.inverse() * standing.0);
+    landed.spot.heading = Some(heading.to_degrees());
+    stand_up(world, ship);
+    look_around(world);
+}
+
 /// A ship on its feet, and everything that follows from it.
 fn on_feet(
     ship: In<Entity>,
@@ -384,9 +463,9 @@ pub(crate) fn plugin(app: &mut App) {
     app.add_systems(
         SimStep,
         (
-            unfold.in_set(StepPhase::Forces).before(Thrust::Command),
+            unfold.in_set(StepPhase::Forces).before(Moment::Steer),
             brake.in_set(StepPhase::Forces).after(Thrust::Command),
-            wake.in_set(StepPhase::Forces).after(Thrust::Burn),
+            wake.in_set(StepPhase::Forces).after(Moment::Push),
             (feel, settle_down)
                 .chain()
                 .in_set(StepPhase::Publish)

@@ -1,8 +1,14 @@
 //! Part III: plugins, scripts and ephemerides.
 
 use std::f64::consts::{PI, TAU};
+use std::fs::File;
+use std::io::BufReader;
 
-use orbiter_core::glam::DVec2;
+use orbiter_core::chebyshev::{fit, sum};
+use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::radiation::on_mirror;
+use orbiter_core::spk::Spk;
+use orbiter_extras::sail::BEST_TILT;
 
 use super::application::code;
 use crate::canvas::{Anchor, Canvas, Color, rectangle, steps, unit, v};
@@ -11,8 +17,8 @@ use crate::shapes::heading;
 
 pub fn wheel() -> Canvas {
     let mut c = Canvas::points(440.0, 226.0);
-    // Wheel.cfg turns 0.0315 times in a second and has a radius of 250 meters. A ball is let
-    // go 100 meters above the rim.
+    // Wheel.cfg turns 0.0315 times in a second and has a radius of 250 meters. A ball
+    // is let go 100 meters above the rim.
     let radius: f64 = 84.0;
     let start = radius * 150.0 / 250.0;
     let flight = (radius * radius - start * start).sqrt();
@@ -67,6 +73,105 @@ pub fn wheel() -> Canvas {
     c
 }
 
+pub fn tilt() -> Canvas {
+    let mut plot = Plot::new(
+        Axis::linear("tilt of the sail, in degrees", [0.0, 90.0], 15.0),
+        Axis::linear("push, as a part of the greatest", [0.0, 1.0], 0.25),
+    );
+    // A mirror that takes a push of 1 if it faces the light.
+    let push = |tilt: f64| {
+        let (sin, cos) = tilt.to_radians().sin_cos();
+        on_mirror(DVec3::Z, DVec3::new(sin, 0.0, cos), 0.5)
+    };
+    let away = |tilt: f64| push(tilt).z;
+    let aside = |tilt: f64| push(tilt).x;
+    plot.curve(
+        steps(0.0, 90.0, 180).map(|tilt| (tilt, away(tilt))),
+        Color::Neutral,
+    );
+    plot.curve(
+        steps(0.0, 90.0, 180).map(|tilt| (tilt, aside(tilt))),
+        Color::Motion,
+    );
+    let best = BEST_TILT.to_degrees();
+    plot.dashed([(best, 0.0), (best, aside(best))], Color::Faint);
+    plot.dot(best, aside(best), Color::Motion);
+    plot.label(
+        [20.0, away(20.0)],
+        v(8.0, 6.0),
+        "away from the Sun",
+        (Anchor::Left, Color::Neutral),
+    );
+    plot.label(
+        [61.0, aside(61.0)],
+        v(8.0, 6.0),
+        "to the side: most at 35.3°",
+        (Anchor::Left, Color::Motion),
+    );
+    plot.finish()
+}
+
+/// A height and a climb after each step of a ship above the Moon. What the script wants is an
+/// acceleration in addition to that against the weight.
+fn heights(
+    step: f64,
+    start: DVec2,
+    wanted: impl Fn(DVec2) -> f64,
+) -> impl Iterator<Item = (f64, DVec2, f64)> {
+    /// The hover engines of a Delta-glider only push upward: the Moon has to do the rest.
+    const FALL: f64 = -1.62;
+    let mut now = start;
+    (0..).map(move |number| {
+        let push = wanted(now).max(FALL);
+        let before = now;
+        now += DVec2::new(now.y + 0.5 * push * step, push) * step;
+        (f64::from(number) * step, before, push)
+    })
+}
+
+pub fn hover() -> Canvas {
+    let mut plot = Plot::new(
+        Axis::linear("seconds", [0.0, 60.0], 10.0),
+        Axis::linear("height above the beginning, in m", [-10.0, 60.0], 10.0),
+    );
+    plot.dashed([(0.0, 20.0), (60.0, 20.0)], Color::Faint);
+    for (damper, name, place, color) in [
+        (0.0, "spring alone", [33.5, 50.0], Color::Motion),
+        (1.0, "with a damper", [24.0, 20.0], Color::Orbit),
+    ] {
+        let wanted = |it: DVec2| 0.25 * (20.0 - it.x) - damper * it.y;
+        let way = heights(0.05, DVec2::ZERO, wanted).take(1201);
+        plot.curve(way.map(|(time, it, _)| (time, it.x)), color);
+        plot.label(place, v(4.0, 9.0), name, (Anchor::Left, color));
+    }
+    plot.finish()
+}
+
+pub fn looks() -> Canvas {
+    let mut plot = Plot::new(
+        Axis::linear("seconds", [0.0, 30.0], 5.0),
+        Axis::linear("missing height, in m", [-1.5, 1.5], 0.5),
+    );
+    plot.dashed([(0.0, 0.0), (30.0, 0.0)], Color::Faint);
+    for (step, place, color) in [
+        (0.5, [2.0, 0.72], Color::Orbit),
+        (2.1, [21.4, 0.95], Color::Motion),
+    ] {
+        let wanted = |it: DVec2| -0.25 * it.x - it.y;
+        let count = (30.0 / step) as usize;
+        for (time, it, push) in heights(step, DVec2::X, wanted).take(count) {
+            // Between two looks the engines push with the same force.
+            let within = steps(0.0, step, 20);
+            let within = within.map(|t| (time + t, it.x + (it.y + 0.5 * push * t) * t));
+            plot.curve(within, color);
+            plot.dot(time, it.x, color);
+        }
+        let name = format!("a look every {step} s");
+        plot.label(place, v(8.0, 6.0), &name, (Anchor::Left, color));
+    }
+    plot.finish()
+}
+
 pub fn threads() -> Canvas {
     let mut c = Canvas::points(440.0, 210.0);
     let frame = 116.0;
@@ -118,13 +223,11 @@ pub fn threads() -> Canvas {
     c
 }
 
-/// The Chebyshev polynomial of degree `n` at `x`, from its recurrence.
+/// The Chebyshev polynomial of degree `n` at `x`.
 fn polynomial(n: usize, x: f64) -> f64 {
-    let mut pair = [1.0, x];
-    for _ in 0..n {
-        pair = [pair[1], 2.0 * x * pair[1] - pair[0]];
-    }
-    pair[0]
+    let mut only = vec![0.0; n + 1];
+    only[n] = 1.0;
+    sum(&only, x)[0]
 }
 
 pub fn chebyshev() -> Canvas {
@@ -149,22 +252,7 @@ pub fn chebyshev() -> Canvas {
     plot.finish()
 }
 
-/// The coefficients of the Chebyshev series of degree `degree` that passes through
-/// `function` at the zeros of the next polynomial.
-fn coefficients(degree: usize, function: impl Fn(f64) -> f64) -> Vec<f64> {
-    let count = degree + 1;
-    let node = |k: usize| PI * (k as f64 + 0.5) / count as f64;
-    (0..count)
-        .map(|n| {
-            let sum: f64 = (0..count)
-                .map(|k| function(node(k).cos()) * (n as f64 * node(k)).cos())
-                .sum();
-            sum * if n == 0 { 1.0 } else { 2.0 } / count as f64
-        })
-        .collect()
-}
-
-pub fn fit() -> Canvas {
+pub fn taylor() -> Canvas {
     let mut plot = Plot::new(
         Axis::linear("degree of the polynomial", [0.0, 12.0], 2.0),
         Axis::log("greatest error, in meters", [-4, 9]),
@@ -180,15 +268,8 @@ pub fn fit() -> Canvas {
     };
     let chebyshev: Vec<_> = (0..=12)
         .map(|degree| {
-            let series = coefficients(degree, position);
-            let value = |x: f64| {
-                series
-                    .iter()
-                    .enumerate()
-                    .map(|(n, coefficient)| coefficient * polynomial(n, x))
-                    .sum()
-            };
-            (degree as f64, worst(&value))
+            let series = fit(degree + 1, position);
+            (degree as f64, worst(&|x| sum(&series, x)[0]))
         })
         .collect();
     let taylor: Vec<_> = (0..=12_i32)
@@ -236,6 +317,64 @@ pub fn fit() -> Canvas {
         let (degree, error) = visible[at];
         plot.label([degree, error], shift, text, (anchor, color));
         plot.curve(visible, color);
+    }
+    plot.finish()
+}
+
+/// The coefficients that JPL's kernel has for the Moon and for Io, and how large they would
+/// be on a circle.
+pub fn terms() -> Canvas {
+    let file =
+        File::open(orbiter_golden::file("winter.bsp")).expect("the golden kernel");
+    let kernel = Spk::new(BufReader::new(file)).expect("a kernel");
+    let mut plot = Plot::new(
+        Axis::linear("degree of the polynomial", [0.0, 15.0], 3.0),
+        Axis::log("coefficient, in meters", [-6, 9]),
+    );
+    for (name, body, radius, period, color, shift, anchor) in [
+        (
+            "Moon",
+            301,
+            379.7e6,
+            27.32,
+            Color::Orbit,
+            v(-9.0, -8.0),
+            Anchor::Right,
+        ),
+        (
+            "Io",
+            501,
+            421.8e6,
+            1.769,
+            Color::Motion,
+            v(9.0, 8.0),
+            Anchor::Left,
+        ),
+    ] {
+        let mut paths = kernel.segments().iter();
+        let path = paths.find(|path| path.body == body).expect("a path");
+        let half = path.length / 2.0;
+        let middle = path.begin + 3.0 * half;
+        let series = [0, 1, 2].map(|axis| {
+            fit(path.terms(), |x| {
+                let state = kernel.state_at(body, middle + half * x);
+                state.expect("inside the kernel").1.position[axis] * 1e3
+            })
+        });
+        for n in 0..path.terms() {
+            let size =
+                DVec3::from_array(series.each_ref().map(|axis| axis[n])).length();
+            plot.dot(n as f64, size, color);
+        }
+        // Half the angle through which the body turns in one piece, halved once more.
+        let quarter = PI * half / (period * 86_400.0);
+        let estimates = steps(0.0, 15.0, 15).scan(2.0 * radius, |size, n| {
+            *size *= if n > 0.0 { quarter / n } else { 1.0 };
+            Some((n, *size))
+        });
+        let estimates: Vec<_> = estimates.filter(|(_, size)| *size > 1e-6).collect();
+        plot.label([7.0, estimates[7].1], shift, name, (anchor, color));
+        plot.curve(estimates, color);
     }
     plot.finish()
 }

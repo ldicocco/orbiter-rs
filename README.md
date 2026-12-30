@@ -6,19 +6,20 @@ Rust and [Bevy](https://bevy.org), and a book that builds it step by step.
 In Orbiter a ship that stops its engine keeps moving, and a ship that wants to catch up with another
 one has to slow down. The port keeps the physics, compared with the results of the original's own
 code, and the file formats, so that planets and scenarios made for Orbiter can be read. The program
-around them is new. It is developed on macOS and tested on Linux; Windows is scheduled
-([ROADMAP.md](ROADMAP.md)).
+around them is new. It is developed on macOS and tested on Linux. On Windows it is built and tested
+by machines, but no person has flown it there yet ([ROADMAP.md](ROADMAP.md)).
 
 ![A Delta-glider climbs away from the Earth, 30 kilometers high, with both main engines at full thrust.](volume-3/book/images/screens/ch16-climb.png)
 
 > [!NOTE]
-> **Two ships fly, from the runway to the Moon and back.** You can sit in a Delta-glider or a
-> ShuttlePB, with engines, wings, autopilots, a head-up display and all standard instruments: take off,
-> reach orbit, meet the space station, dock, land on the Moon, and come home through the air to a
-> runway. The solar system around you is right at any date, with eclipses where the almanac says, and
-> with mountains, clouds and the lights of cities if you have the maps of an installed Orbiter.
-> Missing are panels, the launchpad, sound, joysticks, more ships, and saving from the program. They
-> come with the next milestone.
+> **Everything that was planned for version 1.0 is there.** You choose a flight on the launchpad and
+> sit down in the cockpit of the Delta-glider, the Shuttle-A or the Space Shuttle Atlantis. You take
+> off, reach orbit, meet the space station, dock, land on the Moon, and come home through the air to
+> a runway. The solar system around you is right at any date, with eclipses where the almanac says,
+> and with mountains, clouds and the lights of cities if you have the maps of an installed Orbiter.
+> Flights can be saved and recorded, there is sound, and a joystick works. New ships are text files,
+> plugins in Rust or scripts in Lua. There is no package to download yet, so you need Rust to build
+> the program. [What is still missing](ROADMAP.md#what-is-missing) is a list as well.
 
 ## The books
 
@@ -32,13 +33,13 @@ who only want to fly.
 | [Volume 1](volume-1/README.md) | Orbits | 23 chapters; 10 appendices | [PDF](volume-1/book/Falling-Around-the-World-Volume-1.pdf) · [chapters](volume-1/README.md#contents) |
 | [Volume 2](volume-2/README.md) | Ships | 19 chapters; 5 appendices | [PDF](volume-2/book/Falling-Around-the-World-Volume-2.pdf) · [chapters](volume-2/README.md#contents) |
 | [Volume 3](volume-3/README.md) | Air and Ground | 17 chapters; 4 appendices | [PDF](volume-3/book/Falling-Around-the-World-Volume-3.pdf) · [chapters](volume-3/README.md#contents) |
-| [Volume 4](volume-4/README.md) | The Program | chapters: 16 as sketches; 3 appendices | [PDF](volume-4/book/Falling-Around-the-World-Volume-4.pdf) · [chapters](volume-4/README.md#contents) |
+| [Volume 4](volume-4/README.md) | The Program | 16 chapters; 4 appendices | [PDF](volume-4/book/Falling-Around-the-World-Volume-4.pdf) · [chapters](volume-4/README.md#contents) |
 | [User Manual](manual/README.md) | How to Fly the Simulator | 27 chapters; 7 appendices | [PDF](manual/book/Orbiter-rs-User-Manual.pdf) · [chapters](manual/README.md#contents) |
 <!-- volumes:end -->
 
-A chapter marked as a *sketch* is planned, with its ideas, formulas and figures, but not written.
-The appendices are complete, except for the answers to exercises, which come with the chapters. They
-are useful on their own: formulas, tables of planets and delta-v, instruments, file formats.
+The appendices are useful on their own: formulas, tables of planets and delta-v, instruments, file
+formats, the interface for scripts. Every number in the books that a program prints comes from a
+program in this repository, and a script compares them again after every change.
 
 ## Running it
 
@@ -46,29 +47,35 @@ You need [Rust](https://rustup.rs). On Linux, Bevy needs a few packages
 ([Volume 1, Appendix A](volume-1/book/chapters/app-a-setup.md)).
 
 ```sh
-cargo run --release                             # the simulator
+cargo run --release                             # the simulator, which begins with the launchpad
 cargo run -p volume-1 --example ch01_orbit      # an example of the book
 cargo test -p orbiter-core -p orbiter-sim       # physics and world, without a window
 ```
 
 Planets, moons and scenarios come from Orbiter's own files, which are not part of this repository.
-Without them, the simulator shows only the Earth and the Moon. A script collects them from the
+Without them, the simulator has only the Earth and the Moon to show. A script collects them from the
 original's repository (about 400 MB; it needs Python 3.11 or newer). The detailed maps with
-mountains are not in there. If you have an installed Orbiter, 2016 or later, `tiles` connects its maps.
+mountains are not in there. If you have an installed Orbiter, 2016 or later, `tiles` connects its
+maps.
 
 ```sh
 python3 tools/upstream.py fetch
 python3 tools/upstream.py data                  # makes the folder data/
 python3 tools/upstream.py tiles /path/to/Orbiter   # if you have one: real maps and mountains
+python3 tools/upstream.py sounds                # recordings of engines, voices and music, 210 MB
 cargo run --release -- --look-at Saturn
 cargo run --release -- --look-at Earth --date 2026-08-12T17:30      # the shadow of the Moon
 cargo run --release -- --scenario "Delta-glider/Docked at ISS"
 cargo run --release -- --scenario "Checklists/Quickstart"           # on a runway in Florida
 ```
 
+`python3 tools/package.py` makes a package for the system on which it runs: a `.dmg`, a `.deb`, or
+an installer for Windows. `python3 tools/kernels.py` fetches NASA's own paths of the planets, which
+agree with JPL's Horizons to about twenty meters.
+
 Outside, drag to turn, scroll to come closer, click a name to go there, and press `T` to make the
-time run faster. `F1` leads into the cockpit and out of it. The [User Manual, Chapter
-3](manual/book/chapters/03-your-first-minutes.md) shows more.
+time run faster. `F1` leads into the cockpit and out of it. The
+[User Manual, Chapter 3](manual/book/chapters/03-your-first-minutes.md) shows more.
 
 The same numbers can be had in a terminal. This program prints where everything is at the date of a
 scenario, or at a date such as `2026-12-28`:
@@ -97,7 +104,8 @@ Leonardo      near Earth, attached to another ship
 
 ## Using the physics in your own program
 
-`orbiter-core` depends on nothing but the vectors of `glam`. It is not on crates.io yet:
+`orbiter-core` knows no engine. It uses the vectors of `glam`, and three small crates that help with
+files. It is not on crates.io yet:
 
 ```toml
 [dependencies]
@@ -152,10 +160,13 @@ moons are worse.
 | [crates/orbiter-sim](crates/orbiter-sim) | the simulated world, with Bevy's ECS and without a window |
 | [crates/orbiter-view](crates/orbiter-view) | the picture: it reads the world and never changes it |
 | [crates/orbiter-app](crates/orbiter-app) | the program |
+| [crates/orbiter-extras](crates/orbiter-extras) | ships that come as plugins, such as the solar sail |
+| [crates/orbiter-script](crates/orbiter-script) | scripts in Lua, with the functions of the original |
+| [templates/cricket](templates/cricket) | a ship of your own: copy it, and change it |
 | [crates/orbiter-golden](crates/orbiter-golden), [golden](golden), [oracle](oracle) | results of the original's C++ code, and the programs that produce them |
 | `volume-1` to `volume-4`, [manual](manual) | the books, with their examples |
 | [figures](figures) | the program that draws the figures |
-| [tools](tools) | building the books, running the examples, following the original |
+| [tools](tools), [packaging](packaging) | building the books, running the examples, following the original, measuring, making packages |
 
 [PORTING.md](PORTING.md) lists what has been ported from which file, and the rules for it.
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to help.

@@ -1,8 +1,8 @@
 //! How a body looks from afar: its color, its map and its rings.
 //!
 //! Port of: Src/Orbiter/Body.cpp, Src/Orbiter/Planet.cpp
-//! Not ported: the horizon, clouds, the lights of cities and all pictures larger than the
-//!   globe (Volume 3)
+//!
+//! What people see from nearby is in `tiles.rs`, `clouds.rs` and `skylight.rs`.
 
 use crate::config::{Config, Mistake};
 use crate::files::{FileError, FileProblem, Installation};
@@ -38,7 +38,7 @@ impl Looks {
     pub fn read(orbiter: &Installation, name: &str) -> Result<Self, FileError> {
         let map = Self::map(orbiter, name)?;
         let file = match orbiter.read(&format!("Config/{name}.cfg")) {
-            Err(error) if matches!(error.problem, FileProblem::Missing) => {
+            Err(error) if error.is_missing() => {
                 return Ok(Self {
                     map,
                     ..Self::default()
@@ -117,15 +117,15 @@ fn bands(orbiter: &Installation, name: &str) -> Result<Vec<[u8; 4]>, FileError> 
 // ANCHOR_END: bands
 
 impl Installation {
-    /// Reads a picture. A file that does not exist is no mistake, but one that cannot be read
-    /// is.
+    /// Reads a picture. A file that does not exist is no mistake, but one that cannot
+    /// be read is.
     pub(crate) fn read_picture(
         &self,
         path: &str,
         read: impl FnOnce(&[u8]) -> Option<Picture>,
     ) -> Result<Option<Picture>, FileError> {
         let (path, bytes) = match self.read_bytes(path) {
-            Err(error) if matches!(error.problem, FileProblem::Missing) => {
+            Err(error) if error.is_missing() => {
                 return Ok(None);
             }
             file => file?,

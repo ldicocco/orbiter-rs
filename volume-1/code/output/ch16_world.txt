@@ -13,14 +13,14 @@ Sun
     Ganymede     1072415 km  10.86 km/s
     Callisto     1871207 km   8.25 km/s
   Saturn          9.4077 AU   9.78 km/s
-    Mimas         186990 km  14.21 km/s
+    Mimas         186990 km  14.20 km/s
     Enceladus     238882 km  12.59 km/s
     Tethys        294681 km  11.35 km/s
     Dione         377953 km  10.01 km/s
     Rhea          526772 km   8.49 km/s
     Titan        1237810 km   5.50 km/s
     Hyperion     1378302 km   5.42 km/s
-    Iapetus      3506037 km   3.31 km/s
+    Iapetus      3506037 km   3.32 km/s
   Uranus         19.4251 AU   6.73 km/s
     Miranda       129851 km   6.68 km/s
     Ariel         190974 km   5.51 km/s
@@ -36,11 +36,11 @@ Ganymede is larger than Mercury
 Titan is larger than Mercury
 
 The pull on a ship, in m/s^2
-  query:     Sun, Earth, Mars ... Nereid
+  query:     Sun, Mercury, Venus ... Neptune
              -0.005976010371801061
   catalogue: -0.005976010371801061
 After the Sun got one more component
-  query:     Earth, Mars, Jupiter ... Sun
+  query:     Mercury, Venus, Moon ... Sun
              -0.00597601037180106
   catalogue: -0.005976010371801061
 

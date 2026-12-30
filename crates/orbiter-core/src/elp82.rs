@@ -219,8 +219,9 @@ impl Ephemeris for Elp82 {
             DVec3::new(l.x, b.x, r.x),
             DVec3::new(l.y, b.y, r.y) / (CENTURY * DAY),
         );
-        // DIVERGES: in the original, the part of the velocity that comes from the turn of the
-        // ecliptic has a mistake. It grows by some 50 micrometers per second in a century.
+        // DIVERGES: in the original, the part of the velocity that comes from the turn
+        // of the ecliptic has a mistake. It grows by some 50 micrometers per second in
+        // a century.
         let (turn, spin) = turn_of_the_ecliptic(t);
         let position = turn * state.position;
         StateVector {

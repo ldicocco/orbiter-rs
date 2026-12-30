@@ -1,12 +1,14 @@
-//! The multifunction displays in the lower corners of the window, while the camera is in the
-//! cockpit, and the hand that presses their buttons.
+//! The multifunction displays in the lower corners of the window, while the camera is
+//! in the cockpit, and the hand that presses their buttons.
 //!
 //! Port of: Src/Orbiter/Defpanel.cpp, Src/Orbiter/Pane.cpp
-//! Not ported: larger and smaller displays; more than two of them (Volume 4)
+//! Not ported: larger and smaller displays
 //!
 //! What they show is decided in [`orbiter_sim::displays`].
 
 use bevy::asset::RenderAssetUsages;
+use bevy::diagnostic::FrameCount;
+use bevy::ecs::query::QueryData;
 use bevy::ecs::system::SystemParam;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -17,9 +19,11 @@ use orbiter_core::glam::DVec2;
 use orbiter_core::mfd::{FRAME, Knob, frame};
 use orbiter_core::sketch::Sketch;
 use orbiter_sim::displays::{Displays, Side};
+use orbiter_sim::session::{BeginFlight, OfFlight};
 
 use crate::camera::Observer;
 use crate::input::letter;
+use crate::panels::{Around, Interiors};
 
 /// The image of a display in the window.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,8 +36,8 @@ pub const HEIGHT: f32 = 0.38;
 fn build(mut commands: Commands) {
     for side in Side::BOTH {
         let [left, right] = match side {
-            Side::Left => [px(0), auto()],
             Side::Right => [auto(), px(0)],
+            Side::Left | Side::Number(_) => [px(0), auto()],
         };
         let node = Node {
             position_type: PositionType::Absolute,
@@ -44,13 +48,19 @@ fn build(mut commands: Commands) {
             aspect_ratio: Some((FRAME.x / FRAME.y) as f32),
             ..default()
         };
-        commands.spawn((Screen(side), node, ImageNode::default(), Visibility::Hidden));
+        let screen = (Screen(side), node, ImageNode::default(), Visibility::Hidden);
+        commands.spawn((screen, OfFlight));
     }
 }
 
-/// The displays belong to the cockpit.
-fn show(observer: Res<Observer>, mut screens: Query<&mut Visibility, With<Screen>>) {
-    let is_inside = observer.cockpit().is_some();
+/// The displays belong to a cockpit of glass. An instrument panel has its own.
+fn show(
+    observer: Res<Observer>,
+    interiors: Interiors,
+    mut screens: Query<&mut Visibility, With<Screen>>,
+) {
+    let mut inside = observer.cockpit().into_iter();
+    let is_inside = inside.any(|ship| matches!(interiors.around(ship), Around::Glass));
     for mut visibility in &mut screens {
         visibility.set_if_neq(if is_inside {
             Visibility::Visible
@@ -61,46 +71,73 @@ fn show(observer: Res<Observer>, mut screens: Query<&mut Visibility, With<Screen
 }
 
 // ANCHOR: paint
-/// Turns the drawings into images, with as many pixels as the window has at this place.
+/// Turns a drawing into an image, with as many pixels as the window has at this place.
+///
+/// This takes milliseconds, and all displays change at the same moment. So each frame
+/// paints only one of them: the one that was painted before all others.
 fn paint(
     displays: Res<Displays>,
-    mut screens: Query<(&Screen, &ComputedNode, &mut ImageNode, &mut Painted)>,
+    count: Res<FrameCount>,
+    mut screens: Query<Monitor>,
     mut images: ResMut<Assets<Image>>,
 ) {
-    for (screen, node, mut image, mut painted) in &mut screens {
-        let mfd = displays.at(screen.0);
+    // Most frames bring nothing new, and nobody looks at what is hidden.
+    let old = screens.iter_mut().filter_map(|monitor| {
+        let mfd = displays.at(monitor.screen.0);
         let sketch = frame(mfd.picture().cloned(), mfd.labels());
-        let size = node.size().as_uvec2();
-        // Most frames bring nothing new.
-        if size.min_element() == 0 || painted.is_same(&sketch, size) {
-            continue;
-        }
-        let mut canvas = Canvas::new(size.into());
-        canvas.draw(&sketch, f64::from(size.y) / FRAME.y);
-        let extent = Extent3d {
-            width: size.x,
-            height: size.y,
-            ..default()
-        };
-        image.image = images.add(Image::new(
-            extent,
-            TextureDimension::D2,
-            canvas.bytes().to_vec(),
-            TextureFormat::Rgba8UnormSrgb,
-            RenderAssetUsages::RENDER_WORLD,
-        ));
-        *painted = Painted(Some((sketch, size)));
-    }
+        let size = monitor.node.size().as_uvec2();
+        let is_seen =
+            *monitor.visibility != Visibility::Hidden && size.min_element() > 0;
+        let is_old = is_seen && !monitor.painted.is_same(&sketch, size);
+        is_old.then_some((monitor, sketch, size))
+    });
+    let oldest = old.min_by_key(|(monitor, ..)| monitor.painted.frame);
+    let Some((mut monitor, sketch, size)) = oldest else {
+        return;
+    };
+    let mut canvas = Canvas::new(size.into());
+    canvas.draw(&sketch, f64::from(size.y) / FRAME.y);
+    let extent = Extent3d {
+        width: size.x,
+        height: size.y,
+        ..default()
+    };
+    monitor.image.image = images.add(Image::new(
+        extent,
+        TextureDimension::D2,
+        canvas.bytes().to_vec(),
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::RENDER_WORLD,
+    ));
+    *monitor.painted = Painted {
+        drawing: Some((sketch, size)),
+        frame: count.0,
+    };
+}
+
+/// A display in the window and its image.
+#[derive(QueryData)]
+#[query_data(mutable)]
+struct Monitor {
+    screen: &'static Screen,
+    node: &'static ComputedNode,
+    visibility: &'static Visibility,
+    image: &'static mut ImageNode,
+    painted: &'static mut Painted,
 }
 
 /// What is on an image.
 #[derive(Component, Default)]
-struct Painted(Option<(Sketch, UVec2)>);
+struct Painted {
+    drawing: Option<(Sketch, UVec2)>,
+    /// The frame in which it was painted.
+    frame: u32,
+}
 
 impl Painted {
     fn is_same(&self, sketch: &Sketch, size: UVec2) -> bool {
         let is_it = |(old, was): &(Sketch, UVec2)| *was == size && old == sketch;
-        self.0.as_ref().is_some_and(is_it)
+        self.drawing.as_ref().is_some_and(is_it)
     }
 }
 // ANCHOR_END: paint
@@ -136,6 +173,7 @@ struct Held {
 #[derive(SystemParam)]
 struct Hands<'w, 's> {
     observer: Res<'w, Observer>,
+    interiors: Interiors<'w, 's>,
     displays: Res<'w, Displays>,
     screens: Query<'w, 's, (&'static Screen, &'static RelativeCursorPosition)>,
     mouse: Res<'w, ButtonInput<MouseButton>>,
@@ -145,8 +183,10 @@ struct Hands<'w, 's> {
 impl Hands<'_, '_> {
     /// The button on which the mouse has just been clicked.
     fn click(&self) -> Option<(Finger, Side, Knob)> {
+        let ship = self.observer.cockpit();
+        let around = ship.map(|ship| self.interiors.around(ship));
         let is_click = self.mouse.just_pressed(MouseButton::Left)
-            && self.observer.cockpit().is_some();
+            && matches!(around, Some(Around::Glass));
         self.screens
             .iter()
             .filter(|_| is_click)
@@ -158,8 +198,8 @@ impl Hands<'_, '_> {
             })
     }
 
-    /// The button for the key that has just been pressed. The key `Shift` on the left side is
-    /// for the left display.
+    /// The button for the key that has just been pressed. The key `Shift` on the left
+    /// side is for the left display.
     fn key(&self) -> Option<(Finger, Side, Knob)> {
         let side = if self.keys.pressed(KeyCode::ShiftLeft) {
             Side::Left
@@ -227,9 +267,9 @@ fn feel(
 pub(crate) fn plugin(app: &mut App) {
     app.register_required_components::<Screen, Painted>()
         .add_message::<Pressed>()
-        .add_systems(Startup, build)
-        .add_systems(PreUpdate, feel.after(bevy::input::InputSystems))
-        .add_systems(PostUpdate, (show, paint).after(crate::Look));
+        .add_systems(BeginFlight, build)
+        .add_systems(PreUpdate, feel.after(crate::pad::Keys))
+        .add_systems(PostUpdate, (show, paint).chain().after(crate::Look));
 }
 
 #[cfg(test)]
@@ -240,6 +280,7 @@ mod tests {
     fn a_held_key_counts_again_and_again() {
         let mut app = App::new();
         app.init_resource::<Observer>()
+            .init_resource::<crate::panels::Deck>()
             .init_resource::<Displays>()
             .init_resource::<Time<Real>>()
             .init_resource::<ButtonInput<MouseButton>>()

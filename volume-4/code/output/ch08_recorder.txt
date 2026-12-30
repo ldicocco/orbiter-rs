@@ -1,0 +1,20 @@
+a curve through two samples, and a straight line
+  seconds       curve    r(nh)^4/384         line
+        4   0.00001 m      0.00001 m       17.4 m
+       15   0.00146 m      0.00146 m      244.0 m
+       60   0.37481 m      0.37484 m     3904.0 m
+      120   5.99554 m      5.99738 m    15611.3 m
+
+one hour in orbit, written in the axes of the Ground
+  warp  places  longest pause    error  attitudes    error  size
+     1    1758         2.05 s  0.000 m       3122    0.12°  394 kB
+    10     177        20.50 s  0.005 m        961    0.53°   83 kB
+   100      39        95.00 s  2.355 m        481    1.42°   37 kB
+  1000      37       100.00 s  2.892 m         49    8.26°    7 kB
+
+one hour in orbit, written in the axes of the Stars
+  warp  places  longest pause    error  attitudes    error  size
+     1    1758         2.05 s  0.000 m       3325    0.02°  321 kB
+    10     177        20.50 s  0.005 m        961    0.74°   57 kB
+   100      41        90.00 s  1.897 m        480    2.19°   23 kB
+  1000      37       100.00 s  2.892 m         73    9.36°    7 kB

@@ -1,0 +1,16 @@
+size = 4
+mass = 2000
+module = "Tug"
+
+[[mesh]]
+name = "tug"
+
+[[tank]]
+capacity = 1500
+
+[[engine]]
+groups = ["main"]
+at = [0, 0, -3]
+push = [0, 0, 1]
+thrust = 20000
+exhaust-speed = 3000

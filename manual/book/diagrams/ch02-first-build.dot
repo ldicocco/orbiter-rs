@@ -4,7 +4,7 @@ digraph first {
   edge [color="#475569", fontname="Helvetica", fontsize=10];
   run [label="cargo run --release"];
   minutes [label="several minutes of messages\n\"Compiling ...\""];
-  window [label="the Earth appears: done", fillcolor="#f0fdf4", color="#15803d"];
+  window [label="the launchpad appears: done", fillcolor="#f0fdf4", color="#15803d"];
   linker [label="\"linker not found\"", fillcolor="#fff7ed", color="#c2410c"];
   alsa [label="\"alsa\" or \"libudev\"\n(Linux)", fillcolor="#fff7ed", color="#c2410c"];
   black [label="a black window", fillcolor="#fff7ed", color="#c2410c"];

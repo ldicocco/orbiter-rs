@@ -1,18 +1,17 @@
 digraph ch06_states {
-  rankdir=TB; nodesep=0.3; ranksep=0.4; 
+  rankdir=TB; nodesep=0.45; ranksep=0.45;
   node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
   edge [color="#475569", fontname="Helvetica", fontsize=10];
-  startup [label="Startup\nfind the data", fillcolor="#f8fafc", color="#475569"];
+  startup [label="start of the program\nfind the files", fillcolor="#f8fafc", color="#475569"];
   pad [label="Launchpad\nchoose and set"];
-  load [label="Loading\nscenario, textures", fillcolor="#f8fafc", color="#475569"];
+  first [label="FirstLight\nthe Earth and the Moon", fillcolor="#f0fdf4", color="#15803d"];
+  load [label="Loading\nread in the background"];
   flight [label="Flight\nrunning or paused", fillcolor="#f0fdf4", color="#15803d"];
-  end [label="exit", fillcolor="#fff7ed", color="#c2410c"];
   startup -> pad;
-  startup -> load [label="--scenario"];
-  pad -> load [label="Start"];
-  load -> flight [label="all ready"];
+  startup -> load [label="  an option about a flight"];
+  pad -> first [label="without files  ", dir=both];
+  pad -> load [label="Launch"];
+  load -> flight [label="  everything is read"];
   load -> pad [label="an error, with its text", style=dashed];
-  flight -> pad [label="save the current state"];
-  pad -> end;
-  flight -> end [label="--exit", style=dashed];
+  flight -> pad [label="save, then empty the world  "];
 }

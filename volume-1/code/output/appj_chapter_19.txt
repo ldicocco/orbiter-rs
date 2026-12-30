@@ -3,7 +3,7 @@ ISS           3.83 m away
 Luna-OB1      4.72 m away
 
 2. A flight of two hours, and the same with a break
-the Earth is 0.01864 m away, and so is the ISS:
+the Earth is 0.01862 m away, and so is the ISS:
 seen from the Earth, it is 0.0000000 m away
 
 3. What is in the scenarios

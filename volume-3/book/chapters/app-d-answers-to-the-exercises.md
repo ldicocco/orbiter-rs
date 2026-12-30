@@ -232,6 +232,7 @@ let sailplane = Profile {
     broadside_drag: 0.4,
     aspect_ratio: 22.0,
     efficiency: 0.95,
+    has_waves: true,
 };
 ```
 
@@ -1500,7 +1501,7 @@ is white with a touch of green:
 4. the sky straight up with more air, for a Sun at 60°
       1 times    0.0325  0.0514  0.1024
       5 times    0.0893  0.1662  0.2945
-     20 times    0.2402  0.3151  0.1968
+     20 times    0.2402  0.3151  0.1967
 ```
 
 Blue light is scattered so often that most of it goes back into space or is lost on the way down.
@@ -1510,8 +1511,8 @@ Red light is scattered for the first time, and now it arrives.
 
 ```text
 5. the sky straight up, for a Sun at −4°
-   with ozone   0.6091  0.4295  1.0000
-   without      0.7760  0.9331  1.0000
+   with ozone   0.6091  0.4294  1.0000
+   without      0.7761  0.9331  1.0000
 ```
 
 The sky of the day is blue because of the molecules. The blue of the late evening is mostly the work

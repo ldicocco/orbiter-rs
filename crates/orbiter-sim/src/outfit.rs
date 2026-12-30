@@ -2,28 +2,46 @@
 //! radios, what it hangs on. This is the way in and the way out for all of it.
 //!
 //! Port of: Src/Orbiter/Vessel.cpp
-//! Not ported: the lines that a module reads itself (they are kept as text)
+//!
+//! The lines that nobody here knows are kept as text. A module may know them: see
+//! [`modules`].
+
+use std::collections::BTreeSet;
 
 use bevy::prelude::*;
 use orbiter_core::config::Mistake;
 use orbiter_core::files::{FileError, Installation, TextFile};
 use orbiter_core::hull::Hull;
+use orbiter_core::lamps::Lamp;
+use orbiter_core::parachute::Descent;
 use orbiter_core::rigid::Turning;
 use orbiter_core::scenario::{self, Notes};
-use orbiter_core::vessel::Design;
+use orbiter_core::vessel::{Design, FlightModel, Role};
 
-use crate::air::Rudders;
+use crate::Clock;
+use crate::air::{Rudders, Wings};
+use crate::air_pilot::AirPilot;
 use crate::animations::{AnimationStates, Shape};
-use crate::attachments::AttachedTo;
+use crate::ascent::AscentPilot;
+use crate::attachments::{AttachedTo, carry};
 use crate::autopilots::Autopilot;
+use crate::cabin::Crew;
+use crate::cargo::{Cargo, Clamps};
+use crate::cockpit_light::CockpitLight;
 use crate::collisions::Shell;
 use crate::composites::{lead_of, settle};
 use crate::docking::Connection;
 use crate::engines::Supplies;
 use crate::feet::stand_up;
 use crate::ground::Landed;
+use crate::lamps::Lamps;
+use crate::modules;
+use crate::panels::BallSettings;
+use crate::parachutes::Canopies;
 use crate::pilot::SmallThrusters;
+use crate::pods::swivel;
 use crate::radio::Radios;
+use crate::stack::{Bay, Booster, Shuttle, arrange};
 use crate::turning::{Attitude, Pointing, Standing, point};
 use crate::vessels::equip;
 
@@ -36,14 +54,58 @@ pub(crate) struct Outfit {
     mode: SmallThrusters,
     rudders: Rudders,
     autopilot: Autopilot,
+    air_pilot: AirPilot,
     states: AnimationStates,
     radios: Radios,
+    /// The seats that are taken.
+    passengers: Vec<usize>,
+    lit: BTreeSet<Lamp>,
+    light: CockpitLight,
+    /// Whether the clamps for cargo may move.
+    is_armed: bool,
+    descent: Descent,
+    ball: BallSettings,
     /// To whom the ship is docked.
     connections: Vec<Connection>,
     /// Which ship carries it.
     carrier: Option<Connection>,
     /// Whether the scenario says where the ship itself is.
     has_place: bool,
+    /// What only the ships of a shuttle have.
+    shuttle: Option<ShuttleOutfit>,
+}
+
+/// What the notes say about a ship of a shuttle.
+enum ShuttleOutfit {
+    Orbiter(Box<(Shuttle, AscentPilot, Bay)>),
+    Booster(Booster),
+}
+
+impl ShuttleOutfit {
+    fn read(role: Role, notes: &Notes) -> Result<Option<Self>, Mistake> {
+        Ok(match role {
+            Role::Orbiter => Some(Self::Orbiter(Box::new((
+                Shuttle::read(notes)?,
+                AscentPilot::read(notes)?,
+                Bay::read(notes)?,
+            )))),
+            Role::Booster => Some(Self::Booster(Booster::read(notes)?)),
+            Role::Tank => None,
+        })
+    }
+
+    fn deliver(self, world: &mut World, ship: Entity) {
+        match self {
+            Self::Orbiter(orbiter) => {
+                let (shuttle, pilot, bay) = *orbiter;
+                world.entity_mut(ship).insert((shuttle, pilot));
+                bay.deliver(world, ship);
+            }
+            Self::Booster(booster) => {
+                world.entity_mut(ship).insert(booster);
+            }
+        }
+    }
 }
 
 impl Outfit {
@@ -52,17 +114,27 @@ impl Outfit {
         orbiter: &Installation,
         file: &TextFile,
         ship: &scenario::Ship,
+        model: FlightModel,
     ) -> Result<Self, FileError> {
-        let design = Design::read(orbiter, &ship.class)?;
+        let design = Design::read_for(orbiter, &ship.class, model)?;
         let read = |notes| -> Result<Self, Mistake> {
+            let shuttle = design.role.map(|role| ShuttleOutfit::read(role, notes));
             Ok(Self {
+                shuttle: shuttle.transpose()?.flatten(),
                 pointing: Pointing::read(notes)?,
                 supplies: Supplies::read(notes)?,
                 mode: SmallThrusters::read(notes)?,
                 rudders: Rudders::read(notes)?,
                 autopilot: Autopilot::read(notes)?,
+                air_pilot: AirPilot::read(notes)?,
                 states: AnimationStates::read(&design.animations, notes)?,
                 radios: Radios::read(notes)?,
+                passengers: Crew::read(notes)?,
+                lit: Lamps::read(notes)?,
+                light: CockpitLight::read(notes)?,
+                is_armed: Clamps::are_armed(notes),
+                descent: Canopies::read(notes)?,
+                ball: BallSettings::read(notes)?,
                 connections: Connection::read(notes),
                 carrier: AttachedTo::read(notes),
                 has_place: ship.place.is_complete(),
@@ -83,12 +155,36 @@ impl Outfit {
     ) -> Bonds {
         equip(world, ship, &self.design);
         point(world, ship, self.pointing);
+        if let Some(mut crew) = world.get_mut::<Crew>(ship) {
+            crew.board(&self.passengers);
+        }
+        if let Some(mut lamps) = world.get_mut::<Lamps>(ship) {
+            lamps.lit = self.lit;
+        }
+        if let Some(mut light) = world.get_mut::<CockpitLight>(ship) {
+            *light = self.light;
+        }
+        if let Some(mut clamps) = world.get_mut::<Clamps>(ship) {
+            clamps.is_armed = self.is_armed;
+        }
+        if let Some(mut ball) = world.get_mut::<BallSettings>(ship) {
+            *ball = self.ball;
+        }
+        if let Ok((mut canopies, mut wings, mut shape)) = world
+            .entity_mut(ship)
+            .get_components_mut::<(&mut Canopies, &mut Wings, &mut Shape)>()
+        {
+            canopies.descent = self.descent;
+            canopies.show(&mut wings, &mut shape);
+        }
         self.supplies.deliver(world, ship);
         world.entity_mut(ship).insert((self.states, self.shell));
+        world.run_system_cached(swivel).ok();
         if self.pointing.attitude.is_none() {
             // Nobody has seen yet how it stands, if it does.
             stand_up(world, ship);
         }
+        let is_free = self.pointing.attitude.is_none();
         if let Some(mut mode) = world.get_mut::<SmallThrusters>(ship) {
             *mode = self.mode;
         }
@@ -98,13 +194,23 @@ impl Outfit {
         if let Some(mut autopilot) = world.get_mut::<Autopilot>(ship) {
             *autopilot = self.autopilot;
         }
+        if let Some(mut pilot) = world.get_mut::<AirPilot>(ship) {
+            *pilot = self.air_pilot;
+        }
         self.radios.tune(world, ship);
+        if let Some(shuttle) = self.shuttle {
+            shuttle.deliver(world, ship);
+        }
+        if let Some(module) = &self.design.module {
+            modules::rig(world, ship, module, &lines);
+        }
         Bonds {
             ship,
             lines,
             connections: self.connections,
             carrier: self.carrier,
             has_place: self.has_place,
+            is_free,
         }
     }
 }
@@ -114,16 +220,26 @@ impl Outfit {
 type Writer = fn(&World, Entity, &mut Notes);
 
 /// One writer for every part of the outfit.
-const WRITERS: [Writer; 9] = [
+const WRITERS: [Writer; 19] = [
     write_pointing,
     Supplies::write,
     write_mode,
     write_rudders,
     write_programs,
+    AirPilot::write,
     Radios::write,
     Connection::write,
     AttachedTo::write,
     write_animations,
+    write_crew,
+    write_lamps,
+    write_cockpit_light,
+    Clamps::write,
+    Canopies::write,
+    BallSettings::write,
+    write_shuttle,
+    write_booster,
+    modules::write,
 ];
 
 /// What a scenario says about a ship besides its place.
@@ -205,6 +321,39 @@ fn write_programs(world: &World, ship: Entity, notes: &mut Notes) {
     }
 }
 
+fn write_crew(world: &World, ship: Entity, notes: &mut Notes) {
+    if let Some(crew) = world.get::<Crew>(ship) {
+        crew.write(notes);
+    }
+}
+
+fn write_lamps(world: &World, ship: Entity, notes: &mut Notes) {
+    if let Some(lamps) = world.get::<Lamps>(ship) {
+        lamps.write(notes);
+    }
+}
+
+fn write_cockpit_light(world: &World, ship: Entity, notes: &mut Notes) {
+    if let Some(light) = world.get::<CockpitLight>(ship) {
+        light.write(notes);
+    }
+}
+
+fn write_shuttle(world: &World, ship: Entity, notes: &mut Notes) {
+    if let (Some(shuttle), Some(pilot)) =
+        (world.get::<Shuttle>(ship), world.get::<AscentPilot>(ship))
+    {
+        shuttle.write(world.resource::<Clock>().now(), notes);
+        pilot.write(shuttle.log.liftoff.is_some(), notes);
+    }
+}
+
+fn write_booster(world: &World, ship: Entity, notes: &mut Notes) {
+    if let Some(booster) = world.get::<Booster>(ship) {
+        booster.write(world.resource::<Clock>().now(), notes);
+    }
+}
+
 fn write_animations(world: &World, ship: Entity, notes: &mut Notes) {
     if let (Some(shape), Some(states)) =
         (world.get::<Shape>(ship), world.get::<AnimationStates>(ship))
@@ -220,6 +369,8 @@ pub(crate) struct Bonds {
     connections: Vec<Connection>,
     carrier: Option<Connection>,
     has_place: bool,
+    /// Whether the scenario does not say how it is turned.
+    is_free: bool,
 }
 
 /// Docks and attaches all ships of a new world. `find` knows their names. After that they
@@ -241,6 +392,8 @@ pub(crate) fn restore_bonds(
         .iter_mut()
         .filter_map(|bond| Some((bond.ship, bond.carrier.take()?)))
         .collect();
+    let free = bonds.iter().filter(|bond| bond.is_free);
+    let free: Vec<_> = free.map(|bond| bond.ship).collect();
     // Ships that say where they are come first, and take the others with them.
     bonds.sort_by_key(|bond| !bond.has_place);
     for Bonds {
@@ -251,8 +404,18 @@ pub(crate) fn restore_bonds(
             settle(world, ship);
         }
     }
+    for &(ship, _) in &lines {
+        arrange(world, ship);
+    }
     for (load, carrier) in carried {
         AttachedTo::restore(world, load, &carrier, find);
+    }
+    for ship in free {
+        // With its cargo, a ship stands a little lower.
+        if world.get::<Cargo>(ship).is_some() && world.get::<Landed>(ship).is_some() {
+            stand_up(world, ship);
+            carry(world, ship);
+        }
     }
     for (ship, lines) in lines {
         let notes = ShipNotes::new(world, ship, lines);

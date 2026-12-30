@@ -1,0 +1,35 @@
+one ramjet 20 km high, at full throttle
+         air in
+  Mach    front   swallowed   fuel     intake   burner    exit   thrust   limit
+   0.5   13 kg/s      2 kg/s 0.03 kg/s   227 K   3200 K  3048 K    1 kN   burner
+   1.0   26 kg/s      3 kg/s 0.04 kg/s   260 K   3200 K  2667 K    2 kN   burner
+   2.0   52 kg/s     11 kg/s 0.15 kg/s   390 K   3200 K  1778 K   12 kN   burner
+   3.0   79 kg/s     44 kg/s 0.59 kg/s   607 K   3200 K  1143 K   52 kN   burner
+   4.0  105 kg/s    152 kg/s 1.77 kg/s   910 K   3200 K   762 K  161 kN   burner
+   5.0  131 kg/s    405 kg/s 3.00 kg/s  1300 K   2755 K   459 K  279 kN   pump
+   6.0  157 kg/s    805 kg/s 3.00 kg/s  1777 K   2510 K   306 K  275 kN   pump
+   7.0  184 kg/s    973 kg/s 3.00 kg/s  2340 K   2945 K   273 K  252 kN   pump
+   7.5  197 kg/s    589 kg/s 1.64 kg/s  2654 K   3200 K   261 K  132 kN   burner
+   7.9  207 kg/s      0 kg/s 0.00 kg/s  2921 K   3200 K   237 K    0 kN   shocks
+   9.0  236 kg/s      0 kg/s 0.00 kg/s  3726 K   3726 K  3726 K    0 kN   hot air
+
+the thrust in kN, and what limits it
+   Mach      10 km       15 km       20 km       25 km       30 km       40 km 
+      1   10 burner    5 burner    2 burner    1 burner    0 burner    0 burner
+      2   58 burner   27 burner   12 burner    6 burner    3 burner    1 burner
+      3  247 burner  114 burner   52 burner   24 burner   11 burner    3 burner
+      4  325 pump   287 pump   161 burner   73 burner   34 burner    8 burner
+      5  319 pump   306 pump   279 pump   158 burner   73 burner   16 burner
+      6  290 pump   288 pump   275 pump   223 burner  101 burner   20 burner
+      7  260 pump   259 pump   252 pump   151 burner   66 burner   10 burner
+      8    0 shocks    0 shocks    0 shocks    0 shocks    0 shocks    0 hot air
+
+how long a kilogram of fuel pushes with its own weight, 25 km high
+  Mach    full throttle   a tenth
+     2          7973 s     13198 s
+     3          9020 s     13416 s
+     4          9203 s     12370 s
+     5          9024 s     11095 s
+     6          8702 s      9913 s
+     7          8333 s      8896 s
+  the main engines    4079 s

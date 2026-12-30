@@ -15,6 +15,7 @@ use orbiter_core::surroundings::Surroundings;
 use orbiter_core::system::System;
 use orbiter_core::vessel::Group;
 use orbiter_sim::air::{Nearby, Rudders, look_around};
+use orbiter_sim::bases::RefuelOnPad;
 use orbiter_sim::celestials::{Orbits, Rotation};
 use orbiter_sim::displays::Cockpit;
 use orbiter_sim::engines::Helm;
@@ -56,6 +57,8 @@ impl Flight {
         let start = loaded.scenario.date.ok_or("a date")?;
         let mut app = App::new();
         app.add_plugins(SimulationPlugin { start });
+        // Whoever counts the fuel gets none for nothing.
+        app.insert_resource(RefuelOnPad(false));
         loaded.spawn(app.world_mut(), start);
         let ship = app.world().resource::<Focus>().0.ok_or("a ship")?;
         Ok(Self { app, ship })

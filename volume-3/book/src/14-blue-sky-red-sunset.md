@@ -174,10 +174,10 @@ The walk along the line is the heart of this chapter:
 {{#include ../../../crates/orbiter-core/src/skylight/tables.rs:march}}
 ```
 
-Two details save most of the steps. The first is where they are: close together at the lower end.
-The second is the line with `share`. Within one step the air is taken as equal, and for equal air
-the integral has an exact solution. So a step may be so long that it loses most of its light, and
-still not one ray too many comes out.
+Two details save most of the steps. The first is where they are: close together around the lowest
+place of the line, because the air is thickest there. The second is the line with `share`. Within
+one step the air is taken as equal, and for equal air the integral has an exact solution. So a step
+may be so long that it loses most of its light, and still not one ray too many comes out.
 
 ## Three tables
 
@@ -233,9 +233,12 @@ The rest is a shader. It is `march` once more, with two looks into the tables pe
 {{#include ../../../crates/orbiter-view/src/air.wesl:march}}
 ```
 
-It takes 20 steps from the ground into space, and only 4 to a tree nearby. With so few steps one
-could see where they begin, as rings in the sky. So every point of the picture shifts its samples a
-little by `chance`. The rings become a fine noise that no eye finds.
+It takes 8 steps from the ground into space, and only 3 to a tree nearby. The steps are short where
+the air is thick. That is at the lowest place of the line, and a line from space that only grazes
+the Earth has it in its middle. Such a line comes down and goes up again, and gets up to twice as
+many steps. With so few steps one could see where they begin, as rings in the sky. So every point of
+the picture moves the borders between them a little, by `chance`. Chapter 13 of Volume 4 measures
+how exact this is.
 
 ## Everything is in the air
 
@@ -271,6 +274,8 @@ such cases: an `ExtendedMaterial` is a finished material and something of our ow
 ```rust
 {{#include ../../../crates/orbiter-view/src/air.rs:in_air}}
 ```
+
+(`beams` are the landing lights of ships. They come through the same door in Volume 4, Chapter 1.)
 
 There are no special cases for the ground, for a cockpit at 20 kilometers or for an orbit. The line
 of sight begins at the camera, or where it enters the air. That is the whole difference, and on the

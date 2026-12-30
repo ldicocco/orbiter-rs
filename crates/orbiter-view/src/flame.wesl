@@ -83,11 +83,31 @@ struct Fragment {
 /// What a flame, the front and the back of the hot air are called in `Glow`.
 const FLAME: f32 = 0.0;
 const FRONT: f32 = 1.0;
+const LAMP: f32 = 3.0;
+
+/// A lamp: white in the middle, with its color around it.
+fn lamp(in: Glow) -> Fragment {
+    let direction = normalize(in.place);
+    let ahead = dot(in.begin.xyz, direction);
+    let aside = length(in.begin.xyz - ahead * direction) / in.axis.w;
+    if aside >= 1.0 {
+        discard;
+    }
+    let glow = exp(-6.0 * aside * aside) - exp(-6.0);
+    let color = in.axis.xyz * 1.2 * glow + vec3(smoothstep(0.35, 0.0, aside));
+    // It is a little in front of its place, so that it does not stick in the wing.
+    let place = direction * max(ahead - 0.5 * in.axis.w, 0.1);
+    let on_screen = view.clip_from_world * vec4(place, 1.0);
+    return Fragment(vec4(color * in.left, 0.0), on_screen.z / on_screen.w);
+}
 
 /// Adds up the light along the line of sight, as far as it is inside of the box.
 @fragment
 fn fragment(in: Glow) -> Fragment {
     const STEPS: f32 = 16.0;
+    if in.looks.x == LAMP {
+        return lamp(in);
+    }
     let direction = normalize(in.place);
     let axis = in.axis.xyz;
     let is_flame = in.looks.x == FLAME;

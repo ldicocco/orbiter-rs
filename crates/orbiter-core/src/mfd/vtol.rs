@@ -63,8 +63,8 @@ fn steps(value: f64, first: f64) -> f64 {
     (value.log10() - first).clamp(0.0, 4.0)
 }
 
-/// Whether a ship that sinks so fast does it in more than ten seconds. C++:
-/// `lvel+1.0 <= lalt`.
+/// Whether a ship that sinks so fast does it in more than ten seconds.
+/// C++: `lvel+1.0 <= lalt`.
 fn is_gentle(sinking: f64, height: f64) -> bool {
     steps(sinking, -1.0) <= steps(height, 0.0)
 }

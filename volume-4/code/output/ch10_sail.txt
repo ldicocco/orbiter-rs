@@ -1,0 +1,19 @@
+the pressure of light near the Earth: 4.56 µPa
+
+  tilt  away from the Sun  to the side
+  0.0°          7.45 N         0.00 N
+ 20.0°          6.18 N         2.25 N
+ 35.3°          4.06 N         2.87 N
+ 45.0°          2.63 N         2.63 N
+ 60.0°          0.93 N         1.61 N
+ 80.0°          0.04 N         0.22 N
+
+100 kg, 0.13 g for a square meter
+day   distance       speed    tilt
+  0    1.00 AU   29.8 km/s    0.0°
+  1    1.00 AU   30.4 km/s    1.0°
+  5    1.05 AU   41.1 km/s    4.7°
+ 10    1.17 AU   60.1 km/s    8.4°
+ 20    1.60 AU   88.3 km/s   12.3°
+ 50    3.45 AU  118.2 km/s   14.0°
+100    7.06 AU  129.4 km/s   13.6°

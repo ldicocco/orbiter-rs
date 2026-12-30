@@ -1,0 +1,28 @@
+1. where the acceleration goes
+   the crew feels 8925 m/s in all
+   the speed grows from 408 to 7676 m/s
+   lost: 1657 m/s
+
+2. to the space station
+   azimuth 42.9°, and 45.0° on a planet that does not turn
+   with this one, the orbit has 50.0°
+
+3. when the boosters become a burden
+   after 125 s: 9.8 m/s² alone, 9.8 m/s² without it
+
+4. without the limit
+   at the end, 154 t and 4.3 g
+   from 440 s on, the engines run 47 s and not 53 s
+
+5. how much the direction of the hand counts
+   per radian   away    aside
+      0.0 m      1 mm  136.0°
+      0.5 m      1 mm   51.2°
+      1.0 m      1 mm   51.2°
+      2.0 m      4 mm   48.0°
+      4.0 m     15 mm    0.0°
+      8.0 m    277 mm    0.0°
+
+6. longer steps
+   0.10 s: -826 × 350 km, from 150.3 km with 7567 m/s
+   0.05 s: -530 × 351 km, from 142.8 km with 7676 m/s

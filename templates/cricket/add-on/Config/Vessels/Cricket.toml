@@ -1,0 +1,118 @@
+# The Cricket: a small ship for one person, with an air lock.
+
+size = 2
+mass = 900
+inertia = [0.9, 0.9, 0.5]
+eyes = [0, 0.4, 0.9]
+exhaust-speed = 3000
+module = "Cricket"
+
+[[mesh]]
+name = "Cricket"
+
+[[tank]]
+capacity = 150
+
+[[engine]]
+groups = ["main"]
+at = [0, 0, -1.7]
+push = [0, 0, 1]
+thrust = 3000
+flames = [{ length = 4, width = 0.25 }]
+
+# The jets are all alike. Two of them always work together, so that they push the ship or
+# turn it, and never both.
+[[engine]]
+groups = ["up", "pitch-up"]
+at = [0, -0.9, 1]
+push = [0, 1, 0]
+thrust = 60
+flames = [{ length = 0.6, width = 0.06 }]
+
+[[engine]]
+groups = ["up", "pitch-down"]
+at = [0, -0.9, -1]
+push = [0, 1, 0]
+thrust = 60
+flames = [{ length = 0.6, width = 0.06 }]
+
+[[engine]]
+groups = ["down", "pitch-down"]
+at = [0, 0.9, 1]
+push = [0, -1, 0]
+thrust = 60
+flames = [{ length = 0.6, width = 0.06 }]
+
+[[engine]]
+groups = ["down", "pitch-up"]
+at = [0, 0.9, -1]
+push = [0, -1, 0]
+thrust = 60
+flames = [{ length = 0.6, width = 0.06 }]
+
+[[engine]]
+groups = ["left", "yaw-left"]
+at = [0.9, 0, 1]
+push = [-1, 0, 0]
+thrust = 60
+flames = [{ length = 0.6, width = 0.06 }]
+
+[[engine]]
+groups = ["left", "yaw-right"]
+at = [0.9, 0, -1]
+push = [-1, 0, 0]
+thrust = 60
+flames = [{ length = 0.6, width = 0.06 }]
+
+[[engine]]
+groups = ["right", "yaw-right"]
+at = [-0.9, 0, 1]
+push = [1, 0, 0]
+thrust = 60
+flames = [{ length = 0.6, width = 0.06 }]
+
+[[engine]]
+groups = ["right", "yaw-left"]
+at = [-0.9, 0, -1]
+push = [1, 0, 0]
+thrust = 60
+flames = [{ length = 0.6, width = 0.06 }]
+
+[[engine]]
+groups = ["bank-right"]
+at = [-1, 0, 0]
+push = [0, 1, 0]
+thrust = 30
+flames = [{ length = 0.4, width = 0.05 }]
+
+[[engine]]
+groups = ["bank-right"]
+at = [1, 0, 0]
+push = [0, -1, 0]
+thrust = 30
+flames = [{ length = 0.4, width = 0.05 }]
+
+[[engine]]
+groups = ["bank-left"]
+at = [1, 0, 0]
+push = [0, 1, 0]
+thrust = 30
+flames = [{ length = 0.4, width = 0.05 }]
+
+[[engine]]
+groups = ["bank-left"]
+at = [-1, 0, 0]
+push = [0, -1, 0]
+thrust = 30
+flames = [{ length = 0.4, width = 0.05 }]
+
+# The key is Ctrl+1. The hatch is the second part of the mesh, and its hinge is in front.
+[[device]]
+title = "hatch"
+number = 1
+speed = 0.2
+word = "HATCH"
+
+[[device.moves]]
+groups = [1]
+turn = { hinge = [1.02, 0, 0.6], axis = [0, -1, 0], degrees = 110 }

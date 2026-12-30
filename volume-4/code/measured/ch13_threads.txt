@@ -1,0 +1,10 @@
+Apple M4 Pro, macOS 27.2.1
+
+ships      1 thr.      2 thr.      4 thr.      8 thr.
+    1      1.2 us     15.5 us     15.8 us     15.6 us
+    4      4.5 us     25.8 us     37.5 us     36.7 us
+   16     17.7 us     37.7 us     41.7 us     67.6 us
+   64     72.7 us     78.5 us     70.8 us     85.0 us
+  256    286.8 us    216.5 us    165.1 us    129.3 us
+ 1024   1132.9 us    763.3 us    554.1 us    335.1 us
+ 4096   4706.9 us   3126.8 us   1910.3 us   1202.9 us

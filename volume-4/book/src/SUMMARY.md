@@ -43,3 +43,4 @@
 - [From the Orbiter API to the ECS](app-a-from-the-orbiter-api-to-the-ecs.md)
 - [The Lua Interface](app-b-the-lua-interface.md)
 - [Command Line and Configuration](app-c-command-line-and-configuration.md)
+- [Answers to the Exercises](app-d-answers-to-the-exercises.md)

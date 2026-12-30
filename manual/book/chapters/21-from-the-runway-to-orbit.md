@@ -1,9 +1,8 @@
 # Chapter 21 · From the Runway to Orbit
 
 > [!NOTE]
-> **Status.** This mission works today. The numbers in this chapter come from a flight in the
-> simulator: a small program was the pilot and followed the steps that you read here
-> (`volume-3/code/examples/manual_ch21.rs`).
+> **About the numbers.** They come from a flight in the simulator: a small program was the pilot and
+> followed the steps that you read here (`volume-3/code/examples/manual_ch21.rs`).
 
 In this mission you take the Delta-glider from the runway of the Kennedy Space Center into an orbit
 360 kilometers high, in the plane of the International Space Station. It takes twelve minutes with
@@ -117,8 +116,8 @@ thrust it would gain 46 kilometers every second at the end.
 2. Press it at **6.731M**. That is 360 kilometers above the ground and the altitude of the station's
    orbit.
 
-If you are late, press `Numpad -` for a moment. The retro engines take back about 10 kilometers
-every second.
+If you are late, open the doors of the retro engines with `Ctrl`+`K` and press `Numpad -` for a
+moment. They take back about 10 kilometers every second.
 
 ![The Orbit MFD in the second in which the engines stop: the highest point is right, the lowest point is still almost at the ground, and the inclination equals that of the station.](../images/ch21-cut-off.svg)
 

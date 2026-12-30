@@ -120,6 +120,16 @@ impl Instrument for SurfaceMode {
         };
     }
 
+    fn write(&self, notes: &mut Notes, _name: &dyn Fn(Entity) -> String) {
+        let number = match self.speed {
+            Speed::Ground => 1,
+            Speed::True => 2,
+            Speed::Indicated => 3,
+            Speed::Orbital => 4,
+        };
+        notes.set("SPDMODE", number);
+    }
+
     fn interval(&self) -> f64 {
         0.25
     }

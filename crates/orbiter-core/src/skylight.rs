@@ -19,7 +19,7 @@ mod bending;
 mod tables;
 
 pub use bending::Eclipse;
-pub use tables::{Sky, SunAt, Table, Veil};
+pub use tables::{Sky, Steps, SunAt, Table, Veil};
 
 // ANCHOR: colors
 /// Three numbers for red, green and blue light.

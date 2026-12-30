@@ -10,6 +10,9 @@ publish.workspace = true
 
 [dependencies]
 glam.workspace = true
+# The file with the settings.
+serde = { version = "1", features = ["derive"] }
+toml = "1"
 # The tiles of planets are packed with zlib.
 miniz_oxide = { version = "0.9", features = ["with-alloc"] }
 

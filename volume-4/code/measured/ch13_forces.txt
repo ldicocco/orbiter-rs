@@ -1,0 +1,12 @@
+Apple M4 Pro, macOS 27.2.1
+
+one ball, always at the same place     0.2 ns
+one ball, somewhere                    1.7 ns
+all 33 bodies                        190.8 ns
+the Earth with degree 2                128 ns
+the Earth with degree 5                194 ns
+the Earth with degree 10               311 ns
+the Earth with degree 20               658 ns
+the Earth with degree 50              2827 ns
+the Earth with degree 100            10454 ns
+the Earth with degree 200            42069 ns

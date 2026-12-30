@@ -414,7 +414,8 @@ impl Sky {
         let mut again = DVec3::ZERO;
         for direction in directions(rings, columns) {
             let (sight, way, sun, meets_ground) = self.line(hour, direction);
-            let first = self.sum(sight, way, sun.up, sun.ahead, 20, |sun, _| {
+            let steps = Steps::of(20);
+            let first = self.sum(sight, way, sun.up, sun.ahead, steps, |sun, _| {
                 [self.ray(sun) * EVEN; 3]
             });
             once += first.light;
@@ -425,7 +426,7 @@ impl Sky {
             }
             // The same for a light that is 1 everywhere.
             again += self
-                .sum(sight, way, sun.up, sun.ahead, 20, |_, _| [DVec3::ONE; 3])
+                .sum(sight, way, sun.up, sun.ahead, steps, |_, _| [DVec3::ONE; 3])
                 .light;
         }
         let count = f64::from(rings * columns);
@@ -439,7 +440,7 @@ impl Sky {
         let above = directions(rings, columns).filter(|[up, _]| *up > 0.0);
         let light = above.map(|direction| {
             let (sight, way, sun, _) = self.line(hour, direction);
-            self.march(sight, way, sun, 16).light * direction[0]
+            self.march(sight, way, sun, Steps::of(16)).light * direction[0]
         });
         light.sum::<DVec3>() * 4.0 * PI / f64::from(rings * columns)
     }
@@ -462,13 +463,30 @@ pub struct SunAt {
     pub ahead: f64,
 }
 
+/// How a line of sight is cut.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Steps {
+    /// The number of its parts.
+    pub count: u32,
+    /// How far all borders between the steps move toward the eye, in steps, from 0 to 1.
+    pub shift: f64,
+}
+
+impl Steps {
+    /// Steps whose borders stay in place.
+    pub fn of(count: u32) -> Self {
+        Self { count, shift: 0.0 }
+    }
+}
+
 impl Sky {
     /// What the air does along a line of sight, up to a place this way ahead.
     pub fn veil(&self, sight: Sight, way: f64, sun: SunAt) -> Veil {
-        self.march(sight, way, sun, 64)
+        self.march(sight, way, sun, Steps::of(64))
     }
 
-    fn march(&self, sight: Sight, way: f64, sun: SunAt, steps: u32) -> Veil {
+    /// The same with a number of steps of your own.
+    pub fn march(&self, sight: Sight, way: f64, sun: SunAt, steps: Steps) -> Veil {
         let mixture = &self.mixture;
         let phases = mixture.parts.map(|part| phase(part.forward, sun.ahead));
         self.sum(sight, way, sun.up, sun.ahead, steps, |sun, place| {
@@ -487,27 +505,27 @@ impl Sky {
         way: f64,
         sun_up: f64,
         sun_ahead: f64,
-        steps: u32,
+        steps: Steps,
         source: impl Fn(Sight, [f64; 2]) -> [Colors; 3],
     ) -> Veil {
         let Mixture { radius, parts, .. } = self.mixture;
         let from_center = radius + sight.altitude;
-        // Short steps where the air is thick: at the lower end of the line.
-        let is_rising = sight.altitude_after(way, radius) > sight.altitude;
-        let after = |step: f64| {
-            let part = step / f64::from(steps);
-            way * if is_rising {
-                part * part
-            } else {
-                1.0 - (1.0 - part).powi(2)
-            }
+        // Short steps where the air is thick: around the lowest place of the line.
+        let lowest = (-from_center * sight.up).clamp(0.0, way);
+        let [before, behind] = [lowest.sqrt(), (way - lowest).sqrt()];
+        let root = |step: f64| {
+            let part = ((step - steps.shift) / f64::from(steps.count)).clamp(0.0, 1.0);
+            part * (before + behind) - before
         };
+        let after = |root: f64| lowest + root * root.abs();
         let mut veil = Veil {
             light: DVec3::ZERO,
             left: DVec3::ONE,
         };
-        for step in (0..steps).map(f64::from) {
-            let [begin, middle, end] = [0.0, 0.5, 1.0].map(|half| after(step + half));
+        for step in (0..=steps.count).map(f64::from) {
+            let roots = [step, step + 1.0].map(root);
+            let [begin, end] = roots.map(after);
+            let middle = after(0.5 * (roots[0] + roots[1]));
             let altitude = sight.altitude_after(middle, radius);
             let sun = Sight {
                 altitude,
@@ -533,10 +551,10 @@ impl Sky {
 }
 ```
 
-Two details save most of the steps. The first is where they are: close together at the lower end.
-The second is the line with `share`. Within one step the air is taken as equal, and for equal air
-the integral has an exact solution. So a step may be so long that it loses most of its light, and
-still not one ray too many comes out.
+Two details save most of the steps. The first is where they are: close together around the lowest
+place of the line, because the air is thickest there. The second is the line with `share`. Within
+one step the air is taken as equal, and for equal air the integral has an exact solution. So a step
+may be so long that it loses most of its light, and still not one ray too many comes out.
 
 ## Three tables
 
@@ -709,7 +727,9 @@ fn serve(
         }
     }
     for index in 0..skies().count() as u32 {
-        let Airs { airs, rays, glows } = airs.clone();
+        let Airs {
+            airs, rays, glows, ..
+        } = airs.clone();
         commands.spawn((
             Shell(index as usize),
             Name::new("Air"),
@@ -721,6 +741,7 @@ fn serve(
                 glows,
             })),
             NoFrustumCulling,
+            OfFlight,
         ));
     }
 }
@@ -749,12 +770,12 @@ fn density(part: Part, altitude: f32) -> f32 {
     return exp(-altitude / part.middle);
 }
 
-/// The most steps along a line of sight, and the fewest.
-const STEPS: vec2<f32> = vec2(4.0, 20.0);
+/// The fewest steps along a line of sight, and the most.
+const STEPS: vec2<f32> = vec2(3.0, 8.0);
 
 /// Adds up the light between two places on a line of sight through one atmosphere:
 /// `march` in `tables.rs`. `chance` is a number from 0 to 1, different for neighboring
-/// points of the picture. It turns the edges of the steps into a fine noise.
+/// points of the picture. It moves the borders between the steps, so that nobody sees them.
 fn march(
     i: u32,
     direction: vec3<f32>,
@@ -782,21 +803,25 @@ fn march(
     let all = end - begin;
     // Without the square of the radius, in which the small altitude would drown.
     let above = altitude * (2.0 * radius + altitude);
-    let last = above + all * (2.0 * from_center * up + all);
-    let is_rising = last > above;
-    // On a short way the air is everywhere the same.
-    let steps = ceil(clamp(20.0 * sqrt(all / top), STEPS.x, STEPS.y));
+    // Short steps where the air is thick: around the lowest place of the line.
+    let lowest = clamp(-from_center * up, 0.0, all);
+    let before = sqrt(lowest);
+    let roots = before + sqrt(all - lowest);
+    // On a short way the air is everywhere the same. A line that comes down and goes up
+    // again gets up to twice as many steps.
+    let few = clamp(20.0 * sqrt(all / top), STEPS.x, STEPS.y);
+    let steps = ceil(few * roots * roots / all);
     let is_shaded = airs[i].shades[0].w > 0.0;
 
     var light = vec3(0.0);
     var left = vec3(1.0);
-    var step_begin = 0.0;
-    for (var step = 0.0; step < steps; step += 1.0) {
-        let share = (vec2(step) + vec2(chance, 1.0)) / steps;
-        // Short steps at the lower end.
-        let far = 1.0 - (1.0 - share) * (1.0 - share);
-        let ways = all * select(far, share * share, is_rising);
-        let way = ways.x;
+    var begin_root = -before;
+    var begin_way = 0.0;
+    for (var step = 1.0; step <= steps + 1.0; step += 1.0) {
+        let end_root = clamp((step - chance) / steps, 0.0, 1.0) * roots - before;
+        let end_way = lowest + end_root * abs(end_root);
+        let middle = 0.5 * (begin_root + end_root);
+        let way = lowest + middle * abs(middle);
         let square = above + way * (2.0 * from_center * up + way);
         let high = square / (sqrt(radius * radius + square) + radius);
         let sun_here = (from_center * sun_up + way * ahead) / (radius + high);
@@ -813,18 +838,22 @@ fn march(
             lost += dense * parts[part].extinction;
             source += dense * parts[part].scattering * (direct * phases[part] + echo);
         }
-        let through = exp(-lost * (ways.y - step_begin));
+        let through = exp(-lost * (end_way - begin_way));
         light += left * source * (1.0 - through) / lost;
         left *= through;
-        step_begin = ways.y;
+        begin_root = end_root;
+        begin_way = end_way;
     }
     return Veil(light * airs[i].illuminance, left);
 }
 ```
 
-It takes 20 steps from the ground into space, and only 4 to a tree nearby. With so few steps one
-could see where they begin, as rings in the sky. So every point of the picture shifts its samples a
-little by `chance`. The rings become a fine noise that no eye finds.
+It takes 8 steps from the ground into space, and only 3 to a tree nearby. The steps are short where
+the air is thick. That is at the lowest place of the line, and a line from space that only grazes
+the Earth has it in its middle. Such a line comes down and goes up again, and gets up to twice as
+many steps. With so few steps one could see where they begin, as rings in the sky. So every point of
+the picture moves the borders between them a little, by `chance`. Chapter 13 of Volume 4 measures
+how exact this is.
 
 ## Everything is in the air
 
@@ -920,7 +949,7 @@ such cases: an `ExtendedMaterial` is a finished material and something of our ow
 /// One of Bevy's materials with the air in front of it: that of ships and buildings.
 pub type Coat = ExtendedMaterial<StandardMaterial, InAir>;
 
-/// The air in front of a surface.
+/// The air in front of a surface, and the lights of ships.
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
 pub struct InAir {
     #[storage(100, read_only)]
@@ -930,6 +959,8 @@ pub struct InAir {
     #[texture(102, dimension = "2d_array")]
     #[sampler(103)]
     glows: Handle<Image>,
+    #[storage(104, read_only)]
+    beams: Handle<ShaderBuffer>,
 }
 
 impl MaterialExtension for InAir {
@@ -941,14 +972,26 @@ impl MaterialExtension for InAir {
 impl Airs {
     /// Puts the air in front of a material.
     pub(crate) fn before(&self, base: StandardMaterial) -> Coat {
-        let Self { airs, rays, glows } = self.clone();
+        let Self {
+            airs,
+            rays,
+            glows,
+            beams,
+        } = self.clone();
         Coat {
             base,
-            extension: InAir { airs, rays, glows },
+            extension: InAir {
+                airs,
+                rays,
+                glows,
+                beams,
+            },
         }
     }
 }
 ```
+
+(`beams` are the landing lights of ships. They come through the same door in Volume 4, Chapter 1.)
 
 There are no special cases for the ground, for a cockpit at 20 kilometers or for an orbit. The line
 of sight begins at the camera, or where it enters the air. That is the whole difference, and on the
@@ -971,15 +1014,15 @@ Here the whole sky shines on it:
 the light on level ground, in lux
                Earth                 Mars
 elevation     Sun      sky        Sun      sky
-    90°    112679   9297.1      39844  13100.1
-    60°     95473   9253.5      32726  12506.0
-    30°     48994   7788.8      14200   8565.2
-    10°     10516   5005.0       1576   3365.2
-     5°      2955   3399.2        224   1833.8
-     0°         0   1033.5          0    609.4
-  -0.8°         0    698.6          0    478.3
-    -2°         0    344.0          0    322.4
-    -4°         0     68.9          0    149.7
+    90°    112679   9297.3      39844  13099.7
+    60°     95473   9253.7      32726  12505.6
+    30°     48994   7788.9      14200   8564.5
+    10°     10516   5005.1       1576   3364.2
+     5°      2955   3399.3        224   1832.9
+     0°         0   1033.5          0    609.0
+  -0.8°         0    698.6          0    478.1
+    -2°         0    344.0          0    322.3
+    -4°         0     68.9          0    149.6
     -6°         0      9.7          0     60.5
 ```
 
@@ -1108,8 +1151,8 @@ Earth, Sun at 60°    0.0854  0.1468  0.2589    0.0324  0.0513  0.1024
 Earth, Sun at 5°     0.7646  0.4365  0.2100    0.0072  0.0114  0.0224
 Earth, Sun at 0°     0.1146  0.0414  0.0268    0.0036  0.0037  0.0065
 Mars, Sun at 60°     0.3528  0.2222  0.1231    0.2832  0.2113  0.1318
-Mars, Sun at 5°      0.5627  0.7664  1.2343    0.0164  0.0108  0.0067
-Mars, Sun at 0°      0.1771  0.2215  0.2729    0.0061  0.0041  0.0025
+Mars, Sun at 5°      0.5627  0.7664  1.2342    0.0164  0.0108  0.0067
+Mars, Sun at 0°      0.1771  0.2214  0.2729    0.0061  0.0041  0.0025
 ```
 
 Read the lines for a Sun at 5 degrees. On the Earth the sky below the Sun is 0.76 in red and 0.21 in

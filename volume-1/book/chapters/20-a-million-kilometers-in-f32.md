@@ -29,9 +29,9 @@ Earth. Then we do what a graphics card would do with an origin in the Sun: round
 `f32`. How many different places are left?
 
 ```rust
-/// How many different places the corners have if the picture has its origin at `origin`, and
-/// how far the worst of them is from its right place. `offset` is the way from the origin
-/// to the ship as it should be.
+/// How many different places the corners have if the picture has its origin at
+/// `origin`, and how far the worst of them is from its right place. `offset` is the way
+/// from the origin to the ship as it should be.
 fn drawn(ship: DVec3, origin: DVec3, offset: DVec3) -> (usize, f64) {
     let mut places = BTreeSet::new();
     let mut worst: f64 = 0.0;
@@ -148,7 +148,7 @@ pub struct ViewPlugin;
 
 impl Plugin for ViewPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<Eye>()
+        app.init_flight_resource::<Eye>()
             .configure_sets(
                 PostUpdate,
                 (Look, Place).chain().before(TransformSystems::Propagate),
@@ -163,6 +163,9 @@ impl Plugin for ViewPlugin {
                 models::plugin,
                 bases::plugin,
                 fire::plugin,
+                lamps::plugin,
+                letters::plugin,
+                quality::plugin,
             ))
             .add_systems(PostUpdate, place_bodies.in_set(Place));
     }
@@ -185,7 +188,9 @@ fn place_bodies(eye: Res<Eye>, mut bodies: Query<(&State, &mut Transform)>) {
 
 Bevy's own camera stays at zero for the whole program. It can turn, but it never moves. Every plugin
 in the list draws one kind of thing, and all of them ask `frame` where it is. Chapters 21 and 23
-have the globes, the stars and the lines. Volume 2 adds the models, and Volume 3 the rest.
+have the globes, the stars and the lines. Volume 2 adds the models, and Volumes 3 and 4 the rest.
+`init_flight_resource` is Bevy's `init_resource` for a value that begins anew with every flight
+(Volume 4, Chapter 6).
 
 ### The same instant
 

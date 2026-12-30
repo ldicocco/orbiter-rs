@@ -172,9 +172,9 @@ another one covers. The two circles cross in two points, and the line between th
 segment off each disk. Together the two segments are the covered area:
 
 ```rust
-/// The part of a disk that another one in front of it covers. All three numbers are angles,
-/// as an observer sees them: between the two centers, and the radii of the disk behind and of
-/// the one in front.
+/// The part of a disk that another one in front of it covers. All three numbers are
+/// angles, as an observer sees them: between the two centers, and the radii of the disk
+/// behind and of the one in front.
 pub fn covered(apart: f64, behind: f64, front: f64) -> f64 {
     if apart >= behind + front {
         return 0.0;
@@ -317,7 +317,9 @@ pub(crate) struct Light {
 
 impl GlobeMaterial {
     fn new(light: Light, map: Handle<Image>, airs: &Airs) -> Self {
-        let Airs { airs, rays, glows } = airs.clone();
+        let Airs {
+            airs, rays, glows, ..
+        } = airs.clone();
         Self {
             light,
             bands: map.clone(),

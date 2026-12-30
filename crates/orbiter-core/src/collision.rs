@@ -1,8 +1,8 @@
 //! Whether two bodies touch, how deep they are in each other, and what follows from it.
 //!
 //! Port of: Src/Orbiter/CollisionCore.cpp, Src/Orbiter/Vessel.cpp
-//! Not ported: ships that are not cut into convex pieces, of which the original tests single
-//!   points against triangles
+//! Not ported: ships that are not cut into convex pieces, of which the original tests
+//!   single points against triangles
 //!
 //! The first of the two files is by EvESpirit, and has the MIT license like the rest.
 
@@ -302,8 +302,8 @@ impl Overlap {
     }
 }
 
-/// Whether two edges are the same, in one direction or the other. C++:
-/// `Edge::operator==`.
+/// Whether two edges are the same, in one direction or the other.
+/// C++: `Edge::operator==`.
 fn is_same([a, b]: &[Corner; 2], [c, d]: &[Corner; 2]) -> bool {
     let near =
         |one: &Corner, other: &Corner| one.place.distance_squared(other.place) < 1e-6;

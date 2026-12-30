@@ -1,12 +1,10 @@
 # Your First Minutes
 
-> [!NOTE]
-> **Status.** This chapter works today, except for two things in the first flight: there is only one
-> of the three cockpits, and the program cannot save yet.
-
 ## A look around the solar system
 
-Start the program as in Chapter 2, with `cargo run --release` in its folder. A window opens.
+Start the program as in Chapter 2: with its icon if you have a package, or else with
+`cargo run --release` in its folder. A window opens with a list of flights. Click *The planets,
+without a ship*, and then the button *Launch*.
 
 ![A screenshot of the program: the Earth in sunlight, with the Moon, Mars and Jupiter as names in the sky behind it.](../images/screens/ch03-solar-system.png)
 
@@ -36,7 +34,7 @@ line is brightest where the planet has just been.
 
 ![Dragging moves the camera around the planet, and scrolling changes its distance.](../images/ch03-dragging.svg)
 
-To end the program, close its window.
+`Ctrl`+`Q` brings you back to the list. To end the program, press *Quit* there or close the window.
 
 ### Five trips
 
@@ -48,7 +46,8 @@ To end the program, close its window.
 3. **Jupiter.** Click *Jupiter*, turn the wheel until you see the orbits of its four large moons,
    and set the time to `10000x`. Io needs 15 seconds for one revolution, and Ganymede a minute.
 4. **Saturn.** Look at its rings from above. The planet throws a sharp shadow over them.
-5. **An eclipse.** End the program and start it with a date:
+5. **An eclipse.** End the program and start it with a date. With such an option it leaves out the
+   list. (Appendix C says what to type if you have a package.)
 
 ```sh
 cargo run --release -- --look-at Earth --date 2026-08-12T17:30
@@ -61,12 +60,14 @@ it cross the sea between Greenland and Spain.
 
 ### Without the original's files
 
-If you have skipped the third step of Chapter 2, the program looks like this:
+If you have skipped the third step of Chapter 2, the program opens the page *Files*. Press *Show the
+Earth and the Moon* there, and it looks like this:
 
 ![A screenshot of the program without the original's files: the Earth in sunlight with its thin shell of air, and the Moon as a small gray dot at the upper left.](../images/screens/ch03-first-light.png)
 
-You can drag and scroll, and that is all. But nothing hides the air here. The bright rim is the
-atmosphere, 100 kilometers high, and if the Earth were an apple, it would be the skin.
+You can drag and scroll, and `Esc` brings you back. That is all. But nothing hides the air here. The
+bright rim is the atmosphere, 100 kilometers high, and if the Earth were an apple, it would be the
+skin.
 
 ### Why everything is so small and so far
 
@@ -84,11 +85,9 @@ touched everything once. The keys are those of the original Orbiter, so it works
 keyboard has no numeric keypad, hold the space bar: then `7` to `9`, `U`, `I`, `O`, `J`, `K` and `L`
 are its nine digits, and the key `/` beside the right `Shift` is `Numpad /` (Chapter 10).
 
-**1. Take a seat.** Start the program with a scenario:
-
-```sh
-cargo run --release -- --scenario "Delta-glider/Docked at ISS"
-```
+**1. Take a seat.** In the list of flights, open the folder *Delta-glider*, click *Docked at ISS*,
+and press *Launch*. You can also type `docked at iss` into the field above the list and press
+`Enter`.
 
 You sit in a Delta-glider that is docked to the International Space Station. Both fly around the
 Earth at 7.7 kilometers per second, and yet nothing seems to move.
@@ -101,8 +100,8 @@ changes the distance. `F1` again brings you back to your seat (Chapter 6).
 
 **3. Look at the instruments.** Green lines and numbers lie over the view ahead: the head-up
 display. In the lower corners are two screens, and above the right one a box says how high and how
-fast you are, and what your engines do. With `F8` you will change to a cockpit with switches one
-day. Today there is only this one (Chapter 7).
+fast you are, and what your engines do. In a Delta-glider, `F8` changes to a panel with switches and
+gauges, once more to a cockpit in which you can look around, and then back to this view (Chapter 7).
 
 **4. Make time run.** Press `T`: time runs ten times faster, and once more, a hundred times. The
 Earth rolls by under you, and night falls. A revolution takes 92 minutes, now less than one. Press
@@ -126,8 +125,9 @@ often.
 which it flies, and stays like that all the way around the Earth (Chapter 11). Press the key again
 to switch the autopilot off.
 
-**10. Leave.** Close the window, and the flight is over. Later, `Ctrl`+`S` will save the moment for
-the next time. That is planned for milestone M5.
+**10. Leave.** Press `Ctrl`+`Q`, and the flight is over. The program has saved its last moment: the
+first line of the list is now *Continue the last flight*. If you want to keep a moment during the
+flight, press `Ctrl`+`S` (Chapter 4).
 
 ![Ten keys that get you through the first flights; Num stands for the numeric keypad.](../images/ch03-ten-keys.svg)
 

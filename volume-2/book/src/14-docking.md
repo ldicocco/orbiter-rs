@@ -300,7 +300,7 @@ no use here. `Guide` is an enum, and each kind has the data that it needs: a rec
 a choice has a ship or a port, and a look out of the window needs nothing. The original has an
 integer for the kind, and beside it variables for all kinds, of which most are not valid at any
 time. When you press the button `HUD`, the program copies one small value from one instrument to the
-other.
+other. And two functions, `read` and `write`, are enough for the scenarios of both.
 
 > [!NOTE]
 > **Different from the original.** The button `TGT` of the original asks for the name of a ship and

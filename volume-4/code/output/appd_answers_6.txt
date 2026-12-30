@@ -1,0 +1,24 @@
+1. a zone in the middle of a stick
+   half of the effect at 0.625 of the way
+        stick         each axis      round zone
+    0.30  0.30    0.07  0.07    0.16  0.16
+    0.20  0.20    0.00  0.00    0.03  0.03
+    0.90  0.10    0.87  0.00    0.87  0.10
+    0.70  0.70    0.60  0.60    0.70  0.70
+
+3. who wins?
+   file false, option Some(true), then None: file false
+   file false, option Some(true), then Some(false): file false
+   file true, option Some(false), then Some(true): file true
+   file false, option None, then Some(true): file true
+
+4. what a flight has left behind
+   the second time: a forgotten lamp
+
+5. which files can go
+   ISS 0001, ISS 0002
+
+6. somebody types `dokced at iss`
+    2  Delta-glider/Docked at ISS
+    2  Demo/Docked at ISS
+    9  Delta-glider/DG and DG-S

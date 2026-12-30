@@ -16,8 +16,8 @@ pub struct Star {
     pub direction: DVec3,
     /// The apparent magnitude: the brighter the star, the smaller the number.
     pub magnitude: f64,
-    /// The class of its spectrum as a number. Blue stars have small ones and red stars large
-    /// ones.
+    /// The class of its spectrum as a number. Blue stars have small ones and red stars
+    /// large ones.
     pub spectrum: u16,
 }
 

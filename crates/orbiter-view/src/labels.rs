@@ -1,7 +1,7 @@
 //! Marks and names for things that are too small to see, and what a click hits.
 //!
-//! New: in the original the names in the sky are drawn by the graphics client, and nothing in
-//!   the scene can be clicked.
+//! New: in the original the names in the sky are drawn by the graphics client, and
+//!   nothing in the scene can be clicked.
 
 use bevy::ecs::query::QueryData;
 use bevy::ecs::system::SystemParam;
@@ -13,11 +13,13 @@ use orbiter_core::glam::DVec3;
 use orbiter_core::sunlight::Ball;
 use orbiter_sim::State;
 use orbiter_sim::celestials::{Celestial, Orbits, Radius};
+use orbiter_sim::session::{BeginFlight, OfFlight};
 use orbiter_sim::ships::Ship;
 use orbiter_sim::vessels::Hull;
 
 use crate::camera::{CurrentView, Observer, PointerIsTaken};
-use crate::lines::{Shown, Sky};
+use crate::lines::{Shown, Sky, read_sky};
+use crate::panels::flat::BehindPanels;
 use crate::{Eye, Look};
 
 // ANCHOR: finder
@@ -181,7 +183,13 @@ fn in_the_sky() -> impl Bundle {
         position_type: PositionType::Absolute,
         ..default()
     };
-    (node, Visibility::Hidden, GlobalZIndex(-1))
+    (
+        BehindPanels,
+        node,
+        Visibility::Hidden,
+        GlobalZIndex(-1),
+        OfFlight,
+    )
 }
 
 fn writing(text: &str, size: f32, color: Color) -> impl Bundle {
@@ -305,7 +313,11 @@ impl Clicks<'_, '_> {
         /// A hand is never quite still.
         const STILL: f32 = 4.0;
         if self.buttons.just_pressed(MouseButton::Left) {
-            *self.way = if self.taken.0 { f32::INFINITY } else { 0.0 };
+            *self.way = if self.taken.is_taken() {
+                f32::INFINITY
+            } else {
+                0.0
+            };
         }
         *self.way += self.motion.delta.length();
         let is_click =
@@ -332,7 +344,7 @@ fn click(
 // ANCHOR_END: click
 
 pub(crate) fn plugin(app: &mut App) {
-    app.add_systems(Startup, add_sky_labels)
+    app.add_systems(BeginFlight, add_sky_labels.after(read_sky))
         .add_systems(Update, click)
         .add_systems(
             PostUpdate,

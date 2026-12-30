@@ -24,6 +24,9 @@ pub struct Scenario {
     pub ships: Vec<Ship>,
     /// The name of the ship in which the pilot sits. C++: `Orbiter::g_focusobj`.
     pub focus: Option<String>,
+    /// The script that runs during the flight, as a path in the folder `Script` without
+    /// `.lua`. C++: `State::Script`.
+    pub script: Option<String>,
 }
 
 /// A ship at the beginning.
@@ -111,6 +114,8 @@ impl Scenario {
                 scenario.system = Some(entry.value.to_owned());
             } else if entry.is("Date") {
                 scenario.date = date(entry)?;
+            } else if entry.is("Script") {
+                scenario.script = Some(entry.value.to_owned());
             }
         }
         scenario.ships = ships(config.list("SHIPS").unwrap_or_default())?;
@@ -202,6 +207,14 @@ impl Notes {
                 key: key.to_owned(),
                 value,
             }),
+        }
+    }
+
+    /// Writes a note if there is something to say, and forgets the old one if not.
+    pub fn put(&mut self, key: &str, value: Option<impl fmt::Display>) {
+        match value {
+            Some(value) => self.set(key, value),
+            None => self.remove(key),
         }
     }
 
@@ -456,9 +469,10 @@ impl fmt::Display for Spot {
 
 // ANCHOR: write
 impl Scenario {
-    /// Writes this scenario into the text of an older one, and changes only what is not the
-    /// same any more: the date, the places of the ships that have moved, and the notes about
-    /// them. Every other line stays as it is, also those that nobody here understands.
+    /// Writes this scenario into the text of an older one, and changes only what is not
+    /// the same any more: the date, the places of the ships that have moved, and the
+    /// notes about them. Every other line stays as it is, also those that nobody here
+    /// understands.
     // DIVERGES: the original writes a new file from everything that it knows.
     pub fn write_into(&self, text: &str) -> Result<String, Mistake> {
         let config = Config::parse(text);

@@ -624,8 +624,8 @@ impl<'a> Land<'a> {
         self.rise(point) - self.site.fall(point)
     }
 
-    /// How far an object is moved up from the place in the file. C++:
-    /// `BaseObject::Setup`.
+    /// How far an object is moved up from the place in the file.
+    /// C++: `BaseObject::Setup`.
     pub fn lift(&self, point: DVec3) -> f64 {
         if self.follows_globe {
             self.ground(point)

@@ -1,0 +1,53 @@
+ship  elements  places to touch  groups  corners  triangles  screens
+DG          48               91     133    16428      14531        2
+DG-S        49               93     133    16428      14531        2
+
+how high the places to touch look from the pilot's seat
+  smallest   1.4°   18 pixels, 0.55 m away: Order(Autopilot(HoldLevel))
+  middle     3.1°   42 pixels, 0.52 m away: Order(Previous(Thrusters))
+  largest   15.5°  210 pixels, 0.68 m away: the lever Main
+  17 of 93 are in the window while the pilot looks straight ahead, and 32 above
+
+the lever for the hover engines goes to the hand
+  hand at  0.95 of its length, on the area  lever at 0.00
+  hand at  0.75 of its length, on the area  lever at 0.00
+  hand at  0.55 of its length, on the area  lever at 0.24
+  hand at  0.35 of its length, on the area  lever at 0.53
+  hand at  0.15 of its length, on the area  lever at 0.81
+  hand at -0.05 of its length, beside it    lever at 1.00
+  hand at -0.25 of its length, beside it    lever at 1.00
+
+a mark straight ahead, while the pilot moves the head to the right
+  head   place on the glass      mark at   painted at
+  0 cm      50.0% of its width      0.0°            0.0°   on the glass
+  2 cm      63.3% of its width      0.0°            3.7°   on the glass
+  4 cm      76.7% of its width      0.0°            7.4°   on the glass
+  6 cm      90.0% of its width      0.0°           11.0°   on the glass
+  8 cm     103.3% of its width      0.0°           14.6°   beside it
+  the glass is 30.8 cm away and looks 27.4° high
+
+the step from one number to the next, in pixels at half a meter
+  distance from the origin        f32            f64
+  7 m: in the ship             7.4e-4        1.4e-12
+  6700 km: in the orbit         7.8e2         1.5e-6
+  1 au: at the Earth            2.6e7         4.8e-2
+  30 au: at Neptune             8.2e8          1.5e0
+
+the smallest difference that a reversed depth can see
+  at      0.5 m: 4.7e-8 m
+  at       10 m: 1.2e-6 m
+  at   400000 m: 2.8e-2 m
+
+the pilot leans to the left window
+  0.0 s: eyes moved  0.0 cm, head turned  0.0°
+  0.1 s: eyes moved  1.2 cm, head turned  2.7°
+  0.2 s: eyes moved  4.6 cm, head turned  9.9°
+  0.3 s: eyes moved  9.5 cm, head turned 21.0°
+  0.4 s: eyes moved 14.0 cm, head turned 32.5°
+  0.5 s: eyes moved 17.9 cm, head turned 43.9°
+  0.6 s: eyes moved 21.1 cm, head turned 53.1°
+  0.7 s: eyes moved 23.4 cm, head turned 57.1°
+  0.8 s: eyes moved 25.0 cm, head turned 58.8°
+  0.9 s: eyes moved 26.2 cm, head turned 59.5°
+  1.0 s: eyes moved 26.9 cm, head turned 59.8°
+  1.1 s: eyes moved 27.2 cm, head turned 59.9°

@@ -115,23 +115,34 @@ impl Picture {
     // ANCHOR_END: bmp
 
     // ANCHOR: dds
-    /// Reads a compressed picture of the kinds DXT1, DXT3 and DXT5 from the beginning of
-    /// `bytes`, and returns the rest.
+    /// Reads a picture from the beginning of `bytes`, and returns the rest. It can be
+    /// compressed as DXT1, DXT3 or DXT5, or have two to four bytes for each pixel.
     pub fn dds(bytes: &[u8]) -> Option<(Self, &[u8])> {
         const HEADER: usize = 128;
         if !bytes.starts_with(b"DDS ") {
             return None;
         }
         let [height, width] = [number(bytes, 12, 4)?, number(bytes, 16, 4)?];
+        if width.max(height) > 1 << 14 {
+            return None;
+        }
         // The others have eight more bytes in front of every block, with the opacity.
         let kind = bytes.get(84..88)?;
         let opacity = match kind {
             b"DXT1" => 0,
             b"DXT3" | b"DXT5" => 8,
+            [0, 0, 0, 0] => {
+                let (pixels, rest) = masked(bytes, HEADER, width * height)?;
+                let picture = Self {
+                    width,
+                    height,
+                    pixels,
+                };
+                return Some((picture, rest));
+            }
             _ => return None,
         };
-        let too_large = width.max(height) > 1 << 14;
-        if too_large || width % 4 != 0 || height % 4 != 0 {
+        if width % 4 != 0 || height % 4 != 0 {
             return None;
         }
         let size = width * height / 16 * (8 + opacity);
@@ -164,6 +175,32 @@ impl Picture {
     }
     // ANCHOR_END: dds
 }
+
+// ANCHOR: masked
+/// Pixels that are not compressed. The header says how many bits a pixel has, and which of
+/// them belong to red, green, blue and the opacity.
+fn masked(bytes: &[u8], start: usize, count: usize) -> Option<(Vec<[u8; 4]>, &[u8])> {
+    let size = match number(bytes, 88, 4)? {
+        bits @ (16 | 24 | 32) => bits / 8,
+        _ => return None,
+    };
+    let mut masks = [0; 4];
+    for (mask, at) in masks.iter_mut().zip((92..).step_by(4)) {
+        *mask = number(bytes, at, 4)?;
+    }
+    let (pixels, rest) = bytes.get(start..)?.split_at_checked(size * count)?;
+    let pixels = pixels.chunks_exact(size).map(|pixel| {
+        let pixel = number(pixel, 0, size).unwrap_or_default();
+        masks.map(|mask| match mask {
+            // A picture without bits for the opacity is opaque.
+            0 => 255,
+            // The lowest bit of the mask is the unit of this part.
+            mask => ((pixel & mask) * 255 / mask) as u8,
+        })
+    });
+    Some((pixels.collect(), rest))
+}
+// ANCHOR_END: masked
 
 // ANCHOR: block
 /// The 16 colors of a block of 4 × 4 pixels. It has two colors in 16 bits each, and two
@@ -435,6 +472,31 @@ mod tests {
         assert_eq!(colors[..4], [RED, RED, BLUE, BLUE]);
         let [near_red, near_blue] = [[170, 0, 85, 255], [85, 0, 170, 255]];
         assert_eq!(colors[4..8], [near_red, near_red, near_blue, near_blue]);
+    }
+
+    #[test]
+    fn a_header_says_which_bits_are_red() {
+        let picture = |bits: u32, masks: [u32; 4], pixels: &[u8]| {
+            let mut bytes = b"DDS ".to_vec();
+            bytes.resize(128, 0);
+            let numbers = [(12, 1), (16, 2), (88, bits)];
+            let masks = [92, 96, 100, 104].into_iter().zip(masks);
+            for (at, number) in numbers.into_iter().chain(masks) {
+                bytes[at..at + 4].copy_from_slice(&u32::to_le_bytes(number));
+            }
+            bytes.extend(pixels);
+            bytes.push(7);
+            let (picture, rest) = Picture::dds(&bytes).expect("a picture");
+            assert_eq!(rest, [7]);
+            picture.pixels
+        };
+        let four_bits = [0x0f00, 0x00f0, 0x000f, 0xf000];
+        let seen = picture(16, four_bits, &[0x1f, 0x82, 0x00, 0x0f]);
+        assert_eq!(seen, [[34, 17, 255, 136], [255, 0, 0, 0]]);
+        // Three bytes, and no opacity.
+        let bytes = [0xff_0000, 0xff00, 0xff, 0];
+        let seen = picture(24, bytes, &[1, 2, 3, 0, 0, 255]);
+        assert_eq!(seen, [[3, 2, 1, 255], [255, 0, 0, 255]]);
     }
 
     #[test]

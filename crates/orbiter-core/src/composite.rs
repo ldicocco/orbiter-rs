@@ -39,8 +39,8 @@ pub struct Composite {
 // ANCHOR: new
 impl Composite {
     /// Puts ships together. C++: `SuperVessel::ResetMassAndCG`, `CalcPMI`.
-    // DIVERGES: the original keeps the three numbers on the diagonal of the tensor and turns
-    // the composite about the axes of its first ship.
+    // DIVERGES: the original keeps the three numbers on the diagonal of the tensor and
+    // turns the composite about the axes of its first ship.
     pub fn new(members: &[Member]) -> Self {
         let mass: f64 = members.iter().map(|ship| ship.mass).sum();
         let mean = |value: &dyn Fn(&Member) -> DVec3| -> DVec3 {
@@ -167,8 +167,8 @@ impl Composite {
 pub type Moving = (StateVector, Turning);
 
 impl Composite {
-    /// The motion of the common center, if the first ship moves like this. C++:
-    /// `SuperVessel::SetStateFromComponent`.
+    /// The motion of the common center, if the first ship moves like this.
+    /// C++: `SuperVessel::SetStateFromComponent`.
     pub fn from_first(&self, first: Moving) -> Moving {
         let center = Frame {
             origin: self.center,

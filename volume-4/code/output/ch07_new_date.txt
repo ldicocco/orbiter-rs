@@ -1,0 +1,19 @@
+Five hours later:
+               seen from       moved over the ground
+ship   way     the stars        east    north    altitude
+ISS    Orbit     98.21°        -1.01°  -71.20°       360.1 km
+ISS    Space      0.00°       -75.21°   +0.00°       359.8 km
+ISS    Ground    51.95°        +0.00°   +0.00°       359.8 km
+Arrow  Orbit     26.42°       -98.76°  +12.32°       360.3 km
+Arrow  Space      0.00°       -75.21°   +0.00°       800.0 km
+Arrow  Ground    75.21°        +0.00°   +0.00°       800.0 km
+GL-01  Orbit     68.34°        +0.00°   +0.00°         0.0 km
+
+The Space Station after a flight, compared with a jump:
+the Earth pulls  hours  along the orbit    to the side       up
+as a ball            1           0.0 km         0.0 km   0.0 km
+as a ball            5           0.0 km         0.0 km   0.0 km
+as a ball           24           0.1 km         0.0 km   0.0 km
+as it is             1         -13.1 km        17.7 km   6.3 km
+as it is             5         -68.1 km       -77.9 km   1.6 km
+as it is            24        -369.1 km       461.0 km   5.8 km

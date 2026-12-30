@@ -1,0 +1,6 @@
+Apple M4 Pro, macOS 27.2.1
+
+a step with many threads  107.0 us
+a step with one thread     18.5 us
+the sky with theories      54.5 us
+the sky with curves         2.0 us

@@ -1,0 +1,11 @@
+digraph ch06_settings {
+  rankdir=LR; nodesep=0.35; ranksep=0.4;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.14,0.09"];
+  edge [color="#475569", fontname="Helvetica", fontsize=10];
+  default [label="defaults\nin the program", fillcolor="#f8fafc", color="#475569"];
+  file [label="settings.toml", fillcolor="#fff7ed", color="#c2410c"];
+  options [label="options of the\ncommand line", fillcolor="#f8fafc", color="#475569"];
+  now [label="settings\nnow", fillcolor="#f0fdf4", color="#15803d"];
+  default -> file -> options -> now;
+  now -> file [label="only what somebody has changed since the start", constraint=false, color="#c2410c", fontcolor="#c2410c"];
+}

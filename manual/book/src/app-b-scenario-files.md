@@ -1,33 +1,35 @@
 # Scenario Files
 
 > [!NOTE]
-> **Status.** The program reads the date, the system, the camera, the head-up display, the screens,
-> and the ships with their places, fuel, engines, radios and docking ports. It keeps the other lines
-> but does not use them yet. Saving comes into the program with M5. The format is that of Orbiter,
-> and stays that way: a scenario that works there is meant to work here.
+> **The format is that of Orbiter,** and stays that way: a scenario that works there is meant to
+> work here. The program keeps lines that it does not understand and writes them back when you save.
 
-A scenario is a text file that describes one moment: the date, the ships and where they are, the camera, and
-what the screens show. The launchpad reads it to begin a flight, and saving a flight writes one (Chapter 4). You can
-open it with any text editor and change it.
+A scenario is a text file that describes one moment: the date, the ships and where they are, the
+camera, and what the screens show. The launchpad reads it to begin a flight, and saving a flight
+writes one (Chapter 4). You can open it with any text editor and change it.
 
-This appendix explains every block and every line. Volume 1, Appendix F has the same format from the programmer's side.
+This appendix explains every block and every line. Volume 1, Appendix F has the same format from the
+programmer's side.
 
 ## Your first change
 
 Before the details, try it once:
 
-1. Open the folder `Scenarios`, and in it *Delta-glider*. Copy `Brighton Beach.scn` and name the copy `My Moon.scn`.
-2. Open the copy with a text editor: *TextEdit* on a Mac (choose *Format*, *Make Plain Text*), *Notepad* on Windows.
+1. Open the folder `Scenarios`, and in it *Delta-glider*. Copy `Brighton Beach.scn` and name the
+   copy `My Moon.scn`.
+2. Open the copy with a text editor: *TextEdit* on a Mac (choose *Format*, *Make Plain Text*), *Notepad*
+   on Windows.
 3. Find the ship `GL-NT` and change `HEADING 70.00` to `HEADING 250.00`.
 4. Save, and start the program. The new scenario is in the list, and the ship looks the other way.
 
 ## The rules
 
 - One item per line: a word, then its values, separated by spaces. There is no `=`.
-- Upper and lower case do not matter, except that names of ships and bases should be written as they are.
+- Upper and lower case do not matter, except that names of ships and bases should be written as they
+  are.
 - Everything between a semicolon and the end of the line is a comment.
-- Blocks begin with `BEGIN_` and a name, and end with `END_` and the same name. These two words must stand at
-  the very beginning of the line. The lines between may be indented.
+- Blocks begin with `BEGIN_` and a name, and end with `END_` and the same name. These two words must
+  stand at the very beginning of the line. The lines between may be indented.
 - The order of the blocks does not matter, and most of them may be missing.
 - Lines are at most 255 characters long.
 - Numbers have a decimal point, never a comma.
@@ -51,8 +53,8 @@ Extensions can add blocks of their own. The program keeps what it does not know.
 
 ## An example, line by line
 
-This is `Delta-glider/Brighton Beach.scn` from Orbiter, slightly shortened: a Delta-glider on the Moon, ready
-to fly.
+This is `Delta-glider/Brighton Beach.scn` from Orbiter, slightly shortened: a Delta-glider on the
+Moon, ready to fly.
 
 ```text
 BEGIN_DESC
@@ -70,8 +72,9 @@ BEGIN_ENVIRONMENT
 END_ENVIRONMENT
 ```
 
-`System` is the planetary system, here ours. `Date` is Saturday, 7 April 2001, 17:57:51 in universal time. The
-part before the point counts days, and the part behind it is the fraction of the day that is over.
+`System` is the planetary system, here ours. `Date` is Saturday, 7 April 2001, 17:57:51 in universal
+time. The part before the point counts days, and the part behind it is the fraction of the day that
+is over.
 
 ```text
 BEGIN_FOCUS
@@ -92,10 +95,10 @@ BEGIN_CAMERA
 END_CAMERA
 ```
 
-The flight begins with a view from outside. The camera stands on the surface of the Moon, 33.4 degrees west and 41.1
-degrees north, at a height of 117.5 meters, and looks at the ship. There is no direction given, so it is
-locked on its target. The field of view is 50 degrees. `POS` is kept for the moment in which you change to a camera
-that follows the ship.
+The flight begins with a view from outside. The camera stands on the surface of the Moon, 33.4
+degrees west and 41.1 degrees north, at a height of 117.5 meters, and looks at the ship. There is no
+direction given, so it is locked on its target. The field of view is 50 degrees. `POS` is kept for
+the moment in which you change to a camera that follows the ship.
 
 ```text
 BEGIN_HUD
@@ -113,10 +116,12 @@ BEGIN_MFD Right
 END_MFD
 ```
 
-The head-up display is in the mode for flying near the ground. The left screen shows the VOR/VTOL display, whose old name
-in files is `Launch`. The right one shows a map of the Moon with the base marked.
+The head-up display is in the mode for flying near the ground. The left screen shows the VOR/VTOL
+display, whose old name in files is `Launch`. The right one shows a map of the Moon with the base
+marked.
 
-There is no block `PANEL` or `VC`, so you will find yourself in the glass cockpit when you press `F1`.
+There is no block `PANEL` or `VC`, so you will find yourself in the glass cockpit when you press
+`F1`.
 
 ```text
 BEGIN_SHIPS
@@ -127,9 +132,10 @@ ISS:ProjectAlpha_ISS
 END
 ```
 
-The list of ships begins. The first is called `ISS`, and it is of the class `ProjectAlpha_ISS`. It orbits the Earth. Its orbit is
-given by six numbers and a date: 6,734.9 kilometers from the center of the Earth on average, nearly circular (0.0009), and so on.
-`AROT` says how the station is turned. It is far away from you, but it is there.
+The list of ships begins. The first is called `ISS`, and it is of the class `ProjectAlpha_ISS`. It
+orbits the Earth. Its orbit is given by six numbers and a date: 6,734.9 kilometers from the center
+of the Earth on average, nearly circular (0.0009), and so on. `AROT` says how the station is turned.
+It is far away from you, but it is there.
 
 ```text
 PB-01:ShuttlePB
@@ -141,8 +147,8 @@ PB-01:ShuttlePB
 END
 ```
 
-A neighbor of yours on pad 2, looking to the southwest, with full tanks. Its two radios are set to channel 484, which is 132.20
-megahertz, and to channel 124, which is 114.20.
+A neighbor of yours on pad 2, looking to the southwest, with full tanks. Its two radios are set to
+channel 484, which is 132.20 megahertz, and to channel 124, which is 114.20.
 
 ```text
 GL-NT:DeltaGlider
@@ -156,8 +162,8 @@ END
 END_SHIPS
 ```
 
-And this is your ship: on pad 4, looking to the east-northeast. The last two lines belong to the Delta-glider alone. The landing gear is
-down, and the nose cone is closed.
+And this is your ship: on pad 4, looking to the east-northeast. The last two lines belong to the
+Delta-glider alone. The landing gear is down, and the nose cone is closed.
 
 ## The environment
 
@@ -168,13 +174,13 @@ down, and the nose cone is closed.
 | `Date JD 2452007.25` | the same as a Julian Date |
 | `Date JE 2001.266` | the same as a year with a fraction |
 | `Help file,page` | a help page that belongs to the scenario |
-| `Script name` | a Lua script that starts with the scenario |
+| `Script name` | a Lua script that starts with the scenario: a file in the folder `Script`, without its ending |
 | `Playback name` | the recording to play, for scenarios that show a recorded flight |
 | `Context name` | a word that some extensions use |
 | `SplashScreen color file` | another picture while loading |
 
-Leave out the date, and the scenario starts at this very moment, by the clock of your computer. That is a good
-way to see what is above your head tonight.
+Leave out the date, and the scenario starts at this very moment, by the clock of your computer. That
+is a good way to see what is above your head tonight.
 
 ## The camera
 
@@ -193,14 +199,16 @@ way to see what is above your head tonight.
 | `GROUNDDIRECTION φ θ` | where it looks: φ from the east over the north, so 0 is east, 90 north and 180 west, and θ above the horizon; without this line, at the target |
 | `FOV 50` | field of view, in degrees |
 
-A block `BEGIN_PRESET` ... `END_PRESET` inside the camera block holds the views that you have stored (Chapter 6).
+A block `BEGIN_PRESET` ... `END_PRESET` inside the camera block holds the views that you have stored
+(Chapter 6).
 
 ## The head-up display and the screens
 
-`BEGIN_HUD` contains `TYPE Orbit`, `TYPE Surface` or `TYPE Docking`. The first may have a line `REF` with the
-reference body, or `REF AUTO`; the last one has `NAV` with the number of a radio, or `VIS`.
+`BEGIN_HUD` contains `TYPE Orbit`, `TYPE Surface` or `TYPE Docking`. The first may have a line `REF`
+with the reference body, or `REF AUTO`; the last one has `NAV` with the number of a radio, or `VIS`.
 
-`BEGIN_MFD` is followed by `Left`, `Right`, or a number from 3 to 12 for ships with more screens. The first line inside is the type:
+`BEGIN_MFD` is followed by `Left`, `Right`, or a number from 3 to 12 for ships with more screens.
+The first line inside is the type:
 
 | Type | Further lines |
 |---|---|
@@ -218,16 +226,18 @@ reference body, or `REF AUTO`; the last one has `NAV` with the number of a radio
 
 Chapters 14 to 20 explain what these settings do.
 
-`BEGIN_PANEL`, `END_PANEL` without anything between them mean the 2D panel, and `BEGIN_VC`, `END_VC` the virtual cockpit.
+`BEGIN_PANEL`, `END_PANEL` without anything between them mean the 2D panel, and `BEGIN_VC`, `END_VC`
+the virtual cockpit.
 
 ## The ships
 
-Each ship starts with its name, a colon and its class, and ends with `END`. The name is yours to choose. It must be unique, and it
-should have no spaces, because they cause trouble when the ship is docked. The class must be the name of a file in
-`Config/Vessels`. If the name is also the class, as with `Mir`, the second part may be missing.
+Each ship starts with its name, a colon and its class, and ends with `END`. The name is yours to
+choose. It must be unique, and it should have no spaces, because they cause trouble when the ship is
+docked. The class must be the name of a file in `Config/Vessels`. If the name is also the class, as
+with `Mir`, the second part may be missing.
 
-The first line says where the ship is in principle: `STATUS Landed` or `STATUS Orbiting`, and the body. All others
-depend on it.
+The first line says where the ship is in principle: `STATUS Landed` or `STATUS Orbiting`, and the
+body. All others depend on it.
 
 ### On the ground
 
@@ -238,7 +248,8 @@ depend on it.
 | `POS -33.4375 41.1184` | or any place: longitude, latitude; west and south are negative |
 | `HEADING 70` | where the nose points: 0 north, 90 east, 180 south, 270 west |
 
-With `BASE` you need no `POS`. If you give both, the ship stands at the position, and the base is only noted.
+With `BASE` you need no `POS`. If you give both, the ship stands at the position, and the base is
+only noted.
 
 ### In space
 
@@ -252,9 +263,10 @@ There are two ways to say where a ship is. **Position and speed:**
 
 ![The axes in which position and speed are written.](../images/appb-frame.svg)
 
-The axes belong to the orbit of the Earth, the ecliptic, and not to the equator. This makes the numbers hard to
-invent. Let the program write them: fly there and save. "Flying" in this sense includes low flight in air. A ship that has not
-landed is always *Orbiting*, even if it is an aircraft over Florida.
+The axes belong to the orbit of the Earth, the ecliptic, and not to the equator. This makes the
+numbers hard to invent. Let the program write them: fly there and save. "Flying" in this sense
+includes low flight in air. A ship that has not landed is always *Orbiting*, even if it is an
+aircraft over Florida.
 
 **An orbit** is easier to write by hand:
 
@@ -272,8 +284,8 @@ ELEMENTS a e i Ω ϖ L t
 | L | where the ship is along the orbit, in degrees |
 | t | the date for which all this holds, as MJD |
 
-Volume 1, Chapter 7 explains the six numbers with pictures. To put a satellite 500 kilometers above the Earth, add its mean radius: a is
-6,871,010 and e is 0.
+Volume 1, Chapter 7 explains the six numbers with pictures. To put a satellite 500 kilometers above
+the Earth, add its mean radius: a is 6,871,010 and e is 0.
 
 ### Attitude and rotation
 
@@ -306,10 +318,11 @@ Do not use `ALT` and `VROT` for the same ship. The second one read replaces the 
 | `XPDR 466` | channel of the ship's own beacon |
 | `IDS 0:588 10 1:586 10` | for stations: port, channel, and range of the docking beacon in kilometers |
 
-A channel is a number of steps of 0.05 megahertz above 108.00. Channel 466 is 108.00 + 23.30 = 131.30 megahertz.
+A channel is a number of steps of 0.05 megahertz above 108.00. Channel 466 is 108.00 + 23.30 =
+131.30 megahertz.
 
-Two docked ships need a `DOCKINFO` line **each**, and only one of them needs a place. In *Docked at ISS* it looks like
-this, shortened:
+Two docked ships need a `DOCKINFO` line **each**, and only one of them needs a place. In *Docked at
+ISS* it looks like this, shortened:
 
 ```text
 ISS:ProjectAlpha_ISS
@@ -326,7 +339,8 @@ GL-02:DeltaGlider
 END
 ```
 
-The ports are numbered from 0. Note the nose cone of the Delta-glider: it is open, because the docking port is behind it.
+The ports are numbered from 0. Note the nose cone of the Delta-glider: it is open, because the
+docking port is behind it.
 
 ### Lines of one class
 
@@ -339,23 +353,36 @@ Everything else belongs to a class of ships. The most common ones:
 | `AIRLOCK 0 0.0` | Delta-glider, Shuttle-A | outer door |
 | `PSNGR 2 3 4` | Delta-glider | which passengers sit in the cabin, by the number of their seat |
 | `SKIN BLUE` | Delta-glider | another paint |
-| `PODANGLE 0 0` | Shuttle-A | angle of the two engine pods |
-| `CARGODOOR`, `ARM_STATUS` | Atlantis | doors and robot arm |
+| `INSTRLIGHT 1 0 0.50` | Delta-glider | the labels in the virtual cockpit: 1 for lit, their color (0 green, 1 yellow, 2 blue), and how bright they are |
+| `AAP 1:5000 0:250 0:1.57` | Delta-glider | the autopilot for the air: altitude in meters, speed in meters per second and heading in radians, each behind a 1 if it is on and a 0 if it is off |
+| `FLOODLIGHT 2 0.70` | Delta-glider | the lamp above the pilot: 0 off, 1 white, 2 red, and how bright it is |
+| `PODANGLE 1.5708 1.5708` | Shuttle-A | the angles of the two engine pods in radians: 0 brakes, 1.5708 lifts, 3.1416 pushes |
+| `DOCKSTATE 1 1.0` | Shuttle-A | cover of the docking port |
+| `PAYLOAD MASS 120000.0 1` | Shuttle-A | the mass of the cargo, which the program computes itself, and 1 if the clamps are armed |
+| `PARACHUTE 0` | a container | 0 both in the bag, 1 the small one, 2 the large one, 3 on the ground |
+| `CONFIGURATION 0` | Atlantis | how far the flight is: 0 on the pad, 1 with boosters, 2 with its tank, 3 in space, 4 back in the air. The tank and the boosters need no lines of their own |
+| `MET 60.0 -1 -1 -1` | Atlantis | seconds since liftoff, and when the main engines stopped and the last burn began and ended; -1 for what has not happened |
+| `ASCENTAP 1 1 1 350000 1.5708 -1.40618 0.49915` | Atlantis | the ascent autopilot: whether it flies, whether the clock runs, whether it makes the orbit round, the altitude in meters, the azimuth, and the longitude and the latitude of the pad, all in radians |
+| `CARGODOOR`, `RADIATOR`, `RADLATCH`, `KUBAND`, `SPEEDBRAKE` | Atlantis | doors of the bay, radiators and their latches, antenna, air brake |
+| `ARM_STATUS 0.5 0 0 0.5 0.5 0.5` | Atlantis | the six joints of the arm, from the shoulder to the hand, each from 0 to 1; these are the numbers of the folded arm |
+| `SAT_OFS_Z -5` | Atlantis | where the clamp in the bay is, in meters; also with `X` and `Y` |
+| `CARGO_STATIC_MESH Carina_cradle` | Atlantis | a shape that stays in the bay |
 
-The parts that move have two numbers. The first says where the part is, from 0 to 1, and the second in newer files how it
-moves; older files have it the other way round, with the state as a whole number and then the position. If you keep both
-at 0 or both at 1, you are right in both cases.
+The parts that move have two numbers. The first says where the part is, from 0 to 1, and the second
+in newer files how it moves; older files have it the other way round, with the state as a whole
+number and then the position. If you keep both at 0 or both at 1, you are right in both cases.
 
 ## Recipes
 
-**A ship on another pad.** Change the number behind the colon. Look first whether the pad is taken by another ship, or you
-start with a collision.
+**A ship on another pad.** Change the number behind the colon. Look first whether the pad is taken
+by another ship, or you start with a collision.
 
-**A ship at another base.** Change the body in `STATUS` and the name in `BASE`. The names of the bases are in Chapter 27.
+**A ship at another base.** Change the body in `STATUS` and the name in `BASE`. The names of the
+bases are in Chapter 27.
 
-**The same place, another day.** Change the date. Ships with `RPOS` and `RVEL` stay where they are relative to their
-body. Ships with `ELEMENTS` are calculated for the new date, so they are at another place on their orbit. Save and look,
-before you build on it.
+**The same place, another day.** Change the date. Ships with `RPOS` and `RVEL` stay where they are
+relative to their body. Ships with `ELEMENTS` are calculated for the new date, so they are at
+another place on their orbit. Save and look, before you build on it.
 
 **Empty tanks for an exercise.** `FUEL 0.1`.
 
@@ -363,8 +390,11 @@ before you build on it.
 
 ## When it does not work
 
-- *The scenario is not in the list.* The file name must end in `.scn`. Some editors add `.txt` behind it without telling you.
-- *The program stops with "base not found".* A name is misspelled, or `STATUS` comes after `BASE`, or the body is the wrong one.
+- *The scenario is not in the list.* The file name must end in `.scn`. Some editors add `.txt`
+  behind it without telling you.
+- *The program stops with "base not found".* A name is misspelled, or `STATUS` comes after `BASE`,
+  or the body is the wrong one.
 - *A block is ignored.* Its `BEGIN_` does not stand at the beginning of the line.
 - *The ship hangs in the air or sits in the ground.* Remove its `ALT` line.
-- *A docked ship flies next to the station.* One of the two `DOCKINFO` lines is missing, or the ports are exchanged.
+- *A docked ship flies next to the station.* One of the two `DOCKINFO` lines is missing, or the
+  ports are exchanged.

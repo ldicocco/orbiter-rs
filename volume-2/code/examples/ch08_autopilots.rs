@@ -1,6 +1,6 @@
 // harness: run data
-//! Chapter 8: a tumbling ship that stops, the four directions of an orbit, the fastest turn,
-//! long steps, and a ship that stands still above the Moon.
+//! Chapter 8: a tumbling ship that stops, the four directions of an orbit, the fastest
+//! turn, long steps, and a ship that stands still above the Moon.
 
 use bevy::prelude::*;
 use orbiter_core::autopilot::Direction;

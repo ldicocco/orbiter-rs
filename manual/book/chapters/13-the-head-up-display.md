@@ -1,14 +1,13 @@
 # Chapter 13 · The Head-Up Display
 
 > [!NOTE]
-> **Status.** All three modes work today. The number boxes stay in view when you turn your head.
-> Pictures with numbers in circles are drawings, the others are screenshots.
+> **About the pictures.** Those with numbers in circles are drawings, and the others are
+> screenshots.
 
-The head-up display, or **HUD**, writes flight data on the glass in front of you, so that you
-can read it while you look out. Its most valuable part is not a number. It is a set of marks
-that sit on *directions*: here is where you are flying, there is your target, this line is the
-horizon. Once you can read them, you can point the ship at anything by turning until its nose
-covers a mark.
+The head-up display, or **HUD**, writes flight data on the glass in front of you, so that you can
+read it while you look out. Its most valuable part is not a number. It is a set of marks that sit on *directions*:
+here is where you are flying, there is your target, this line is the horizon. Once you can read
+them, you can point the ship at anything by turning until its nose covers a mark.
 
 The HUD has three modes, one for each kind of flight:
 
@@ -24,17 +23,21 @@ The HUD has three modes, one for each kind of flight:
 |---|---|
 | `H` | next mode: Orbit, Surface, Docking, and Orbit again |
 | `Ctrl`+`H` | switches the HUD off and on |
-| `Ctrl`+`R` | docking mode: takes the next NAV receiver; orbit mode: asks for another reference body (planned) |
-| `Ctrl`+`Alt`+`R` | docking mode: asks for the name of a target, with the number of a port if you like: `ISS 1` (planned) |
+| `Ctrl`+`R` | docking mode: takes the next NAV receiver; orbit mode: asks for the name of another reference body |
+| `Ctrl`+`Alt`+`R` | docking mode: asks for the name of a target, with the number of a port if you like: `ISS 1` |
 | `Alt`+`H` | changes the color: green, red, yellow, blue |
 
-The button `HUD` of the Orbit MFD and of the Docking MFD brings the HUD into the matching mode, with the
-same body, or the same receiver, as the display (Chapters 15 and 17). This is the way to another
-reference body today.
+The button `HUD` of the Orbit MFD and of the Docking MFD brings the HUD into the matching mode, with
+the same body, or the same receiver, as the display (Chapters 15 and 17).
 
-The HUD belongs to the cockpit. In an external view you do not see it. If you turn your head,
-the marks, the ladder and the ribbon stay on their directions in space, and the number boxes stay in
-the window. In the original everything but the marks disappears until you look ahead again.
+If the HUD asks for a name, a small window appears in the middle. Type the name and press `Enter`.
+It does not matter whether you write `Moon` or `moon`. The letter `a` instead of a name means *auto*:
+the body around which you fly. If nothing has this name, the window stays and says so. `Esc` closes
+it, and nothing changes.
+
+The HUD belongs to the cockpit. In an external view you do not see it. If you turn your head, the
+marks, the ladder and the ribbon stay on their directions in space, and the number boxes stay in the
+window. In the original everything but the marks disappears until you look ahead again.
 
 ## The symbols
 
@@ -55,8 +58,8 @@ Five symbols are common to all modes.
 
 > [!IMPORTANT]
 > The nose mark and the velocity mark are different things. A spacecraft can fly sideways or
-> backward for hours. The engines push toward the *nose mark*; the ship moves toward the
-> *velocity mark*.
+> backward for hours. The engines push toward the *nose mark*; the ship moves toward the *velocity
+> mark*.
 
 ## Orbit mode
 
@@ -74,22 +77,22 @@ Five symbols are common to all modes.
 | 8 | bars with numbers | angles above and below that plane, a bar every 10°; bars below it have gaps |
 | 9 | the planet | it is part of the view, not of the HUD |
 
-The letters behind numbers are the same on all instruments: k for a thousand, M for a
-million, G for a thousand million. Without a letter the unit is meters, or meters per second.
+The letters behind numbers are the same on all instruments: k for a thousand, M for a million, G for
+a thousand million. Without a letter the unit is meters, or meters per second.
 
 > [!WARNING]
-> RAD is measured from the *center* of the planet. Subtract the radius of the Earth, 6,371
-> km, and you get the altitude: here 309 km.
+> RAD is measured from the *center* of the planet. Subtract the radius of the Earth, 6,371 km, and
+> you get the altitude: here 309 km.
 
-**The ladder.** The long line without a number is the plane in which you fly around the
-planet. The bars above it, +10, +20 and so on, lie on the side of the orbit's *normal*:
-that is the side from which you see the ship go around the planet counterclockwise. The
-short hooks at the ends of a bar always point toward the long line, so that you know which
-way to turn even if you see only one bar. At 90° the bars end in a cross. A ship whose nose is
-on the cross at +90 is ready for a burn that turns the plane of its orbit (Chapter 18).
+**The ladder.** The long line without a number is the plane in which you fly around the planet. The
+bars above it, +10, +20 and so on, lie on the side of the orbit's *normal*: that is the side from
+which you see the ship go around the planet counterclockwise. The short hooks at the ends of a bar
+always point toward the long line, so that you know which way to turn even if you see only one bar.
+At 90° the bars end in a cross. A ship whose nose is on the cross at +90 is ready for a burn that
+turns the plane of its orbit (Chapter 18).
 
-**The ribbon.** It lies parallel to the ladder and goes through the nose mark. Its number at
-the nose says how far you are turned away from prograde within the orbital plane.
+**The ribbon.** It lies parallel to the ladder and goes through the nose mark. Its number at the
+nose says how far you are turned away from prograde within the orbital plane.
 
 ![The numbers of the ribbon seen from above the orbit: 0 is prograde, 90 points away from the planet, 180 is retrograde and 270 points toward the planet.](../images/ch13-azimuth.svg)
 
@@ -98,9 +101,9 @@ Prograde is 0 on both.
 
 **What an autopilot does to the picture.** When the prograde autopilot (`[`, Chapter 11) has
 finished, the nose is on the circle with the cross, and the ship is rolled so that the orbit's
-normal is up. The ladder is level, and the planet is *not below you but on your left*.
-Retrograde (`]`) is the same picture with the planet on the right. Many beginners think that
-something went wrong. Nothing did: up and down have no meaning here.
+normal is up. The ladder is level, and the planet is *not below you but on your left*. Retrograde
+(`]`) is the same picture with the planet on the right. Many beginners think that something went
+wrong. Nothing did: up and down have no meaning here.
 
 ![The views ahead under the two autopilots, computed for a height of 309 kilometers: with the nose prograde the planet is on the left, with the nose retrograde it is on the right.](../images/ch13-attitudes.svg)
 
@@ -120,9 +123,9 @@ something went wrong. Nothing did: up and down have no meaning here.
 | 8 | the runway | part of the view |
 | 9 | nose mark | where the ship points |
 
-The long line and the visible edge of the planet are not quite the same. From a height, you
-look *down* to the edge: by 1° from 982 m, and by 17° from 300 km. The line is right. The
-edge is where the planet ends.
+The long line and the visible edge of the planet are not quite the same. From a height, you look *down*
+to the edge: by 1° from 982 m, and by 17° from 300 km. The line is right. The edge is where the
+planet ends.
 
 ![A screenshot of the surface mode in a low orbit: the nose is five degrees above the horizontal, the ship flies almost level toward the east-southeast, and the edge of the Earth is far below the long line.](../images/screens/ch13-surface.png)
 
@@ -134,13 +137,13 @@ above the ground, hills included. Higher up it says ALT, and the number is the *
 mean radius of the body.
 
 If you have chosen a base in the Map MFD (Chapter 16), a small triangle under the tape shows its
-direction. In the drawing it is a little to the left of the needle. When the base is more than 30° to
-the side, the triangle stands at the end of the tape and points left or right.
+direction. In the drawing it is a little to the left of the needle. When the base is more than 30°
+to the side, the triangle stands at the end of the tape and points left or right.
 
-The velocity mark appears as soon as you move faster than 1 m/s. It is the best landing aid
-you have: **the ship will touch the ground where this mark is**, if nothing changes. In the
-drawing the nose is 0.7° above the horizontal, but the mark is 3.9° below it. The difference,
-4.6°, is the angle of attack, without which the wings would not carry the ship (Chapter 12).
+The velocity mark appears as soon as you move faster than 1 m/s. It is the best landing aid you
+have: **the ship will touch the ground where this mark is**, if nothing changes. In the drawing the
+nose is 0.7° above the horizontal, but the mark is 3.9° below it. The difference, 4.6°, is the angle
+of attack, without which the wings would not carry the ship (Chapter 12).
 
 ## Docking mode
 
@@ -157,15 +160,15 @@ drawing the nose is 0.7° above the horizontal, but the mark is 3.9° below it. 
 | 7 | frames | the approach path of the port, seen as a row of gates |
 | 8 | nose mark | where the ship points |
 
-The mode needs a radio signal from the target. A transponder (XPDR), which reaches 1,000 km,
-gives you the square, the velocity mark and the two numbers. The docking transmitter of a port
-(IDS), with a range of 20 km unless the scenario says otherwise, adds the gates. Chapter 20
-explains how to tune a receiver.
+The mode needs a radio signal from the target. A transponder (XPDR), which reaches 1,000 km, gives
+you the square, the velocity mark and the two numbers. The docking transmitter of a port (IDS), with
+a range of 20 km unless the scenario says otherwise, adds the gates. Chapter 20 explains how to tune
+a receiver.
 
-**The gates** are ten frames in front of the port, 50 m apart, each 14 m wide and 10 m high.
-Fly through all of them, from the largest to the smallest, and you arrive at the port. The
-extra line near one side marks the *top* of the gate: roll the ship until this line is at the
-top, and the ports will fit together.
+**The gates** are ten frames in front of the port, 50 m apart, each 14 m wide and 10 m high. Fly
+through all of them, from the largest to the smallest, and you arrive at the port. The extra line
+near one side marks the *top* of the gate: roll the ship until this line is at the top, and the
+ports will fit together.
 
 ![A screenshot of the docking mode: the gates lead to a port of the station.](../images/screens/ch13-docking.png)
 
@@ -174,12 +177,12 @@ above it then begins with a minus: -V[ISS].
 
 ## Reading it: the first example
 
-Look at the drawing of the orbit mode again. The nose is between the long line and the bar
-+10, at about +5: the ship points 5° above the orbital plane. The ribbon says 354 at the nose,
-which is 6° less than 360: the nose is turned 6° toward the planet, which is on the left. The
-picture is tilted by 8°, so the ship is rolled by as much. The numbers say 7,762 m/s at 309 km.
-A burn now would work almost as well as a prograde one, but a seventh of the push would go
-sideways and turn the orbit a little.
+Look at the drawing of the orbit mode again. The nose is between the long line and the bar +10, at
+about +5: the ship points 5° above the orbital plane. The ribbon says 354 at the nose, which is 6°
+less than 360: the nose is turned 6° toward the planet, which is on the left. The picture is tilted
+by 8°, so the ship is rolled by as much. The numbers say 7,762 m/s at 309 km. A burn now would work
+almost as well as a prograde one, but a seventh of the push would go sideways and turn the orbit a
+little.
 
 ## Using it: a clean prograde burn
 
@@ -187,21 +190,22 @@ sideways and turn the orbit a little.
 2. Turn until the circle with the cross is in the window. If you see a triangle, turn where it
    points.
 3. Put the nose mark into the circle, or let the autopilot do it with `[`.
-4. Wait until the picture stands still. A ship that still turns during the burn sprays its
-   push over many directions.
+4. Wait until the picture stands still. A ship that still turns during the burn sprays its push over
+   many directions.
 5. Burn, and watch the numbers of the Orbit MFD (Chapter 15).
 
 ## Common mistakes
 
-- **Reading the wrong mode.** The circle with the cross means three things: the flight around
-  the planet in orbit mode, the flight over the ground in surface mode, the drift relative to
-  the target in docking mode. At 300 km the first two differ by up to 3° on an orbit like that of
-  the ISS, because the ground turns.
-- **Taking RAD for an altitude.** It is 6,371 km larger on the Earth and 1,738 km larger at
-  the Moon.
-- **A wrong reference body.** If you have chosen the Earth with the button `HUD` of the Orbit MFD, the title still says ORBIT EARTH when the Moon has long taken over. Choose the Moon with `REF`, and press `HUD` again.
+- **Reading the wrong mode.** The circle with the cross means three things: the flight around the
+  planet in orbit mode, the flight over the ground in surface mode, the drift relative to the target
+  in docking mode. At 300 km the first two differ by up to 3° on an orbit like that of the ISS,
+  because the ground turns.
+- **Taking RAD for an altitude.** It is 6,371 km larger on the Earth and 1,738 km larger at the
+  Moon.
+- **A wrong reference body.** If you have chosen the Earth with the button `HUD` of the Orbit MFD,
+  the title still says ORBIT EARTH when the Moon has long taken over. Choose the Moon with `REF`,
+  and press `HUD` again.
 - **Following the triangle too far.** It says which way to turn, not how much. Turn slowly.
-- **Expecting gates from a transponder.** If the title says XPDR, tune the frequency of a
-  port.
-- **Aiming the square with the engine.** Near a station the way to the target is a matter of
-  small pushes sideways, not of pointing at it. Chapter 17 shows how.
+- **Expecting gates from a transponder.** If the title says XPDR, tune the frequency of a port.
+- **Aiming the square with the engine.** Near a station the way to the target is a matter of small
+  pushes sideways, not of pointing at it. Chapter 17 shows how.

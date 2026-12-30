@@ -31,11 +31,12 @@ use orbiter_core::glam::DVec3;
 use orbiter_core::skylight::{Colors, Mixture, Sight, Sky, Spread, Table};
 use orbiter_sim::air::Envelope;
 use orbiter_sim::celestials::{Celestial, Mass, Radius, Rotation};
+use orbiter_sim::session::{FlightResources, OfFlight};
 use orbiter_sim::{Clock, State};
 
 use crate::clouds::{Cover, Overcast};
 use crate::globes::{Light, Shapes, Sunlight};
-use crate::{Eye, frame};
+use crate::{Eye, frame, lamps};
 
 // ANCHOR: air
 /// `Part` of `orbiter_core::skylight` for the graphics card.
@@ -120,6 +121,8 @@ pub struct Airs {
     pub(crate) airs: Handle<ShaderBuffer>,
     pub(crate) rays: Handle<Image>,
     pub(crate) glows: Handle<Image>,
+    /// The lights of ships.
+    pub(crate) beams: Handle<ShaderBuffer>,
 }
 
 impl FromWorld for Airs {
@@ -132,6 +135,7 @@ impl FromWorld for Airs {
             airs: buffers.add(buffer(&[Air::default()])),
             rays,
             glows,
+            beams: buffers.add(lamps::darkness()),
         }
     }
 }
@@ -244,7 +248,9 @@ fn serve(
         }
     }
     for index in 0..skies().count() as u32 {
-        let Airs { airs, rays, glows } = airs.clone();
+        let Airs {
+            airs, rays, glows, ..
+        } = airs.clone();
         commands.spawn((
             Shell(index as usize),
             Name::new("Air"),
@@ -256,10 +262,18 @@ fn serve(
                 glows,
             })),
             NoFrustumCulling,
+            OfFlight,
         ));
     }
 }
 // ANCHOR_END: mix
+
+impl Skies {
+    /// Whether the tables of no planet are there yet.
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
 
 // ANCHOR: shell
 /// The far side of a ball around the air of a planet: the number of the planet in
@@ -319,7 +333,7 @@ impl Material for ShellMaterial {
 /// One of Bevy's materials with the air in front of it: that of ships and buildings.
 pub type Coat = ExtendedMaterial<StandardMaterial, InAir>;
 
-/// The air in front of a surface.
+/// The air in front of a surface, and the lights of ships.
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
 pub struct InAir {
     #[storage(100, read_only)]
@@ -329,6 +343,8 @@ pub struct InAir {
     #[texture(102, dimension = "2d_array")]
     #[sampler(103)]
     glows: Handle<Image>,
+    #[storage(104, read_only)]
+    beams: Handle<ShaderBuffer>,
 }
 
 impl MaterialExtension for InAir {
@@ -340,10 +356,20 @@ impl MaterialExtension for InAir {
 impl Airs {
     /// Puts the air in front of a material.
     pub(crate) fn before(&self, base: StandardMaterial) -> Coat {
-        let Self { airs, rays, glows } = self.clone();
+        let Self {
+            airs,
+            rays,
+            glows,
+            beams,
+        } = self.clone();
         Coat {
             base,
-            extension: InAir { airs, rays, glows },
+            extension: InAir {
+                airs,
+                rays,
+                glows,
+                beams,
+            },
         }
     }
 }
@@ -525,8 +551,8 @@ pub(crate) fn plugin(app: &mut App) {
     embedded_asset!(app, "shell.wesl");
     embedded_asset!(app, "in_air.wesl");
     app.init_resource::<Airs>()
-        .init_resource::<Skies>()
-        .init_resource::<Mixing>()
+        .init_flight_resource::<Skies>()
+        .init_flight_resource::<Mixing>()
         .add_plugins((
             MaterialPlugin::<ShellMaterial>::default(),
             MaterialPlugin::<Coat>::default(),

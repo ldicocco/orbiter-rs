@@ -1,0 +1,8 @@
+degree   waves   left out at 400 km   at 35,786 km
+     2       6                 2e-5           5e-8
+     5      21                 1e-5          1e-10
+    10      66                 5e-6        nothing
+    20     231                 2e-6        nothing
+    50    1326                 4e-7        nothing
+   100    5151                 2e-8        nothing
+   200   20301                3e-11        nothing

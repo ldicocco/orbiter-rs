@@ -280,7 +280,7 @@ pub struct Mistake {
 }
 
 /// Why a value cannot be used.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Problem {
     /// Not enough numbers.
@@ -294,6 +294,8 @@ pub enum Problem {
     Flag,
     /// The file ends where something should follow.
     End,
+    /// The value names a script, and the script makes a mistake. These are its words.
+    Script(String),
 }
 
 impl fmt::Display for Mistake {
@@ -311,6 +313,7 @@ impl fmt::Display for Mistake {
             }
             Problem::Flag => f.write_str("expected TRUE or FALSE"),
             Problem::End => f.write_str("the file ends too early"),
+            Problem::Script(words) => f.write_str(words),
         }
     }
 }

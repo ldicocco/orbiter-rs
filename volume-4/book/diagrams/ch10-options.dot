@@ -3,11 +3,11 @@ digraph ch10_options {
   node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
   edge [color="#475569", fontname="Helvetica", fontsize=10];
   ask [label="What do you want to change?", fillcolor="#fff7ed", color="#c2410c"];
-  data [label="numbers, meshes,\nengines, lamps"];
+  data [label="numbers, meshes,\nengines, doors"];
   logic [label="behavior with\na few rules"];
   deep [label="new systems, new physics,\na complex ship"];
-  ron [label="a RON file", fillcolor="#f0fdf4", color="#15803d"]; lua [label="a Lua script\nChapter 11", fillcolor="#f0fdf4", color="#15803d"]; rust [label="a Rust crate,\ncompiled in", fillcolor="#f0fdf4", color="#15803d"];
+  file [label="a ship file,\nin TOML", fillcolor="#f0fdf4", color="#15803d"]; lua [label="a Lua script\nChapter 11", fillcolor="#f0fdf4", color="#15803d"]; rust [label="a Rust crate,\ncompiled in", fillcolor="#f0fdf4", color="#15803d"];
   wasm [label="later, after a trial:\na WebAssembly component", fillcolor="#f8fafc", color="#475569"];
-  ask -> data -> ron; ask -> logic -> lua; ask -> deep -> rust;
+  ask -> data -> file; ask -> logic -> lua; ask -> deep -> rust;
   logic -> wasm [style=dashed]; deep -> wasm [style=dashed];
 }

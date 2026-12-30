@@ -24,10 +24,16 @@ use bevy::render::render_resource::{
 };
 use bevy::render::storage::ShaderBuffer;
 use bevy::shader::ShaderRef;
+use orbiter_core::dice::Dice;
 use orbiter_core::exhaust::{Plasma, Plume, Puffs, Trail, friction, spread_out};
 use orbiter_core::glam::DVec3;
+use orbiter_core::lamps;
 use orbiter_sim::air::Nearby;
 use orbiter_sim::celestials::{Celestial, Orbits, Rotation};
+use orbiter_sim::lamps::Lamps;
+use orbiter_sim::pods::Swivel;
+use orbiter_sim::ramjets::Breathing;
+use orbiter_sim::session::{BeginFlight, FlightResources, OfFlight};
 use orbiter_sim::turning::Attitude;
 use orbiter_sim::vessels::{Fire, Hull, Throttle};
 use orbiter_sim::{Clock, State};
@@ -97,25 +103,6 @@ struct Smoke {
     due: BTreeMap<(Entity, usize), f64>,
     dice: Dice,
 }
-
-/// Numbers that look like chance and are the same in every run (SplitMix64).
-#[derive(Clone, Copy, Debug, Default)]
-struct Dice(u64);
-
-impl Dice {
-    /// The next number from 0 to 1.
-    fn roll(&mut self) -> f64 {
-        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        let mixed = (self.0 ^ (self.0 >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        let mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        ((mixed ^ (mixed >> 31)) >> 48) as f64 / 65_535.0
-    }
-
-    /// A vector whose parts are between −1 and 1.
-    fn vector(&mut self) -> DVec3 {
-        DVec3::from_array(std::array::from_fn(|_| 2.0 * self.roll() - 1.0))
-    }
-}
 // ANCHOR_END: puff
 
 // ANCHOR: jets
@@ -129,20 +116,10 @@ struct Burning {
     orbits: &'static Orbits,
     hull: &'static Hull,
     fire: &'static Fire,
+    lamps: &'static Lamps,
 }
 
 impl BurningItem<'_, '_> {
-    /// How much an engine does.
-    fn level(&self, engine: Entity, engines: &Engines) -> f64 {
-        let throttle = engines.throttles.get(engine).copied().unwrap_or_default();
-        // Before the first step no engine has run yet.
-        if engines.clock.now() == 0.0 {
-            throttle.lever
-        } else {
-            throttle.level
-        }
-    }
-
     /// The density of the air around it, and its speed through this air.
     fn stream(&self) -> [f64; 2] {
         self.nearby.0.as_ref().map_or([0.0; 2], |around| {
@@ -155,8 +132,9 @@ impl BurningItem<'_, '_> {
     fn jets(&self, engines: &Engines) -> Vec<(Puffs, f64, DVec3, DVec3)> {
         let [density, speed] = self.stream();
         let jets = self.fire.jets.iter().map(|&(engine, jet)| {
-            let opacity = jet.puffs.opacity(self.level(engine, engines), density);
-            (jet.puffs, opacity, jet.place, jet.direction)
+            let opacity = jet.puffs.opacity(engines.level(engine), density);
+            let [place, direction] = engines.now(engine, jet.place, jet.direction);
+            (jet.puffs, opacity, place, direction)
         });
         let plasma = Plasma::trail(self.hull.size);
         let hot = Plasma::default().strength(density, speed) > 0.0;
@@ -169,9 +147,34 @@ impl BurningItem<'_, '_> {
 
 /// The engines, and the time.
 #[derive(SystemParam)]
-struct Engines<'w, 's> {
+pub(crate) struct Engines<'w, 's> {
     clock: Res<'w, Clock>,
     throttles: Query<'w, 's, &'static Throttle>,
+    ramjets: Query<'w, 's, &'static Breathing>,
+    swivels: Query<'w, 's, &'static Swivel>,
+}
+
+impl Engines<'_, '_> {
+    /// How much an engine does, from 0 to 1.
+    pub(crate) fn level(&self, engine: Entity) -> f64 {
+        // What a ramjet does depends on the air, and not only on its lever.
+        if let Ok(breathing) = self.ramjets.get(engine) {
+            return breathing.glow();
+        }
+        let throttle = self.throttles.get(engine).copied().unwrap_or_default();
+        // Before the first step no engine has run yet.
+        if self.clock.now() == 0.0 {
+            throttle.lever
+        } else {
+            throttle.level
+        }
+    }
+
+    /// The place and the direction of something behind an engine that may have turned.
+    fn now(&self, engine: Entity, place: DVec3, direction: DVec3) -> [DVec3; 2] {
+        let swivel = self.swivels.get(engine);
+        swivel.map_or([place, direction], |swivel| swivel.carry(place, direction))
+    }
 }
 // ANCHOR_END: jets
 
@@ -422,12 +425,12 @@ fn show_smoke(
 // ANCHOR_END: smoke
 
 // ANCHOR: glow
-/// Gas that glows: a flame, or the hot air in front of a ship or behind it.
+/// Something that glows: a flame, the hot air in front of a ship or behind it, or a lamp.
 #[derive(Clone, Copy, Debug)]
 struct Glow {
     /// Where it begins, as seen from the camera.
     begin: Vec3,
-    /// Where it goes, with the length 1.
+    /// Where it goes, with the length 1. A lamp has its color here.
     axis: Vec3,
     length: f32,
     width: f32,
@@ -445,11 +448,18 @@ enum GlowKind {
     Flame = 0,
     Front = 1,
     Back = 2,
+    Lamp = 3,
 }
 
 impl Glow {
     /// The corners of a box in which everything of it is.
     fn corners(&self) -> [Vec3; 8] {
+        if self.kind == GlowKind::Lamp {
+            return std::array::from_fn(|corner| {
+                let end = |bit: usize| 2.0 * (corner >> bit & 1) as f32 - 1.0;
+                self.begin + self.width * Vec3::new(end(0), end(1), end(2))
+            });
+        }
         let side = self.axis.any_orthonormal_vector();
         let other = self.axis.cross(side);
         let is_flame = self.kind == GlowKind::Flame;
@@ -578,16 +588,14 @@ fn flames(ship: &BurningItem, engines: &Engines, eye: DVec3) -> Vec<Glow> {
         .zip(&ship.fire.flames)
         .filter_map(|(number, burning)| {
             let &(engine, flame) = burning;
-            let level = ship.level(engine, engines);
+            let level = engines.level(engine);
+            let [place, direction] = engines.now(engine, flame.place, flame.direction);
             // Another number for every moment and every flame.
             let moment = engines.clock.now().to_bits();
             let chance = Dice(moment.wrapping_add(number)).roll();
             (level > 0.0).then(|| Glow {
-                begin: frame::relative(
-                    ship.state.position + attitude * flame.place,
-                    eye,
-                ),
-                axis: frame::direction(attitude * flame.direction),
+                begin: frame::relative(ship.state.position + attitude * place, eye),
+                axis: frame::direction(attitude * direction),
                 length: (flame.length * (0.3 + 0.7 * level)) as f32,
                 width: flame.width as f32,
                 kind: GlowKind::Flame,
@@ -622,6 +630,24 @@ fn plasma(ship: &BurningItem, eye: DVec3) -> Vec<Glow> {
     [GlowKind::Front, GlowKind::Back].map(half).into()
 }
 
+/// The lamps of a ship that others shall see and that shine at this moment.
+fn beacons(ship: &BurningItem, now: f64, eye: DVec3) -> Vec<Glow> {
+    let shining = ship.lamps.shining(now).map(|lamp: &lamps::Beacon| {
+        let place = ship.state.position + ship.attitude.0.attitude * lamp.place;
+        Glow {
+            begin: frame::relative(place, eye),
+            axis: DVec3::from(lamp.color).as_vec3(),
+            length: 0.0,
+            width: lamp.seen_from(place.distance(eye)) as f32,
+            kind: GlowKind::Lamp,
+            strength: 1.0,
+            widening: 0.0,
+            knots: 0.0,
+        }
+    });
+    shining.collect()
+}
+
 /// Shows everything that glows.
 fn show_glows(
     engines: Engines,
@@ -634,6 +660,7 @@ fn show_glows(
     let glows = ships.iter().flat_map(|ship| {
         let mut glows = flames(&ship, &engines, eye.0);
         glows.extend(plasma(&ship, eye.0));
+        glows.extend(beacons(&ship, engines.clock.now(), eye.0));
         glows
     });
     let glows: Vec<_> = glows.collect();
@@ -659,7 +686,9 @@ fn light_up(
     mut glowing: ResMut<Assets<GlowMaterial>>,
 ) {
     let grain = shared.grain.clone();
-    let Airs { airs, rays, glows } = airs.clone();
+    let Airs {
+        airs, rays, glows, ..
+    } = airs.clone();
     commands.spawn((
         Name::new("Smoke"),
         Mesh3d(meshes.reserve_handle()),
@@ -672,6 +701,7 @@ fn light_up(
         })),
         Visibility::Hidden,
         NoFrustumCulling,
+        OfFlight,
     ));
     commands.spawn((
         Name::new("Fire"),
@@ -679,18 +709,19 @@ fn light_up(
         MeshMaterial3d(glowing.add(GlowMaterial { airs, rays, glows })),
         Visibility::Hidden,
         NoFrustumCulling,
+        OfFlight,
     ));
 }
 
 pub(crate) fn plugin(app: &mut App) {
     embedded_asset!(app, "smoke.wesl");
     embedded_asset!(app, "flame.wesl");
-    app.init_resource::<Smoke>()
+    app.init_flight_resource::<Smoke>()
         .add_plugins((
             MaterialPlugin::<SmokeMaterial>::default(),
             MaterialPlugin::<GlowMaterial>::default(),
         ))
-        .add_systems(Startup, light_up)
+        .add_systems(BeginFlight, light_up)
         .add_systems(
             PostUpdate,
             ((blow, show_smoke).chain(), show_glows).in_set(crate::Place),
@@ -717,7 +748,7 @@ mod tests {
     /// Bevy sees a triangle from the side to which this vector points.
     #[test]
     fn the_sides_of_a_box_face_outward() {
-        for kind in [GlowKind::Flame, GlowKind::Front] {
+        for kind in [GlowKind::Flame, GlowKind::Front, GlowKind::Lamp] {
             let glow = glow(kind);
             let corners = glow.corners();
             let center = corners.iter().sum::<Vec3>() / 8.0;

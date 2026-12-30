@@ -28,7 +28,8 @@ fn direction([longitude, latitude]: [f64; 2]) -> DVec3 {
 }
 
 impl Constellations {
-    /// Reads the contents of the two files. C++: `CelestialSphere::LoadConstellationLineData`,
+    /// Reads the contents of the two files.
+    /// C++: `CelestialSphere::LoadConstellationLineData`,
     /// `CelestialSphere::LoadConstellationLabels`.
     pub fn read(lines: &[u8], names: &[u8]) -> Self {
         // Two longitudes with their latitudes.
@@ -49,8 +50,8 @@ impl Constellations {
     }
 }
 
-/// One name and the rest of the file: two numbers, three letters for short, the length of the
-/// name and the name.
+/// One name and the rest of the file: two numbers, three letters for short, the length
+/// of the name and the name.
 fn name(bytes: &[u8]) -> Option<((DVec3, String), &[u8])> {
     let (longitude, bytes) = bytes.split_first_chunk()?;
     let (latitude, bytes) = bytes.split_first_chunk()?;

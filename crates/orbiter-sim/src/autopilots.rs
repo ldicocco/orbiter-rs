@@ -24,6 +24,7 @@ use crate::composites::Bodies;
 use crate::engines::{Helm, Thrust};
 use crate::ground::Landed;
 use crate::pilot::Pilot;
+use crate::playback::Playing;
 use crate::turning::Attitude;
 use crate::vessels::{Parts, Thruster, ThrusterGroup};
 use crate::{Clock, SimStep, State};
@@ -165,6 +166,32 @@ impl Autopilot {
 }
 // ANCHOR_END: autopilot
 
+impl Autopilot {
+    /// The altitude above the mean radius that the program for it holds, in meters.
+    pub fn altitude(&self) -> Option<f64> {
+        match self.hover {
+            Some(Hover::At(hovering)) => Some(hovering.altitude),
+            _ => None,
+        }
+    }
+
+    /// Holds another altitude than that of this moment. C++: `VESSEL::SetHoverHoldAltitude`.
+    pub fn hold(&mut self, altitude: f64, climb: f64) {
+        self.hover = Some(Hover::At(Hovering { altitude, climb }));
+    }
+
+    /// Looks at the altitude of a ship and at its climb while somebody else flies it.
+    pub(crate) fn watch(&mut self, altitude: f64, climb: f64) {
+        if let Some(hover) = &mut self.hover {
+            let altitude = match hover {
+                Hover::Here => altitude,
+                Hover::At(hovering) => hovering.altitude,
+            };
+            *hover = Hover::At(Hovering { altitude, climb });
+        }
+    }
+}
+
 // ANCHOR: engines
 /// What groups of engines can do together.
 #[derive(SystemParam)]
@@ -211,7 +238,7 @@ struct Flown {
 const STILL: f64 = 1e-5;
 
 /// The groups that turn a ship about its three axes, one way and the other.
-const TURNS: [[Group; 2]; 3] = [
+pub(crate) const TURNS: [[Group; 2]; 3] = [
     [Group::PitchUp, Group::PitchDown],
     [Group::YawLeft, Group::YawRight],
     [Group::BankRight, Group::BankLeft],
@@ -223,7 +250,7 @@ fn steer(
     mut helm: Helm,
     engines: Engines,
     bodies: Bodies,
-    mut ships: Query<Flown>,
+    mut ships: Query<Flown, Without<Playing>>,
     centers: Query<(&State, &Radius)>,
 ) {
     for mut flown in &mut ships {
@@ -296,8 +323,8 @@ fn steer(
 // ANCHOR_END: steer
 
 // ANCHOR: notes
-/// New: the original forgets its autopilots when it saves a scenario, and it skips these two
-/// lines when it reads one.
+/// New: the original forgets its autopilots when it saves a scenario, and it skips
+/// these two lines when it reads one.
 impl Autopilot {
     /// Reads the notes of a ship: the numbers of the programs, and the altitude to hold.
     pub fn read(notes: &Notes) -> Result<Self, Mistake> {
@@ -351,7 +378,10 @@ pub(crate) fn plugin(app: &mut App) {
     app.register_required_components::<Pilot, Autopilot>()
         .add_systems(
             SimStep,
-            steer.in_set(Thrust::Command).after(crate::pilot::obey),
+            steer
+                .in_set(Thrust::Command)
+                .after(crate::pilot::obey)
+                .after(crate::stack::burn),
         );
 }
 

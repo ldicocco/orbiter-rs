@@ -189,6 +189,22 @@ impl Rudders {
         self.levels.level(control)
     }
 
+    /// Where all of them are.
+    pub fn levels(&self) -> AirControls {
+        self.levels
+    }
+
+    /// The controls that listen, as a number with a bit for each.
+    pub fn mode_of(listening: [bool; 3]) -> u8 {
+        let bits = listening.iter().zip(Self::BITS);
+        bits.map(|(&listens, bit)| u8::from(listens) * bit).sum()
+    }
+
+    /// The way back.
+    pub fn listening_in(mode: u8) -> [bool; 3] {
+        Self::BITS.map(|bit| mode & bit != 0)
+    }
+
     /// Connects all of them with the stick, or none. C++: `Vessel::ToggleADCtrlMode`.
     pub fn switch(&mut self) {
         let is_on = self.listening.contains(&true);
@@ -261,14 +277,38 @@ with a switch:
 
 ```rust
 /// Something on a ship that a pilot can open and close.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Device {
     /// The landing gear.
     Gear,
-    /// The cone in front of a docking port.
+    /// What covers a docking port: the cone of a glider, the hatch of a Shuttle-A.
     NoseCone,
     /// Flaps that only brake.
     AirBrake,
+    /// The doors in front of the engines that brake.
+    RetroDoors,
+    /// The door between the airlock and the docking port.
+    OuterLock,
+    /// The door between the airlock and the cabin.
+    InnerLock,
+    /// The hatch on top of the cabin.
+    Hatch,
+    /// A radiator, which gives the heat of the ship to space.
+    Radiator,
+    /// The ladder at the nose.
+    Ladder,
+    /// The doors of the payload bay.
+    CargoDoors,
+    /// What holds the radiators on the doors.
+    RadiatorLatches,
+    /// The antenna beside the payload bay.
+    Antenna,
+    /// The rudder of a shuttle, which splits into two halves and brakes.
+    Speedbrake,
+    /// Something that only this ship has, by its number. The first one is 1. What it is
+    /// called is in [`Switch::title`].
+    Own(u8),
 }
 
 /// How a device moves. C++: `AnimState2`.
@@ -282,13 +322,64 @@ pub struct Switch {
     pub speed: f64,
     /// Where it can rest, from the closed to the open state.
     pub rests: Vec<f64>,
+    /// What must be true of other devices before it moves.
+    pub needs: Vec<Need>,
+    /// What people call it, if the kind of the device does not say it.
+    pub title: Option<String>,
+}
+
+impl Switch {
+    /// A device with two states, which moves whenever somebody wants it.
+    pub fn new(device: Device, animation: usize, speed: f64) -> Self {
+        Self {
+            device,
+            animation,
+            speed,
+            rests: vec![0.0, 1.0],
+            needs: Vec::new(),
+            title: None,
+        }
+    }
+
+    /// A name for the screen.
+    pub fn name(&self) -> String {
+        let title = self.title.clone();
+        title.unwrap_or_else(|| self.device.to_string())
+    }
+}
+
+/// What must be true of another device before a device moves. A device that is on its
+/// way is neither open nor closed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Need {
+    /// The other one must be open before this one opens, and takes this one along when it
+    /// closes.
+    Follow(Device),
+    /// The other one must be open.
+    Open(Device),
+    /// The other one must be closed.
+    Closed(Device),
+    /// The other one must be open before this one leaves its closed state.
+    OpenToLeave(Device),
+}
+
+impl Need {
+    /// The other device.
+    pub fn device(self) -> Device {
+        match self {
+            Self::Follow(device)
+            | Self::Open(device)
+            | Self::Closed(device)
+            | Self::OpenToLeave(device) => device,
+        }
+    }
 }
 ```
 
 A switch is a speed and a list of places at which the device can rest. The gear and the nose cone
 have two. The air brakes have three, so one press of the key opens them halfway, and the second one
 completely. Both the drag and the picture depend on the state of the animation, and in this way they
-can never disagree.
+can never disagree. (The other devices, and what `needs` means, are for Volume 4.)
 
 This is the way down of a real ship: high up, the thrusters do everything. At a dynamic pressure of
 about 1 kilopascal the surfaces begin to work, and the Space Shuttle switched off its thrusters one
@@ -439,6 +530,8 @@ fn follow(
         let (course, turning) = state;
         let rest = length - done;
         let longest = load.longest_part(begin + done, course, turning);
+        // Whoever hits the ground turns faster than at the beginning of the step.
+        let longest = longest.min(WIDEST / turning.spin.length());
         // The last pieces are equal, so that none is too short.
         let piece = rest / (rest / longest).ceil().max(1.0);
         state = step_of(method, state, piece, |time, state| rate(done + time, state));
@@ -573,7 +666,7 @@ pub fn load_of_air(&self, controls: AirControls) -> AirLoad {
 
 The function `wanted` thinks in two stages. The error of the attitude should shrink within a second
 or two, and that gives a spin. The difference between this spin and the present one should disappear
-within 0.4 seconds, and that gives a torque. `torque_of_air` asks the wing of Chapter 3 what the air
+within 0.4 seconds, and that gives a torque. `load_of_air` asks the wing of Chapter 3 what the air
 is doing at this moment. The rest is division:
 
 ```rust
@@ -732,8 +825,8 @@ is 0 by default: a ship comes into the world without a connection between its st
 If your glider does not listen in the air, look there first. The same line exists in our scenarios,
 and a line `TRIM` of the Delta-glider, too.
 
-The script of the Delta-glider's autopilot for the atmosphere is `Script/aap.lua` in its source. It
-holds an altitude, a speed or a heading. Volume 4 has a chapter about scripts.
+The Delta-glider's autopilot for the atmosphere is a script, `Script/DG/aap.lua`. It holds an
+altitude, a speed or a heading with exactly these surfaces. Chapter 11 of Volume 4 lets it fly.
 
 ## How we know
 

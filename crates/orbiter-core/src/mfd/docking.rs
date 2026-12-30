@@ -1,5 +1,5 @@
-//! The Docking MFD: what is still wrong before a docking port, on a scale from a kilometer to
-//! ten centimeters.
+//! The Docking MFD: what is still wrong before a docking port, on a scale from a
+//! kilometer to ten centimeters.
 //!
 //! Port of: Src/Orbiter/MfdDocking.cpp
 
@@ -93,8 +93,8 @@ impl Scales {
     }
 }
 
-/// How far a ship may be beside the path, at a distance from the port: within a cone of five
-/// degrees.
+/// How far a ship may be beside the path, at a distance from the port: within a cone of
+/// five degrees.
 pub fn corridor(distance: f64) -> f64 {
     0.0875 * distance + 0.3
 }
@@ -166,8 +166,8 @@ pub fn draw(facts: &Facts) -> Sketch {
 }
 
 /// Yellow letters in a frame.
-// DIVERGES: they are black on yellow in the original. But the port's screens only shine, and
-// black does not shine.
+// DIVERGES: they are black on yellow in the original. But the port's screens only
+// shine, and black does not shine.
 fn badge(sketch: &mut Sketch, [column, row]: [f64; 2], text: &str) {
     let width: f64 = text.chars().map(|_| CELL.x).sum();
     let corner = DVec2::new(column, row) * CELL;

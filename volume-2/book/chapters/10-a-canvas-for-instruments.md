@@ -57,8 +57,8 @@ At $d = c$ nothing is left. These two lines of mathematics are the whole secret 
 fn inside(distance: f64, edge: DVec2) -> f64 {
     let edge = edge.abs();
     let [long, short] = [edge.max_element(), edge.min_element()];
-    // Closer than this to the edge, the edge cuts two opposite sides of the square. From here
-    // up to the farthest corner it only cuts off a triangle.
+    // Closer than this to the edge, the edge cuts two opposite sides of the square.
+    // From here up to the farthest corner it only cuts off a triangle.
     let sides = (long - short) / 2.0;
     let corner = (long + short) / 2.0;
     let outside = |near: f64| match near {
@@ -197,8 +197,8 @@ A filled area needs another way. A row of pixels is cut into four thin slices, a
 ask where it crosses the outline:
 
 ```rust
-/// The parts of a horizontal line that are inside of an area. Each time the line crosses the
-/// outline, it changes sides.
+/// The parts of a horizontal line that are inside of an area. Each time the line
+/// crosses the outline, it changes sides.
 fn inside_at(corners: &[DVec2], height: f64) -> Vec<[f64; 2]> {
     let next = corners.iter().cycle().skip(1);
     let edges = corners.iter().zip(next);
@@ -236,6 +236,11 @@ pub trait Instrument: Send + Sync {
     /// Its names and its key.
     fn about(&self) -> About;
 
+    /// Whether this ship has it.
+    fn is_for(&self, _cockpit: Cockpit) -> bool {
+        true
+    }
+
     /// What the buttons do, twelve at most.
     fn buttons(&self) -> &[Button];
 
@@ -252,9 +257,19 @@ pub trait Instrument: Send + Sync {
     /// The pilot has chosen something from the list that `press` returned for this key.
     fn choose(&mut self, _key: char, _choice: Entity) {}
 
+    /// The pilot has typed an answer to the question that `press` returned for this key.
+    /// The result says whether the mode understands it.
+    fn enter(&mut self, _key: char, _text: &str) -> bool {
+        false
+    }
+
     /// Reads the settings from a scenario. The function finds a body or a ship by its
     /// name.
     fn read(&mut self, _notes: &Notes, _find: &dyn Fn(&str) -> Option<Entity>) {}
+
+    /// Writes them down, so that `read` understands them. The function knows the names.
+    /// C++: `Instrument::WriteParams`.
+    fn write(&self, _notes: &mut Notes, _name: &dyn Fn(Entity) -> String) {}
 
     /// Where the pilot wants to fly. If it is a base, the head-up display marks it.
     fn destination(&self) -> Option<Entity> {
@@ -276,11 +291,14 @@ pub enum Answer {
     Done,
     /// The pilot has to choose one of these.
     Ask(&'static str, Vec<Entity>),
+    /// The pilot has to type something. This is the question.
+    Type(&'static str),
 }
 ```
 
-Four functions are enough for a mode. The other five have an answer already, and a mode writes them
-only if it needs another one.
+Four functions are enough for a mode. The others have an answer already, and a mode writes them only
+if it needs another one. `is_for` is an example: every mode of this volume is for every ship. In
+Volume 4 there is one that only a space shuttle has.
 
 Two details of the signatures say who may do what. `draw` gets a `Cockpit`, which is a shared
 reference to the world and the number of the ship. It cannot change anything, neither the world nor
@@ -349,7 +367,9 @@ and pressing a button leads from one to another. The whole behavior fits into on
 /// Presses a button of the frame. C++: `Pane::MFDConsumeKeyBuffered` and
 /// `Instrument::ConsumeButton`.
 fn press(&mut self, knob: Knob, world: &mut World, ship: Entity) {
-    let page = std::mem::take(&mut self.page);
+    let page = take(&mut self.page);
+    self.question = None;
+    let before = (self.mode, discriminant(&page));
     self.page = match (knob, page) {
         (Knob::Power, _) => {
             self.is_on = !self.is_on;
@@ -364,13 +384,14 @@ fn press(&mut self, knob: Knob, world: &mut World, ship: Entity) {
             self.ask(number, world, ship)
         }
         (Knob::Function(number), Page::Modes) => {
-            if number < self.modes.len() {
-                self.mode = number;
-            }
+            self.mode = self.offer.get(number).copied().unwrap_or(self.mode);
             Page::Mode
         }
         (Knob::Function(number), Page::List(list)) => self.answer(number, list),
     };
+    if before != (self.mode, discriminant(&self.page)) {
+        self.turned = 0;
+    }
     self.picture = None;
 }
 
@@ -389,6 +410,10 @@ fn ask(&mut self, number: usize, world: &mut World, ship: Entity) -> Page {
             choices,
             turned: 0,
         }),
+        Answer::Type(question) => {
+            self.question = Some((key, question));
+            Page::Mode
+        }
         _ => Page::Mode,
     }
 }
@@ -412,18 +437,51 @@ fn answer(&mut self, number: usize, list: List) -> Page {
 same place. The compiler does not allow to move a value out of a structure and leave a hole behind.
 `take` puts the default value there, `Page::Mode`, and gives us the old one.
 
+`offer` holds the numbers of the modes that this ship has. `turned` counts pages, for displays with
+fewer than twelve buttons. A glass cockpit has none of them, but a space shuttle does
+(Volume 4, Chapter 5).
+
 The answer of a mode can be `Ask`, with a list. When you press `TGT` for a target, the mode does not
 draw a menu itself. It only says what can be chosen, and the display does the rest: up to twelve
 choices on a page, or eleven and a button for the next page. The keys for them are the digits, `-`
 and `=`.
 
+Two modes need a number, which nobody can choose from a list. Their answer is `Type`, with a
+question. The display remembers it and waits. Somebody has to ask the pilot and to call this
+function:
+
+```rust
+/// The question to which somebody has to type an answer.
+pub fn question(&self) -> Option<&'static str> {
+    self.question.map(|(_, question)| question)
+}
+
+/// Gives an answer to it, or none if the pilot does not want to say anything. The
+/// result says whether the question is gone. C++: `InputBox::callback`.
+pub fn enter(&mut self, text: Option<&str>) -> bool {
+    let mode = self.modes.get_mut(self.mode);
+    let is_done = match (self.question, text, mode) {
+        (Some((key, _)), Some(text), Some(mode)) => mode.enter(key, text),
+        _ => true,
+    };
+    if is_done {
+        self.question = None;
+        self.picture = None;
+    }
+    is_done
+}
+```
+
+Who this is, the display does not know. In the program it is a small window, and in a test it is one
+line. The result `false` means that the mode has not understood the answer, and then the question
+stays.
+
 > [!NOTE]
 > **Different from the original.** There a small window opens over the display, in which you go
 > through menus with the arrow keys or type a name. Here the list is on the display itself, with the
-> nearest things first, because the station that you want to visit is nearly always among them. You
-> cannot type a name yet. Another difference is that each display keeps the settings of all its
-> modes. In the original both displays share them, and a mode begins on the right with what was set
-> last on the left.
+> nearest things first, because the station that you want to visit is nearly always among them.
+> Another difference is that each display keeps the settings of all its modes. In the original both
+> displays share them, and a mode begins on the right with what was set last on the left.
 
 **When to draw** is a rule with two clocks, and it is short:
 
@@ -433,6 +491,7 @@ fn refresh(&mut self, side: Side, cockpit: Cockpit, frame: f64) {
     /// Nobody can read more than ten pictures in a second.
     const SHORTEST: f64 = 0.1;
     let time = cockpit.clock().now();
+    self.look_around(cockpit);
     let interval = self.mode().map_or(f64::INFINITY, Instrument::interval);
     if let Some(picture) = &mut self.picture {
         picture.age += frame;
@@ -455,57 +514,90 @@ fn refresh(&mut self, side: Side, cockpit: Cockpit, frame: f64) {
 
 `time` is the time of the simulation, and `age` counts the seconds of the pilot. The simulation does
 not know any real clock. It only gets the length of the frame, as everywhere. So a test can let ten
-seconds go by in a millisecond.
+seconds go by in a millisecond. (`look_around` notes which modes this ship has, for the field
+`offer`.)
 
 At the end the window gets its image. This is a system in `orbiter-view`:
 
 ```rust
-/// Turns the drawings into images, with as many pixels as the window has at this place.
+/// Turns a drawing into an image, with as many pixels as the window has at this place.
+///
+/// This takes milliseconds, and all displays change at the same moment. So each frame
+/// paints only one of them: the one that was painted before all others.
 fn paint(
     displays: Res<Displays>,
-    mut screens: Query<(&Screen, &ComputedNode, &mut ImageNode, &mut Painted)>,
+    count: Res<FrameCount>,
+    mut screens: Query<Monitor>,
     mut images: ResMut<Assets<Image>>,
 ) {
-    for (screen, node, mut image, mut painted) in &mut screens {
-        let mfd = displays.at(screen.0);
+    // Most frames bring nothing new, and nobody looks at what is hidden.
+    let old = screens.iter_mut().filter_map(|monitor| {
+        let mfd = displays.at(monitor.screen.0);
         let sketch = frame(mfd.picture().cloned(), mfd.labels());
-        let size = node.size().as_uvec2();
-        // Most frames bring nothing new.
-        if size.min_element() == 0 || painted.is_same(&sketch, size) {
-            continue;
-        }
-        let mut canvas = Canvas::new(size.into());
-        canvas.draw(&sketch, f64::from(size.y) / FRAME.y);
-        let extent = Extent3d {
-            width: size.x,
-            height: size.y,
-            ..default()
-        };
-        image.image = images.add(Image::new(
-            extent,
-            TextureDimension::D2,
-            canvas.bytes().to_vec(),
-            TextureFormat::Rgba8UnormSrgb,
-            RenderAssetUsages::RENDER_WORLD,
-        ));
-        *painted = Painted(Some((sketch, size)));
-    }
+        let size = monitor.node.size().as_uvec2();
+        let is_seen =
+            *monitor.visibility != Visibility::Hidden && size.min_element() > 0;
+        let is_old = is_seen && !monitor.painted.is_same(&sketch, size);
+        is_old.then_some((monitor, sketch, size))
+    });
+    let oldest = old.min_by_key(|(monitor, ..)| monitor.painted.frame);
+    let Some((mut monitor, sketch, size)) = oldest else {
+        return;
+    };
+    let mut canvas = Canvas::new(size.into());
+    canvas.draw(&sketch, f64::from(size.y) / FRAME.y);
+    let extent = Extent3d {
+        width: size.x,
+        height: size.y,
+        ..default()
+    };
+    monitor.image.image = images.add(Image::new(
+        extent,
+        TextureDimension::D2,
+        canvas.bytes().to_vec(),
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::RENDER_WORLD,
+    ));
+    *monitor.painted = Painted {
+        drawing: Some((sketch, size)),
+        frame: count.0,
+    };
+}
+
+/// A display in the window and its image.
+#[derive(QueryData)]
+#[query_data(mutable)]
+struct Monitor {
+    screen: &'static Screen,
+    node: &'static ComputedNode,
+    visibility: &'static Visibility,
+    image: &'static mut ImageNode,
+    painted: &'static mut Painted,
 }
 
 /// What is on an image.
 #[derive(Component, Default)]
-struct Painted(Option<(Sketch, UVec2)>);
+struct Painted {
+    drawing: Option<(Sketch, UVec2)>,
+    /// The frame in which it was painted.
+    frame: u32,
+}
 
 impl Painted {
     fn is_same(&self, sketch: &Sketch, size: UVec2) -> bool {
         let is_it = |(old, was): &(Sketch, UVec2)| *was == size && old == sketch;
-        self.0.as_ref().is_some_and(is_it)
+        self.drawing.as_ref().is_some_and(is_it)
     }
 }
 ```
 
 It compares the drawing with the one of the last image. If both are equal, there is nothing to do.
 This is another advantage of a drawing that is a list: comparing two lists is one `==`.
+
+An image takes some milliseconds, and both displays have something new at the same moment. So each
+frame paints only one of them, and the other one waits for the next frame. Nobody sees a delay of a
+sixtieth of a second, but everybody sees a picture that stops for a moment. Chapter 13 of Volume 4
+shows how to find such places.
 
 The number of pixels comes from the window. In the simple cockpit of the original it does so, too.
 In its virtual cockpits it is a setting: 256, 512 or 1,024. We always draw with as many pixels as
@@ -692,7 +784,6 @@ difference somewhere.
 - A mode has at most twelve functions. The original can turn the page of the buttons.
 - There are two displays, in the corners of the window. Larger ones, more of them, and those on
   panels come in Volume 4.
-- The settings of the displays are read from a scenario, but not yet written into one.
 - Modules of the original draw their modes with an interface called `Sketchpad`, which knows fonts
   and pictures. Our list has three kinds of marks. So far nothing was missing.
 

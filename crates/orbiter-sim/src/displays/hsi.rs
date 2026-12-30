@@ -139,6 +139,12 @@ impl Instrument for HsiMode {
         }
     }
 
+    fn write(&self, notes: &mut Notes, _name: &dyn Fn(Entity) -> String) {
+        let [one, other] = &self.dials;
+        notes.set("NAV", format_args!("{} {}", one.receiver, other.receiver));
+        notes.set("OBS", format_args!("{} {}", one.course, other.course));
+    }
+
     fn interval(&self) -> f64 {
         0.25
     }

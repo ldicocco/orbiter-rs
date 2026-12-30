@@ -410,8 +410,8 @@ impl Atmosphere {
             .unwrap_or_default()
     }
 
-    /// The speed of sound in this air, in meters per second. C++:
-    /// `Planet::AtmSoundSpeed`.
+    /// The speed of sound in this air, in meters per second.
+    /// C++: `Planet::AtmSoundSpeed`.
     pub fn speed_of_sound(&self, air: &Air) -> f64 {
         (self.gamma * self.gas_constant * air.temperature).sqrt()
     }

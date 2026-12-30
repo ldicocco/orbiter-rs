@@ -1,6 +1,6 @@
 // harness: run data timeout=600
-//! Chapter 18: the windows to Mars for twenty years, a map of all flights in one of them, and
-//! the cheapest flight from a low orbit around the Earth to one around Mars.
+//! Chapter 18: the windows to Mars for twenty years, a map of all flights in one of
+//! them, and the cheapest flight from a low orbit around the Earth to one around Mars.
 
 use orbiter_core::autopilot::Direction;
 use orbiter_core::constants::DAY;
@@ -106,7 +106,8 @@ fn leave(voyage: &mut Voyage, offer: &Offer) -> Option<()> {
     let wait = orbit.time_to(orbit.anomaly_toward(excess) - angle, 0.0)?;
     let time = voyage.duration(burn);
     println!(
-        "\nburn of {burn:.1} m/s in {wait:.0} s, for {time:.0} s, {:.0}° before the way out",
+        "\nburn of {burn:.1} m/s in {wait:.0} s, for {time:.0} s, {:.0}° before \
+         the way out",
         angle.to_degrees()
     );
     voyage.flight.point(Direction::Prograde);

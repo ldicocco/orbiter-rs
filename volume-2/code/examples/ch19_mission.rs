@@ -1,6 +1,7 @@
 // harness: run data
-//! Chapter 19: from a low orbit to a port of the Space Station, without a window. The program
-//! flies three times: after the plan, after a mistake, and around an Earth with a bulge.
+//! Chapter 19: from a low orbit to a port of the Space Station, without a window. The
+//! program flies three times: after the plan, after a mistake, and around an Earth with
+//! a bulge.
 
 use std::sync::Arc;
 

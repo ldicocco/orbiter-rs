@@ -4,15 +4,19 @@
 //! Not ported: bodies that move by integration, which the original has planned and not
 //!   finished; the theories of small moons that exist only as programs for 32-bit Windows
 
+use std::sync::Arc;
+
 use glam::DQuat;
 
 use crate::constants::{DAY, GRAVITATIONAL_CONSTANT};
+use crate::curves::Curve;
 use crate::e15::E15;
 use crate::elements::Orbit;
 use crate::elp82::Elp82;
 use crate::ephemeris::{Ephemeris, Point};
 use crate::files::{FileError, FileProblem, Installation};
 use crate::gravity::StateVector;
+use crate::spice::{self, Edges, Kernels, Path};
 use crate::system::{CelestialBody, EpochElements, Spin, System};
 use crate::tass17::Tass17;
 use crate::vsop87::Vsop87;
@@ -80,9 +84,60 @@ pub struct Almanac(Vec<Entry>);
 struct Entry {
     parent: Option<usize>,
     mass: f64,
+    /// Its path from a file. It counts more than the theory, but it has an end.
+    path: Option<Path>,
     theory: Box<dyn Ephemeris + Send + Sync>,
+    /// How to follow the theory without asking it at every step, if it is a long sum.
+    curve: Option<Curve>,
 }
 // ANCHOR_END: almanac
+
+// ANCHOR: at
+impl Entry {
+    /// The state relative to the parent, and which point of the body it belongs to. If
+    /// there is no file for this date, it comes from the `theory`.
+    fn at(
+        &self,
+        date: f64,
+        theory: impl FnOnce() -> StateVector,
+    ) -> (StateVector, Point) {
+        let from_file = self.path.as_ref().and_then(|path| path.state_at(date));
+        from_file.map_or_else(
+            || (theory(), self.theory.point()),
+            |state| (state, Point::Center),
+        )
+    }
+}
+// ANCHOR_END: at
+
+// ANCHOR: curves
+/// The curves on which the bodies move during a flight, if their theories are long.
+#[derive(Clone, Debug, Default)]
+pub struct Curves(Vec<Option<Curve>>);
+
+impl Almanac {
+    /// New curves, for a flight or for a prediction.
+    pub fn curves(&self) -> Curves {
+        Curves(self.0.iter().map(|entry| entry.curve.clone()).collect())
+    }
+
+    /// Like [`Self::states_at`], but the long theories are asked only now and then.
+    pub fn states_on(
+        &self,
+        Curves(curves): &mut Curves,
+        date: f64,
+    ) -> Vec<StateVector> {
+        let entries = self.0.iter().zip(curves).map(|(entry, curve)| {
+            let theory = entry.theory.as_ref();
+            entry.at(date, || match curve {
+                Some(curve) => curve.state_at(theory, date),
+                None => theory.state_at(date),
+            })
+        });
+        self.assemble(entries)
+    }
+}
+// ANCHOR_END: curves
 
 impl Almanac {
     // ANCHOR: read
@@ -92,12 +147,24 @@ impl Almanac {
         installation: &Installation,
         system: &System,
     ) -> Result<Self, FileError> {
+        let kernels = Kernels::read(installation, system)?.map(Arc::new);
         let entry = |body: &CelestialBody| {
             let parent = body.parent.map(|parent| &system.bodies[parent]);
-            let theory = match (theory(installation, body)?, &body.orbit.elements) {
+            let mass = body.mass + parent.map_or(0.0, |parent| parent.mass);
+            let path = kernels.as_ref().and_then(|kernels| path(kernels, body));
+            let theory = match theory(installation, body) {
+                // An installation with kernels does not need the old theories.
+                Err(missing) if is_spice(body) && missing.is_missing() => None,
+                theory => theory?,
+            };
+            let curve = theory.as_deref().map(|theory| Curve::new(theory));
+            let theory = theory.or_else(|| {
+                let edges = Edges::new(path.as_ref()?, mass)?;
+                Some(Box::new(edges) as _)
+            });
+            let theory = match (theory, &body.orbit.elements) {
                 (Some(theory), _) => theory,
                 (None, Some(elements)) => {
-                    let mass = body.mass + parent.map_or(0.0, |parent| parent.mass);
                     let orbit = MeanOrbit::new(elements, mass);
                     Box::new(match parent {
                         Some(parent) if elements.parent_equator => {
@@ -108,16 +175,23 @@ impl Almanac {
                 }
                 (None, None) if parent.is_none() => Box::new(Rest),
                 (None, None) => {
+                    let problem = if is_spice(body) {
+                        FileProblem::WithoutPath
+                    } else {
+                        FileProblem::Without("HasElements")
+                    };
                     return Err(FileError {
                         path: format!("Config/{}.cfg", body.name).into(),
-                        problem: FileProblem::Without("HasElements"),
+                        problem,
                     });
                 }
             };
             Ok(Entry {
                 parent: body.parent,
                 mass: body.mass,
+                path,
                 theory,
+                curve,
             })
         };
         system
@@ -130,18 +204,24 @@ impl Almanac {
     // ANCHOR_END: read
 
     // ANCHOR: states
-    /// The states of the centers of all bodies, in the order of [`System::bodies`], relative
-    /// to the barycenter of the whole system. `date` is in Terrestrial Time.
+    /// The states of the centers of all bodies, in the order of [`System::bodies`],
+    /// relative to the barycenter of the whole system. `date` is in Terrestrial Time.
     ///
     /// C++: `CelestialBody::RelTrueAndBaryState`, `AbsTrueState`.
     pub fn states_at(&self, date: f64) -> Vec<StateVector> {
-        let mut states: Vec<_> = self
-            .0
-            .iter()
-            .map(|entry| entry.theory.state_at(date))
-            .collect();
-        // DIVERGES: for Jupiter and Saturn the original has formulas of their own for the way
-        // to the barycenter. They differ from this sum by some 300 meters and 3 kilometers.
+        let entries = self.0.iter();
+        self.assemble(entries.map(|it| it.at(date, || it.theory.state_at(date))))
+    }
+
+    /// Makes absolute states of centers from those of any points relative to the parents.
+    fn assemble(
+        &self,
+        parts: impl Iterator<Item = (StateVector, Point)>,
+    ) -> Vec<StateVector> {
+        let (mut states, points): (Vec<_>, Vec<_>) = parts.unzip();
+        // DIVERGES: for Jupiter and Saturn the original has formulas of their own for
+        // the way to the barycenter. They differ from this sum by some 300 meters and 3
+        // kilometers.
         //
         // From the moons up: for every body, the mass of its family, and that mass times
         // the way from the body to the family's barycenter.
@@ -149,7 +229,7 @@ impl Almanac {
         let mut moments = vec![StateVector::default(); self.0.len()];
         for (index, entry) in self.0.iter().enumerate().rev() {
             let to_barycenter = moments[index] * masses[index].recip();
-            if entry.theory.point() == Point::Barycenter {
+            if points[index] == Point::Barycenter {
                 states[index] = states[index] - to_barycenter;
             }
             if let Some(parent) = entry.parent {
@@ -167,7 +247,32 @@ impl Almanac {
         states
     }
     // ANCHOR_END: states
+
+    // ANCHOR: reach
+    /// The first and the last date for which all paths from files are known. `None` if no
+    /// body has one. At all other dates, theories and ellipses take their place.
+    pub fn reach(&self) -> Option<[f64; 2]> {
+        let paths = self.0.iter().filter_map(|entry| entry.path.as_ref());
+        let spans = paths.map(|path| path.reach);
+        spans.reduce(|[a, b], [c, d]| [a.max(c), b.min(d)])
+    }
+    // ANCHOR_END: reach
 }
+
+// ANCHOR: from_file
+/// Whether the file of a body asks for a kernel.
+fn is_spice(body: &CelestialBody) -> bool {
+    let theory = body.orbit.theory.as_deref();
+    theory.is_some_and(|name| name.eq_ignore_ascii_case(spice::THEORY))
+}
+
+/// The path of a body, if its file asks for one and the kernels have it.
+fn path(kernels: &Arc<Kernels>, body: &CelestialBody) -> Option<Path> {
+    let names = body.orbit.target.as_ref().filter(|_| is_spice(body))?;
+    let [body, origin] = names.each_ref().map(|name| spice::number_of(name));
+    Path::new(kernels, body?, origin?)
+}
+// ANCHOR_END: from_file
 
 // ANCHOR: theory
 /// The theory that a body's file asks for, if we have it.
@@ -175,8 +280,11 @@ fn theory(
     installation: &Installation,
     body: &CelestialBody,
 ) -> Result<Option<Box<dyn Ephemeris + Send + Sync>>, FileError> {
-    let Some(name) = body.orbit.theory.as_deref() else {
-        return Ok(None);
+    let name = match body.orbit.theory.as_deref() {
+        // A kernel ends somewhere. What comes then is the theory with the same name.
+        Some(_) if is_spice(body) => &body.name,
+        Some(name) => name,
+        None => return Ok(None),
     };
     let limit = body.orbit.error_limit;
     if name == "Moon" {

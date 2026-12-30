@@ -1,5 +1,5 @@
-//! Two docking ports: how two ships fit together, how far a pilot is away from that, and when
-//! one port catches the other.
+//! Two docking ports: how two ships fit together, how far a pilot is away from that,
+//! and when one port catches the other.
 //!
 //! Port of: Src/Orbiter/Vessel.cpp, Src/Orbiter/MfdDocking.cpp
 
@@ -12,7 +12,8 @@ use crate::vessel::Port;
 
 // ANCHOR: mated
 impl Port {
-    /// The axes of the port in those of its ship: x to the right, y up, z away from the ship.
+    /// The axes of the port in those of its ship: x to the right, y up, z away from the
+    /// ship.
     pub fn frame(&self) -> Frame {
         let axes =
             DMat3::from_cols(self.up.cross(self.direction), self.up, self.direction);
@@ -92,9 +93,9 @@ pub struct Approach {
 
 impl Approach {
     /// Compares two ports. C++: the first half of `Instrument_Docking::UpdateDraw`.
-    // DIVERGES: the original takes the difference of two places half a second apart for the
-    // velocity. A ship that turns seems to move there. And its second angle does not know the
-    // first one, which matters only if both are large.
+    // DIVERGES: the original takes the difference of two places half a second apart for
+    // the velocity. A ship that turns seems to move there. And its second angle does
+    // not know the first one, which matters only if both are large.
     pub fn new(own: &Site, other: &Site) -> Self {
         let into = |direction| own.frame.direction_from_parent(direction);
         let way = own.frame.point_from_parent(other.frame.origin);
@@ -170,9 +171,9 @@ impl Capture {
 
 // ANCHOR: gentle
 impl Approach {
-    /// Whether a real docking system could catch this, when the other port is `closest`. The
-    /// limits are those of the International Docking System Standard, revision F, table
-    /// 3.3.1.1-2. New: the original has no limits.
+    /// Whether a real docking system could catch this, when the other port is
+    /// `closest`. The limits are those of the International Docking System Standard,
+    /// revision F, table 3.3.1.1-2. New: the original has no limits.
     // A ship may also be slower than the standard likes. It has to push then, and it can.
     fn is_gentle(&self, closest: DVec3) -> bool {
         const OFFSET: f64 = 0.10;

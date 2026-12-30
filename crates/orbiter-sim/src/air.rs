@@ -25,6 +25,7 @@ use orbiter_core::vessel::Group;
 use crate::animations::AnimationStates;
 use crate::celestials::{Orbits, Radius, Rotation, Sky};
 use crate::engines::Thrust;
+use crate::modules::Moment;
 use crate::ships::Course;
 use crate::turning::{self, Attitude};
 use crate::vessels::Hull;
@@ -195,6 +196,22 @@ impl Rudders {
         self.levels.level(control)
     }
 
+    /// Where all of them are.
+    pub fn levels(&self) -> AirControls {
+        self.levels
+    }
+
+    /// The controls that listen, as a number with a bit for each.
+    pub fn mode_of(listening: [bool; 3]) -> u8 {
+        let bits = listening.iter().zip(Self::BITS);
+        bits.map(|(&listens, bit)| u8::from(listens) * bit).sum()
+    }
+
+    /// The way back.
+    pub fn listening_in(mode: u8) -> [bool; 3] {
+        Self::BITS.map(|bit| mode & bit != 0)
+    }
+
     /// Connects all of them with the stick, or none. C++: `Vessel::ToggleADCtrlMode`.
     pub fn switch(&mut self) {
         let is_on = self.listening.contains(&true);
@@ -265,7 +282,7 @@ impl Rudders {
         let mut set = AirControls::default();
         set.set(AirControl::ElevatorTrim, number("TRIM")?.unwrap_or(0.0));
         Ok(Self {
-            listening: Self::BITS.map(|bit| mode & bit != 0),
+            listening: Self::listening_in(mode),
             set,
             levels: set,
             held: AirControls::default(),
@@ -274,11 +291,9 @@ impl Rudders {
 
     /// Writes into the notes what has changed.
     pub(crate) fn write(&self, notes: &mut Notes) {
-        let bits = self.listening.iter().zip(Self::BITS);
-        let mode: u8 = bits.map(|(&listens, bit)| u8::from(listens) * bit).sum();
-        match mode {
+        match Self::mode_of(self.listening) {
             0 => notes.remove("AFCMODE"),
-            _ => notes.set("AFCMODE", mode),
+            mode => notes.set("AFCMODE", mode),
         }
         let trim = self.set.level(AirControl::ElevatorTrim);
         if trim == 0.0 {
@@ -290,16 +305,21 @@ impl Rudders {
 }
 // ANCHOR_END: notes
 
+/// The look around at the end of a step.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) struct LookAround;
+
 pub(crate) fn plugin(app: &mut App) {
     app.add_systems(
         SimStep,
         (
             now.pipe(sense)
                 .in_set(StepPhase::Forces)
-                .before(Thrust::Command),
+                .before(Moment::Steer),
             steer.in_set(StepPhase::Forces).after(Thrust::Command),
             then.pipe(sense)
                 .in_set(StepPhase::Publish)
+                .in_set(LookAround)
                 .after(publish)
                 .after(turning::publish),
         ),
@@ -307,7 +327,7 @@ pub(crate) fn plugin(app: &mut App) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use orbiter_core::atmosphere::{Model, US_STANDARD_1976};
     use orbiter_core::ships::delta_glider;
 
@@ -322,7 +342,7 @@ mod tests {
     use crate::vessels::equip;
 
     /// A Delta-glider that flies level above a planet with the air of the Earth.
-    fn flight(altitude: f64, speed: f64) -> (App, Entity) {
+    pub(crate) fn flight(altitude: f64, speed: f64) -> (App, Entity) {
         let (mut app, [_, planet, _]) = world();
         let air = Atmosphere {
             gas_constant: 287.05,

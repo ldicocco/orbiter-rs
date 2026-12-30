@@ -1,0 +1,13 @@
+  way   nothing   cut off   zone of 0.25
+ 0.00      0.00      0.00           0.00
+ 0.10      0.10      0.00           0.00
+ 0.25      0.25      0.25           0.00
+ 0.26      0.26      0.26           0.01
+ 0.30      0.30      0.30           0.07
+ 0.50      0.50      0.50           0.33
+ 0.75      0.75      0.75           0.67
+ 1.00      1.00      1.00           1.00
+
+the lever stands at 80 % when the flight begins
+  waits: false  engines: 0.80  -  0.85  0.50  -  0.00
+  waits: true   engines: -  -  -  0.50  -  0.00

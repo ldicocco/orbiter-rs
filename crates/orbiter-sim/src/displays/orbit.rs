@@ -20,7 +20,8 @@ use crate::hud::HeadUp;
 pub struct OrbitMode {
     settings: Settings,
     /// The body that the pilot has chosen, or none for the one around which the ship flies.
-    // DIVERGES: the original keeps the body of the first moment until somebody presses `AR`.
+    // DIVERGES: the original keeps the body of the first moment until somebody presses
+    // `AR`.
     reference: Option<Entity>,
     target: Option<Entity>,
 }
@@ -181,6 +182,26 @@ impl Instrument for OrbitMode {
             },
             ..self.settings
         };
+    }
+
+    fn write(&self, notes: &mut Notes, name: &dyn Fn(Entity) -> String) {
+        let Settings {
+            frame, view, from, ..
+        } = self.settings;
+        let view = match view {
+            View::Frame => "Frame",
+            View::Ship => "Ship",
+            View::Target => "Target",
+        };
+        let frame = match frame {
+            Frame::Ecliptic => "Ecliptic",
+            Frame::Equator => "Equator",
+        };
+        notes.set("PROJ", view);
+        notes.set("FRAME", frame);
+        notes.put("ALT", (from == From::Surface).then_some(""));
+        notes.put("REF", self.reference.map(name));
+        notes.put("TARGET", self.target.map(name));
     }
     // ANCHOR_END: read
 }

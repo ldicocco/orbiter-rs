@@ -238,8 +238,7 @@ These few lines are the core of every automatic approach.
 > [!NOTE]
 > **Different from the original.** Orbiter computes the angle between both orbits from their
 > elements, which is not exact if the planes are different. We let both ships look at the same line
-> in space. If one of the orbits is open, our display says so. And the button `LEN` makes the list
-> longer in steps of five, because our displays cannot ask for a number yet.
+> in space. If one of the orbits is open, our display says so.
 
 ## At work
 

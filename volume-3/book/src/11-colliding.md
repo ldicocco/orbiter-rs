@@ -350,8 +350,10 @@ A ship gets its hull when it is loaded:
 ```
 
 The system `collide` runs at the end of a step. All ships are at their new places then, those that
-are docked and those that are carried, too. It takes each pair once, in a fixed order, because the
-result of three ships in one heap depends on who comes first:
+are docked and those that are carried, too. `near` makes a list of all pairs of ships that could
+have met. They are in a fixed order, because the result of three ships in one heap depends on who
+comes first. How to find these pairs among a thousand ships without trying all is a story for
+Volume 4, Chapter 13:
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/collisions.rs:collide}}
@@ -364,10 +366,10 @@ are more of them than one would think.
 **Ghosts.** Some scenarios begin with a ship in a hangar, or with two ships at the same place. These
 files are older than collisions, and nobody has seen a problem in them. A satellite in the payload
 bay of a shuttle touches the walls when it is let go. And when two ships undock, they still touch at
-their ports. All these cases have something in common: the two overlap in the moment when they *become*
-a pair. Such ships are ghosts to each other, until they have been 25 centimeters apart for the first
-time. Here the field `margin` of `Convex` is useful, because it makes the hull of one ship thicker
-by this length.
+their ports. All these cases have something in common: the two overlap already at the beginning of
+the step in which they *become* a pair. Such ships are ghosts to each other, until they have been 25
+centimeters apart for the first time. Here the field `margin` of `Convex` is useful, because it
+makes the hull of one ship thicker by this length.
 
 **Ports.** Ships that dock have to touch. If two free ports look at each other from less than five
 meters away, a contact near one of these ports does not count. Everywhere else the ships stay hard.
@@ -497,7 +499,7 @@ the 0.2 meters per second of the springs:
 2. At which distance from the center of a long rod does a hit let the other end stay where it is for
    a moment? Every player of tennis knows this point. Compute it for a Delta-glider that is hit from
    above, somewhere along its axis. *Hint:* the other end moves with the velocity of the center
-   minus that of the turn. The moment of inertia is in `ships.rs`.
+   minus that of the turn. The moment of inertia is in `ships/glider.rs`.
 3. In Chapter 16 of the second volume, a lorry pushed a capsule aside with 0.1 m/s, and after one
    revolution it was back. That was in a world of ghosts. What happens with collisions? When? *Hint:*
    aside of an orbit, the capsule swings like a pendulum.

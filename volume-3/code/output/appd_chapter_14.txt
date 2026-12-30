@@ -18,7 +18,7 @@
 4. the sky straight up with more air, for a Sun at 60°
       1 times    0.0325  0.0514  0.1024
       5 times    0.0893  0.1662  0.2945
-     20 times    0.2402  0.3151  0.1968
+     20 times    0.2402  0.3151  0.1967
 5. the sky straight up, for a Sun at −4°
-   with ozone   0.6091  0.4295  1.0000
-   without      0.7760  0.9331  1.0000
+   with ozone   0.6091  0.4294  1.0000
+   without      0.7761  0.9331  1.0000

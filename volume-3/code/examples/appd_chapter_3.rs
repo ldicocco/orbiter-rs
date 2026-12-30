@@ -1,13 +1,13 @@
 // harness: run
 //! Appendix D: the numbers in the answers to the exercises of Chapter 3.
 
-use orbiter_core::aerodynamics::Profile;
+use orbiter_core::aerodynamics::{Profile, Section};
 use orbiter_core::atmosphere::US_STANDARD_1976;
 use orbiter_core::constants::STANDARD_GRAVITY;
 use volume_3::wing::{WING, slowest};
 
 /// The angle in degrees with the best glide ratio, and the ratio.
-fn best_glide(profile: &Profile) -> [f64; 2] {
+fn best_glide(profile: &Section) -> [f64; 2] {
     let angles = (0..200).map(|tenth| f64::from(tenth) / 10.0);
     let ratios = angles.map(|degrees| {
         let wing = profile.at(degrees.to_radians(), 0.3);
@@ -60,9 +60,10 @@ fn main() {
         broadside_drag: 0.4,
         aspect_ratio: 22.0,
         efficiency: 0.95,
+        has_waves: true,
     };
     // ANCHOR_END: sailplane
-    let [degrees, ratio] = best_glide(&sailplane);
+    let [degrees, ratio] = best_glide(&sailplane.into());
     println!("  {ratio:.0} at {degrees:.1}°");
 
     println!("Exercise 6");

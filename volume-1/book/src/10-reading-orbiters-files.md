@@ -40,8 +40,8 @@ down to the bodies. The right side, ships and their shapes, belongs to Volume 2.
 
 > [!NOTE]
 > Since 2026 the original has a second set of files for the planets, made for NASA's SPICE toolkit.
-> They have the same names, in folders called `SPICE`, and slightly different numbers. We read the
-> classic ones. SPICE follows in Volume 4, Chapter 12.
+> They have the same names, in folders called `SPICE`, and slightly different numbers. Here we read
+> the classic ones. The others get their turn in Volume 4, Chapter 12.
 
 ## A format without a description
 
@@ -184,21 +184,25 @@ wanted is usually clear to the compiler from the place where they go.
 ## Files as Windows sees them
 
 On Windows `Config\Earth.cfg`, `CONFIG\EARTH.CFG` and `config/earth.cfg` are the same file. On Linux
-they are three, and at most one of them exists. On a Mac it depends on how the disk was formatted.
-Authors of scenarios have never had a reason to be careful, so our reader must find files as Windows
-does:
+they are three, and usually only one of them exists. On a Mac it depends on how the disk was
+formatted. Authors of scenarios have never had a reason to be careful, so our reader must find files
+as Windows does:
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/files.rs:installation}}
 ```
 
-`find` walks down the path name by name. `try_fold` is a fold that can stop: it carries the folder
-reached so far, and if a name is not there, it ends with `None`. Every name is first tried as it is
-written, which nearly always works and costs little. Only then do we read the folder and compare
-without regard to case. `names` lists the files of a folder, for example all bases on a planet, and
-`folders` its folders.
+Next to the folder there are two more fields, for files and ships that other people add. Both are
+empty until Volume 4, Chapter 10, and `find` then only looks into the folder itself.
 
-Two details have a reason:
+`all` asks `below` for each folder. This function takes the first name of the path, looks for it,
+and calls itself with the rest. The function `spellings` finds a name. First it tries the name as it
+is written, which nearly always works and costs little. Only then does it read the folder and
+compare without regard to case. Iterators are lazy, and `find` takes one item. So what is in
+`once_with` does not even run if the first try leads to the file. `names` lists the files of a
+folder, for example all bases on a planet, and `folders` its folders.
+
+Three details have a reason:
 
 - **`..` is refused.** A scenario comes from the internet, from people you do not know. A file name
   in it must not lead out of the folder of the installation. Reading a wrong file would do little
@@ -206,6 +210,9 @@ Two details have a reason:
 - **The candidates are sorted.** On Linux a folder can contain `Earth.cfg` *and* `earth.cfg`. The
   order in which a disk lists them is different from one computer to the next, and then the solar
   system would be, too.
+- **The search goes on.** Somebody packs a folder `Config` and a folder `config` into one archive.
+  On Windows they become one folder, on Linux two. If a file is not in the first, it may be in the
+  second.
 
 The second problem of old files is their letters. In a text file, *é* is a number, and which number
 depends on when and where the file was written. New files use UTF-8. Old ones from Windows use a
@@ -270,7 +277,8 @@ group:
 ```
 
 `Module` names a DLL, a piece of a Windows program. We cannot run it. But we can write in Rust what
-it computes, and choose it by its name. That is the subject of the next two chapters.
+it computes, and choose it by its name. That is the subject of the next two chapters. The fields
+`kernels` and `target` stay empty until Volume 4, where the planets come from NASA's files.
 
 ## Ships in a scenario
 

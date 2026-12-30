@@ -95,8 +95,9 @@ impl Steering {
     /// Turns the nose to a direction of an orbit, and the wings to the planet below and the
     /// sky above. `course` is how the ship flies, along its own axes.
     /// C++: `NAVMODE_PROGRADE` and the three after it.
-    // DIVERGES: a thruster that belongs to two groups gets the sum of both levels from us. In
-    // the original the last axis wins, and pitch and bank of a ShuttlePB disturb each other.
+    // DIVERGES: a thruster that belongs to two groups gets the sum of both levels from
+    // us. In the original the last axis wins, and pitch and bank of a ShuttlePB disturb
+    // each other.
     pub fn toward(
         &self,
         direction: Direction,

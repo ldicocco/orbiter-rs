@@ -7,7 +7,7 @@ use glam::{DVec2, Vec2Swizzles};
 use crate::sketch::{Ink, Mark, Sketch};
 
 // ANCHOR: canvas
-/// A black picture that can get lines of light.
+/// A black picture, or a clear glass, that can get lines of light.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Canvas {
     width: u32,
@@ -28,6 +28,13 @@ impl Canvas {
         }
     }
 
+    /// A clear glass with this width and height.
+    pub fn clear(size: [u32; 2]) -> Self {
+        let mut canvas = Self::new(size);
+        canvas.pixels.fill([0; 4]);
+        canvas
+    }
+
     /// The width and the height, in pixels.
     pub fn size(&self) -> [u32; 2] {
         [self.width, self.height]
@@ -37,6 +44,25 @@ impl Canvas {
     pub fn bytes(&self) -> &[u8] {
         self.pixels.as_flattened()
     }
+
+    // ANCHOR: glass
+    /// The bytes of a glass for a graphics card that puts it before another picture. Where
+    /// nothing is drawn, everybody sees what is behind the glass.
+    pub fn glass(&self) -> Vec<u8> {
+        let mix = |&[red, green, blue, cover]: &[u8; 4]| {
+            let light = [red, green, blue].map(light_of);
+            // Light covers as much as it shines. An area covers everything.
+            let cover = f64::from(cover) / 255.0;
+            let opacity = light.into_iter().fold(cover, f64::max);
+            if opacity == 0.0 {
+                return [0; 4];
+            }
+            let [red, green, blue] = light.map(|part| number_of(part / opacity));
+            [red, green, blue, (255.0 * opacity).round() as u8]
+        };
+        self.pixels.iter().flat_map(mix).collect()
+    }
+    // ANCHOR_END: glass
 
     /// The color at a column and a row, or `None` outside of the picture.
     pub fn pixel(&self, column: i32, row: i32) -> Option<Ink> {
@@ -63,6 +89,27 @@ impl Canvas {
     // ANCHOR_END: light
 }
 // ANCHOR_END: canvas
+
+// ANCHOR: light_of
+/// The light of a pixel whose color has this number, from 0 to 1. Half the number is
+/// about a fifth of the light: this is the standard sRGB.
+fn light_of(number: u8) -> f64 {
+    match f64::from(number) / 255.0 {
+        dark if dark <= 0.04045 => dark / 12.92,
+        part => ((part + 0.055) / 1.055).powf(2.4),
+    }
+}
+
+/// The number for a light from 0 to 1, the other way round.
+fn number_of(light: f64) -> u8 {
+    let part = if light <= 0.0031308 {
+        light * 12.92
+    } else {
+        1.055 * light.powf(1.0 / 2.4) - 0.055
+    };
+    (255.0 * part).round() as u8
+}
+// ANCHOR_END: light_of
 
 // ANCHOR: brighten
 /// Where two lines meet, the brighter one counts: so a pixel under the joint of a line does
@@ -106,8 +153,8 @@ impl Canvas {
     fn line(&mut self, [from, to]: [DVec2; 2], width: f64, ink: Ink) {
         let way = to - from;
         let is_flat = way.x.abs() >= way.y.abs();
-        // For every column of a flat line, or every row of a steep one, only the pixels near
-        // the line are asked.
+        // For every column of a flat line, or every row of a steep one, only the pixels
+        // near the line are asked.
         let swapped = |point: DVec2| if is_flat { point } else { point.yx() };
         let [begin, end] = [swapped(from), swapped(to)];
         let slope = (end.y - begin.y) / (end.x - begin.x);
@@ -136,7 +183,8 @@ impl Canvas {
     // ANCHOR_END: line
 
     // ANCHOR: area
-    /// A filled area. Its outline may cross itself.
+    /// A filled area. Its outline may cross itself. On glass, it is like paper: nobody sees
+    /// what is behind it.
     fn area(&mut self, corners: &[DVec2], ink: Ink) {
         /// A row of pixels is cut into thin slices.
         const SLICES: i32 = 4;
@@ -162,6 +210,7 @@ impl Canvas {
             }
             for (pixel, part) in pixels.iter_mut().zip(parts) {
                 brighten(pixel, ink, part);
+                pixel[3] = pixel[3].max((255.0 * part).round() as u8);
             }
         }
     }
@@ -175,8 +224,8 @@ impl Canvas {
 fn inside(distance: f64, edge: DVec2) -> f64 {
     let edge = edge.abs();
     let [long, short] = [edge.max_element(), edge.min_element()];
-    // Closer than this to the edge, the edge cuts two opposite sides of the square. From here
-    // up to the farthest corner it only cuts off a triangle.
+    // Closer than this to the edge, the edge cuts two opposite sides of the square.
+    // From here up to the farthest corner it only cuts off a triangle.
     let sides = (long - short) / 2.0;
     let corner = (long + short) / 2.0;
     let outside = |near: f64| match near {
@@ -207,8 +256,8 @@ fn covered(pixel: DVec2, [from, to]: [DVec2; 2], width: f64) -> f64 {
 // ANCHOR_END: covered
 
 // ANCHOR: inside_at
-/// The parts of a horizontal line that are inside of an area. Each time the line crosses the
-/// outline, it changes sides.
+/// The parts of a horizontal line that are inside of an area. Each time the line
+/// crosses the outline, it changes sides.
 fn inside_at(corners: &[DVec2], height: f64) -> Vec<[f64; 2]> {
     let next = corners.iter().cycle().skip(1);
     let edges = corners.iter().zip(next);
@@ -281,6 +330,54 @@ mod tests {
         let mut canvas = Canvas::new([10, 20]);
         canvas.draw(&sketch, 2.0);
         assert!((light(&canvas) - 36.0).abs() < 0.02);
+    }
+
+    // ANCHOR: test_glass
+    /// What a graphics card shows: the glass before a gray wall.
+    #[test]
+    fn glass_before_black_looks_like_a_black_picture() {
+        let leaf = Ink([17, 153, 40]);
+        let mut sketch = Sketch::new(leaf);
+        let corners = [(6.0, 0.0), (9.0, 0.0), (9.0, 4.0), (6.0, 4.0)];
+        sketch.area(corners.map(DVec2::from));
+        sketch.line([DVec2::new(0.5, 1.2), DVec2::new(3.5, 2.9)]);
+        let size = [10, 4];
+        let [mut black, mut glass] = [Canvas::new(size), Canvas::clear(size)];
+        black.draw(&sketch, 1.0);
+        glass.draw(&sketch, 1.0);
+        let glass = glass.glass();
+        let (glass, _) = glass.as_chunks::<4>();
+        let before = |wall: u8| {
+            let mix = move |&[red, green, blue, opacity]: &[u8; 4]| {
+                let opacity = f64::from(opacity) / 255.0;
+                [red, green, blue].map(|part| {
+                    light_of(part) * opacity + light_of(wall) * (1.0 - opacity)
+                })
+            };
+            glass.iter().map(mix)
+        };
+        for (seen, [red, green, blue, _]) in before(0).zip(&black.pixels) {
+            for (seen, number) in seen.into_iter().zip([red, green, blue]) {
+                assert!((seen - light_of(*number)).abs() < 0.003, "{number}: {seen}");
+            }
+        }
+        // An area hides the wall. Light on glass does not, and it makes nothing darker.
+        let gray: Vec<_> = before(90).collect();
+        let shown = gray[7].map(number_of);
+        assert_eq!(shown, leaf.0);
+        assert_eq!(gray[5].map(number_of), [90; 3]);
+        let wall = light_of(90);
+        for [red, green, blue] in &gray[..6] {
+            let brightest = red.max(*green).max(*blue);
+            assert!(brightest > wall - 1e-9, "{brightest} before {wall}");
+        }
+    }
+    // ANCHOR_END: test_glass
+
+    #[test]
+    fn numbers_and_light_fit_together() {
+        assert!((0..=255).all(|number| number_of(light_of(number)) == number));
+        assert!((light_of(128) - 0.2159).abs() < 1e-4);
     }
 
     #[test]

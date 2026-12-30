@@ -1,7 +1,7 @@
 //! Lines that nobody sees in reality: orbits, grids in the sky and constellations.
 //!
-//! New: in the original the lines of the sky are drawn by the graphics client, and orbits only
-//!   by its instruments and its map.
+//! New: in the original the lines of the sky are drawn by the graphics client, and
+//!   orbits only by its instruments and its map.
 
 use std::f64::consts::{PI, TAU};
 
@@ -14,9 +14,11 @@ use orbiter_core::frames::Place;
 use orbiter_core::glam::DVec3;
 use orbiter_core::gravity::StateVector;
 use orbiter_core::rotation::Equator;
+use orbiter_core::settings::View;
 use orbiter_sim::State;
 use orbiter_sim::celestials::{Mass, Orbits};
 use orbiter_sim::ground::Landed;
+use orbiter_sim::session::BeginFlight;
 use orbiter_sim::ships::Ship;
 
 use crate::camera::Observer;
@@ -34,6 +36,12 @@ pub struct Shown {
     /// The ecliptic, the celestial equator with its grid, and the constellations.
     /// C++: `PLN_ENABLE`.
     pub sky: bool,
+    /// The names of cities, craters and bases. C++: `MKR_ENABLE`.
+    pub places: bool,
+    /// The forces on the ship at which the camera looks. C++: `BFV_ENABLE`.
+    pub forces: bool,
+    /// Its axes, or those of the body. C++: `FAV_ENABLE`.
+    pub axes: bool,
 }
 
 impl Default for Shown {
@@ -42,10 +50,27 @@ impl Default for Shown {
             orbits: true,
             names: true,
             sky: false,
+            places: false,
+            forces: false,
+            axes: false,
         }
     }
 }
 // ANCHOR_END: shown
+
+/// What the settings say.
+impl From<&View> for Shown {
+    fn from(view: &View) -> Self {
+        Self {
+            orbits: view.orbits,
+            names: view.names,
+            sky: view.planetarium,
+            places: view.places,
+            forces: view.forces,
+            axes: view.axes,
+        }
+    }
+}
 
 /// Thin lines that every body hides.
 #[derive(Default, Reflect, GizmoConfigGroup)]
@@ -74,7 +99,8 @@ struct InOrbit {
     is_ship: Has<Ship>,
 }
 
-/// Draws the ellipse on which every body would go on, if there were only the one in the middle.
+/// Draws the ellipse on which every body would go on, if there were only the one in the
+/// middle.
 fn draw_orbits(
     eye: Res<Eye>,
     observer: Option<Res<Observer>>,
@@ -188,7 +214,10 @@ fn draw_sky(sky: Res<Sky>, mut lines: Gizmos<Thin>) {
 }
 // ANCHOR_END: sky
 
-fn read_sky(mut commands: Commands, pictures: Option<Res<Pictures>>) -> Result {
+pub(crate) fn read_sky(
+    mut commands: Commands,
+    pictures: Option<Res<Pictures>>,
+) -> Result {
     let mut sky = Sky::default();
     if let Some(Pictures(orbiter)) = pictures.as_deref() {
         let read =
@@ -208,7 +237,7 @@ fn configure(mut store: ResMut<GizmoConfigStore>) {
 pub(crate) fn plugin(app: &mut App) {
     app.init_gizmo_group::<Thin>()
         .init_resource::<Shown>()
-        .add_systems(PreStartup, read_sky)
+        .add_systems(BeginFlight, read_sky)
         .add_systems(Startup, configure)
         .add_systems(
             PostUpdate,

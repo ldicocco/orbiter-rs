@@ -1,21 +1,33 @@
 //! Ships with parts: tanks, thrusters, docking ports and what else belongs to them.
 //!
 //! Port of: Src/Orbiter/Vessel.cpp
-//! Not ported: lights (Volume 4)
 
 use bevy::prelude::*;
+use orbiter_core::cabin::Cabin;
+use orbiter_core::damage::Damage;
 use orbiter_core::engine::Engine;
 use orbiter_core::exhaust::{Flame, Jet};
 use orbiter_core::glam::DVec3;
+use orbiter_core::lamps::Source;
 use orbiter_core::radio::Channel;
+use orbiter_core::ramjet::Cycle;
 use orbiter_core::vessel::{self, Design, Group};
 
 use crate::air::Wings;
-use crate::animations::{AnimationStates, Shape, Switches};
+use crate::animations::{AnimationStates, Hidden, Shape, Switches};
+use crate::cabin::{Crew, LifeSupport};
+use crate::cargo::Clamps;
 use crate::celestials::Mass;
+use crate::damage::Fragile;
 use crate::feet::Feet;
+use crate::lamps::Lamps;
+use crate::panels::install;
+use crate::parachutes::Canopies;
 use crate::pilot::Pilot;
+use crate::pods::{Mounted, Pods, Swivel};
 use crate::radio::{Beacon, Receivers, Transponder};
+use crate::ramjets::{BehindDoor, Breathing};
+use crate::stack::cast;
 use crate::turning::{Attitude, Rigid};
 
 // ANCHOR: parts
@@ -45,6 +57,8 @@ pub struct Hull {
     pub empty_mass: f64,
     /// The eyes of the pilot, as seen from the center of mass, in meters.
     pub seat: DVec3,
+    /// Whether the ship feels the mass of what hangs on it.
+    pub feels_loads: bool,
 }
 // ANCHOR_END: parts
 
@@ -78,6 +92,14 @@ pub struct Throttle {
     pub held: f64,
     /// What the engine did in the last step, from 0 to 1. C++: `level`.
     pub level: f64,
+}
+
+impl Throttle {
+    /// An engine that runs when the flight begins has run before, too.
+    /// C++: `Vessel::SetThrusterLevel`.
+    pub(crate) fn begin(&mut self, lever: f64) {
+        (self.lever, self.level) = (lever, lever);
+    }
 }
 
 /// Engines that work together.
@@ -116,6 +138,7 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
         size: design.size,
         empty_mass: design.empty_mass,
         seat: design.camera,
+        feels_loads: design.feels_loads,
     };
     let mass = Mass(design.empty_mass + full);
     let shape = Shape {
@@ -138,6 +161,7 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
             switches,
             wings,
             feet,
+            Hidden::default(),
         ))
         .insert_if_new(Attitude::default());
     if design.has_pilot {
@@ -146,15 +170,7 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
     } else {
         entity.remove::<(Pilot, Receivers)>();
     }
-    match design.transponder {
-        Some(channel) => {
-            let channel = Channel::new(channel).unwrap_or_default();
-            entity.insert(Transponder(channel));
-        }
-        None => {
-            entity.remove::<Transponder>();
-        }
-    }
+    furnish(&mut entity, design);
 
     let tanks: Vec<_> = (1..)
         .zip(&design.tanks)
@@ -172,7 +188,8 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
         .zip(&design.thrusters)
         .map(|(number, thruster)| {
             let name = Name::new(format!("thruster {number}"));
-            let mut part = world.spawn((name, PartOf(ship), Thruster(thruster.engine)));
+            let engine = (Thruster(thruster.engine), Swivel::from(thruster.engine));
+            let mut part = world.spawn((name, PartOf(ship), engine));
             if let Some(&tank) = thruster.tank.and_then(|tank| tanks.get(tank)) {
                 part.insert(FedBy(tank));
             }
@@ -189,6 +206,7 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
         jets: jets.collect(),
     };
     world.entity_mut(ship).insert(fire);
+    fit(world, ship, design, &thrusters);
     for (kind, members) in &design.groups {
         let members = members.iter().filter_map(|&member| thrusters.get(member));
         let group = ThrusterGroup {
@@ -211,6 +229,82 @@ pub fn equip(world: &mut World, ship: Entity, design: &Design) {
     }
 }
 // ANCHOR_END: equip
+
+// ANCHOR: furnish
+/// Everything in a ship that serves the people in it, or that they can break.
+fn furnish(ship: &mut EntityWorldMut, design: &Design) {
+    ship.insert(Crew::new(&design.seats));
+    match design.transponder {
+        Some(channel) => {
+            let channel = Channel::new(channel).unwrap_or_default();
+            ship.insert(Transponder(channel))
+        }
+        None => ship.remove::<Transponder>(),
+    };
+    install(ship, design);
+    match &design.strength {
+        Some(strength) => ship.insert(Fragile {
+            strength: strength.clone(),
+            damage: Damage::default(),
+            whole: design.airframe.clone(),
+        }),
+        None => ship.remove::<Fragile>(),
+    };
+    match &design.cabin {
+        Some(rooms) => ship.insert(LifeSupport {
+            cabin: Cabin::from(rooms),
+            design: rooms.clone(),
+        }),
+        None => ship.remove::<LifeSupport>(),
+    };
+    match design.grapple {
+        Some(grapple) => ship.insert(Clamps::from(grapple)),
+        None => ship.remove::<Clamps>(),
+    };
+    match &design.parachutes {
+        Some(bag) => ship.insert(Canopies::from(bag.clone())),
+        None => ship.remove::<Canopies>(),
+    };
+    ship.insert(Pods(design.pods.clone()));
+    cast(ship, design.role);
+}
+// ANCHOR_END: furnish
+
+/// The parts that only some ships have: engines that breathe, doors before engines,
+/// engines that turn, and lamps.
+fn fit(world: &mut World, ship: Entity, design: &Design, thrusters: &[Entity]) {
+    let engine = |index: usize| thrusters.get(index).copied();
+    for &(index, ramjet) in &design.ramjets {
+        if let Some(thruster) = engine(index) {
+            world.entity_mut(thruster).insert(Breathing {
+                engine: ramjet,
+                cycle: Cycle::default(),
+            });
+        }
+    }
+    for &(index, door) in &design.doors {
+        if let Some(thruster) = engine(index) {
+            world.entity_mut(thruster).insert(BehindDoor(door));
+        }
+    }
+    for &(index, part) in &design.mounts {
+        if let Some(thruster) = engine(index) {
+            world.entity_mut(thruster).insert(Mounted(part));
+        }
+    }
+    let lights = design.lights.iter().map(|light| {
+        let source = match light.source {
+            Source::Engine(index) => engine(index),
+            Source::Lamp(_) => None,
+        };
+        (*light, source)
+    });
+    world.entity_mut(ship).insert(Lamps {
+        beacons: design.beacons.clone(),
+        lights: lights.collect(),
+        ..default()
+    });
+}
 
 #[cfg(test)]
 mod tests {

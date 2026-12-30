@@ -1,0 +1,25 @@
+20 m up:  spring alone  with a damper
+   0 s         0.00 m         0.00 m
+   5 s        36.48 m        14.19 m
+  10 s        54.91 m        19.18 m
+  15 s        32.82 m        19.90 m
+  20 s         0.07 m        19.99 m
+  25 s        41.21 m        20.00 m
+  30 s        56.43 m        20.00 m
+  35 s        31.12 m        20.00 m
+  40 s         0.25 m        20.00 m
+  45 s        43.52 m        20.00 m
+  50 s        58.23 m        20.00 m
+  55 s        32.42 m        20.00 m
+  60 s        -0.67 m        20.00 m
+
+1 m up, one look in every step:
+ 0.02 s:    0.000 m from the goal
+  0.1 s:    0.000 m from the goal
+  0.5 s:    0.000 m from the goal
+    1 s:    0.000 m from the goal
+  1.5 s:    0.000 m from the goal
+  1.9 s:    0.000 m from the goal
+  2.1 s:    0.860 m from the goal
+  2.5 s:   10.426 m from the goal
+    3 s:   31.709 m from the goal

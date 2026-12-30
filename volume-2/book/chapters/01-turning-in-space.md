@@ -216,8 +216,8 @@ worth.
 `frames::attitude` from Volume 1 reads the three angles of `AROT`. The way back is new:
 
 ```rust
-/// The three angles, in radians, with which a scenario describes an attitude. The way back is
-/// [`frames::attitude`](crate::frames::attitude). C++: `EulerAngles`.
+/// The three angles, in radians, with which a scenario describes an attitude. The way
+/// back is [`frames::attitude`](crate::frames::attitude). C++: `EulerAngles`.
 ///
 /// If y is a quarter turn, x and z mean the same, and only their sum or their difference is
 /// right.
@@ -260,8 +260,8 @@ impl From<DQuat> for Leveled {
     /// Reads the angles of an attitude in the frame of the horizon.
     /// C++: `SurfParam::Set`.
     fn from(attitude: DQuat) -> Self {
-        /// Nearer to the vertical than this, the nose has no heading. The belly or the back,
-        /// which are level then, have it.
+        /// Nearer to the vertical than this, the nose has no heading. The belly or the
+        /// back, which are level then, have it.
         const VERTICAL: f64 = 1e-6;
         let [belly, forward] = [-DVec3::Y, DVec3::Z].map(|axis| attitude * axis);
         // The vertical in the axes of the ship.

@@ -34,8 +34,8 @@ impl Moment<'_> {
     }
 }
 
-/// Where a camera is, as seen from the center of its target: the direction among the stars, and
-/// the place on the ground below it. All angles are in degrees.
+/// Where a camera is, as seen from the center of its target: the direction among the
+/// stars, and the place on the ground below it. All angles are in degrees.
 fn describe(view: &View, target: &Target) -> String {
     let offset = view.position - target.position;
     let sky = Place::from(offset);

@@ -724,6 +724,7 @@ fn arrive(
                     airs: airs.airs.clone(),
                     rays: airs.rays.clone(),
                     glows: airs.glows.clone(),
+                    beams: airs.beams.clone(),
                 })),
                 Visibility::Hidden,
             ));

@@ -454,7 +454,7 @@ the rule is: fly toward the needle.
 
 ```rust
 /// The angle at which one shall glide down, in degrees.
-const GLIDE: f64 = 4.0;
+pub const GLIDE: f64 = 4.0;
 
 /// How far the needle is from the middle, to the right. It stops at ten degrees.
 fn needle(deviation: f64) -> f64 {
@@ -782,9 +782,9 @@ from the distance and the bearing of a radio station.
 
 ## In Orbiter
 
-`Nav.h` has a class for each kind of transmitter, `MfdHsi.cpp`, `MfdMap.cpp` and `MfdVtol.cpp` have
-the displays, and `Orthodome` in `Astro.cpp` is the great circle, with the arc cosine. A few things
-are different in our program:
+`Nav.h` has a class for each kind of transmitter, `MfdHsi.cpp`, `MfdMap.cpp` and `MfdLanding.cpp`
+have the displays, and `Orthodome` in `Astro.cpp` is the great circle, with the arc cosine. A few
+things are different in our program:
 
 - The original's list of targets for the map is a menu with submenus. Ours is one list with bases,
   ships and moons, and the nearest is first.

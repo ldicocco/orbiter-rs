@@ -1,12 +1,17 @@
 digraph ch07_messages {
-  rankdir=LR; nodesep=0.3; ranksep=0.5; 
+  rankdir=LR; nodesep=0.22; ranksep=0.55; ordering=out;
   node [shape=box, style="rounded,filled", fillcolor="#e8f0f8", color="#1f5f99", fontname="Helvetica", fontsize=12, margin="0.16,0.09"];
   edge [color="#475569", fontname="Helvetica", fontsize=10];
-  keys [label="keyboard", fillcolor="#fff7ed", color="#c2410c"]; dialog [label="dialogs", fillcolor="#fff7ed", color="#c2410c"]; console [label="console", fillcolor="#fff7ed", color="#c2410c"]; lua [label="Lua", fillcolor="#fff7ed", color="#c2410c"]; player [label="flight player", fillcolor="#fff7ed", color="#c2410c"];
-  command [label="Command\none enum for every order", fillcolor="#f0fdf4", color="#15803d"];
-  sim [label="simulation"]; camera [label="camera"]; ship [label="ship"];
-  record [label="flight recorder", fillcolor="#f8fafc", color="#475569"];
-  keys -> command; dialog -> command; console -> command; lua -> command; player -> command;
-  command -> sim; command -> camera; command -> ship;
-  command -> record [style=dashed, label="listens"];
+  root [style=invis, label="", width=0, height=0, margin=0];
+  keys [label="keys", fillcolor="#fff7ed", color="#c2410c"];
+  bar [label="buttons in the scene", fillcolor="#fff7ed", color="#c2410c"];
+  script [label="a test, a script", fillcolor="#fff7ed", color="#c2410c"];
+  windows [label="the menu and the windows", fillcolor="#fff7ed", color="#c2410c"];
+  wish [label="Wish\none enum for everything", fillcolor="#f0fdf4", color="#15803d"];
+  grant [label="grant()\nthe one place\nthat answers them", fillcolor="#f0fdf4", color="#15803d"];
+  world [label="the world\nclock and date\ncamera\nships\nsettings"];
+  root -> {keys bar script windows} [style=invis];
+  {keys bar script windows} -> wish;
+  wish -> grant -> world;
+  world:s -> windows:s [style=dashed, constraint=false, label="they can look at everything"];
 }

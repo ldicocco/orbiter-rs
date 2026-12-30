@@ -9,10 +9,9 @@
 <text x="366.00" y="26.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">Quicksave</text>
 <text x="366.00" y="42.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">name 0001, 0002 ...</text>
 <polygon points="306.00,127.00 426.00,127.00 426.00,85.00 306.00,85.00" fill="#15803d" fill-opacity="0.16" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
-<text x="366.00" y="110.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">(Current state)</text>
+<text x="366.00" y="110.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">the last flight</text>
 <polygon points="306.00,203.00 426.00,203.00 426.00,161.00 306.00,161.00" fill="#15803d" fill-opacity="0.16" stroke="#15803d" stroke-width="0.8" stroke-linejoin="round"/>
-<text x="366.00" y="178.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">your own name</text>
-<text x="366.00" y="194.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">and folder</text>
+<text x="366.00" y="186.62" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">your own name</text>
 <polyline points="130.00,106.00 140.00,106.00" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <polygon points="146.00,106.00 136.00,102.20 136.00,109.80" fill="#334155"/>
 <polyline points="268.00,94.00 300.67,44.99" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -26,7 +25,7 @@
 <rect x="244.00" y="33.00" width="20.00" height="18.00" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
 <text x="254.00" y="45.30" text-anchor="middle" font-size="10" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">S</text>
 <text x="208.00" y="141.79" text-anchor="middle" font-size="11.5" fill="#1d4ed8" xml:space="preserve">when you leave</text>
-<text x="358.00" y="147.79" text-anchor="end" font-size="11.5" fill="#1d4ed8" xml:space="preserve">Save current ...</text>
+<text x="358.00" y="147.79" text-anchor="end" font-size="11.5" fill="#1d4ed8" xml:space="preserve">Keep a copy</text>
 <polyline points="304.00,202.00 68.00,202.00 68.00,138.00" fill="none" stroke="#334155" stroke-width="1.2" stroke-dasharray="4 3" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="68.00,140.00 68.00,134.00" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <polygon points="68.00,128.00 64.20,138.00 71.80,138.00" fill="#334155"/>

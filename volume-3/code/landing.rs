@@ -1,5 +1,5 @@
-//! Down to a place on a world without air, for Chapter 17: a law for the braking and one for
-//! the last way. Both know nothing but the way that is left and the velocity.
+//! Down to a place on a world without air, for Chapter 17: a law for the braking and
+//! one for the last way. Both know nothing but the way that is left and the velocity.
 
 use orbiter_core::glam::DVec3;
 

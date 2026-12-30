@@ -1,0 +1,13 @@
+5.         interval     error   smaller by   nearest seam
+Uranus        15000    5.3389                       0.001
+Uranus         7500    0.9461          5.6          0.002
+Uranus         3750    0.1706          5.5          0.002
+Uranus         1875    0.0418          4.1          0.001
+Titan          4100    0.4895                       0.415
+Titan          2050    0.0306         16.0          0.466
+Titan          1025    0.0029         10.4          0.002
+Titan         512.5    0.0024          1.2          0.149
+
+The last three coefficients in a piece, in meters:
+Uranus        1.345323    2.412320    2.460914
+Titan         0.484316    0.063350    0.049103

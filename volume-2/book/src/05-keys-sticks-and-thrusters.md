@@ -68,8 +68,9 @@ Now, what can a pilot do with the hands? We write it down:
 ```
 
 There are only a few kinds of things. You can fire a group, raise a lever, lower it, or cut the main
-engines at once. (The brakes of the wheels and the trim have their use in Volume 3.) `Pilot` is a
-component of the ship. Before each step, somebody notes in it what the hands do, and how strongly.
+engines at once. (The brakes of the wheels and the trim have their use in Volume 3. The last four
+levers belong to ships of Volume 4, and `Throttle` to joysticks, which come there, too.) `Pilot` is
+a component of the ship. Before each step, somebody notes in it what the hands do, and how strongly.
 
 Notice what is *not* there. The word "key" does not appear in the code. This module belongs to
 `orbiter-sim`, which runs without a window. A test can be a pilot, or a script, a joystick, or
@@ -108,11 +109,12 @@ Now the ship has to do what its pilot wants:
 {{#include ../../../crates/orbiter-sim/src/pilot.rs:obey}}
 ```
 
-The lines about rudders and brakes are for the runway and the air of Volume 3. A ship without them
-goes past.
+The lines about rudders and brakes are for the runway and the air of Volume 3, and those about pods,
+ramjets and the joints of an arm for ships of Volume 4. A ship without them goes past. A ship with
+the marker `Playing` repeats a recorded flight, and nobody may disturb it.
 
-This system runs in the phase `Thrust::Command`, before the engines burn. The call of `drain`
-empties the list, so nothing that was held once is held forever.
+This system runs in the phase `Thrust::Command`, before the engines burn. The call of `mem::take`
+leaves an empty list behind, so nothing that was held once is held forever.
 
 A lever needs 5 seconds from zero to full thrust. These are seconds of the *simulated* time, because
 `clock.step()` is the length of the step. At a time warp of 10, the lever is ten times as fast:
@@ -169,7 +171,8 @@ LPRCSPitchUp = NUMPAD2 CTRL
 
 `LPRCS` is for *low power*: with `Ctrl`, the small thrusters push with a tenth of their force. Our
 keymap uses the same names and the same format, so pilots who have their own file can bring it
-along. This is how a line is read. `NAMES` is the table of the 95 names and their keys:
+along. This is how a line is read. The function `key_named` looks a name up in the table of the 95
+names and their keys:
 
 ```rust
 {{#include ../../../crates/orbiter-view/src/input.rs:read_chord}}
@@ -188,8 +191,8 @@ And in the program, one small system carries the message over the border:
 ```
 
 The resource `Focus` says which ship the person at the keyboard flies. A scenario names it, and `F3`
-changes to the next one. The system first takes the hands of *all* pilots off everything. When you
-change the ship while you hold a key, the old ship must not fly on with it.
+shows a list of the others. The system first takes the hands of *all* pilots off everything. When
+you change the ship while you hold a key, the old ship must not fly on with it.
 
 ## Without a numeric pad
 
@@ -214,6 +217,9 @@ a system that copies the keyboard:
 ```rust
 {{#include ../../../crates/orbiter-view/src/pad.rs:translate}}
 ```
+
+Two of the resources are for Volume 4. While somebody types text into a window, `KeysAreTaken` says
+that no key is meant for the ship. And a `Ghost` holds keys that a program presses, and no hand.
 
 The keymap looks only at the copy. It cannot know whether a `Num 2` was a real one, and it does not
 have to. So the compact pad works with every keymap, also with one that somebody brings along.
@@ -246,8 +252,11 @@ an action: two actions on the same key.
 {{#include ../../../crates/orbiter-view/src/input.rs:test_keys}}
 ```
 
-There is exactly one good reason for sharing a key, and the test knows it: one action turns the
-ship, and the other one moves it.
+There are three good reasons for sharing a key, and the test knows all of them. One action turns the
+ship, and the other one moves it. Or one action belongs to a camera outside, and the other one to
+the instrument panel inside (Volume 4, Chapter 2): nobody can be at both places. Or the two actions
+move parts that no ship has together. `K` opens the nose cone of a Delta-glider and the doors of the
+payload bay of a space shuttle. For this reason the test looks through all ships.
 
 The common lever is tested with a Delta-glider, because the ShuttlePB has no retro engines:
 
@@ -263,12 +272,14 @@ And a test types on a keyboard that does not exist, to see whether the space bar
 
 ## What it leaves out
 
-- Joysticks and gamepads. Bevy reports them, and Exercise 5 shows how little is missing.
+- Joysticks and gamepads. Exercise 5 shows how little is missing, and Volume 4, Chapter 6, adds
+  them.
 - Rudders, trim and wheel brakes need the air and the ground of Volume 3.
 - The program reads a keymap, but you cannot change it with the mouse. The option `--keys` prints
   all keys in the format of the file. Change the lines that you do not like, and save them as
-  `keymap.cfg` in the folder with the original's files.
-- A ship's own keys, such as `G` for the landing gear, come with the ships in Volume 4.
+  `keymap.cfg` in the folder with the original's files, or in that of your settings
+  (Volume 4, Appendix C).
+- The keys for the parts of a ship, such as `G` for the landing gear, come in Volumes 3 and 4.
 
 ## Summary
 

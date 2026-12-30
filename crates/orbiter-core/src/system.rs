@@ -1,7 +1,8 @@
 //! A solar system, read from the configuration files.
 //!
 //! Port of: Src/Orbiter/Psys.cpp, Src/Orbiter/Celbody.cpp, Src/Orbiter/Element.cpp
-//! Not ported: what only the picture needs (Volume 1, Chapter 21); surface bases (Volume 3)
+//!
+//! What only the picture needs is in `looks.rs`, and the surface bases are in `base.rs`.
 
 use std::f64::consts::TAU;
 use std::sync::Arc;
@@ -59,6 +60,11 @@ pub struct OrbitSource {
     pub error_limit: Option<f64>,
     /// How many seconds apart the theory is asked; in between, a curve will do.
     pub sampling_interval: Option<f64>,
+    /// Files from which the theory reads, and in them the names of the body and of the
+    /// point from which it is seen. Only the theory `spice` needs them.
+    pub kernels: Vec<String>,
+    /// See `kernels`.
+    pub target: Option<[String; 2]>,
     /// A mean orbit.
     pub elements: Option<EpochElements>,
     /// Whether the mean orbit is all there is.
@@ -268,6 +274,14 @@ impl CelestialBody {
                 theory: text("Module"),
                 error_limit: config.number("ErrorLimit")?,
                 sampling_interval: config.number("SamplingInterval")?,
+                kernels: text("Kernel").map_or_else(Vec::new, |names| {
+                    let names = names.split(',').map(str::trim);
+                    names
+                        .filter(|name| !name.is_empty())
+                        .map(str::to_owned)
+                        .collect()
+                }),
+                target: text("Body").zip(text("Origin")).map(<[String; 2]>::from),
                 elements,
                 elliptic: config.flag("EllipticOrbit")?,
             },

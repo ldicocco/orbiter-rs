@@ -37,8 +37,8 @@ other. This is exactly the calculation of Chapter 14, and so the port uses it ag
 {{#include ../../../crates/orbiter-core/src/attachment.rs:grip}}
 ```
 
-With $R$ as the matrix that turns the axes of the load into those of the ship, the place of the
-load is
+With $R$ as the matrix that turns the axes of the load into those of the ship, the place of the load
+is
 
 $$
 \mathbf{r} = \mathbf{a}_\text{hold} - R\,\mathbf{a}_\text{hook}.
@@ -48,9 +48,9 @@ There is one new thing. A hold can be *loose*. Then it does not turn the load, a
 attitude in which the load was caught. This is what a robot arm needs: a hand takes a satellite as
 it is, and does not twist it around.
 
-The function does not return $R$ and $\mathbf{r}$, but the axes of the load in those of the
-*hold*. We call this the **grip**. It never changes as long as the load hangs there, and that will
-be useful in a moment.
+The function does not return $R$ and $\mathbf{r}$, but the axes of the load in those of the *hold*.
+We call this the **grip**. It never changes as long as the load hangs there, and that will be useful
+in a moment.
 
 ## What is different from docking
 
@@ -78,8 +78,8 @@ P 0 0.9 0.1  0  1 0  0 0 1  GS
 END_ATTACHMENT
 ```
 
-The letter `P` stands for *parent*: here the capsule hangs on something. A `C`, for *child*, is
-a hold. Then come the three vectors and the mark.
+The letter `P` stands for *parent*: here the capsule hangs on something. A `C`, for *child*, is a
+hold. Then come the three vectors and the mark.
 
 ## In Orbiter
 
@@ -133,10 +133,10 @@ would be one step behind its ship. At 7.7 kilometers per second, and 60 steps pe
 `with_loads` begins at a ship that nobody carries and collects everything that hangs on it, and what
 hangs on that. It is the same search as in `regroup`, only simpler: here nobody can be found twice.
 
-In the last line of the loop three frames are multiplied: the ship, the hold in the axes of the
-ship, the load in the axes of the hold. The third is the grip, and it never changes. Only the second
-can change, if the hold sits on an arm. There is no matrix that is turned again and again, and so
-there is nothing to make straight.
+In `with_loads` three frames are multiplied: the ship, the hold in the axes of the ship, the load in
+the axes of the hold. The third is the grip, and it never changes. Only the second can change, if
+the hold sits on an arm. There is no matrix that is turned again and again, and so there is nothing
+to make straight. (`Stowed` is for the freighters of Volume 4, which feel where their cargo is.)
 
 > [!NOTE]
 > **Different from the original.** A load on a turning ship swings around, so its velocity is not
@@ -167,20 +167,21 @@ follows:
 ```
 
 Should we do better? We could treat the pair as a composite. Then the mass would be right, and the
-center, and the inertia. But the ships of the original that carry loads already add the masses
-themselves. When we port them in Volume 4, every load would count twice. So we keep this as it is:
-whoever writes a ship that carries something has to think of its weight.
+center, and the inertia. But in the original each ship decides for itself what it feels, and the
+scenarios count on that. So we keep this as it is: whoever writes a ship that carries something has
+to think of its weight. The freighter of Volume 4 does it with one line in its design,
+`feels_loads`.
 
 It is still only half of the truth. The center of mass does not move, and the ship is as easy to
-turn as before. An exercise shows what a real ShuttlePB would do with five tons on its back.
+turn as before. An exercise shows what a real ShuttlePB would do with five tons on its back, and
+Volume 4 shows what it means for a freighter.
 
 ## Letting go
 
 ![A satellite is released from a ship that turns. From outside it flies along a straight line, and from the ship it seems to curve away.](../images/ch16-release.svg)
 
-At the moment of release the load is on its own. If the ship stands on the ground, there is no push,
-and the load stays where it was. In flight, it gets a new velocity. This is the velocity of its
-place on the ship, plus a push along the direction of the hold. If the ship has the velocity
+At the moment of release the load is on its own, and it gets a new velocity. This is the velocity of
+its place on the ship, plus a push along the direction of the hold. If the ship has the velocity
 $\mathbf{v}$ and the spin $\mathbf{w}$, this is, with the signs of Orbiter's left-handed axes,
 
 $$
@@ -190,6 +191,8 @@ $$
 ```rust
 {{#include ../../../crates/orbiter-sim/src/attachments.rs:release}}
 ```
+
+A load that hung on a ship on the ground falls down, like everything that nobody holds any more.
 
 The spin is easy to forget. The capsule is about three meters above the center of the ship. If the
 ship pitches by one degree per second, the capsule swings with
@@ -251,9 +254,9 @@ it is a triangle:
 
 ![A robot arm with two joints. The two parts of the arm and the way from the shoulder to the hand make a triangle with two equal sides.](../images/ch16-arm.svg)
 
-Both parts of the arm have the length $L$, and the way from the shoulder to the hand has the
-length $s$. The triangle has two equal sides. Its height divides it into two right triangles with
-the hypotenuse $L$ and the side $s/2$, so the angles at the shoulder and at the hand are both
+Both parts of the arm have the length $L$, and the way from the shoulder to the hand has the length
+$s$. The triangle has two equal sides. Its height divides it into two right triangles with the
+hypotenuse $L$ and the side $s/2$, so the angles at the shoulder and at the hand are both
 
 $$
 \beta = \arccos\frac{s}{2L}.
@@ -279,9 +282,9 @@ from the back of the ship into the hand:
 {{#include ../../code/examples/ch16_payload.rs:grab}}
 ```
 
-The function `hook_near` does what the program of Atlantis does when the crew closes the hand. It
-looks for a hook with the right mark, not more than half a meter away from the hand. The original
-takes the first one that it finds, and we take the nearest:
+The function `hooks_near` does what the program of Atlantis does when the crew closes the hand. It
+looks for hooks with the right mark, not more than half a meter away from the hand. The original
+takes the first one that it finds. We sort them, and take the nearest:
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/attachments.rs:reach}}
@@ -314,13 +317,10 @@ cargo run --release -- --scenario volume-2/code/scenarios/lorry.scn
 
 ![A ShuttlePB with a capsule on its back, in the simulator. The scenario has no place for the capsule, only the line ATTACHED.](../images/screens/ch16-lorry.png)
 
-Turn the ship, and the capsule turns with it. You cannot let it go yet. In the original, there is no
-key for that which works in every ship, since each module has its own. The ships that use
-attachments, Atlantis and the Shuttle-A, come in Volume 4.
-
-Nineteen flights of the original begin with a load. As long as the port does not know the holds of
-these two ships, their loads fly at the same place as the ship that should carry them. The line
-`ATTACHED` stays in the file when you save.
+Turn the ship, and the capsule turns with it. You cannot let it go. In the original, there is no key
+for that which works in every ship, since each module has its own. The ships that use attachments,
+the Shuttle-A and Atlantis, come in Volume 4, and nineteen flights of the original begin with
+something on one of them.
 
 ## How we know
 

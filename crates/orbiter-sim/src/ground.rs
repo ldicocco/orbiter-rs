@@ -13,7 +13,7 @@ use orbiter_core::system::Spin;
 
 use crate::celestials::{Orbits, Rotation};
 use crate::ships::{Course, Gravity, Ship, launch};
-use crate::{Clock, NextState, SimStep, StepPhase};
+use crate::{Clock, NextState, SimStep, State, StepPhase};
 
 // ANCHOR: landed
 /// A ship that stands on the body that it [`Orbits`]. C++: `FLIGHTSTATUS_LANDED`.
@@ -96,7 +96,7 @@ impl Landed {
 }
 
 // ANCHOR: land
-/// Puts a ship onto the ground of a body. Returns `None` if there is no such body.
+/// Puts a new ship onto the ground of a body. Returns `None` if there is no such body.
 pub fn land(
     world: &mut World,
     name: impl Into<Name>,
@@ -108,6 +108,21 @@ pub fn land(
     let ship = launch(world, name, body, state)?;
     world.entity_mut(ship).insert(landed);
     Some(ship)
+}
+
+/// Puts a ship that exists already onto the ground of a body.
+pub(crate) fn land_at(
+    world: &mut World,
+    ship: Entity,
+    body: Entity,
+    landed: Landed,
+) -> Option<()> {
+    let date = world.resource::<Clock>().date();
+    let course = landed.state_at(&world.get::<Rotation>(body)?.0, date);
+    let state = State::from(StateVector::from(*world.get::<State>(body)?) + course);
+    let place = (Orbits(body), Course(course), state, landed);
+    world.entity_mut(ship).insert(place);
+    Some(())
 }
 // ANCHOR_END: land
 

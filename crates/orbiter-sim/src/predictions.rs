@@ -5,6 +5,7 @@
 //! `Psys.cpp` has the attraction of all bodies except one (`GaccAt`).
 
 use bevy::prelude::*;
+use orbiter_core::almanac::Curves;
 use orbiter_core::flight::Field;
 use orbiter_core::forecast::{Forecast, Visit};
 use orbiter_core::gravity::StateVector;
@@ -18,6 +19,8 @@ use crate::ships::attractor;
 pub struct Prediction {
     /// Everything that pulls, in the order in which the forecast has it.
     bodies: Vec<Entity>,
+    /// The curves on which they move. The flight has others, for another time.
+    curves: Curves,
     forecast: Forecast,
 }
 
@@ -32,7 +35,8 @@ impl Prediction {
         without: Option<Entity>,
     ) -> Option<Self> {
         let sky = world.get_resource::<Sky>()?;
-        let states: Vec<_> = sky.at(date).collect();
+        let mut curves = sky.curves();
+        let states: Vec<_> = sky.on(&mut curves, date).collect();
         let (_, origin) = states.iter().find(|(body, _)| *body == center)?;
         let ship = StateVector::from(*origin) + motion;
         let pulling = states.iter().filter(|(body, _)| Some(*body) != without);
@@ -47,7 +51,11 @@ impl Prediction {
             bodies: attractors,
         };
         let forecast = Forecast::new(ship, field)?;
-        Some(Self { bodies, forecast })
+        Some(Self {
+            bodies,
+            curves,
+            forecast,
+        })
     }
 
     /// The date that the prediction has reached.
@@ -62,22 +70,21 @@ impl Prediction {
 
     /// Goes on for so long that the velocity changes by about `change` m/s.
     pub fn go_on(&mut self, world: &World, change: f64) {
-        let sky = world.resource::<Sky>();
-        self.forecast.go_on(change, states(sky, &self.bodies));
+        let sky = states(world, &mut self.curves, &self.bodies);
+        self.forecast.go_on(change, sky);
     }
 
     /// Goes on until a date, in steps that change the velocity by `change` m/s or less.
     pub fn go_to(&mut self, world: &World, end: f64, change: f64) {
-        let sky = world.resource::<Sky>();
-        self.forecast.go_to(end, change, states(sky, &self.bodies));
+        let sky = states(world, &mut self.curves, &self.bodies);
+        self.forecast.go_to(end, change, sky);
     }
 
     /// Goes on until the ship has passed a body, or until the date `end`.
     pub fn visit(&mut self, world: &World, body: Entity, end: f64) -> Option<Visit> {
         let index = self.index(body)?;
         let Radius(radius) = world.get(body)?;
-        let sky = world.resource::<Sky>();
-        let sky = states(sky, &self.bodies);
+        let sky = states(world, &mut self.curves, &self.bodies);
         Some(self.forecast.visit((index, *radius), end, sky))
     }
 
@@ -87,9 +94,15 @@ impl Prediction {
 }
 
 /// Where these bodies are at a date.
-fn states(sky: &Sky, bodies: &[Entity]) -> impl Fn(f64) -> Vec<StateVector> {
+fn states(
+    world: &World,
+    curves: &mut Curves,
+    bodies: &[Entity],
+) -> impl FnMut(f64) -> Vec<StateVector> {
+    let sky = world.resource::<Sky>();
     |date| {
-        let states = sky.at(date).filter(|(body, _)| bodies.contains(body));
+        let states = sky.on(curves, date);
+        let states = states.filter(|(body, _)| bodies.contains(body));
         states.map(|(_, state)| state.into()).collect()
     }
 }

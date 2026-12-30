@@ -1,0 +1,33 @@
+too much pressure
+    ½ϱv²      per second   whole after 1 s    10 s     60 s   half after
+   300 kPa        0.00              100 %   100 %    100 %        never
+   305 kPa        0.05               95 %    61 %      5 %       13.9 s
+   310 kPa        0.10               90 %    37 %      0 %        6.9 s
+   330 kPa        0.30               74 %     5 %      0 %        2.3 s
+   360 kPa        0.60               55 %     0 %      0 %        1.2 s
+   400 kPa        1.00               37 %     0 %      0 %        0.7 s
+
+10,000 gliders for two seconds at 350 kPa: how many are broken
+  frames per second   1 − e^(−αΔt)   1 % in every frame
+                  1           6438                  200
+                 10           6243                 1809
+                 60           6281                 6986
+                144           6304                 9467
+
+a pilot who stays at 10 km with all engines
+    time   altitude   Mach      ½ϱv²   left wing   right   ailerons    bank
+   0.0 s    10.0 km   3.01    167 kPa       100 %   100 %    yes yes      0°
+   5.0 s    10.0 km   3.26    197 kPa       100 %   100 %    yes yes      0°
+  10.0 s    10.0 km   3.51    230 kPa       100 %   100 %    yes yes      0°
+  15.0 s     9.9 km   3.73    262 kPa       100 %   100 %    yes yes      0°
+  20.0 s     9.9 km   3.93    292 kPa       100 %   100 %    yes yes      0°
+  25.0 s     9.8 km   4.10    319 kPa       100 %   100 %    yes yes      0°
+  26.7 s     9.8 km   4.15    328 kPa       100 %   100 %     no yes      0°
+  30.0 s     9.8 km   4.23    343 kPa       100 %   100 %     no yes      0°
+  30.6 s     9.8 km   4.25    345 kPa       100 %    66 %     no yes      0°
+  35.0 s     9.8 km   4.36    366 kPa       100 %    66 %     no yes      0°
+  35.4 s     9.7 km   4.37    368 kPa       100 %    60 %     no yes      0°
+  37.4 s     9.7 km   4.41    377 kPa        55 %    60 %     no yes      0°
+  38.0 s     9.7 km   4.44    382 kPa        55 %    60 %     no no       0°
+  40.0 s     9.7 km   4.53    399 kPa        55 %    60 %     no no       0°
+  42.7 s     9.6 km   4.63    420 kPa        27 %    60 %     no no       0°

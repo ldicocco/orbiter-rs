@@ -1,0 +1,47 @@
+    Around: Earth
+    Lowest altitude: 637.1 km
+    Highest altitude: 637.1 km
+    Place: 0.007°N 178.183°E
+    Altitude: 637.1 km
+    Height above the ground: 637.1 km
+To the Moon: done
+    Around: Moon
+    State: on the ground
+    Place: 41.125°N 33.438°W
+    Altitude: 1.46 m
+    Height above the ground: 1.46 m
+Half a tank: done
+To port 1 of the station: done
+To port 2 of the station: another ship is at this port
+    Around: Earth
+    Lowest altitude: 357.8 km
+    Highest altitude: 369.9 km
+    Place: 44.131°N 114.367°E
+    Altitude: 359.8 km
+    Height above the ground: 359.8 km
+
+What does not work:
+Turn a parked glider: the ship stands on the ground
+Dock once more: another ship is at this port
+Fill a tank that is not there: there is no such thing
+Another Ferry: there is a ship ferry already
+A ship of an unknown class: Saucer.cfg: not found
+
+In the scenario:
+Ferry:ShuttlePB
+  STATUS Orbiting Earth
+  RPOS 2132268.582822601 6024188.383689739 -2113395.084582091
+  RVEL 7162.047024828785 -2754.7906277148186 -610.2559423146391
+  AROT -87.89834300963804 73.87011604819956 -68.68896810758923
+  PRPLEVEL 0:0.500000
+  DOCKINFO 0:0,ISS
+END
+
+Who can be removed:
+GL-02: done
+ISS: done
+GL-01: done
+SH-01: done
+Mir: done
+Luna-OB1: done
+Ferry: this is the last ship with a pilot

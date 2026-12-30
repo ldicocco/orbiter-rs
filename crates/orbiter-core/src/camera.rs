@@ -1,19 +1,19 @@
 //! Where a camera is that looks at a body, and which way it looks.
 //!
 //! Port of: Src/Orbiter/Camera.cpp, Src/Orbiter/Camera.h
-//! Not ported: seats whose view is tilted, and leaning forward in them (Volume 4); the list of
-//!   presets; the height of the ground below an observer (Volume 3); cameras that a plugin
-//!   controls
+//! Not ported: seats whose view is tilted; cameras that a plugin controls
 //!
 //! The axes of a camera are x to the right, y up and z forward. They are left-handed,
 //! like all frames of the original.
 
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
+use std::fmt;
 
 use glam::{DQuat, DVec3};
 
 use crate::config::{Config, Item, Mistake};
 use crate::frames::{Place, turn};
+use crate::scenario::Notes;
 
 // ANCHOR: heading
 /// The direction in which a camera looks, as two angles in a frame of reference.
@@ -132,8 +132,9 @@ pub struct Tracker {
     pub distance: f64,
     /// The direction in the frame of the mode. C++: `ephi`, `etheta`.
     heading: Heading,
-    /// The direction among the stars. C++: `gdir`.
-    direction: DVec3,
+    /// The direction among the stars. A camera that has not taken a picture yet knows only
+    /// its angles. C++: `gdir`.
+    direction: Option<DVec3>,
     /// What was up in the last picture, among the stars.
     up: DVec3,
 }
@@ -151,7 +152,7 @@ impl Tracker {
             mode: TrackMode::TargetRelative,
             distance,
             heading,
-            direction: DVec3::Z,
+            direction: None,
             up: DVec3::ZERO,
         }
     }
@@ -170,11 +171,12 @@ impl Tracker {
     /// Changes the mode. The camera looks in the same direction as before.
     /// C++: `Camera::SetTrackMode`.
     pub fn set_mode(&mut self, mode: TrackMode, target: &Target) {
-        self.direction = self.frame(target) * self.heading.rotation() * DVec3::Z;
+        let direction = self.frame(target) * self.heading.rotation() * DVec3::Z;
+        self.direction = Some(direction);
         let same_frame = mode.is_tied_to_target() == self.mode.is_tied_to_target();
         self.mode = mode;
         if !same_frame {
-            let direction = self.frame(target).inverse() * self.direction;
+            let direction = self.frame(target).inverse() * direction;
             self.heading = Heading::toward(direction);
         }
     }
@@ -197,11 +199,11 @@ impl Tracker {
         let direction = match (self.mode, to_other) {
             (TrackMode::TargetTo, Some(direction)) => Some(direction),
             (TrackMode::TargetFrom, Some(direction)) => Some(-direction),
-            (TrackMode::AbsoluteDirection, _) => Some(self.direction),
+            (TrackMode::AbsoluteDirection, _) => self.direction,
             _ => None,
         };
         if let Some(direction) = direction {
-            self.direction = direction;
+            self.direction = Some(direction);
             let heading = Heading::toward(self.frame(target).inverse() * direction);
             // When the axis of the target turns over the line of sight, the picture
             // would jump from upright to upside down. The camera keeps the side that
@@ -217,6 +219,7 @@ impl Tracker {
             };
         }
         let attitude = self.frame(target) * self.heading.rotation();
+        self.direction.get_or_insert(attitude * DVec3::Z);
         self.up = attitude * DVec3::Y;
         View {
             position: target.position
@@ -231,15 +234,16 @@ impl Tracker {
 // ANCHOR: move
 impl Tracker {
     /// Moves the camera around its target by two angles. Near the ground of a planet it
-    /// goes slower, so that the ground passes at the same pace. C++:
-    /// `Camera::ShiftPhi`, `Camera::AddPhi`.
+    /// goes slower, so that the ground passes at the same pace.
+    /// C++: `Camera::ShiftPhi`, `Camera::AddPhi`.
     pub fn turn(&mut self, azimuth: f64, elevation: f64, target: &Target) {
         let height = (self.distance - 1.0) / self.distance;
         let pace = if target.ground { height.max(1e-6) } else { 1.0 };
         self.heading.azimuth += 0.5 * pace * azimuth;
         self.heading.elevation += 0.5 * pace * elevation;
         self.heading = self.heading.normalized();
-        self.direction = self.frame(target) * self.heading.rotation() * DVec3::Z;
+        let direction = self.frame(target) * self.heading.rotation() * DVec3::Z;
+        self.direction = Some(direction);
     }
 
     /// Moves the camera away, or closer with a negative number. Again it goes slower
@@ -283,10 +287,8 @@ impl GroundObserver {
             latitude: self.latitude,
             radius: planet.radius + elevation + self.altitude,
         };
-        let horizon = place.horizon();
-        let position = planet.position + planet.attitude * horizon.origin;
-        // The original's observer has z to the east.
-        let ground = planet.attitude * horizon.rotation * turn(-DVec3::Y * FRAC_PI_2);
+        let position = planet.position + planet.attitude * DVec3::from(place);
+        let ground = self.ground(planet.attitude);
         let heading = self
             .heading
             .unwrap_or_else(|| Heading::toward(ground.inverse() * (target - position)));
@@ -296,6 +298,22 @@ impl GroundObserver {
         }
     }
     // ANCHOR_END: standing
+
+    /// The axes from which the direction is counted, on a planet with this attitude. The
+    /// original's observer has z to the east.
+    fn ground(&self, planet: DQuat) -> DQuat {
+        let place = Place {
+            longitude: self.longitude,
+            latitude: self.latitude,
+            radius: 1.0,
+        };
+        planet * place.horizon().rotation * turn(-DVec3::Y * FRAC_PI_2)
+    }
+
+    /// The direction in which a camera with the attitude `view` looks from here.
+    pub fn heading_of(&self, planet: DQuat, view: DQuat) -> Heading {
+        Heading::toward(self.ground(planet).inverse() * view * DVec3::Z)
+    }
 
     /// Walks to the right, forward and up, in meters, as seen in `view`. The ground is
     /// never closer than a meter. C++: `GroundObserver::MoveBy`.
@@ -313,8 +331,8 @@ impl GroundObserver {
         self.altitude = (self.altitude + up).max(1.0);
     }
 
-    /// Turns the head, unless the camera looks at its target. C++:
-    /// `GroundObserver::TiltBy`.
+    /// Turns the head, unless the camera looks at its target.
+    /// C++: `GroundObserver::TiltBy`.
     pub fn tilt(&mut self, azimuth: f64, elevation: f64) {
         if let Some(heading) = &mut self.heading {
             heading.azimuth += azimuth;
@@ -333,8 +351,8 @@ pub struct Head {
 }
 
 impl Head {
-    /// How far a head can turn to the left and to the right, in radians. C++:
-    /// `camdp_left`.
+    /// How far a head can turn to the left and to the right, in radians.
+    /// C++: `camdp_left`.
     const TURN: f64 = 0.8 * PI;
     /// How far it can look up and down.
     const NOD: f64 = 0.8 * FRAC_PI_2;
@@ -363,6 +381,107 @@ impl Head {
     }
 }
 // ANCHOR_END: head
+
+// ANCHOR: lean
+/// A way to lean in a seat, for instance to a window. C++: `Vessel::camfwd` and the others.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Lean {
+    /// How far the eyes move, in meters, in the axes of the ship.
+    pub way: DVec3,
+    /// Where they look then.
+    pub heading: Heading,
+}
+
+/// Somebody in a seat who can turn the head and lean.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Sitter {
+    /// The head on its neck.
+    pub head: Head,
+    /// How far the eyes are from where they are at rest. C++: `Camera::rpos`.
+    away: DVec3,
+    /// Where they are going, and how fast in m/s. C++: `Camera::tgtp`.
+    way: Option<(DVec3, f64)>,
+    /// Where the head is turning by itself, and how fast in radians per second.
+    /// C++: `CAMERA_RECENTER`.
+    turn: Option<(Heading, f64)>,
+}
+
+impl Sitter {
+    /// Begins to lean. The default brings the head back to where it was at first.
+    /// C++: `Vessel::LeanCamera`.
+    pub fn lean(&mut self, lean: Lean) {
+        self.way = Some((lean.way, 0.0));
+        self.look(lean.heading);
+    }
+
+    /// Begins to look somewhere else. C++: `Camera::ResetCockpitDir`.
+    pub fn look(&mut self, heading: Heading) {
+        self.turn = Some((heading, 0.0));
+    }
+
+    /// Turns the head by hand. Then it no longer turns by itself.
+    pub fn turn(&mut self, left: f64, up: f64) {
+        if (left, up) != (0.0, 0.0) {
+            self.turn = None;
+            self.head.turn(left, up);
+        }
+    }
+
+    // ANCHOR: advance
+    /// So many seconds pass: whoever is leaning gets on, faster at first and slower at the
+    /// end. C++: `Camera::Update`.
+    pub fn advance(&mut self, seconds: f64) {
+        /// The largest speed and acceleration of the eyes, in meters.
+        const PACE: [f64; 2] = [2.0, 1.5];
+        /// Those of a turn, in radians.
+        const SPIN: [f64; 2] = [2.0, 8.0];
+        self.way = self.way.and_then(|(goal, speed)| {
+            let rest = goal - self.away;
+            let length = rest.length();
+            let brake = (0.5 * PACE[1] * length).sqrt();
+            let speed = (speed + PACE[1] * seconds).min(PACE[0]).min(brake);
+            let is_there = length < 1e-4 || speed * seconds >= length;
+            self.away = if is_there {
+                goal
+            } else {
+                self.away + rest * (speed * seconds / length)
+            };
+            (!is_there).then_some((goal, speed))
+        });
+        self.turn = self.turn.and_then(|(goal, speed)| {
+            let now = self.head.heading;
+            let rest = [goal.azimuth - now.azimuth, goal.elevation - now.elevation];
+            let length = rest[0].abs().max(rest[1].abs());
+            let brake = 2.0 * SPIN[1] / SPIN[0] * length;
+            let speed = (speed + SPIN[1] * seconds).min(SPIN[0]).min(brake);
+            let is_there = length < 1e-3 || speed * seconds >= length;
+            self.head.heading = if is_there {
+                goal
+            } else {
+                let part = speed * seconds / length;
+                Heading {
+                    azimuth: now.azimuth + part * rest[0],
+                    elevation: now.elevation + part * rest[1],
+                }
+            };
+            (!is_there).then_some((goal, speed))
+        });
+    }
+    // ANCHOR_END: advance
+
+    /// The view out of a ship. While somebody does not lean and does not turn the head, the
+    /// eyes are at `seat` and look `ahead`.
+    pub fn view(&self, ship: &Target, seat: DVec3, ahead: Heading) -> View {
+        let ahead = ahead.rotation();
+        let turned = Target {
+            attitude: ship.attitude * ahead,
+            ..*ship
+        };
+        self.head
+            .view(&turned, ahead.inverse() * (seat + self.away))
+    }
+}
+// ANCHOR_END: lean
 
 // ANCHOR: journey
 /// How long the camera needs to a new target, in seconds. C++: `dragT`.
@@ -426,8 +545,8 @@ impl Aperture {
         self.0
     }
 
-    /// The next full step of ten degrees of the field of view. C++:
-    /// `OAPI_LKEY_StepIncFOV`.
+    /// The next full step of ten degrees of the field of view.
+    /// C++: `OAPI_LKEY_StepIncFOV`.
     pub fn step(self, wider: bool) -> Self {
         let fives = self.0.to_degrees() / 5.0;
         let next = if wider {
@@ -484,7 +603,7 @@ impl Viewfinder {
 // ANCHOR_END: picture
 
 // ANCHOR: setting
-/// The block `CAMERA` of a scenario. C++: `Camera::Read`.
+/// The block `CAMERA` of a scenario.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Setting {
     /// The name of the target.
@@ -509,7 +628,7 @@ pub enum Tied {
 }
 
 impl Setting {
-    /// Reads the block, if there is one.
+    /// Reads the block, if there is one. C++: `Camera::Read`.
     pub fn read(config: &Config) -> Result<Option<Self>, Mistake> {
         let Some(lines) = config.list("CAMERA") else {
             return Ok(None);
@@ -551,6 +670,70 @@ impl Setting {
         }
         Ok(Some(setting))
     }
+
+    /// Writes the block, and leaves other lines in it as they are. C++: `Camera::Write`.
+    pub fn write(&self, notes: &mut Notes) {
+        /// Longer numbers say nothing about a camera.
+        struct Rounded<const N: usize>([f64; N]);
+
+        impl<const N: usize> fmt::Display for Rounded<N> {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                self.0.iter().enumerate().try_for_each(|(index, number)| {
+                    let gap = if index == 0 { "" } else { " " };
+                    // Without a sign in front of zero.
+                    let number = (number * 1e6).round() / 1e6 + 0.0;
+                    write!(f, "{gap}{number}")
+                })
+            }
+        }
+        let degrees = |heading: Heading| {
+            [heading.azimuth, heading.elevation].map(f64::to_degrees)
+        };
+        notes.put("TARGET", self.target.as_ref());
+        let mode = if self.external { "Extern" } else { "Cockpit" };
+        notes.set("MODE", mode);
+        let outside = self.external.then_some(&self.mode);
+        let position = outside.map(|_| {
+            let [azimuth, elevation] = degrees(self.tracker.heading);
+            Rounded([self.tracker.distance, azimuth, elevation])
+        });
+        notes.put("POS", position);
+        notes.put("TRACKMODE", outside);
+        let observer = outside.and_then(|mode| match mode {
+            Tied::Ground(_, observer) => Some(observer),
+            Tied::Track(..) => None,
+        });
+        let location = observer.map(|observer| {
+            let place = [observer.longitude, observer.latitude].map(f64::to_degrees);
+            Rounded([place[0], place[1], observer.altitude])
+        });
+        notes.put("GROUNDLOCATION", location);
+        let heading = observer.and_then(|observer| observer.heading);
+        notes.put("GROUNDDIRECTION", heading.map(|it| Rounded(degrees(it))));
+        let field = 2.0 * self.aperture.half_angle().to_degrees();
+        notes.set("FOV", Rounded([field]));
+    }
+}
+
+/// As a scenario writes it, after `TRACKMODE`.
+impl fmt::Display for Tied {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (mode, name) = match self {
+            Self::Track(mode, name) => {
+                let mode = match mode {
+                    TrackMode::TargetRelative => "TargetRelative",
+                    TrackMode::AbsoluteDirection => "AbsoluteDirection",
+                    TrackMode::GlobalFrame => "GlobalFrame",
+                    TrackMode::TargetTo => "TargetTo",
+                    TrackMode::TargetFrom => "TargetFrom",
+                };
+                (mode, name.as_ref())
+            }
+            Self::Ground(name, _) => ("Ground", Some(name)),
+        };
+        f.write_str(mode)?;
+        name.map_or(Ok(()), |name| write!(f, " {name}"))
+    }
 }
 
 impl Tied {
@@ -582,6 +765,124 @@ impl Tied {
     }
 }
 // ANCHOR_END: setting
+
+// ANCHOR: preset
+/// A view that somebody wants to have again. In a scenario it is one line, such as
+/// `Track:GL-01:50.00:RELATIVE 25.710 0.648 -0.166`. C++: `CameraMode`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Preset(pub Setting);
+
+impl Preset {
+    /// The list in the block `CAMERA` of a scenario. C++: `Camera::Read`.
+    pub fn all(config: &Config) -> Vec<Self> {
+        let lines = config.list("PRESET").unwrap_or_default();
+        lines
+            .iter()
+            .filter_map(|line| Self::read(line.text))
+            .collect()
+    }
+
+    /// Reads a line, if it means something. C++: `CameraMode::Create`.
+    pub fn read(line: &str) -> Option<Self> {
+        let mut parts = line.splitn(4, ':').map(str::trim);
+        let kind = parts.next()?;
+        let target = parts.next().filter(|name| !name.is_empty())?;
+        let field: f64 = parts.next()?.parse().ok()?;
+        let is_track = kind.eq_ignore_ascii_case("Track");
+        let is_ground = kind.eq_ignore_ascii_case("Ground");
+        let (tracker, mode) = match parts.next() {
+            Some(words) if is_track => {
+                let mut words = words.splitn(5, ' ');
+                let mode = words.next()?;
+                let [distance, azimuth, elevation] = numbers(&mut words)?;
+                let other = words.next().map(ToOwned::to_owned);
+                let (_, mode) = MODES
+                    .into_iter()
+                    .find(|(name, _)| name.eq_ignore_ascii_case(mode))?;
+                let heading = Heading { azimuth, elevation };
+                (Tracker::new(distance, heading), Tied::Track(mode, other))
+            }
+            Some(words) if is_ground => {
+                let mut words = words.split_whitespace();
+                let planet = words.next()?.to_owned();
+                let [longitude, latitude, altitude] = numbers(&mut words)?;
+                let heading = numbers(&mut words)
+                    .map(|[azimuth, elevation]| Heading { azimuth, elevation });
+                let observer = GroundObserver {
+                    longitude: longitude.to_radians(),
+                    latitude: latitude.to_radians(),
+                    altitude,
+                    heading,
+                };
+                (Tracker::default(), Tied::Ground(planet, observer))
+            }
+            _ => {
+                let tracker = Tracker::default();
+                (tracker, Tied::Track(tracker.mode(), None))
+            }
+        };
+        Some(Self(Setting {
+            target: Some(target.to_owned()),
+            external: is_track || is_ground,
+            tracker,
+            mode,
+            aperture: Aperture::new(field.to_radians() / 2.0),
+        }))
+    }
+}
+
+/// The next words as numbers, if they all are some.
+fn numbers<'a, const N: usize>(
+    words: &mut impl Iterator<Item = &'a str>,
+) -> Option<[f64; N]> {
+    let numbers = words.take(N).map(|word| word.parse().ok());
+    numbers.collect::<Option<Vec<_>>>()?.try_into().ok()
+}
+
+/// The names of the modes in a list of presets. C++: `CameraMode_Track::Store`.
+const MODES: [(&str, TrackMode); 5] = [
+    ("RELATIVE", TrackMode::TargetRelative),
+    ("ABSDIR", TrackMode::AbsoluteDirection),
+    ("GLOBAL", TrackMode::GlobalFrame),
+    ("TARGETTOREF", TrackMode::TargetTo),
+    ("TARGETFROMREF", TrackMode::TargetFrom),
+];
+
+/// The line in a scenario. C++: `CameraMode::Store`.
+impl fmt::Display for Preset {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let Self(setting) = self;
+        let kind = match setting.mode {
+            _ if !setting.external => "Cockpit",
+            Tied::Track(..) => "Track",
+            Tied::Ground(..) => "Ground",
+        };
+        let target = setting.target.as_deref().unwrap_or("-");
+        let field = 2.0 * setting.aperture.half_angle().to_degrees();
+        write!(f, "{kind}:{target}:{field:.2}")?;
+        match &setting.mode {
+            _ if !setting.external => Ok(()),
+            Tied::Track(mode, other) => {
+                let Heading { azimuth, elevation } = setting.tracker.heading;
+                let name = MODES.iter().find(|(_, other)| other == mode);
+                let name = name.map_or("RELATIVE", |(name, _)| name);
+                let distance = setting.tracker.distance;
+                write!(f, ":{name} {distance:.3} {azimuth:.3} {elevation:.3}")?;
+                other.iter().try_for_each(|other| write!(f, " {other}"))
+            }
+            Tied::Ground(planet, observer) => {
+                let place = [observer.longitude, observer.latitude];
+                let [longitude, latitude] = place.map(f64::to_degrees);
+                write!(f, ":{planet} {longitude:.5} {latitude:.5}")?;
+                write!(f, " {:.2}", observer.altitude)?;
+                observer.heading.iter().try_for_each(|heading| {
+                    write!(f, " {:.2} {:.2}", heading.azimuth, heading.elevation)
+                })
+            }
+        }
+    }
+}
+// ANCHOR_END: preset
 
 #[cfg(test)]
 mod tests {
@@ -632,6 +933,33 @@ mod tests {
         let back = Heading::toward(rotation * DVec3::Z);
         assert_close(back.azimuth, azimuth, 1e-14);
         assert_close(back.elevation, elevation, 1e-14);
+    }
+
+    #[test]
+    fn a_preset_is_one_line() {
+        // From scenarios of the original.
+        let text = "\
+BEGIN_CAMERA
+  TARGET GL-01
+  BEGIN_PRESET
+    Track:GL-01:20.00:TARGETTOREF 17.128 -0.063 0.122 Phobos
+    Track:Sun:10.00:GLOBAL 70.700 -2.422 -0.022
+    Ground:GL-01:50.00:Earth -83.13764 33.97411 642700.13 -1.94 -1.07
+    Ground:STS-101:40.00:Earth -80.62339 28.61960 110.00
+    Cockpit:STS-101:40.00
+  END_PRESET
+END_CAMERA";
+        let presets = Preset::all(&Config::parse(text));
+        let lines: Vec<_> = presets.iter().map(ToString::to_string).collect();
+        let inside = text.lines().skip(3).take(5).map(str::trim);
+        assert_eq!(lines, inside.collect::<Vec<_>>());
+        let Preset(first) = &presets[0];
+        assert_eq!(first.tracker.distance, 17.128);
+        assert!((first.aperture.half_angle().to_degrees() - 10.0).abs() < 1e-12);
+        assert!(!presets[4].0.external);
+        for nonsense in ["Track:GL-01:50.00:SIDEWAYS 1 2 3", "Ground:GL-01:50:Earth"] {
+            assert_eq!(Preset::read(nonsense), None);
+        }
     }
 
     // ANCHOR: test_center
@@ -785,6 +1113,13 @@ mod tests {
             1e-12,
         );
         assert_near(looking(0.0, 90.0), DVec3::from(place).into(), 1e-12);
+        // Whoever stops looking at the target still sees it.
+        let free = GroundObserver {
+            heading: Some(observer.heading_of(earth.attitude, locked.attitude)),
+            ..observer
+        };
+        let view = free.view(&earth, 0.0, ship);
+        assert!(view.attitude.angle_between(locked.attitude) < 1e-7);
     }
 
     #[test]
@@ -903,6 +1238,39 @@ mod tests {
     }
 
     #[test]
+    fn what_was_written_can_be_read_again() {
+        let read = |text: &str| {
+            let text = format!("BEGIN_CAMERA\n{text}END_CAMERA\n");
+            let setting = Setting::read(&Config::parse(&text)).expect("a good block");
+            setting.expect("a camera")
+        };
+        let outside = [
+            "  POS 2.5 90 -45\n  TRACKMODE TargetFrom Sun\n",
+            "  POS 4 0 0\n  TRACKMODE AbsoluteDirection\n",
+            "  POS 4 0 0\n  TRACKMODE Ground Cape Canaveral\n  \
+             GROUNDLOCATION -80.6 28.5 12.5\n",
+            "  POS 1.000001 0 0\n  TRACKMODE Ground Earth\n  \
+             GROUNDLOCATION 0 0 2\n  GROUNDDIRECTION 180 10\n",
+        ];
+        let outside = outside
+            .map(|lines| format!("  TARGET GL-01\n  MODE Extern\n{lines}  FOV 40\n"));
+        let inside = "  TARGET GL-01\n  MODE Cockpit\n  FOV 40\n".to_owned();
+        for text in outside.iter().chain([&inside]) {
+            let mut notes = Notes::default();
+            read(text).write(&mut notes);
+            assert_eq!(&notes.to_string(), text);
+        }
+        // A camera goes into the cockpit, and its presets stay.
+        let presets = "  BEGIN_PRESET\n  Cockpit:GL-01:60.00\n  END_PRESET\n";
+        let text = format!("BEGIN_CAMERA\n{}{presets}END_CAMERA\n", outside[3]);
+        let config = Config::parse(&text);
+        let lines = config.list("CAMERA").expect("a block").iter();
+        let mut notes: Notes = lines.map(|line| line.entry()).collect();
+        read(&inside).write(&mut notes);
+        assert_eq!(notes.to_string(), inside + presets);
+    }
+
+    #[test]
     fn a_picture_can_be_used_backward() {
         let heading = Heading {
             azimuth: 0.7,
@@ -948,5 +1316,44 @@ mod tests {
         head.turn(10.0, 10.0);
         let far = head.view(&ship, seat).attitude * DVec3::Z;
         assert!((far.y - (0.4 * PI).sin()).abs() < 1e-12 && far.z < 0.0);
+    }
+
+    #[test]
+    fn a_pilot_leans_to_the_window_and_back() {
+        let window = Lean {
+            way: DVec3::new(-0.2, 0.0, 0.0),
+            heading: Heading {
+                azimuth: 60_f64.to_radians(),
+                elevation: 0.0,
+            },
+        };
+        for frames in [30, 100] {
+            let mut pilot = Sitter::default();
+            pilot.lean(window);
+            let wait = |pilot: &mut Sitter, seconds: f64| {
+                for _ in 0..(seconds * f64::from(frames)) as usize {
+                    pilot.advance(1.0 / f64::from(frames));
+                }
+            };
+            wait(&mut pilot, 0.3);
+            // After a moment, nobody is there yet.
+            assert!(pilot.away.x < 0.0 && pilot.away.x > -0.15, "{pilot:?}");
+            wait(&mut pilot, 1.5);
+            assert_eq!(
+                [pilot.away, pilot.head.heading.azimuth * DVec3::X],
+                [window.way, window.heading.azimuth * DVec3::X]
+            );
+            assert!(pilot.way.is_none() && pilot.turn.is_none());
+
+            // A hand on the mouse turns the head, but the back stays bent.
+            pilot.lean(Lean::default());
+            pilot.turn(0.1, 0.0);
+            wait(&mut pilot, 2.0);
+            assert_eq!(pilot.away, DVec3::ZERO);
+            assert!(
+                (pilot.head.heading.azimuth - window.heading.azimuth - 0.1).abs()
+                    < 1e-12
+            );
+        }
     }
 }

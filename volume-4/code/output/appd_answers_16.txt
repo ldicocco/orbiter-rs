@@ -1,0 +1,27 @@
+2. the way to the Moon with other steps
+     1 s     1291.5 m
+    10 s     1291.5 m
+   100 s     1291.6 m
+
+3. a little faster at the start
+  -1.0 mm/s    3223 m
+  -0.5 mm/s    2250 m
+   0.0 mm/s    1292 m
+   0.5 mm/s     448 m
+   0.7 mm/s     392 m
+   1.0 mm/s     813 m
+
+4. a station that does not know the bulge
+the node turns by 1.68 degrees
+the station is 255 km away
+  154 km to the side
+  202 km along its way
+
+5. the station over the town
+rises                 minutes  highest    the Sun
+Wed Mar 14 01:54:45 2001    7.7       9°       -36°
+Wed Mar 14 03:28:25 2001    9.8      36°       -25°
+Wed Mar 14 05:03:45 2001   10.0      87°       -12°   look up!
+Wed Mar 14 06:39:05 2001   10.0      72°         3°
+Wed Mar 14 08:14:35 2001    9.3      23°        17°
+Wed Mar 14 09:51:05 2001    5.5       3°        29°

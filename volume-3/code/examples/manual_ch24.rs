@@ -128,6 +128,8 @@ fn descend(flight: &mut Flight, pad: Place, log: &mut Log) {
         (leg.velocity.z > 100.0).then(|| (push, leg.bearing + push.x.atan2(push.z)))
     });
     log.event(flight, "engines off, turn");
+    // The covers of the retro engines.
+    flight.operate(Device::RetroDoors, Turn::Open);
     let mut nose = 0.0;
     let mut has_wheels = false;
     let mut told = false;
@@ -188,6 +190,7 @@ fn climb(flight: &mut Flight, log: &mut Log) -> Result<(), Failure> {
         (flight.around().height() < ground + 50.0).then(|| level(first, 0.0))
     });
     log.event(flight, "to 90°, gear up");
+    flight.operate(Device::RetroDoors, Turn::Close);
     flight.operate(Device::Gear, Turn::Close);
     flight.throttle(Group::Hover, 0.15);
     flight.fly_as(60.0, |flight| {

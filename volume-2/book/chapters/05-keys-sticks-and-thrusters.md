@@ -91,6 +91,8 @@ pub enum Control {
     Cut,
     /// Pulls the brake of a wheel.
     Brake(Wheel),
+    /// Puts the lever of the main engines where that of a joystick is.
+    Throttle,
 }
 
 /// The wheels that have a brake.
@@ -111,6 +113,14 @@ pub enum Lever {
     Hover,
     /// The wheel that trims the elevator.
     Trim,
+    /// The engines that breathe. C++: `ScramSubsystem::clbkConsumeDirectKey`.
+    Ramjet,
+    /// The engines that turn. C++: `ShuttleA::clbkConsumeDirectKey`.
+    Pods,
+    /// The angle of one of them, or of all: up is ahead.
+    Tilt(Option<usize>),
+    /// A joint of the arm of a shuttle. C++: `RMSDialog::OnDraw`.
+    Joint(Joint),
 }
 
 /// The pilot of a ship. A ship without this component listens to nobody.
@@ -127,6 +137,22 @@ impl Pilot {
         self.hands.push((control, strength.clamp(0.0, 1.0)));
     }
 
+    /// Where the hands hold the stick for the next step: the nose up, to the left, and
+    /// the right wing down, each from −1 to 1. A module that steers in its own way asks
+    /// for this at the moment [`Steer`](crate::modules::Moment::Steer).
+    pub fn stick(&self) -> DVec3 {
+        let ways = self.hands.iter().map(|&(control, strength)| match control {
+            Control::Fire(Group::PitchUp) => DVec3::X * strength,
+            Control::Fire(Group::PitchDown) => DVec3::NEG_X * strength,
+            Control::Fire(Group::YawLeft) => DVec3::Y * strength,
+            Control::Fire(Group::YawRight) => DVec3::NEG_Y * strength,
+            Control::Fire(Group::BankRight) => DVec3::Z * strength,
+            Control::Fire(Group::BankLeft) => DVec3::NEG_Z * strength,
+            _ => DVec3::ZERO,
+        });
+        ways.sum::<DVec3>().clamp(DVec3::NEG_ONE, DVec3::ONE)
+    }
+
     /// Takes the hands off everything.
     pub fn let_go(&mut self) {
         self.hands.clear();
@@ -135,8 +161,9 @@ impl Pilot {
 ```
 
 There are only a few kinds of things. You can fire a group, raise a lever, lower it, or cut the main
-engines at once. (The brakes of the wheels and the trim have their use in Volume 3.) `Pilot` is a
-component of the ship. Before each step, somebody notes in it what the hands do, and how strongly.
+engines at once. (The brakes of the wheels and the trim have their use in Volume 3. The last four
+levers belong to ships of Volume 4, and `Throttle` to joysticks, which come there, too.) `Pilot` is
+a component of the ship. Before each step, somebody notes in it what the hands do, and how strongly.
 
 Notice what is *not* there. The word "key" does not appear in the code. This module belongs to
 `orbiter-sim`, which runs without a window. A test can be a pilot, or a script, a joystick, or
@@ -260,6 +287,30 @@ pub(crate) struct Flown {
     small: &'static SmallThrusters,
     rudders: Option<&'static mut Rudders>,
     brakes: Option<&'static mut Brakes>,
+    pods: Option<(&'static Pods, &'static mut AnimationStates)>,
+    shuttle: Option<&'static mut Shuttle>,
+    arm: Option<&'static mut Arm>,
+    is_playing: Has<Playing>,
+}
+
+impl FlownItem<'_, '_> {
+    /// Moves a joint of the arm, if there is one.
+    fn bend(&mut self, joint: Joint, way: f64) {
+        if let Some(arm) = &mut self.arm {
+            arm.push(joint, way);
+        }
+    }
+}
+
+/// Turns pods for some seconds, ahead or back.
+fn tilt(
+    pods: &mut Option<(&Pods, Mut<AnimationStates>)>,
+    which: Option<usize>,
+    seconds: f64,
+) {
+    if let Some((pods, states)) = pods {
+        pods.push(states, which, seconds);
+    }
 }
 
 /// Lets every ship do what its pilot wants. C++: `Orbiter::KbdInputImmediate_OnRunning`.
@@ -270,7 +321,12 @@ pub(crate) fn obey(clock: Res<Clock>, mut helm: Helm, mut ships: Query<Flown>) {
     const TRIM_SPEED: f64 = 0.25;
     for mut flown in &mut ships {
         let ship = flown.ship;
-        for (control, strength) in flown.pilot.hands.drain(..) {
+        let hands = mem::take(&mut flown.pilot.hands);
+        if flown.is_playing {
+            // Another pilot has flown this flight already.
+            continue;
+        }
+        for (control, strength) in hands {
             let way = SPEED * strength * clock.step();
             if let Some(rudders) = &mut flown.rudders {
                 let way = TRIM_SPEED * strength * clock.step();
@@ -280,6 +336,10 @@ pub(crate) fn obey(clock: Res<Clock>, mut helm: Helm, mut ships: Query<Flown>) {
                     Control::Lower(Lever::Trim) => rudders.trim(-way),
                     _ => {}
                 }
+            }
+            if let (Some(shuttle), Control::Fire(group)) = (&mut flown.shuttle, control)
+            {
+                shuttle.hold(group, strength);
             }
             match control {
                 Control::Fire(group) if flown.small.allow(group) => {
@@ -297,6 +357,26 @@ pub(crate) fn obey(clock: Res<Clock>, mut helm: Helm, mut ships: Query<Flown>) {
                 Control::Raise(Lever::Hover) => helm.shift(ship, Group::Hover, way),
                 Control::Lower(Lever::Hover) => helm.shift(ship, Group::Hover, -way),
                 Control::Raise(Lever::Trim) | Control::Lower(Lever::Trim) => {}
+                Control::Raise(Lever::Joint(joint)) => flown.bend(joint, strength),
+                Control::Lower(Lever::Joint(joint)) => flown.bend(joint, -strength),
+                Control::Raise(Lever::Pods) => helm.shift(ship, Group::Pods, way),
+                Control::Lower(Lever::Pods) => helm.shift(ship, Group::Pods, -way),
+                Control::Raise(Lever::Tilt(which)) => {
+                    tilt(&mut flown.pods, which, strength * clock.step());
+                }
+                Control::Lower(Lever::Tilt(which)) => {
+                    tilt(&mut flown.pods, which, -strength * clock.step());
+                }
+                Control::Raise(Lever::Ramjet) => {
+                    helm.shift(ship, Group::Ramjet, 1.5 * way);
+                }
+                Control::Lower(Lever::Ramjet) => {
+                    helm.shift(ship, Group::Ramjet, -1.5 * way);
+                }
+                Control::Throttle => {
+                    helm.set(ship, Group::Main, strength);
+                    helm.set(ship, Group::Retro, 0.0);
+                }
                 Control::Cut => {
                     helm.set(ship, Group::Main, 0.0);
                     helm.set(ship, Group::Retro, 0.0);
@@ -312,11 +392,12 @@ pub(crate) fn obey(clock: Res<Clock>, mut helm: Helm, mut ships: Query<Flown>) {
 }
 ```
 
-The lines about rudders and brakes are for the runway and the air of Volume 3. A ship without them
-goes past.
+The lines about rudders and brakes are for the runway and the air of Volume 3, and those about pods,
+ramjets and the joints of an arm for ships of Volume 4. A ship without them goes past. A ship with
+the marker `Playing` repeats a recorded flight, and nobody may disturb it.
 
-This system runs in the phase `Thrust::Command`, before the engines burn. The call of `drain`
-empties the list, so nothing that was held once is held forever.
+This system runs in the phase `Thrust::Command`, before the engines burn. The call of `mem::take`
+leaves an empty list behind, so nothing that was held once is held forever.
 
 A lever needs 5 seconds from zero to full thrust. These are seconds of the *simulated* time, because
 `clock.step()` is the length of the step. At a time warp of 10, the lever is ten times as fast:
@@ -448,19 +529,16 @@ LPRCSPitchUp = NUMPAD2 CTRL
 
 `LPRCS` is for *low power*: with `Ctrl`, the small thrusters push with a tenth of their force. Our
 keymap uses the same names and the same format, so pilots who have their own file can bring it
-along. This is how a line is read. `NAMES` is the table of the 95 names and their keys:
+along. This is how a line is read. The function `key_named` looks a name up in the table of the 95
+names and their keys:
 
 ```rust
 /// Reads a key such as `NUMPAD2 CTRL`. C++: `Keymap::ScanStr`.
 // DIVERGES: the original can ask for one of two modifiers, as in `LCTRL`. Here both do.
 fn chord(text: &str) -> Option<Chord> {
     let mut words = text.split_whitespace();
-    let name = words.next()?;
-    let (_, key) = NAMES
-        .iter()
-        .find(|(other, _)| other.eq_ignore_ascii_case(name))?;
     let mut chord = Chord {
-        key: *key,
+        key: key_named(words.next()?)?,
         shift: false,
         ctrl: false,
         alt: false,
@@ -514,8 +592,8 @@ fn fly(controls: Controls, focus: Res<Focus>, mut pilots: Query<&mut Pilot>) {
 ```
 
 The resource `Focus` says which ship the person at the keyboard flies. A scenario names it, and `F3`
-changes to the next one. The system first takes the hands of *all* pilots off everything. When you
-change the ship while you hold a key, the old ship must not fly on with it.
+shows a list of the others. The system first takes the hands of *all* pilots off everything. When
+you change the ship while you hold a key, the old ship must not fly on with it.
 
 ## Without a numeric pad
 
@@ -569,17 +647,25 @@ pub struct Pad {
 ```
 
 ```rust
+/// Whether somebody types in a window, so that no key is meant for the ship.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct KeysAreTaken(pub bool);
+
 /// Copies the keys, and exchanges those of the pad.
 fn translate(
     time: Res<Time<Real>>,
     raw: Res<ButtonInput<KeyCode>>,
+    taken: Res<KeysAreTaken>,
+    ghost: Res<Ghost>,
     mut pad: ResMut<Pad>,
     mut keyboard: ResMut<Keyboard>,
 ) {
     /// A longer press is no tap.
     const TAP: Duration = Duration::from_millis(300);
     let now = time.elapsed();
-    if raw.just_pressed(KeyCode::Space) {
+    let ctrl = [KeyCode::ControlLeft, KeyCode::ControlRight];
+    // Together with `Ctrl` it is a key like all others.
+    if raw.just_pressed(KeyCode::Space) && !raw.any_pressed(ctrl) && !taken.0 {
         pad.tapped = Some(now);
     } else if raw.get_just_pressed().next().is_some() {
         pad.tapped = None;
@@ -596,11 +682,15 @@ fn translate(
         let other = LAYER.iter().find(|(letter, _)| is_pad && *letter == key);
         other.map_or(key, |(_, other)| *other)
     };
-    let held: Vec<_> = raw.get_pressed().map(|&key| meant(key)).collect();
+    let held = raw.get_pressed().filter(|_| !taken.0);
+    let held = held.filter(|key| !ghost.held.contains(key));
+    let held = held.map(|&key| meant(key));
+    let held: Vec<_> = held.chain(ghost.held.iter().copied()).collect();
     let Keyboard(keys) = &mut *keyboard;
     keys.clear();
     let old: Vec<_> = keys.get_pressed().copied().collect();
-    for key in old.into_iter().filter(|key| !held.contains(key)) {
+    let is_over = |key: &KeyCode| ghost.held.contains(key) || !held.contains(key);
+    for key in old.into_iter().filter(is_over) {
         keys.release(key);
     }
     for key in held {
@@ -608,6 +698,9 @@ fn translate(
     }
 }
 ```
+
+Two of the resources are for Volume 4. While somebody types text into a window, `KeysAreTaken` says
+that no key is meant for the ship. And a `Ghost` holds keys that a program presses, and no hand.
 
 The keymap looks only at the copy. It cannot know whether a `Num 2` was a real one, and it does not
 have to. So the compact pad works with every keymap, also with one that somebody brings along.
@@ -638,7 +731,22 @@ an action: two actions on the same key.
 
 ```rust
 #[test]
-fn a_key_turns_or_moves_and_nothing_else_is_shared() {
+fn no_ship_does_two_things_with_one_key() {
+    /// Whether some ship has both things.
+    fn are_together(one: Action, two: Action) -> bool {
+        let [
+            Action::Ship(Order::Operate(one, _)),
+            Action::Ship(Order::Operate(two, _)),
+        ] = [one, two]
+        else {
+            return true;
+        };
+        let ships = [delta_glider(true), shuttle_a(), orbiter()];
+        ships.iter().any(|ship| {
+            let has = |device| ship.switches.iter().any(|s| s.device == device);
+            has(one) && has(two)
+        })
+    }
     /// Whether an action turns the ship (true) or moves it (false).
     fn turns(action: Action) -> Option<bool> {
         let (Action::Hold(control) | Action::HoldGently(control)) = action else {
@@ -650,23 +758,34 @@ fn a_key_turns_or_moves_and_nothing_else_is_shared() {
             _ => None,
         }
     }
+    /// The arrows move a camera outside, or a panel inside. Both are never there.
+    fn is_elsewhere(action: Action) -> bool {
+        use Action::*;
+        let around = [RotateLeft, RotateRight, RotateUp, RotateDown];
+        let tilt = [TiltLeft, TiltRight, TiltUp, TiltDown];
+        around.contains(&action) || tilt.contains(&action)
+    }
     let Keymap(bindings) = Keymap::default();
     assert!(bindings.iter().all(|binding| binding.chord.is_some()));
     for (index, one) in bindings.iter().enumerate() {
         for two in bindings[..index]
             .iter()
-            .filter(|two| two.chord == one.chord)
+            .filter(|two| two.chord == one.chord && !is_elsewhere(two.action))
         {
             let modes = [one, two].map(|binding| turns(binding.action));
             let differ = matches!(modes, [Some(a), Some(b)] if a != b);
-            assert!(differ, "{} and {}", one.name, two.name);
+            let clash = !differ && are_together(one.action, two.action);
+            assert!(!clash, "{} and {}", one.name, two.name);
         }
     }
 }
 ```
 
-There is exactly one good reason for sharing a key, and the test knows it: one action turns the
-ship, and the other one moves it.
+There are three good reasons for sharing a key, and the test knows all of them. One action turns the
+ship, and the other one moves it. Or one action belongs to a camera outside, and the other one to
+the instrument panel inside (Volume 4, Chapter 2): nobody can be at both places. Or the two actions
+move parts that no ship has together. `K` opens the nose cone of a Delta-glider and the doors of the
+payload bay of a space shuttle. For this reason the test looks through all ships.
 
 The common lever is tested with a Delta-glider, because the ShuttlePB has no retro engines:
 
@@ -710,12 +829,14 @@ fn the_space_bar_turns_letters_into_a_pad() {
 
 ## What it leaves out
 
-- Joysticks and gamepads. Bevy reports them, and Exercise 5 shows how little is missing.
+- Joysticks and gamepads. Exercise 5 shows how little is missing, and Volume 4, Chapter 6, adds
+  them.
 - Rudders, trim and wheel brakes need the air and the ground of Volume 3.
 - The program reads a keymap, but you cannot change it with the mouse. The option `--keys` prints
   all keys in the format of the file. Change the lines that you do not like, and save them as
-  `keymap.cfg` in the folder with the original's files.
-- A ship's own keys, such as `G` for the landing gear, come with the ships in Volume 4.
+  `keymap.cfg` in the folder with the original's files, or in that of your settings
+  (Volume 4, Appendix C).
+- The keys for the parts of a ship, such as `G` for the landing gear, come in Volumes 3 and 4.
 
 ## Summary
 

@@ -1,0 +1,2 @@
+4 of 4 flights end at the same places
+3 of 4 sums are different

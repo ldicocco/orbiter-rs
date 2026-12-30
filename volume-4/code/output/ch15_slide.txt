@@ -1,0 +1,7 @@
+            samples    wrong speed, m/s     estimated, m/s     apart
+                         old        new    distance     arc
+Moon           71 s      0.006      0.000      0.006    0.000    0.11 m
+Io            100 s      0.061      0.000      0.029    0.061    0.74 m
+Europa        100 s      0.079      0.000      0.078    0.012    1.96 m
+Ganymede      400 s      0.043      0.000      0.028    0.037    2.85 m
+Callisto      300 s      0.033      0.000      0.033    0.003    2.46 m

@@ -61,9 +61,9 @@
 <!-- mixer -->
 <g id="node7" class="node">
 <title>mixer</title>
-<path fill="#f0fdf4" stroke="#15803d" d="M238.16,-105.46C238.16,-105.46 188.12,-105.46 188.12,-105.46 182.12,-105.46 176.12,-99.46 176.12,-93.46 176.12,-93.46 176.12,-79 176.12,-79 176.12,-73 182.12,-67 188.12,-67 188.12,-67 238.16,-67 238.16,-67 244.16,-67 250.16,-73 250.16,-79 250.16,-79 250.16,-93.46 250.16,-93.46 250.16,-99.46 244.16,-105.46 238.16,-105.46"/>
+<path fill="#f0fdf4" stroke="#15803d" d="M240.04,-105.46C240.04,-105.46 186.25,-105.46 186.25,-105.46 180.25,-105.46 174.25,-99.46 174.25,-93.46 174.25,-93.46 174.25,-79 174.25,-79 174.25,-73 180.25,-67 186.25,-67 186.25,-67 240.04,-67 240.04,-67 246.04,-67 252.04,-73 252.04,-79 252.04,-79 252.04,-93.46 252.04,-93.46 252.04,-99.46 246.04,-105.46 240.04,-105.46"/>
 <text xml:space="preserve" text-anchor="middle" x="213.14" y="-87.58" font-family="STIX Two Math,serif" font-size="12.00">mixer</text>
-<text xml:space="preserve" text-anchor="middle" x="213.14" y="-74.83" font-family="STIX Two Math,serif" font-size="12.00">four buses</text>
+<text xml:space="preserve" text-anchor="middle" x="213.14" y="-74.83" font-family="STIX Two Math,serif" font-size="12.00">five sliders</text>
 </g>
 <!-- radio&#45;&gt;mixer -->
 <g id="edge7" class="edge">

@@ -1,6 +1,6 @@
 // harness: run data
-//! Chapter 17: to the Moon in three days, planned with two pieces, improved with the forecast,
-//! and flown.
+//! Chapter 17: to the Moon in three days, planned with two pieces, improved with the
+//! forecast, and flown.
 
 use orbiter_core::autopilot::Direction;
 use orbiter_core::constants::DAY;

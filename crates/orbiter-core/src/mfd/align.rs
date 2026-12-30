@@ -2,7 +2,6 @@
 //! of its target, and when to launch for it.
 //!
 //! Port of: Src/Orbiter/MfdAlign.cpp
-//! Not ported: a plane from two typed numbers (Volume 4)
 
 use std::f64::consts::{FRAC_PI_2, TAU};
 
@@ -50,8 +49,8 @@ pub enum Phase {
     /// It flies in an orbit.
     #[default]
     Orbit,
-    /// It is on the way up, and its orbit still goes through the ground. C++:
-    /// `BALLISTIC`.
+    /// It is on the way up, and its orbit still goes through the ground.
+    /// C++: `BALLISTIC`.
     Ascent,
     /// It stands on the ground and waits for its launch. C++: `SURFACE`.
     Ground,
@@ -232,7 +231,9 @@ pub fn draw(facts: &Facts, plan: Option<&Plan>) -> Sketch {
     text(5.0, 1.0, WHITE[0], phase);
     let Some(plan) = plan else {
         text(0.0, 3.0, GREEN[0], "No target orbit selected.");
-        text(0.0, 4.0, GREEN[0], "Use Shift-T to select a target.");
+        text(0.0, 4.0, GREEN[0], "Use Shift-T to select a target");
+        text(0.0, 5.0, GREEN[0], "or Shift-E to define a custom");
+        text(0.0, 6.0, GREEN[0], "orbit.");
         return sketch;
     };
 

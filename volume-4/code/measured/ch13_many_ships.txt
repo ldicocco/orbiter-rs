@@ -1,0 +1,12 @@
+Apple M4 Pro, macOS 27.2.1
+
+   1 ships       9.9 us
+   2 ships      14.3 us
+   5 ships      34.2 us
+  10 ships      48.4 us
+  20 ships      91.3 us
+  50 ships     207.8 us
+ 100 ships     430.6 us
+ 200 ships     861.2 us
+ 500 ships    2130.3 us
+1000 ships    4214.5 us

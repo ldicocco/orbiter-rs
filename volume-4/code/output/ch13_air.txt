@@ -1,0 +1,6 @@
+error in %, steps:      4      8     16     32
+straight up          19.4    6.2    1.2    0.3
+20 degrees high      12.3    3.2    0.7    0.2
+at the horizon        2.1    0.3    0.1    0.0
+space to ground      12.0    3.3    0.7    0.2
+grazing at 10 km     42.2   23.0    1.6    0.5

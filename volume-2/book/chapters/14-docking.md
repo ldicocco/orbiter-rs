@@ -42,7 +42,8 @@ other port looks at you. The third step leads from the other port back to the ce
 
 ```rust
 impl Port {
-    /// The axes of the port in those of its ship: x to the right, y up, z away from the ship.
+    /// The axes of the port in those of its ship: x to the right, y up, z away from the
+    /// ship.
     pub fn frame(&self) -> Frame {
         let axes =
             DMat3::from_cols(self.up.cross(self.direction), self.up, self.direction);
@@ -114,9 +115,9 @@ pub struct Approach {
 
 impl Approach {
     /// Compares two ports. C++: the first half of `Instrument_Docking::UpdateDraw`.
-    // DIVERGES: the original takes the difference of two places half a second apart for the
-    // velocity. A ship that turns seems to move there. And its second angle does not know the
-    // first one, which matters only if both are large.
+    // DIVERGES: the original takes the difference of two places half a second apart for
+    // the velocity. A ship that turns seems to move there. And its second angle does
+    // not know the first one, which matters only if both are large.
     pub fn new(own: &Site, other: &Site) -> Self {
         let into = |direction| own.frame.direction_from_parent(direction);
         let way = own.frame.point_from_parent(other.frame.origin);
@@ -469,9 +470,9 @@ It says what a port must be able to catch. We have taken its limits as a second 
 
 ```rust
 impl Approach {
-    /// Whether a real docking system could catch this, when the other port is `closest`. The
-    /// limits are those of the International Docking System Standard, revision F, table
-    /// 3.3.1.1-2. New: the original has no limits.
+    /// Whether a real docking system could catch this, when the other port is
+    /// `closest`. The limits are those of the International Docking System Standard,
+    /// revision F, table 3.3.1.1-2. New: the original has no limits.
     // A ship may also be slower than the standard likes. It has to push then, and it can.
     fn is_gentle(&self, closest: DVec3) -> bool {
         const OFFSET: f64 = 0.10;
@@ -587,6 +588,47 @@ pub struct Goal {
 }
 
 impl Guide {
+    /// Reads the guide of a display from its notes in a scenario. A ship can have the
+    /// number of a port behind its name. C++: `HUD_Docking::ReadParams`.
+    pub(crate) fn read(
+        notes: &Notes,
+        target: &str,
+        find: &dyn Fn(&str) -> Option<Entity>,
+    ) -> Self {
+        if notes.get("VIS").is_some() {
+            return Self::Sight;
+        }
+        let Some(target) = notes.get(target) else {
+            let number = notes.get("NAV").and_then(|text| text.trim().parse().ok());
+            return Self::Receiver(number.unwrap_or(0));
+        };
+        match target.split_once(char::is_whitespace) {
+            Some((ship, _)) => find(target)
+                .map(Self::Port)
+                .or_else(|| find(ship).map(Self::Ship)),
+            None => find(target).map(Self::Ship),
+        }
+        .unwrap_or_default()
+    }
+
+    /// Writes it down. C++: `HUD_Docking::WriteParams`.
+    pub(crate) fn write(
+        self,
+        notes: &mut Notes,
+        target: &str,
+        name: &dyn Fn(Entity) -> String,
+    ) {
+        let [mut receiver, mut sight, mut goal] = [None, None, None];
+        match self {
+            Self::Receiver(number) => receiver = Some(number.to_string()),
+            Self::Sight => sight = Some(String::new()),
+            Self::Ship(thing) | Self::Port(thing) => goal = Some(name(thing)),
+        }
+        notes.put("NAV", receiver);
+        notes.put("VIS", sight);
+        notes.put(target, goal);
+    }
+
     /// Where it leads, for a pilot who wants to dock with the port `own`.
     pub fn goal(self, cockpit: Cockpit, own: Option<Entity>) -> Option<Goal> {
         /// How near a port must be to be seen, in meters.
@@ -659,7 +701,7 @@ no use here. `Guide` is an enum, and each kind has the data that it needs: a rec
 a choice has a ship or a port, and a look out of the window needs nothing. The original has an
 integer for the kind, and beside it variables for all kinds, of which most are not valid at any
 time. When you press the button `HUD`, the program copies one small value from one instrument to the
-other.
+other. And two functions, `read` and `write`, are enough for the scenarios of both.
 
 > [!NOTE]
 > **Different from the original.** The button `TGT` of the original asks for the name of a ship and
@@ -692,7 +734,8 @@ does not:
 /// side.
 type Pair = [Group; 2];
 
-/// Fires one of two groups. The strength is 1 where the push has to be as large as possible.
+/// Fires one of two groups. The strength is 1 where the push has to be as large as
+/// possible.
 fn fire(pilot: &mut Pilot, [plus, minus]: Pair, strength: f64) {
     let group = if strength < 0.0 { minus } else { plus };
     pilot.hold(Control::Fire(group), strength.abs());

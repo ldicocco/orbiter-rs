@@ -1,16 +1,15 @@
 # The Surface, HSI and Map MFDs
 
 > [!NOTE]
-> **Status.** All three instruments work. The simulator's own code has drawn their screens in this
-> chapter, with other colors and numbered marks.
+> **About the pictures.** The simulator's own code has drawn the screens in this chapter, but with
+> other colors and with numbered marks.
 
-Three displays belong to the world below you. The **Surface MFD** replaces the dials of an
-airplane: attitude, speed, altitude and air. The **HSI** leads you along a line to a beacon or
-down to a runway. The **Map** shows where on the planet you are, and where your orbit will
-take you.
+Three displays belong to the world below you. The **Surface MFD** replaces the dials of an airplane:
+attitude, speed, altitude and air. The **HSI** leads you along a line to a beacon or down to a
+runway. The **Map** shows where on the planet you are, and where your orbit will take you.
 
-The screens of the first two belong together. They show the same moment as the HUD of
-Chapter 13: a Delta-glider 11.7 km before runway 33 of Cape Canaveral, 982 m above the ground.
+The screens of the first two belong together. They show the same moment as the HUD of Chapter 13: a
+Delta-glider 11.7 km before runway 33 of Cape Canaveral, 982 m above the ground.
 
 ## The Surface MFD
 
@@ -18,8 +17,8 @@ Key on the mode page: `S`.
 
 ![The Surface MFD: the artificial horizon in the middle, tapes for speed and altitude beside it, and the data of the air and the position below.](../images/ch16-surface.svg)
 
-**The artificial horizon** is the round window in the middle. Blue is sky, brown is ground.
-Imagine that you look out through it.
+**The artificial horizon** is the round window in the middle. Blue is sky, brown is ground. Imagine
+that you look out through it.
 
 | | | Meaning |
 |---|---|---|
@@ -56,8 +55,8 @@ highest point.
 | EQU POS | your position: longitude and latitude | 80.624° W, 28.502° N |
 | RATE | how fast they change | 0.0006°/s to the west, 0.0012°/s to the north |
 
-DNP deserves your attention during a climb and a reentry: it is what bends wings. Every ship
-has a limit (Chapter 26). Above the air, the fields show N/A or dashes.
+DNP deserves your attention during a climb and a reentry: it is what bends wings. Every ship has a
+limit (Chapter 26). Above the air, the fields show N/A or dashes.
 
 ### Which speed?
 
@@ -74,13 +73,13 @@ has a limit (Chapter 26). Above the air, the fields show N/A or dashes.
 
 ## The HSI
 
-Key on the mode page: `H`. The letters mean *horizontal situation indicator*. The instrument has
-one task: it shows a line on the ground, and on which side of it you are.
+Key on the mode page: `H`. The letters mean *horizontal situation indicator*. The instrument has one
+task: it shows a line on the ground, and on which side of it you are.
 
 ![The HSI: the left dial listens to a radio beacon, the right one to the beams of a runway.](../images/ch16-hsi.svg)
 
-There are two independent dials. Each of them listens to one of your radio receivers, which you
-tune in the COM/NAV MFD (Chapter 20).
+There are two independent dials. Each of them listens to one of your radio receivers, which you tune
+in the COM/NAV MFD (Chapter 20).
 
 | | On the dial | Meaning |
 |---|---|---|
@@ -107,15 +106,15 @@ tune in the COM/NAV MFD (Chapter 20).
 ![The needle shows on which side the course lies: left of the course it stands on the right, right of the course it stands on the left.](../images/ch16-needle.svg)
 
 > [!TIP]
-> Arrow and needle turn together with the compass card, so the picture is right in every
-> direction of flight. Even if the arrow points down, because you fly away from the runway, the
-> needle stands on the side where the line really is.
+> Arrow and needle turn together with the compass card, so the picture is right in every direction
+> of flight. Even if the arrow points down, because you fly away from the runway, the needle stands
+> on the side where the line really is.
 
-**The runway beams** (ILS) fix the course, so that `OB-` and `OB+` do nothing. In return you get
-the horizontal bar. It works like the needle: if the bar is above the middle, the glide
-slope is above you, and you are too low. The slope is always 4.0°, at every runway. A
-glider comes down much more steeply (Chapter 26), and then the bar stays at its lower end. The bar
-stops at 2° above and below the middle.
+**The runway beams** (ILS) fix the course, so that `OB-` and `OB+` do nothing. In return you get the
+horizontal bar. It works like the needle: if the bar is above the middle, the glide slope is above
+you, and you are too low. The slope is always 4.0°, at every runway. A glider comes down much more
+steeply (Chapter 26), and then the bar stays at its lower end. The bar stops at 2° above and below
+the middle.
 
 ## The Map MFD
 
@@ -133,9 +132,9 @@ Key on the mode page: `M`.
 | 6 | grey line | the *terminator*, the border between day and night; the lighter side has day |
 | 7 | small square | a base |
 
-The lines at the bottom give your position, altitude and course (Crs), and those
-of the target. If you choose a base as the target, you get its distance (Dst) and
-direction (Brg) instead, and the HUD marks this base on its compass tape.
+The lines at the bottom give your position, altitude and course (Crs), and those of the target. If
+you choose a base as the target, you get its distance (Dst) and direction (Brg) instead, and the HUD
+marks this base on its compass tape.
 
 | Button | Key | What it does |
 |---|---|---|
@@ -149,20 +148,20 @@ direction (Brg) instead, and the HUD marks this base on its compass tape.
 ![The page with the display options of the Map MFD, with the settings of the beginning.](../images/ch16-parameters.svg)
 
 On the page of options, `UP` (`-`) and `DN` (`=`) choose a line, `MOD` (`M`) changes it, and `OK`
-(`O`) returns to the map. Turn on *Navaid markers* to see radio beacons. The names of bases
-and beacons appear when you zoom in.
+(`O`) returns to the map. Turn on *Navaid markers* to see radio beacons. The names of bases and
+beacons appear when you zoom in.
 
 ### Why the track moves west
 
-The orbit stays where it is in space, while the planet turns under it. After one
-revolution you come back to the same point of the orbit, but the ground has moved to the
-east, so your track lies farther west.
+The orbit stays where it is in space, while the planet turns under it. After one revolution you come
+back to the same point of the orbit, but the ground has moved to the east, so your track lies
+farther west.
 
 ![Two revolutions of the ship one after the other: the second track lies 23 degrees farther west, because the Earth has turned under the orbit.](../images/ch16-ground-track.svg)
 
-For the ship of the drawings the step is 23° per revolution, about 2,560 km at the equator.
-This is how you find the moment for the way home: watch the bright line, revolution by
-revolution, until it runs over your base.
+For the ship of the drawings the step is 23° per revolution, about 2,560 km at the equator. This is
+how you find the moment for the way home: watch the bright line, revolution by revolution, until it
+runs over your base.
 
 ## Reading it: the approach to runway 33
 
@@ -170,14 +169,14 @@ The Surface MFD says: heading 336°, the nose 1° up, sinking at 10.4 m/s with 1
 airspeed. The angle of attack is 4.6°, so the wings carry the ship although the nose points almost
 at the horizon.
 
-The right dial of the HSI has the focus and hears the ILS. The course is 330° and the bearing 331°. The
-needle is a little to the right: you are left of the line, by 1°. The bar is below the
-middle: at 982 m and 11.70 km, you are 4.8° above the runway instead of 4°. Your heading of 336°
-already leads back to the line, and you should sink a little faster.
+The right dial of the HSI has the focus and hears the ILS. The course is 330° and the bearing 331°.
+The needle is a little to the right: you are left of the line, by 1°. The bar is below the middle:
+at 982 m and 11.70 km, you are 4.8° above the runway instead of 4°. Your heading of 336° already
+leads back to the line, and you should sink a little faster.
 
-The left dial hears the beacon KSCX south of the runway, 11.32 km away in direction 133°. It
-is behind you and tells you nothing that you need now. A better use for this dial would be
-the beacon of another airfield, in case this landing fails.
+The left dial hears the beacon KSCX south of the runway, 11.32 km away in direction 133°. It is
+behind you and tells you nothing that you need now. A better use for this dial would be the beacon
+of another airfield, in case this landing fails.
 
 ## Using it: fly to a beacon
 
@@ -185,14 +184,13 @@ the beacon of another airfield, in case this landing fails.
 2. Read BRG. Turn the course arrow to this number with `OB-` and `OB+`. The needle is now in the
    middle, and it says TO.
 3. Turn the ship until the arrow points up. Now your heading is the course.
-4. When the needle leaves the middle, turn a few degrees toward it. When it comes back, turn
-   back.
+4. When the needle leaves the middle, turn a few degrees toward it. When it comes back, turn back.
 5. DST counts down. When TO changes to FROM, you have flown over the beacon.
 
 ## Common mistakes
 
-- **Turning by the size of the needle.** Close to a transmitter, 1° is a few meters; far away it
-  is a kilometer. The nearer you are, the smaller your corrections have to be.
+- **Turning by the size of the needle.** Close to a transmitter, 1° is a few meters; far away it is
+  a kilometer. The nearer you are, the smaller your corrections have to be.
 - **Correcting both beams at once with force.** First the needle, then the bar, both gently.
 - **Reading ALT as a height above ground.** Without the R it knows nothing of mountains.
 - **Flying by TAS in thin air.** At 20 km a TAS of 300 m/s is dangerously slow for a wing. Look at

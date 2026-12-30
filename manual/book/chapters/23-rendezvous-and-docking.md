@@ -1,9 +1,8 @@
 # Chapter 23 · Rendezvous and Docking
 
 > [!NOTE]
-> **Status.** Everything in this chapter works today. The numbers are computed for the orbits of the
-> scenario, and a test flight in the simulator agrees with them up to the braking; the speeds of the
-> last kilometers are a proposal.
+> **About the numbers.** They are computed for the orbits of the scenario, and a test flight in the
+> simulator agrees with them up to the braking. The speeds of the last kilometers are a proposal.
 
 You are in the same orbit as the station, but not at the same place: it is ahead of you by a sixth
 of a turn. This chapter closes the gap. It has three parts that feel quite different. First you plan
@@ -141,9 +140,10 @@ docking port, one every 50 meters from 50 to 500 meters. The double line is the 
 
 ![The view ahead at 620 meters, zoomed in: the gates lead from the lower left to the port, and the marker V shows that you are drifting past the station on its right.](../images/ch23-view.svg)
 
-1. Open the nose cone with `K`: the docking port of the Delta-glider is under it. The head-up
-   display of the original blinks until it is open. Neither program checks it at the moment of
-   contact, but a careful pilot does.
+1. Open the nose cone with `K`: the docking port of the Delta-glider is under it. Open the doors of
+   the retro engines with `Ctrl`+`K` as well, because you will brake with them. The head-up display
+   of the original blinks until it is open. Neither program checks it at the moment of contact, but
+   a careful pilot does.
 2. Go to the outermost gate first, not to the station. If the gates stand on the far side, fly
    around the station with a distance of at least 500 meters.
 3. Turn the ship until it looks along the axis of the gates, and stop all rotation with `Numpad 5`.

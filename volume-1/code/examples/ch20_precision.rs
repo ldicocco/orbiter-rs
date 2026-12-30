@@ -18,9 +18,9 @@ fn corners() -> impl Iterator<Item = DVec3> {
 // ANCHOR_END: model
 
 // ANCHOR: count
-/// How many different places the corners have if the picture has its origin at `origin`, and
-/// how far the worst of them is from its right place. `offset` is the way from the origin
-/// to the ship as it should be.
+/// How many different places the corners have if the picture has its origin at
+/// `origin`, and how far the worst of them is from its right place. `offset` is the way
+/// from the origin to the ship as it should be.
 fn drawn(ship: DVec3, origin: DVec3, offset: DVec3) -> (usize, f64) {
     let mut places = BTreeSet::new();
     let mut worst: f64 = 0.0;

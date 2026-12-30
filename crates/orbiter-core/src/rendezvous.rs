@@ -2,8 +2,8 @@
 //!
 //! Port of: Src/Orbiter/MfdSync.cpp
 //!
-//! The original has the race around the planet inside of its instrument. The motion near the
-//! target is new: the original leaves it to the pilot.
+//! The original has the race around the planet inside of its instrument. The motion
+//! near the target is new: the original leaves it to the pilot.
 
 use std::f64::consts::TAU;
 

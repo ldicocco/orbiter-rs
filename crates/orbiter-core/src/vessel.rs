@@ -1,25 +1,31 @@
 //! What a ship is made of, before it flies: the description of a class of ships.
 //!
 //! Port of: Src/Orbiter/Vessel.cpp
-//! Not ported: lights and sounds (Volume 4)
 //!
 //! Many ships are only a file in the folder `Config`. Others have a module, a program
 //! that describes them. The modules that this port knows are in
-//! [`ships`](crate::ships).
+//! [`ships`](crate::ships). A third way is a ship file: see [`blueprint`](crate::blueprint).
 
 use std::fmt;
 
 use glam::DVec3;
+use serde::Deserialize;
 
 use crate::aerodynamics::Airframe;
 use crate::animation::Animations;
+use crate::blueprint::Blueprint;
+use crate::cabin::CabinDesign;
 use crate::config::{Config, Item, Line, Mistake};
 use crate::contact::{Foot, Gear};
+use crate::damage::Strength;
 use crate::engine::Engine;
 use crate::exhaust::{Flame, Jet};
-use crate::files::{FileError, Installation};
+use crate::files::{FileError, Installation, TextFile};
+use crate::lamps::{Beacon, Light, Source};
+use crate::parachute::Bag;
+use crate::ramjet::Ramjet;
 use crate::rigid::RigidBody;
-use crate::ships;
+use crate::ships::{self, Brief};
 
 // ANCHOR: design
 /// The description of a class of ships. All places and directions are in the axes of the
@@ -68,6 +74,74 @@ pub struct Design {
     pub transponder: Option<u32>,
     /// How many navigation receivers the pilot has. C++: `nnav`.
     pub receivers: usize,
+    /// The thrusters that take their oxygen from the air, as indices.
+    pub ramjets: Vec<(usize, Ramjet)>,
+    /// The thrusters behind a door, and the animation of this door. They get no propellant
+    /// before it is open.
+    pub doors: Vec<(usize, usize)>,
+    /// What the wings bear. Without this they bear everything.
+    pub strength: Option<Strength>,
+    /// The rooms with air for the crew.
+    pub cabin: Option<CabinDesign>,
+    /// The seats for passengers.
+    pub seats: Vec<Seat>,
+    /// The lights that others shall see.
+    pub beacons: Vec<Beacon>,
+    /// The lights that shine on something.
+    pub lights: Vec<Light>,
+    /// The thrusters that sit on a moving part, each with the index of this part in
+    /// [`Animations::parts`]. The design has them as the ship is drawn in its mesh file.
+    pub mounts: Vec<(usize, usize)>,
+    /// The engines that the pilot can turn.
+    pub pods: Vec<Pod>,
+    /// Whether the ship feels the mass of what hangs on it. In the original only the ships
+    /// that are made for cargo do.
+    pub feels_loads: bool,
+    /// How the pilot takes something with the holds of the ship, if this is possible.
+    pub grapple: Option<Grapple>,
+    /// The parachutes on which it comes down.
+    pub parachutes: Option<Bag>,
+    /// What it does in a rocket that consists of several ships.
+    pub role: Option<Role>,
+    /// The program that made this design, if it is not one of this port. It may do more for
+    /// the ship while it flies.
+    pub module: Option<String>,
+}
+
+impl Design {
+    /// Numbers all engines and all tanks anew, so that there is room for some before them.
+    /// The files of the original count them in the order in which it makes them.
+    pub(crate) fn make_room(&mut self, engines: usize, tanks: usize) {
+        for tank in self.thrusters.iter_mut().filter_map(|it| it.tank.as_mut()) {
+            *tank += tanks;
+        }
+        let members = self.groups.iter_mut().flat_map(|(_, members)| members);
+        let flames = self.flames.iter_mut().map(|flame| &mut flame.thruster);
+        let jets = self.jets.iter_mut().map(|jet| &mut jet.thruster);
+        let pairs = self.doors.iter_mut().chain(&mut self.mounts);
+        let pairs = pairs.map(|(thruster, _)| thruster);
+        let lights = self.lights.iter_mut();
+        let lights = lights.filter_map(|light| match &mut light.source {
+            Source::Engine(number) => Some(number),
+            Source::Lamp(_) => None,
+        });
+        let ramjets = self.ramjets.iter_mut().map(|(thruster, _)| thruster);
+        let numbers = members.chain(flames).chain(jets).chain(pairs);
+        for number in numbers.chain(lights).chain(ramjets) {
+            *number += engines;
+        }
+    }
+}
+
+/// What a ship does in a rocket that consists of several ships.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Role {
+    /// It has the crew and steers all others.
+    Orbiter,
+    /// It has the propellant for the engines of the orbiter.
+    Tank,
+    /// It burns by itself, and leaves first.
+    Booster,
 }
 
 /// What the original assumes for a ship that says nothing about itself.
@@ -96,6 +170,20 @@ impl Default for Design {
             has_pilot: true,
             transponder: None,
             receivers: 2,
+            ramjets: Vec::new(),
+            doors: Vec::new(),
+            strength: None,
+            cabin: None,
+            seats: Vec::new(),
+            beacons: Vec::new(),
+            lights: Vec::new(),
+            mounts: Vec::new(),
+            pods: Vec::new(),
+            feels_loads: false,
+            grapple: None,
+            parachutes: None,
+            role: None,
+            module: None,
         }
     }
 }
@@ -112,16 +200,87 @@ impl Design {
 }
 // ANCHOR_END: design
 
+/// A seat for a passenger.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Seat {
+    /// How much heavier the ship is with a passenger, in kilograms.
+    pub mass: f64,
+    /// The meshes and groups that show the passenger.
+    pub groups: Vec<[usize; 2]>,
+}
+
+// ANCHOR: grapple
+/// How near a load must be, and how well it must point, if a hold shall take it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Grapple {
+    /// The largest distance between the hold and the hook, in meters.
+    /// C++: `MAX_GRAPPLING_DIST`.
+    pub reach: f64,
+    /// The smallest cosine of the angles between their directions.
+    /// C++: `MAX_GRAPPLING_ANG`.
+    pub alignment: f64,
+}
+// ANCHOR_END: grapple
+
+// ANCHOR: pod
+/// An engine that the pilot can turn. C++: `ShuttleA::pod_angle`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pod {
+    /// The animation that turns it, as an index.
+    pub animation: usize,
+    /// The angle at the state 1, in radians.
+    pub angle: f64,
+    /// How fast it turns, in radians per second. C++: `POD_ROT_SPEED`.
+    pub speed: f64,
+    /// How fast the angle changes that a hand asks for. C++: `POD_ROTREQUEST_SPEED`.
+    pub hand: f64,
+}
+// ANCHOR_END: pod
+
+/// How exactly a ship shall fly. C++: `VESSEL::GetFlightModel`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum FlightModel {
+    /// Stronger engines that do not mind the air.
+    Easy,
+    /// The engines of the ship as it was meant.
+    #[default]
+    Complex,
+}
+
 // ANCHOR: switch
 /// Something on a ship that a pilot can open and close.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Device {
     /// The landing gear.
     Gear,
-    /// The cone in front of a docking port.
+    /// What covers a docking port: the cone of a glider, the hatch of a Shuttle-A.
     NoseCone,
     /// Flaps that only brake.
     AirBrake,
+    /// The doors in front of the engines that brake.
+    RetroDoors,
+    /// The door between the airlock and the docking port.
+    OuterLock,
+    /// The door between the airlock and the cabin.
+    InnerLock,
+    /// The hatch on top of the cabin.
+    Hatch,
+    /// A radiator, which gives the heat of the ship to space.
+    Radiator,
+    /// The ladder at the nose.
+    Ladder,
+    /// The doors of the payload bay.
+    CargoDoors,
+    /// What holds the radiators on the doors.
+    RadiatorLatches,
+    /// The antenna beside the payload bay.
+    Antenna,
+    /// The rudder of a shuttle, which splits into two halves and brakes.
+    Speedbrake,
+    /// Something that only this ship has, by its number. The first one is 1. What it is
+    /// called is in [`Switch::title`].
+    Own(u8),
 }
 
 /// How a device moves. C++: `AnimState2`.
@@ -135,8 +294,80 @@ pub struct Switch {
     pub speed: f64,
     /// Where it can rest, from the closed to the open state.
     pub rests: Vec<f64>,
+    /// What must be true of other devices before it moves.
+    pub needs: Vec<Need>,
+    /// What people call it, if the kind of the device does not say it.
+    pub title: Option<String>,
+}
+
+impl Switch {
+    /// A device with two states, which moves whenever somebody wants it.
+    pub fn new(device: Device, animation: usize, speed: f64) -> Self {
+        Self {
+            device,
+            animation,
+            speed,
+            rests: vec![0.0, 1.0],
+            needs: Vec::new(),
+            title: None,
+        }
+    }
+
+    /// A name for the screen.
+    pub fn name(&self) -> String {
+        let title = self.title.clone();
+        title.unwrap_or_else(|| self.device.to_string())
+    }
+}
+
+/// What must be true of another device before a device moves. A device that is on its
+/// way is neither open nor closed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Need {
+    /// The other one must be open before this one opens, and takes this one along when it
+    /// closes.
+    Follow(Device),
+    /// The other one must be open.
+    Open(Device),
+    /// The other one must be closed.
+    Closed(Device),
+    /// The other one must be open before this one leaves its closed state.
+    OpenToLeave(Device),
+}
+
+impl Need {
+    /// The other device.
+    pub fn device(self) -> Device {
+        match self {
+            Self::Follow(device)
+            | Self::Open(device)
+            | Self::Closed(device)
+            | Self::OpenToLeave(device) => device,
+        }
+    }
 }
 // ANCHOR_END: switch
+
+impl fmt::Display for Device {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.pad(match self {
+            Self::Gear => "landing gear",
+            Self::NoseCone => "nose cone",
+            Self::AirBrake => "air brake",
+            Self::RetroDoors => "retro doors",
+            Self::OuterLock => "outer airlock",
+            Self::InnerLock => "inner airlock",
+            Self::Hatch => "top hatch",
+            Self::Radiator => "radiator",
+            Self::Ladder => "ladder",
+            Self::CargoDoors => "cargo doors",
+            Self::RadiatorLatches => "radiator latches",
+            Self::Antenna => "antenna",
+            Self::Speedbrake => "speedbrake",
+            Self::Own(number) => return write!(f, "device {number}"),
+        })
+    }
+}
 
 // ANCHOR: propulsion
 /// A tank. C++: `TankSpec`.
@@ -171,7 +402,8 @@ pub struct ThrusterDesign {
 // ANCHOR: group
 /// Thrusters that get the same command, by what they do to the ship.
 /// C++: `THGROUP_TYPE`, in the same order.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 #[expect(missing_docs, reason = "the names say it")]
 pub enum Group {
     Main,
@@ -189,11 +421,18 @@ pub enum Group {
     Down,
     Forward,
     Back,
+    /// C++: `THGROUP_USER`.
+    Ramjet,
+    /// C++: `THGROUP_USER` as well.
+    Pods,
+    /// Something that only this ship has, by its number. The first one is 1.
+    /// C++: `THGROUP_USER` once more.
+    Own(u8),
 }
 
 impl Group {
-    /// All groups, in the order of the original.
-    pub const ALL: [Self; 15] = [
+    /// All groups with a name, in the order of the original.
+    pub const ALL: [Self; 17] = [
         Self::Main,
         Self::Retro,
         Self::Hover,
@@ -209,6 +448,8 @@ impl Group {
         Self::Down,
         Self::Forward,
         Self::Back,
+        Self::Ramjet,
+        Self::Pods,
     ];
 
     /// Whether the group turns a ship. C++: the groups `THGROUP_ATT_PITCHUP` to
@@ -241,6 +482,9 @@ impl fmt::Display for Group {
             Self::Down => "down",
             Self::Forward => "forward",
             Self::Back => "back",
+            Self::Ramjet => "ramjet",
+            Self::Pods => "pods",
+            Self::Own(number) => return write!(f, "group {number}"),
         })
     }
 }
@@ -279,22 +523,146 @@ pub struct Attachment {
     pub part: Option<usize>,
 }
 
+// ANCHOR: support
+/// How much of a class of ships this port knows.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Support {
+    /// It flies as in the original.
+    Complete,
+    /// It flies, but it cannot do everything. The words say what is missing.
+    Partial(String),
+    /// It is there, but its module is not, and so it can do nothing by itself.
+    WithoutModule,
+    /// There is a mistake in its file.
+    Broken(String),
+    /// There is no file about it.
+    Unknown,
+}
+
+impl From<Blueprint> for Support {
+    fn from(ship: Blueprint) -> Self {
+        ship.missing.map_or(Self::Complete, Self::Partial)
+    }
+}
+
+/// Looks for the file of a class, and for its module.
+pub fn support(orbiter: &Installation, class: &str) -> Support {
+    let modules = orbiter.modules();
+    if let Ok(file) = ship_file(orbiter, class) {
+        let ship = match file.text.parse::<Blueprint>() {
+            Ok(ship) => ship,
+            Err(flaw) => return Support::Broken(flaw.to_string()),
+        };
+        return match &ship.design.module {
+            Some(module) if !modules.has(module) => {
+                Support::Partial(format!("what its module `{module}` does"))
+            }
+            _ => ship.into(),
+        };
+    }
+    let file = class_file(orbiter, class);
+    let config = file.as_ref().map(|file| Config::parse(&file.text));
+    let module = match &config {
+        Ok(config) => match config.get("Module") {
+            Some(module) => module.value,
+            None => return Support::Complete,
+        },
+        Err(_) if modules.program(class).is_none() => return Support::Unknown,
+        Err(_) => class,
+    };
+    if modules.program(module).is_some() {
+        return Support::Complete;
+    }
+    let file = modules.file(module);
+    file.map_or(Support::WithoutModule, Into::into)
+}
+
+/// The classes of which somebody can make new ships, sorted.
+/// C++: `EditorTab_New::ScanVesselList`.
+pub fn classes(orbiter: &Installation) -> Vec<String> {
+    let is_offered = |class: &String| {
+        let modules = orbiter.modules();
+        if modules.added().any(|name| name.eq_ignore_ascii_case(class)) {
+            return true;
+        }
+        if let Ok(file) = ship_file(orbiter, class) {
+            // A file with a mistake is on the list, so that somebody sees the mistake.
+            let ship = file.text.parse::<Blueprint>();
+            return ship.map_or(true, |ship| ship.is_offered);
+        }
+        class_file(orbiter, class).is_ok_and(|file| {
+            let config = Config::parse(&file.text);
+            // Whatever the file does not say is allowed.
+            config.get("EditorCreate").is_none()
+                || config.flag("EditorCreate") == Ok(true)
+        })
+    };
+    let files = ["cfg", "toml"].map(|kind| orbiter.names("Config/Vessels", kind));
+    let stem = |name: String| name.rsplit_once('.').map(|(stem, _)| stem.to_owned());
+    let mut classes: Vec<_> = files.into_iter().flatten().filter_map(stem).collect();
+    classes.extend(orbiter.modules().added().map(str::to_owned));
+    classes.sort();
+    classes.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+    classes.retain(is_offered);
+    classes
+}
+
+/// The file of a class of ships.
+pub fn class_file(orbiter: &Installation, class: &str) -> Result<TextFile, FileError> {
+    orbiter
+        .read(&format!("Config/Vessels/{class}.cfg"))
+        .or_else(|_| orbiter.read(&format!("Config/{class}.cfg")))
+}
+
+/// The ship file of a class. It comes before a file of the original.
+fn ship_file(orbiter: &Installation, class: &str) -> Result<TextFile, FileError> {
+    orbiter.read(&format!("Config/Vessels/{class}.toml"))
+}
+// ANCHOR_END: support
+
 // ANCHOR: read
 impl Design {
     /// Reads the description of a class. C++: `Vessel::OpenConfigFile`, `SetClassCaps`.
     pub fn read(orbiter: &Installation, class: &str) -> Result<Self, FileError> {
-        let file = orbiter
-            .read(&format!("Config/Vessels/{class}.cfg"))
-            .or_else(|_| orbiter.read(&format!("Config/{class}.cfg")))?;
+        Self::read_for(orbiter, class, FlightModel::default())
+    }
+
+    /// The same for a flight model.
+    pub fn read_for(
+        orbiter: &Installation,
+        class: &str,
+        model: FlightModel,
+    ) -> Result<Self, FileError> {
+        if let Ok(file) = ship_file(orbiter, class) {
+            let ship = file.text.parse::<Blueprint>();
+            return ship
+                .map_or_else(|flaw| Err(file.flawed(flaw)), |ship| Ok(ship.design));
+        }
+        let modules = orbiter.modules();
+        // The ships of a program need no file.
+        let file = class_file(orbiter, class).or_else(|error| {
+            modules.program(class).ok_or(error).map(|_| TextFile {
+                path: class.into(),
+                text: format!("Module = {class}"),
+            })
+        })?;
         let config = Config::parse(&file.text);
         let module = config.get("Module").map_or("", |item| item.value);
-        let scramjet = config
-            .flag("Scramjet")
-            .map_err(|mistake| file.wrong(mistake))?;
-        let design = match module.to_ascii_lowercase().as_str() {
-            "shuttlepb" => ships::shuttle_pb(),
-            "deltaglider" => ships::delta_glider(scramjet),
-            _ => ships::stranger(module),
+        let design = match (modules.program(module), modules.file(module)) {
+            (Some(make), _) => {
+                let brief = Brief {
+                    config: &config,
+                    model,
+                    orbiter,
+                };
+                make(&brief).map_err(|mistake| file.wrong(mistake))?
+            }
+            (None, Some(ship)) => ship.design,
+            (None, None) => ships::stranger(module),
+        };
+        let design = Self {
+            module: modules.has(module).then(|| module.to_owned()),
+            ..design
         };
         let design = design.refined(orbiter, &file.text, 0);
         design.map_err(|problem| match problem {
@@ -674,6 +1042,68 @@ mod tests {
         assert_eq!((&*parent.name, &*child.name), ("XS", ""));
     }
     // ANCHOR_END: test_file
+
+    // ANCHOR: test_kinds
+    #[test]
+    fn a_class_can_be_a_file_a_program_or_both() {
+        let folder = format!("orbiter-classes-{}", std::process::id());
+        let folder = std::env::temp_dir().join(folder);
+        let vessels = folder.join("Config/Vessels");
+        std::fs::create_dir_all(&vessels).expect("a folder");
+        for (name, text) in [
+            ("Tug.toml", "size = 4\nmass = 900\nmissing = \"its crane\""),
+            ("Wreck.toml", "size = 4\n"),
+            ("Probe.toml", "size = 1\nmass = 90\nmodule = \"Radio\""),
+            ("Buoy.toml", "size = 1\nmass = 80\nmodule = \"Bell\""),
+            ("Old.cfg", "Mass = 700\nEditorCreate = FALSE"),
+            ("Balloon.cfg", "Module = Balloon\nMass = 300"),
+            ("Hubble.cfg", "Module = HST\nMeshName = HST"),
+            ("Stranger.cfg", "Module = Nobody"),
+        ] {
+            std::fs::write(vessels.join(name), text).expect("a file");
+        }
+        let mut modules = ships::Modules::default();
+        let balloon: ships::Maker = |_| {
+            Ok(Design {
+                size: 30.0,
+                ..Design::default()
+            })
+        };
+        modules.add("Balloon", Some(balloon));
+        modules.add("Radio", None);
+        let orbiter = Installation::new(&folder).with_modules(modules);
+        let missing = "line 1: missing field `mass`".to_owned();
+        let bell = "what its module `Bell` does".to_owned();
+        for (class, support, mass) in [
+            ("Tug", Support::Partial("its crane".into()), Some(900.0)),
+            ("Wreck", Support::Broken(missing), None),
+            // Ship files that name a program: one is there, and one is not.
+            ("Probe", Support::Complete, Some(90.0)),
+            ("Buoy", Support::Partial(bell), Some(80.0)),
+            ("Old", Support::Complete, Some(700.0)),
+            // A file can still change what the program says.
+            ("Balloon", Support::Complete, Some(300.0)),
+            ("Hubble", Support::Complete, Some(10_886.0)),
+            ("Stranger", Support::WithoutModule, Some(1000.0)),
+            // A program of the original without its file.
+            ("ShuttlePB", Support::Complete, Some(500.0)),
+            ("Nothing", Support::Unknown, None),
+        ] {
+            assert_eq!(super::support(&orbiter, class), support, "{class}");
+            let design = Design::read(&orbiter, class).ok();
+            assert_eq!(design.map(|ship| ship.empty_mass), mass, "{class}");
+        }
+        let ours = |class| Design::read(&orbiter, class).expect("a ship").module;
+        assert_eq!(ours("Balloon").as_deref(), Some("Balloon"));
+        assert_eq!(ours("Probe").as_deref(), Some("Radio"));
+        assert_eq!(ours("Hubble"), None);
+        let offered = [
+            "Balloon", "Buoy", "Hubble", "Probe", "Stranger", "Tug", "Wreck",
+        ];
+        assert_eq!(classes(&orbiter), offered);
+        std::fs::remove_dir_all(folder).expect("our own folder");
+    }
+    // ANCHOR_END: test_kinds
 
     #[test]
     fn a_wrong_number_is_reported() {

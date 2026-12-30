@@ -1,0 +1,6 @@
+                        leap of     leap of      orbit of the ship
+                      the Earth    the Moon    lowest        highest
+Jan 31 23:59:59    0.000 km    0.000 km   1837531.0 m   1838200.0 m
+Feb 01 00:00:00    0.000 km    0.000 km   1837531.0 m   1838200.0 m   no kernel
+Feb 01 00:00:01   78.768 km   14.325 km   1837531.1 m   1838200.0 m   no kernel
+Feb 01 00:00:02    0.000 km    0.000 km   1837531.1 m   1838200.0 m   no kernel

@@ -1,0 +1,42 @@
+the ship has 13.0 t, and with full tanks
+87.2 t. A container has 20 t.
+
+how many containers it lifts from the ground, with full tanks
+             gravity    pressure   hover engines   and pods   with six
+  Earth      9.82 m/s²   101.3 kPa            2            6    1.01 g
+  Moon       1.62 m/s²     0.0 kPa            6            6    6.72 g
+  Mars       3.73 m/s²     0.6 kPa            6            6    2.93 g
+  Mercury    3.70 m/s²     0.0 kPa            6            6    2.95 g
+  Venus      8.87 m/s²  9200.0 kPa     it stays     it stays    0.00 g
+  Ganymede   1.43 m/s²     0.0 kPa            6            6    7.65 g
+  Titan      1.36 m/s²   146.0 kPa            6            6    6.98 g
+
+what the same fuel is worth, in km/s
+  0: 56.6  1: 36.3  2: 27.3  3: 21.9  4: 18.4  5: 15.9  6: 14.0
+
+the pods turn from "hover" to "ahead"
+  after 0.0 s:   90°, 770 kN up and   0 kN ahead
+  after 2.6 s:  120°, 667 kN up and 385 kN ahead
+  after 5.2 s:  150°, 385 kN up and 667 kN ahead
+  after 7.9 s:  180°,   0 kN up and 770 kN ahead
+
+the scenario "Shuttle-A Drop": 194.0 t, six containers
+their center is 1.88 m behind that of the ship
+the nose, with the cargo in the center of the ship or in its place,
+and without air for a front engine at 100 % and at 74.8 %
+  seconds   in the center   in its place      100 %     74.8 %
+        0           18.3°          18.3°      18.3°      18.3°
+        1           18.2°          26.6°      25.9°      18.3°
+        2           18.2°          46.4°      48.8°      18.3°
+        3           18.1°          78.4°      86.8°      18.3°
+        4           17.9°          56.1°      39.5°      18.3°
+
+the container on the right side in front falls
+  seconds   altitude   sinks with   ½ϱv²        parachute
+      0.0   12.25 km     19.2 m/s   54.6 kPa   in the bag
+      8.0   11.79 km     96.6 m/s   60.2 kPa   the small one
+     60.0    3.26 km    199.2 m/s   18.2 kPa   the small one
+     61.3    3.00 km    197.3 m/s   18.2 kPa   the large one
+     95.5    0.00 km     71.6 m/s    3.1 kPa   gone
+it arrives with 72.5 m/s, and weight and drag are equal at 71.6
+the ship lost 20 t, and the button for this hold shows 2

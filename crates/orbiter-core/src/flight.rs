@@ -1,7 +1,7 @@
 //! One step of a ship that falls among moving bodies.
 //!
 //! Port of: Src/Orbiter/Rigidbody.cpp, Src/Orbiter/Psys.cpp, Src/Orbiter/Celbody.cpp
-//! Not ported: the turn of the ship by gravity (Volume 2, Chapter 2)
+//! Not ported: the turn of the ship by gravity, which is in `rigid.rs`
 
 use std::sync::Arc;
 
@@ -106,8 +106,9 @@ impl Field {
             })
     }
 
-    /// The part of a body in the sum of all pulls at a place, both as seen from this body, at
-    /// the beginning of the step. C++: `PlanetarySystem::GetGravityContribution`.
+    /// The part of a body in the sum of all pulls at a place, both as seen from this
+    /// body, at the beginning of the step.
+    /// C++: `PlanetarySystem::GetGravityContribution`.
     pub fn share(&self, center: usize, position: DVec3) -> f64 {
         let place = self.state(center, 0.0).position + position;
         let pulls = || {

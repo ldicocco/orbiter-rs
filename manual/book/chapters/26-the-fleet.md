@@ -1,12 +1,9 @@
 # Chapter 26 · The Fleet
 
 > [!NOTE]
-> **Status.** You can fly the Delta-glider and the Shuttle-PB today, in space and in air, and the
-> DG-S without its scramjets. Of the special keys, `G`, `K`, `B` and `Ctrl`+`B` work; the airlocks,
-> the hatch, the radiators and the dialog wait for M5. The other ships follow with M5, too (Volume
-> 4): you see them, and they keep to their orbits, but they have no engines. The stations and most
-> satellites are complete, with their ports. All data on these pages are those of the original
-> simulator, from its ship files.
+> **About the data.** All of them are those of the original simulator, from its ship files. You can
+> fly every ship of this chapter. Only the Dragonfly is not complete: its panels, its fuel cells and
+> its supply of air are missing.
 
 Orbiter comes with ships of two kinds. Some could be built only in the future: their engines are ten
 times better than real ones, and they fly to the Moon with one tank. Others are real and have real
@@ -56,18 +53,36 @@ engines (110 kN in front and 2 × 36.3 kN at the back), thrusters of 2.5 kN with
 | `K` | nose cone, which covers the docking port |
 | `O` / `Ctrl`+`O` | outer / inner door of the airlock |
 | `U` | hatch on the roof |
+| `Ctrl`+`K` | doors in front of the retro engines, which do not work without this |
+| `Alt`+`K` | ladder, behind the nose cone |
+| `Ctrl`+`L` | beacons: position lights, red flashes, strobes |
+| `Alt`+`L` | search light: for docking, for landing, off |
 | `B` / `Ctrl`+`B` | airbrakes out / in, one step |
 | `D` | radiators |
-| `Ctrl`+`Space` | dialog with all of these switches |
+| `Ctrl`+`Space` | a window with all of these switches |
 
-The switch for the rudders (AF CTRL) is a dial on the panel; until there are panels, use
-`Alt`+`Numpad /`. Damage will be a switch in the launchpad (M5): then the wings carry at most 16
-kilopascals upward and 10 downward, an open hatch jams or tears off in dense air, and the ship no
-longer forgives everything.
+The switch for the rudders (AF CTRL) is a dial on the panel, and `Alt`+`Numpad /` turns it too. With
+damage switched on (`--damage`, or in the launchpad) the ship no longer forgives everything: the
+wings carry at most 16 kilopascals upward and 10 downward, and from a dynamic pressure of 300
+kilopascals on, parts come off.
 
-**DG-S:** the same ship with two additional scramjets of 325 kN. They breathe air, work only between
-about Mach 3 and Mach 8, and have their own tank of 2.5 tons. They save rocket fuel on the way up,
-but only with practice. Start with `Delta-glider/DG-S ready for takeoff`.
+**The autopilot for the air** is at the left on the main panel, below the letters AAP. It has three
+rows: ALT for the altitude in meters, SPD for the speed in meters per second, and HDG for the
+heading in degrees. The switch below a number makes it larger at its right half and smaller at its
+left half, faster and faster while you hold the button of the mouse. The small button beside the
+number turns this part of the autopilot on or off, and you can use one, two or all three of them. It
+steers with the rudders and the main engines, so the dial AF CTRL has to stand on ON, and it needs
+air and speed. It does not land, and it does not see mountains. Try it with
+`Delta-glider/DG-S ready for takeoff`: set the speed to 250 and the altitude to 3000, press both
+buttons, and the ship takes off by itself. With `G` you take in the gear.
+
+![The Delta-glider climbs on autopilot. The instrument at the left shows an altitude of 3000 meters and a speed of 250 meters per second.](../images/screens/ch26-air-autopilot.png)
+
+**DG-S:** the same ship with two additional ramjets, which the original calls scramjets. Each gives
+up to 325 kN. They breathe air, work only between about Mach 2.5 and Mach 7.8, and have their own
+tank of 2.5 tons. Their throttle is `Alt`+`Numpad +` and `Alt`+`Numpad -`. Keep the dynamic pressure
+near 70 kilopascals: climb if it is higher, sink if it is lower. They save rocket fuel on the way
+up, but this ship is two tons heavier. Start with `Delta-glider/DG-S ready for takeoff`.
 
 **Scenarios:** `Delta-glider/Cape Canaveral`, `Delta-glider/Brighton Beach`,
 `Delta-glider/Docked at ISS`, `Delta-glider/Venus descent`.
@@ -90,12 +105,40 @@ sides turn by 180°: they push forward, up, or backward as brakes.
 | `K` | cover of the docking port |
 | `O` / `Ctrl`+`O` | outer / inner door of the airlock |
 | `Ctrl`+`Numpad 0` / `Ctrl`+`Numpad .` | pod thrust up / down |
+| `Alt`+`Numpad 0` / `Alt`+`Numpad .` | turn the pods ahead / back (new) |
+| `Alt`+`C` | safety of the clamps: SAFE or ARM (new) |
+| `Alt`+`1` to `Alt`+`6` | open a clamp, or take the container in front of it (new) |
 
-You release and take up cargo on the overhead panel: first the switch from SAFE to ARM, then the
-container. The direction of the pods is set on the panel as well.
+![A screenshot of the Shuttle-A's main panel, with its gray ball for the attitude and its levers on drums.](../images/screens/ch26-shuttle-a-panel.png)
+
+**Pods.** Three buttons on the panel turn both pods: RETRO, HVR and FWD. The switches beside them
+turn one or both as long as you hold them. A half turn needs 16 seconds. For a start from the Earth
+with containers you need the pods in the position HVR, together with the hover engines. Turn them
+ahead only when the ship has speed.
+
+**Cargo.** You release and take up containers on the panel above your head: first the switch from
+SAFE to ARM, then the button of the container. L1 to L3 are on the left side, R1 to R3 on the right.
+The keys `1` to `3` belong to the right side, from the front to the back, and `4` to `6` to the
+left. To take one up, its hook has to be within 0.6 meters of the clamp. A container that falls
+through air opens two parachutes by itself. It still arrives with 260 kilometers per hour.
+
+**The ball** beside the levers shows where the nose points. The dial FRAME chooses against what: the
+ecliptic, the equator, the orbit, the horizon, or one of the two radio receivers. The dial TARGET
+puts a goal under the red needles. Fly the needles into the middle, and the nose points there. With
+OFFSET you add degrees to the angles; the switch FRM/TGT beside it says whether to those of the ship
+or of the goal, and RESET brings them back to zero.
+
+**The levers** of the engines are in pairs. If you take a pair in the middle, both levers move. At
+the left or at the right, only one does.
+
+> [!TIP]
+> As in the original, cargo only makes the ship heavier, wherever it hangs. If you want it harder,
+> start the program with `--cargo-in-place`. Then six containers pull the tail down, and you have to
+> balance the ship with the lever of the front hover engine, at about three quarters.
 
 **Scenarios:** `Shuttle-A/Shuttle-A Launch`, `Shuttle-A/ISS Approach`, `Shuttle-A/Shuttle-A Moon`,
-`Shuttle-A/Olympus spaceport on Mars`.
+`Shuttle-A/Olympus spaceport on Mars`, and `Shuttle-A/Shuttle-A Drop`, in which you drop containers
+over the sea. `Tutorials/ADI training` is about the ball.
 
 ## Shuttle-PB and Dragonfly
 
@@ -104,14 +147,16 @@ container. The direction of the pods is set on the panel as well.
 **Shuttle-PB.** One seat, half a ton, and two and a half times the acceleration of gravity. It has
 no gear, no panel of its own and no special keys, and it starts and lands on its hover engines. It
 has no rudders, and you steer it with the thrusters in the air, too. Because it is so simple, it was
-the first ship of orbiter-rs. The original also has a twin, `ScriptPB`: the same ship, written in
-the script language Lua, as an example for people who want to build their own.
+the first ship of orbiter-rs. It has a twin, `ScriptPB`: the same ship, written in the script
+language Lua, as an example for people who want to build their own. You find it in the scenario
+editor.
 
 **Dragonfly.** A tug for work in orbit: it moves satellites and parts of stations. It has no main
 engine at all, only thrusters of 1 kN in three pods, and so a change of 100 m/s takes nine minutes.
-Its delta-v of 1.8 km/s is enough for visits, not for journeys. Never fly it into the air. Its
-panels simulate electricity, fuel cells and air supply in detail; whoever likes switches will like
-the scenario `Dragonfly/Dragonfly`. `Dragonfly/Station building` shows its real work.
+Its delta-v of 1.8 km/s is enough for visits, not for journeys. Never fly it into the air. In the
+original its panels simulate electricity, fuel cells and air supply in detail. Those are not here,
+so you fly it with the glass cockpit, and it never runs out of air. Begin with the scenario
+`Dragonfly/Dragonfly`. `Dragonfly/Station building` shows its real work.
 
 ## Space Shuttle Atlantis
 
@@ -129,28 +174,73 @@ orbit. You choose the orbit at the launch, or never.
 | Two OMS engines | 13.4 t fuel | 26.7 kN each |
 | Orbiter | 77.6 t, up to 30 t payload | – |
 
-**How to launch:** open an MFD, press `Shift`+`F1` and select the ascent autopilot with `Shift`+`B`.
-Set the azimuth and the altitude there and press `Shift`+`L`. The boosters separate after 126
-seconds, and the tank is empty after nine minutes, at 110 kilometers. The dock is in the payload bay
-and points up: you approach a station with the roof first. In the virtual cockpit there are ten
-MFDs, and `Ctrl` with the arrow keys changes the seat.
+![Atlantis on its pad in Florida, in the light of the evening: the orbiter, the orange tank, and the two white boosters.](../images/screens/ch26-atlantis-pad.png)
+
+**How to launch:** start `Demo/Atlantis Ascent AP`. The left display belongs to the ascent
+autopilot. If another one is open, press `Left Shift`+`F1` and then `Left Shift`+`B`.
+
+1. Choose the azimuth with the buttons `AZ-` and `AZ+`, and the altitude with `AL-` and `AL+`. The
+   display shows the inclination of the orbit that you will get. East, 90°, gives 28.6°, and less is
+   not possible from Florida. For the ISS take 42.9°.
+2. If you want a round orbit at the end, press `OM2`, so that it says "OMS2 scheduled: yes".
+3. Press `L`, "Launch". After four seconds the boosters burn, and from then on nobody can stop it.
+
+The shuttle turns on its back and climbs to the east. The boosters leave after 126 seconds, at an
+altitude of 46 kilometers. After 345 seconds it turns upright. The main engines stop after a good
+eight minutes, and ten seconds later the tank goes. A quarter of an hour after that, at the highest
+point, the small engines make the orbit round. This takes almost seven minutes. Then the autopilot
+switches itself off. `T` makes all of this faster, and the program slows down by itself when
+something leaves.
+
+You can take over at any time with the button `DA` and give it back with `EA`. Until the tank is
+gone, the stick turns the engines and not the small thrusters.
+
+![The commander's seat during the ascent. The left display compares the flight with the plan. The glass in front of the window shows the head-up display.](../images/screens/ch26-atlantis-cockpit.png)
+
+**The cockpit** has three places. `Ctrl` with the left and the right arrow key changes between the
+commander and the pilot, and `Ctrl`+`Down` goes to the place at the back, with windows to the
+payload bay. There are ten displays with five buttons each. The sixth button, `PG`, shows the next
+five.
+
+**The payload bay.** Open its doors with `K`; they need more than two minutes. On the panel R13L,
+beside the place at the back, you can do it step by step, as the crews did: first both switches for
+the motors, then the one for the doors. The radiators need power from both systems, their latches
+have to be open, and the doors as well. The doors do not close as long as the antenna or a radiator
+is outside.
+
+**The arm** takes satellites that have a handle. `Ctrl`+`Space` opens a window with its six joints.
+Each has two buttons, and moves as long as you hold one of them. `8` closes or opens the hand if a
+handle is closer than half a meter. `9` folds the arm. If the satellite is in its place in the bay
+when you open the hand, the clamp takes it.
+
+![A screenshot of Atlantis with its arm outside. The window on the right has two buttons for each of the six joints.](../images/screens/ch26-atlantis-arm.png)
+
+**A walk.** `E` sends an astronaut outside, to the port in the bay, and from then on you fly the
+astronaut. `Ctrl`+`D` leaves the port. The jets are weak, so start slowly. To come back, dock at the
+same port and press `E` again. With `F3` you can always change to the shuttle.
+
+**To visit a station:** the port is in the payload bay and points up. You approach with the roof
+first.
 
 | Key | What it does |
 |---|---|
-| `J` | drops the boosters, or the tank, by hand |
-| `G` | landing gear |
+| `J` | throws away the boosters, then the tank, then the load in the bay |
+| `G` | landing gear, after the tank is gone |
 | `K` | doors of the payload bay |
 | `Ctrl`+`B` | speed brake |
 | `Ctrl`+`U` | antenna for the radio link |
-| `Ctrl`+`Space` | dialogs, among others for the robot arm |
-| `8` / `9` | robot arm: grab or release / back to the middle |
+| `8` / `9` | robot arm: grab or release / fold |
+| `E` | an astronaut goes outside, or comes back |
+| `Ctrl`+`Space` | a window with the doors, the lamps and the robot arm |
 
 > [!IMPORTANT]
-> Atlantis needs *Limited fuel* in the Launchpad. With endless fuel its tank never becomes lighter,
-> and the flight plan is wrong.
+> Atlantis needs a limited amount of fuel, as it is when you start the program. With endless fuel
+> its tank would never become lighter, and the flight plan would be wrong.
 
 **Scenarios:** `Space Shuttle Atlantis/Launch into Sunrise`,
-`Space Shuttle Atlantis/Atlantis final approach`, `Demo/Atlantis Ascent AP`.
+`Space Shuttle Atlantis/Atlantis final approach`, `Space Shuttle Atlantis/Atlantis cockpit` with a
+satellite in the bay, `Space Shuttle Atlantis/Atlantis MMU Satellite Repair`, and
+`Demo/Atlantis Ascent AP`.
 
 ## Stations
 
@@ -178,17 +268,63 @@ MFDs, and `Ctrl` with the arrow keys changes the seat.
 
 | Vehicle | Mass | What it is |
 |---|---:|---|
-| Hubble Space Telescope | 10.9 t | `1` antennas, `2` cover, `3` solar arrays; catch it with the Shuttle |
+| Hubble Space Telescope | 10.9 t | `Ctrl`+`1` antennas, `Ctrl`+`2` cover, `Ctrl`+`3` solar arrays; catch it with the Shuttle |
 | LDEF | 2.5 t | a real satellite with experiments, brought home by a Shuttle; transponder 131.50 |
 | Leonardo | 1.8 t | a cargo module with a docking port |
 | Carina | 5 t | a satellite for the payload bay |
 | MMU | 0.2 t | the "backpack" for astronauts: 12 kilograms of gas, jets of 1.5 N |
 | Quadcopter | 2 kg | a drone for the air above a base; tilts up to 45° |
-| Solar Sail | see below | flies without fuel, on the pressure of sunlight |
+| Solar Sail | 100 kg | flies without fuel, on the pressure of sunlight |
 
-The sail needs the option *Radiation pressure* in the Launchpad. Its acceleration is tiny, and its
-scenario `Navigation/Space Physics/Solar sail` is a lesson in patience and time warp. The original's
-documents disagree about its size: its file gives 100 kilograms, its manual 1,000.
+## The Quadcopter
+
+![The Quadcopter over the Kennedy Space Center.](../images/screens/ch26-quadcopter.png)
+
+Four rotors, a battery and two kilograms. It flies only where there is air, and it steers itself:
+your stick does not say how the rotors turn, but how the ship shall lean. Begin with
+`Quadcopter/Quadcopter at KSC`.
+
+- **Up and down:** the lever of the main engine. In the middle the ship keeps its height, at the
+  upper end it climbs with 5 meters per second, and at the lower end it sinks as fast. At the
+  beginning the lever is at the lower end, and the ship stands.
+- **Ahead, back and aside:** the stick or the numeric keypad. The ship leans by up to 45°, and flies
+  to where it leans. Let go, and it is level again. It keeps on gliding for a while.
+- **Turning:** the rudder.
+
+In the terminal (Chapter 8) you can give it orders, for example `v = vessel.get_focusinterface()`,
+and then `v:set_alt(50)` for a height above the ground, `v:set_heading(90)` or
+`v:set_course(90, 10)` for a flight to the east with 10 meters per second. `v:set_alt()` with
+nothing in the brackets gives the height back to you.
+
+## The solar sail
+
+![The solar sail above the Earth. At the end of each mast is a paddle that steers it.](../images/screens/ch26-sail.png)
+
+A mirror with a diameter of one kilometer and a mass of 100 kilograms. It has no engine and no tank.
+Sunlight pushes it with seven newtons, which changes its speed by six kilometers per second in a
+day. Begin with the scenario `Navigation/Space Physics/Solar sail`, in an orbit around the Earth.
+
+**Steering.** At the ends of the four masts are paddles, which are mirrors as well. The stick, or
+the keys for turning in the numeric keypad, moves them, and if you let go, they stop the turn. The
+sail is slow: it turns by a fifth of a degree in a second at most, and it needs a minute or two to
+begin. In the shadow of the Earth there is no light, and the stick does nothing.
+
+**The instrument.** Press `Shift`+`F1` and then `Shift`+`W` for the page *Solar sail*. A yellow mark
+shows from where the light comes. The mirror pushes the sail away from the lit side, so tilt it to
+where you want to go. The green circle is the best tilt for a push to the side, 35 degrees.
+
+![The page of the sail on the right display.](../images/screens/ch26-sail-mode.png)
+
+**Climbing in an orbit.** A sail that never turns wins nothing: on one half of the orbit the light
+pushes it forward, and on the other half it brakes. Turn the edge to the Sun while you fly toward
+it, and tilt the sail while you fly away from it. High time warp makes the work shorter, but give
+the sail time to follow.
+
+> [!NOTE]
+> **Different from the original.** There only a script can move the paddles, and the sail has no
+> instrument. The original forgets that a tilted mirror also catches less light, so a pilot who
+> tilts far gets less push here. And the sail always feels the light, whatever the setting *Sunlight
+> pushes every ship, not only sails* says. That one is about all other ships (Chapter 4).
 
 ## Which one should you take?
 

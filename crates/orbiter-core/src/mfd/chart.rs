@@ -18,8 +18,8 @@ use crate::sketch::{Ink, Sketch};
 /// A map of the space around a body, which is in the middle.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Chart {
-    /// Turns the axes of the orbits into those of the map: x to the right, z up, and y toward
-    /// the pilot.
+    /// Turns the axes of the orbits into those of the map: x to the right, z up, and y
+    /// toward the pilot.
     pub view: DQuat,
     /// Units of the screen for a meter.
     pub scale: f64,
@@ -95,8 +95,8 @@ impl Chart {
         let end = edge.clamp(-1.0, 1.0).acos();
         steps.map(move |part| {
             let angle = if orbit.is_closed() {
-                // Equal steps of the eccentric anomaly are close together where the curve is
-                // sharp.
+                // Equal steps of the eccentric anomaly are close together where the
+                // curve is sharp.
                 true_from_eccentric((part - 0.5) * TAU, e)
             } else {
                 (2.0 * part - 1.0) * end

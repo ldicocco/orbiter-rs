@@ -1139,8 +1139,8 @@ $J_y + J_z \ge J_x$, and every real body has this property.
 **3.** The ships share the speed so that their momenta are equal, and the push acts at the port:
 
 ```rust
-/// The speeds and the spins in °/s with which a glider and a ShuttlePB part, if the spring in
-/// the port pushes them where the port is.
+/// The speeds and the spins in °/s with which a glider and a ShuttlePB part, if the
+/// spring in the port pushes them where the port is.
 fn pushed_apart(speed: f64) -> ([[f64; 2]; 2], f64) {
     let ships = [(delta_glider(false), GLIDER), (shuttle_pb(), SHUTTLE)];
     let frame = mated(&ships[0].0.ports[0], &ships[1].0.ports[0]);
@@ -1433,9 +1433,9 @@ fn visits() {
         let [there, there_year] = year(body(name));
         let every = 1.0 / (1.0 / home_year - 1.0 / there_year).abs();
         let flight = Hohmann::new(body("Sun").mu(), home, there).time / DAY;
-        // How far the planet is ahead of the Earth when the ship arrives, in revolutions. When
-        // the way back begins, the Earth has to be ahead of the planet by the same angle. Both
-        // are negative if the Earth is the faster one.
+        // How far the planet is ahead of the Earth when the ship arrives, in
+        // revolutions. When the way back begins, the Earth has to be ahead of the
+        // planet by the same angle. Both are negative if the Earth is the faster one.
         let ahead = 0.5 - flight / home_year;
         let stay =
             (2.0 * ahead * every * (there_year - home_year).signum()).rem_euclid(every);

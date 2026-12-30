@@ -1,0 +1,48 @@
+GL-01    lines of places, attitudes, events: [6, 5, 3]
+GL-02    lines of places, attitudes, events: [6, 5, 3]
+GL-NT    lines of places, attitudes, events: [34, 20, 26]
+ISS      lines of places, attitudes, events: [25, 29, 3]
+Luna-OB1 lines of places, attitudes, events: [25, 325, 0]
+Mir      lines of places, attitudes, events: [25, 30, 0]
+PB-01    lines of places, attitudes, events: [6, 5, 3]
+SH-02    lines of places, attitudes, events: [6, 5, 3]
+
+the files about GL-NT begin so, with fewer digits:
+  STARTMJD 52006.7485
+  REF Moon
+  FRM EQUATORIAL
+  CRD POLAR
+  0 1738002.55 -0.5835944 0.71788172 -0.0000000 0.00000000 0.00000000
+  2.03125 1738002.55 -0.5835944 0.71788172 0.09578917 -0.0000000 -0.0000000
+  STARTMJD 52006.7485
+  REF Moon
+  FRM HORIZON
+  0 -0.0000000 0.00131457 1.22173048
+  2.03125 0.00000000 0.00128288 1.22173049
+
+what happened to it:
+  0 FUEL 0:1 1:1
+  2.03125 TAKEOFF Moon
+  2.03125 FUEL 0:0.999994 1:1
+  6.03125 GEAR UP
+  12.03125 NAVMODE 2
+  12.03125 FUEL 0:0.998226 1:0.999995
+  14.03125 NAVMODE 7
+  18.65625 FUEL 0:0.996683 1:0.999949
+  26.03125 FUEL 0:0.993495 1:0.999949
+  40 FUEL 0:0.993392 1:0.999949
+
+  pictures/s  greatest difference
+          32  0.488 m at 15.5 s  0.210° at 12.1 s  0.5 kg at 40.0 s
+          16  0.487 m at 15.5 s  0.210° at 12.1 s  0.5 kg at 39.9 s
+           4  0.487 m at 15.5 s  0.201° at 12.0 s  1.4 kg at 16.2 s
+
+the same hands once more, without a film:
+          32  0.000 m 0.000°   0.0 kg
+          16  1.553 m 0.002°   0.1 kg
+           8  5.631 m 0.006°   0.3 kg
+
+flown on after the film, apart from the flight:
+  at  41 s  0.032 m 0.000° 0.03 kg
+  at  60 s  0.708 m 0.009° 0.01 kg
+  at 120 s  0.804 m 0.037° 0.00 kg

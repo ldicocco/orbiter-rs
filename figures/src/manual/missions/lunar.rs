@@ -164,7 +164,8 @@ pub struct Descent {
     pub speed: f64,
 }
 
-/// The landing of Chapter 24: the main engines brake while the hover engines carry the ship.
+/// The landing of Chapter 24: the main engines brake while the hover engines carry the
+/// ship.
 pub fn landing() -> Vec<Descent> {
     let lines = LOG
         .lines()

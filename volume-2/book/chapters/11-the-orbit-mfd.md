@@ -86,9 +86,9 @@ that the plane is the screen:
 - the plane of the target's orbit.
 
 Only in its own plane does an orbit show its true shape. In every other one it looks narrower. A
-circle that is tilted by the angle $i$ becomes an ellipse whose width is $\cos i$ times its
-length. How can you tell such a false ellipse from a true one? Look at the body in the middle. For a
-tilted circle it is in the center of the ellipse. For a true ellipse it is in a focus.
+circle that is tilted by the angle $i$ becomes an ellipse whose width is $\cos i$ times its length.
+How can you tell such a false ellipse from a true one? Look at the body in the middle. For a tilted
+circle it is in the center of the ellipse. For a true ellipse it is in a focus.
 
 To look down on a plane, we turn everything until the plane lies flat. For the reference plane there
 is nothing to turn, because our coordinates belong to it: x and z are in the plane, and y is up. For
@@ -180,8 +180,8 @@ pub struct Share {
 }
 
 impl Share {
-    /// The share of a body that attracts with the strength `own`, if these are the strengths
-    /// of all bodies. Their directions do not count.
+    /// The share of a body that attracts with the strength `own`, if these are the
+    /// strengths of all bodies. Their directions do not count.
     pub fn new(own: f64, all: impl IntoIterator<Item = f64>) -> Self {
         let [sum, largest] = all.into_iter().fold([0.0; 2], |[sum, most], pull| {
             [sum + pull, f64::max(most, pull)]
@@ -279,8 +279,8 @@ The library `glam` has the shortest turn between two directions already, so ther
 /// A map of the space around a body, which is in the middle.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Chart {
-    /// Turns the axes of the orbits into those of the map: x to the right, z up, and y toward
-    /// the pilot.
+    /// Turns the axes of the orbits into those of the map: x to the right, z up, and y
+    /// toward the pilot.
     pub view: DQuat,
     /// Units of the screen for a meter.
     pub scale: f64,
@@ -359,8 +359,8 @@ impl Chart {
         let end = edge.clamp(-1.0, 1.0).acos();
         steps.map(move |part| {
             let angle = if orbit.is_closed() {
-                // Equal steps of the eccentric anomaly are close together where the curve is
-                // sharp.
+                // Equal steps of the eccentric anomaly are close together where the
+                // curve is sharp.
                 true_from_eccentric((part - 0.5) * TAU, e)
             } else {
                 (2.0 * part - 1.0) * end
@@ -473,7 +473,8 @@ reference and a target. The method `facts` looks up what the drawing needs:
 pub struct OrbitMode {
     settings: Settings,
     /// The body that the pilot has chosen, or none for the one around which the ship flies.
-    // DIVERGES: the original keeps the body of the first moment until somebody presses `AR`.
+    // DIVERGES: the original keeps the body of the first moment until somebody presses
+    // `AR`.
     reference: Option<Entity>,
     target: Option<Entity>,
 }
@@ -646,11 +647,32 @@ impl Instrument for OrbitMode {
             ..self.settings
         };
     }
+
+    fn write(&self, notes: &mut Notes, name: &dyn Fn(Entity) -> String) {
+        let Settings {
+            frame, view, from, ..
+        } = self.settings;
+        let view = match view {
+            View::Frame => "Frame",
+            View::Ship => "Ship",
+            View::Target => "Target",
+        };
+        let frame = match frame {
+            Frame::Ecliptic => "Ecliptic",
+            Frame::Equator => "Equator",
+        };
+        notes.set("PROJ", view);
+        notes.set("FRAME", frame);
+        notes.put("ALT", (from == From::Surface).then_some(""));
+        notes.put("REF", self.reference.map(name));
+        notes.put("TARGET", self.target.map(name));
+    }
 }
 ```
 
 `REF` and `TGT` return early. They answer with a question, and the display from the last chapter
-shows the list. A key that this mode does not know is `Ignored`. As targets you get everything that
+shows the list. A key that this mode does not know is `Ignored`. The functions `read` and `write`
+translate the settings from the words of a scenario and back. As targets you get everything that
 moves around the same body, with the nearest first.
 
 ## At work
@@ -737,8 +759,8 @@ Sun and the Moon pull a little, and so the ellipse changes from day to day. The 
 kilometers higher after six days. If you had planned to come back to the air of the Earth at this
 point, you would miss it. `Inc` changes, too, by 0.14 degrees.
 
-And look at `G`. It is red from the second day on, down to 0.31. Nevertheless the ellipse around
-the Earth is a good description of this flight during all six days.
+And look at `G`. It is red from the second day on, down to 0.31. Nevertheless the ellipse around the
+Earth is a good description of this flight during all six days.
 
 ## How we know
 
@@ -776,8 +798,8 @@ of the Earth. You can check it in the screenshot.
   or from the surface.
 - Only in its own plane does an orbit show its true shape. The shortest turn from one plane to
   another leaves the line of nodes in place.
-- `G` is the share of the reference body in all attraction. Red means that another body pulls
-  more. It does not mean that the reference is wrong.
+- `G` is the share of the reference body in all attraction. Red means that another body pulls more.
+  It does not mean that the reference is wrong.
 - The drawing is a function of settings and facts, and the mode in the simulation only looks up the
   facts.
 
@@ -788,8 +810,8 @@ of the Earth. You can check it in the screenshot.
    the burn. *Hint: `Orbit::from_state`.*
 2. A circular orbit is tilted by 51.6 degrees. How much narrower does it look with `PRJ` at the
    equator? At what tilt is it half as wide as long, and what do you see at 90 degrees?
-3. At what distance from the Earth do the Earth and the Sun pull a ship with the same strength?
-   *Hint: near the Earth, the distance to the Sun is always about the same.*
+3. At what distance from the Earth do the Earth and the Sun pull a ship with the same strength? *Hint:
+   near the Earth, the distance to the Sun is always about the same.*
 4. A ship passes its periapsis, 2000 kilometers high, with 1.5 times the speed of a circular orbit.
    What does `PeT` show half an hour before and half an hour after? How fast will the ship be far
    away? *Hint: far away, only the kinetic energy is left.*

@@ -18,9 +18,21 @@ screenshots = ["bevy/bevy_ci_testing"]
 
 [dependencies]
 bevy = { workspace = true, features = ["3d", "ui", "png"] }
+# The Launchpad and all dialogs.
+bevy_egui = "0.43"
+# Where each system wants settings and saved files.
+directories = "6"
+# The library behind Bevy's gamepads. Bevy hides the axes that only a joystick has.
+gilrs = "0.11"
 orbiter-core.workspace = true
+orbiter-extras.workspace = true
+orbiter-script.workspace = true
 orbiter-sim.workspace = true
 orbiter-view.workspace = true
+
+[dev-dependencies]
+# Presses the buttons of the pages without a window.
+egui_kittest = "0.36"
 
 [lints]
 workspace = true

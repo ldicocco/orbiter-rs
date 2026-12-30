@@ -13,6 +13,7 @@ use orbiter_core::frames::Frame;
 use orbiter_core::glam::{DQuat, DVec3};
 use orbiter_core::gravity::StateVector;
 use orbiter_core::hull::{Hull, Meeting, Placed};
+use orbiter_core::neighbors::{Span, neighbors};
 use orbiter_core::rigid::Turning;
 use orbiter_core::system::Spin;
 
@@ -26,9 +27,11 @@ use crate::docking::{DockedTo, catch};
 use crate::feet::let_go;
 use crate::ground::Landed;
 use crate::pilot::{Focus, Pilot};
+use crate::playback::is_playing;
+use crate::session::FlightResources;
 use crate::ships::Ship;
 use crate::turning::Attitude;
-use crate::{Clock, SimStep, StepPhase};
+use crate::{Clock, SimStep, State, StepPhase};
 
 // ANCHOR: shell
 /// The shape of a ship for everybody who hits it. A ship without it is a ghost.
@@ -74,7 +77,7 @@ enum Pair {
 pub struct Collisions {
     /// Whether there are any. C++: `CfgPhysicsPrm.bVesselCollision`.
     pub enabled: bool,
-    /// All pairs of the last step.
+    /// All pairs that were near each other in the last step.
     pairs: BTreeMap<[Entity; 2], Pair>,
 }
 
@@ -107,7 +110,7 @@ impl Collisions {
 /// Finds all ships that have hit each other or a building in this step, and lets them
 /// bounce.
 /// C++: `Vessel::PostUpdate`.
-fn collide(
+pub(crate) fn collide(
     world: &mut World,
     ships: &mut QueryState<Entity, (With<Ship>, With<Shell>)>,
     bases: &mut QueryState<Entity, With<Walls>>,
@@ -123,21 +126,41 @@ fn collide(
     ships.sort_unstable();
     bases.sort_unstable();
     let mut pairs = BTreeMap::new();
-    for (number, &one) in ships.iter().enumerate() {
-        for &other in &ships[number + 1..] {
-            let pair = [one, other];
-            if let Some(now) = meet(world, pair, before.get(&pair).copied()) {
-                pairs.insert(pair, now);
-            }
+    for pair in near(world, &ships) {
+        if let Some(now) = meet(world, pair, before.get(&pair).copied()) {
+            pairs.insert(pair, now);
         }
-        for &base in &bases {
-            let pair = [one, base];
-            if let Some(now) = meet_walls(world, pair, before.get(&pair).copied()) {
-                pairs.insert(pair, now);
-            }
+    }
+    for pair in ships
+        .iter()
+        .flat_map(|&ship| bases.iter().map(move |&it| [ship, it]))
+    {
+        if let Some(now) = meet_walls(world, pair, before.get(&pair).copied()) {
+            pairs.insert(pair, now);
         }
     }
     world.resource_mut::<Collisions>().pairs = pairs;
+}
+
+/// All pairs of ships that were perhaps near each other during the step, in order.
+fn near(world: &World, ships: &[Entity]) -> Vec<[Entity; 2]> {
+    let step = world.resource::<Clock>().step();
+    let state = |ship: Entity| world.get::<State>(ship).copied();
+    let Some(first) = ships.iter().copied().find_map(state) else {
+        return Vec::new();
+    };
+    let spans = ships.iter().map(|&ship| {
+        // Seen from the first ship. As seen from the Sun, all of them fly far in a step.
+        let State { position, velocity } = state(ship).unwrap_or_default();
+        let way = (velocity - first.velocity) * step;
+        let reach = world.get::<Shell>(ship).map_or(0.0, |shell| shell.reach);
+        Span::new(position - first.position, way, reach + NEAR)
+    });
+    let pairs = neighbors(&spans.collect::<Vec<_>>());
+    pairs
+        .into_iter()
+        .map(|pair| pair.map(|place| ships[place]))
+        .collect()
 }
 
 /// Looks at one pair, and says what it is from now on. Ships that are connected, or that
@@ -147,21 +170,25 @@ fn meet(world: &mut World, pair: [Entity; 2], before: Option<Pair>) -> Option<Pa
     let stand = leads
         .iter()
         .all(|&lead| world.get::<Landed>(lead).is_some());
-    if leads[0] == leads[1] || stand {
+    // A film goes on as it was recorded.
+    let is_shown = leads.iter().any(|&lead| is_playing(world, lead));
+    if leads[0] == leads[1] || stand || is_shown {
         return None;
     }
     let (away, way) = between(world, pair)?;
     let [own, other] = pair.map(|ship| world.get::<Shell>(ship));
     if nearest(away, way) > own?.reach + other?.reach + NEAR {
-        return Some(Pair::Solid);
+        return None;
     }
 
     // In axes that do not turn.
     let attitudes = pair.map(|ship| world.get::<Attitude>(ship));
     let own = placed(world, pair[0], attitudes[0]?.0.attitude, DVec3::ZERO)?;
-    let other = placed(world, pair[1], attitudes[1]?.0.attitude, away)?;
+    let there = |place| placed(world, pair[1], attitudes[1]?.0.attitude, place);
+    let other = there(away)?;
     let is_ghost = match before {
-        None => own.touches(&other, 0.0),
+        // Whoever comes from far away was not in the other when the step began.
+        None => own.touches(&there(away - way)?, 0.0),
         Some(Pair::Ghosts) => own.touches(&other, PARTED),
         Some(Pair::Solid) => false,
     };
@@ -394,13 +421,14 @@ fn meet_walls(
     let (course, turning) = ground.seen(course, turning);
     let way = course.velocity * step;
     let reach = world.get::<Shell>(ship)?.reach + walls.reach + NEAR;
-    if nearest(course.position, way) > reach {
+    if nearest(course.position, way) > reach || is_playing(world, lead) {
         return None;
     }
 
-    let own = placed(world, ship, turning.attitude, course.position)?;
+    let here = |place| placed(world, ship, turning.attitude, place);
+    let own = here(course.position)?;
     let is_ghost = match before {
-        None => own.touches(&walls.hull, 0.0),
+        None => here(course.position - way)?.touches(&walls.hull, 0.0),
         Some(Pair::Ghosts) => own.touches(&walls.hull, PARTED),
         Some(Pair::Solid) => false,
     };
@@ -508,7 +536,7 @@ pub fn destroy(world: &mut World, ship: Entity) {
 // ANCHOR_END: destroy
 
 pub(crate) fn plugin(app: &mut App) {
-    app.init_resource::<Collisions>().add_systems(
+    app.init_flight_resource::<Collisions>().add_systems(
         SimStep,
         collide.after(StepPhase::Publish).after(catch).after(follow),
     );

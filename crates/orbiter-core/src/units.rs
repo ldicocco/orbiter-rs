@@ -58,14 +58,15 @@ fn write_digits(
         ..1000.0 => 3,
         _ => 4,
     };
-    let behind = digits.saturating_sub(before_the_point);
+    // Somebody who asks for less than that gets six, as in C.
+    let behind = digits.checked_sub(before_the_point).unwrap_or(6);
     write!(f, "{number:.behind$}")
 }
 // ANCHOR_END: distance
 
 // ANCHOR: reading
-/// Any other number on an instrument, such as a speed or a time in seconds, in the same way:
-/// `7.673k`, `95.00`. C++: `FloatStr`.
+/// Any other number on an instrument, such as a speed or a time in seconds, in the same
+/// way: `7.673k`, `95.00`. C++: `FloatStr`, `FormatValue`.
 #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
 pub struct Reading(pub f64);
 
@@ -74,7 +75,8 @@ impl fmt::Display for Reading {
         let (unit, letter) = match self.0.abs() {
             size if size < 1e12 => prefix(size),
             size if size < 1e15 => (1e12, "T"),
-            _ => return write!(f, "{:.0e}", self.0),
+            // As C writes it: with the sign of the exponent.
+            _ => return f.write_str(&format!("{:.0e}", self.0).replace('e', "e+")),
         };
         let digits = f.precision().unwrap_or(4);
         write_digits(f, self.0 / unit, digits, unit == 1.0)?;
@@ -94,9 +96,31 @@ pub fn signed(number: impl fmt::Display) -> String {
 }
 // ANCHOR_END: reading
 
+/// The number of an instrument with its unit, as a text has it: `370.0 km`, and not
+/// `370.0k`. If the number brings a whole unit along, as in `1.524 AU`, it stays.
+pub fn measured(number: impl fmt::Display, unit: &str) -> String {
+    let text = number.to_string();
+    let digits = text.trim_end_matches(char::is_alphabetic);
+    match &text[digits.len()..] {
+        own @ ("AU" | "pc") => format!("{digits} {own}"),
+        letter => format!("{digits} {letter}{unit}"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use std::f64::consts::PI;
+
     use super::*;
+
+    #[test]
+    fn a_unit_stands_behind_its_number() {
+        assert_eq!(measured(Distance(370e3), "m"), "370.0 km");
+        assert_eq!(measured(Distance(-2.5), "m"), "-2.50 m");
+        assert_eq!(measured(Distance(1.43e12), "m"), "9.559 AU");
+        assert_eq!(measured(Reading(7.395e3), "m/s"), "7.395 km/s");
+        assert_eq!(measured(Reading(2e17), "N"), "2e+17 N");
+    }
 
     #[test]
     fn a_distance_has_four_digits() {
@@ -119,7 +143,10 @@ mod tests {
         assert_eq!(text(7672.6), " 7.673k");
         assert_eq!(text(-95.0), "-95.00");
         assert_eq!(text(5.5e12), " 5.500T");
-        assert_eq!(text(2e17), " 2e17");
+        assert_eq!(text(2e17), " 2e+17");
+        assert_eq!(text(-3.1e15), "-3e+15");
+        assert_eq!(format!("{:.0}", Reading(PI)), "3.141593");
+        assert_eq!(format!("{:.2}", Reading(PI)), "3");
     }
 
     #[test]

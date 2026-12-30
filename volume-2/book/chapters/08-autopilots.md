@@ -205,8 +205,9 @@ impl Steering {
     /// Turns the nose to a direction of an orbit, and the wings to the planet below and the
     /// sky above. `course` is how the ship flies, along its own axes.
     /// C++: `NAVMODE_PROGRADE` and the three after it.
-    // DIVERGES: a thruster that belongs to two groups gets the sum of both levels from us. In
-    // the original the last axis wins, and pitch and bank of a ShuttlePB disturb each other.
+    // DIVERGES: a thruster that belongs to two groups gets the sum of both levels from
+    // us. In the original the last axis wins, and pitch and bank of a ShuttlePB disturb
+    // each other.
     pub fn toward(
         &self,
         direction: Direction,
@@ -600,7 +601,7 @@ One system brings all this together. It runs after the pilot's commands and befo
 const STILL: f64 = 1e-5;
 
 /// The groups that turn a ship about its three axes, one way and the other.
-const TURNS: [[Group; 2]; 3] = [
+pub(crate) const TURNS: [[Group; 2]; 3] = [
     [Group::PitchUp, Group::PitchDown],
     [Group::YawLeft, Group::YawRight],
     [Group::BankRight, Group::BankLeft],
@@ -612,7 +613,7 @@ fn steer(
     mut helm: Helm,
     engines: Engines,
     bodies: Bodies,
-    mut ships: Query<Flown>,
+    mut ships: Query<Flown, Without<Playing>>,
     centers: Query<(&State, &Radius)>,
 ) {
     for mut flown in &mut ships {
@@ -685,9 +686,10 @@ fn steer(
 ```
 
 It is mostly translation. It turns the orbit into the axes of the ship, looks up the torques of the
-thruster groups, asks the right law, and holds the "keys" of the six groups. An autopilot has no
-other way to act than a pilot has. If you press a key while it works, both of you push, and it takes
-back what you did as soon as you let go.
+thruster groups, asks the right law, and holds the "keys" of the six groups. (`Without<Playing>`
+leaves out the ships that repeat a recorded flight.) An autopilot has no other way to act than a
+pilot has. If you press a key while it works, both of you push, and it takes back what you did as
+soon as you let go.
 
 These are the keys, the same as in the original:
 

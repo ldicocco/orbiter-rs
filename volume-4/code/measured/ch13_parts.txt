@@ -1,0 +1,7 @@
+Apple M4 Pro, macOS 27.2.1
+
+in ms               graphics processor    renderer
+everything                        11.4         5.4
+no shadows                         9.7         3.4
+no smooth edges                    9.2         5.3
+neither                            7.7         3.5

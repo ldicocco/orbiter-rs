@@ -1,0 +1,72 @@
+# The Hubble Space Telescope. Port of: Src/Vessel/HST/HST.cpp, HST.h
+#
+# The file of the original, Config/Vessels/HST.cfg, says which mesh it is, and where the
+# space shuttle takes hold of it.
+
+size = 7.52
+mass = 10886
+
+[[device]]
+title = "antennas"
+number = 1
+speed = 0.025
+word = "ANT"
+drawn = 0.0196
+
+[[device.moves]]
+groups = [1, 3]
+during = [0, 0.5]
+turn = { hinge = [0.002579, 1.993670, 0.238158], axis = [-1, 0, 0], degrees = 91.8 }
+
+[[device.moves]]
+groups = [0, 2]
+turn = { hinge = [0.002740, -2.013091, 0.238118], axis = [1, 0, 0], degrees = 91.8 }
+
+[[device]]
+title = "lid of the telescope"
+number = 2
+speed = 0.022
+word = "HATCH"
+
+[[device.moves]]
+groups = [86]
+turn = { hinge = [0.089688, 1.456229, 7.526453], axis = [-1, 0, 0], degrees = 113 }
+
+# The solar arrays swing out, turn, and become four times as long, one after the other.
+[[device]]
+title = "solar arrays"
+number = 3
+speed = 0.02
+word = "FOLD"
+start = 1
+drawn = 1
+
+[[device.moves]]
+groups = [87, 88, 89, 90, 103]
+during = [0, 0.4]
+turn = { hinge = [-1.9, 0.053583, 1.429349], axis = [0, -1, 0], degrees = 90 }
+
+[[device.moves]]
+groups = [87, 88, 89, 90, 103]
+during = [0.4, 0.6]
+turn = { hinge = [0, 0.053583, 1.429349], axis = [-1, 0, 0], degrees = 90 }
+
+[[device.moves]]
+groups = [87, 88, 89, 90]
+during = [0.6, 1]
+grow = { center = [0, 0.053583, 1.429349], factors = [1, 1, 4] }
+
+[[device.moves]]
+groups = [92, 93, 94, 95, 102]
+during = [0, 0.4]
+turn = { hinge = [1.9, 0.053583, 1.429349], axis = [0, 1, 0], degrees = 90 }
+
+[[device.moves]]
+groups = [92, 93, 94, 95, 102]
+during = [0.4, 0.6]
+turn = { hinge = [0, 0.053583, 1.429349], axis = [-1, 0, 0], degrees = 90 }
+
+[[device.moves]]
+groups = [92, 93, 94, 95]
+during = [0.6, 1]
+grow = { center = [0, 0.053583, 1.429349], factors = [1, 1, 4] }

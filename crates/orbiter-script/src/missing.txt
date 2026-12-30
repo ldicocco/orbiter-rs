@@ -1,0 +1,84 @@
+# What the original has for scripts and this port has not: a table, what it would need, and
+# the names. A script can go on without the functions of a table with a `~`.
+oapi pictures that a script draws: get_texturehandle load_texture release_texture
+oapi pictures that a script draws: create_surface destroy_surface save_surface clear_surface
+oapi pictures that a script draws: get_sketchpad release_sketchpad create_font create_pen
+oapi pictures that a script draws: create_brush release_font release_pen release_brush
+oapi pictures that a script draws: blt blt_panelareabackground
+oapi~ pictures of flames and puffs that a script chooses: register_exhausttexture
+oapi~ pictures of flames and puffs that a script chooses: register_reentrytexture
+oapi~ pictures of flames and puffs that a script chooses: register_particletexture
+oapi puffs that a script controls: particle_getlevelref
+oapi meshes that a script changes: load_meshglobal mesh_group create_mesh delete_mesh
+oapi meshes that a script changes: add_meshgroupblock edit_meshgroup get_meshgroup
+oapi meshes that a script changes: create_ntvertexarray del_ntvertexarray
+oapi meshes that a script changes: create_indexarray del_indexarray set_materialex
+oapi meshes that a script changes: set_material set_meshproperty set_texture
+oapi cockpits that a script draws: VC_trigger_redrawarea VC_set_areaclickmode_quadrilateral
+oapi cockpits that a script draws: VC_set_areaclickmode_spherical VC_register_area
+oapi cockpits that a script draws: VC_set_neighbours VC_registerHUD VC_registermfd
+oapi cockpits that a script draws: set_panelneighbours render_hud
+oapi displays that a script draws: register_mfd get_mfdmodespec
+oapi~ displays that a script draws: disable_mfdmode
+oapi~ a panel for every ship: set_defnavdisplay set_defrcsdisplay
+oapi a head-up display with a brightness: get_hudintensity
+oapi~ a head-up display with a brightness: set_hudintensity inc_hudintensity dec_hudintensity
+oapi an information line that hides itself: get_maininfovisibilitymode
+oapi~ an information line that hides itself: set_maininfovisibilitymode
+oapi~ a window for the help of an add-on: open_help
+oapi an input box that calls a function: open_inputboxex
+oapi keys that a script holds down: simulateimmediatekey
+oapi the single numbers of an uneven gravity: get_planetjcoeffcount get_planetjcoeff
+oapi~ a camera that a script moves by hand: move_groundcamera set_cameracockpitdir
+oapi cameras on ships: setup_customcamera delete_customcamera customcamera_overlay
+oapi cameras on ships: customcamera_onoff
+oapi lights that a script puts on a ship: create_beacon
+v lights that a script puts on a ship: add_pointlight add_spotlight get_lightemitter
+v lights that a script puts on a ship: del_lightemitter clear_lightemitters
+v lights that a script puts on a ship: add_beacon del_beacon clear_beacons
+v parts that change while a ship flies: create_propellantresource del_propellantresource
+v parts that change while a ship flies: clear_propellantresources
+v parts that change while a ship flies: set_default_propellantresource
+v parts that change while a ship flies: create_thruster del_thruster clear_thrusters
+v parts that change while a ship flies: create_thrustergroup del_thrustergroup
+v parts that change while a ship flies: create_dock del_dock clear_dockdefinitions
+v parts that change while a ship flies: create_attachment del_attachment clear_attachments
+v parts that change while a ship flies: create_airfoil edit_airfoil del_airfoil
+v parts that change while a ship flies: create_controlsurface del_controlsurface
+v parts that change while a ship flies: create_variabledragelement
+v parts that change while a ship flies: clear_variabledragelements
+v parts that change while a ship flies: add_exhaust del_exhaust add_exhauststream
+v parts that change while a ship flies: del_exhauststream add_particlestream
+v parts that change while a ship flies: add_reentrystream
+v parts that change while a ship flies: add_mesh insert_mesh del_mesh clear_meshes
+v parts that change while a ship flies: create_animation del_animation
+v parts that change while a ship flies: add_animationcomponent del_animationcomponent
+v parts that change while a ship flies: shift_mesh shift_meshes shift_centreofmass shiftCG
+v parts that change while a ship flies: get_superstructureCG
+v~ an animation that the script moves itself: register_animation unregister_animation
+v~ the look of a ship from far away: set_visibilitylimit set_albedoRGB set_clipradius
+v the look of a ship from far away: get_clipradius
+v~ meshes that hide: set_mesh_visibility_mode
+v meshes that a script changes: get_devmesh
+v the wings of very old ships: get_wingaspect set_wingaspect get_wingeffectiveness
+v the wings of very old ships: set_wingeffectiveness get_pitchmomentscale
+v the wings of very old ships: set_pitchmomentscale get_yawmomentscale set_yawmomentscale
+v the wings of very old ships: get_trimscale set_trimscale
+v~ a wheel in front that steers: set_nosewheelsteering
+v a wheel in front that steers: get_nosewheelsteering
+v~ brakes with a largest force: set_maxwheelbrakeforce
+v~ a head that turns: set_cameradefaultdirection set_cameracatchangle
+v~ a head that turns: set_camerarotationrange set_camerashiftrange set_cameramovement
+v a head that turns: get_cameradefaultdirection
+v~ cockpits that a script draws: trigger_panelredrawarea trigger_redrawarea
+v cockpits that a script draws: register_panelarea register_panelmfdgeometry
+v cockpits that a script draws: set_panelscaling set_panelbackground
+v displays that a script draws: register_mfdmode unregister_mfdmode
+v~ own events in a recording: record_event
+clbk cockpits that a script draws: loadgenericcockpit loadpanel2d panelmouseevent
+clbk cockpits that a script draws: panelredrawevent loadVC VCmouseevent VCredrawevent
+clbk a head-up display that a script draws: drawHUD renderHUD
+clbk pictures of a ship that a script knows: visualcreated visualdestroyed
+clbk autopilots that a script replaces: navprocess
+clbk light that pushes in an own way: getradiationforce
+clbk own events in a recording: playbackevent

@@ -284,7 +284,9 @@ as `State` and `NextState`, then `Rigid` with the body, and `Push`:
 
 Three pieces of this system are for Volume 3: `Winged` are the wings of the ship, `Shod` are its
 feet, and `outside` is everything that touches them. For a ship in empty space, `outside` is `None`,
-and `buried` finds nothing.
+and `buried` finds nothing. The type `Alone` says which ships this system moves: those that stand on
+the ground, or are tied to another ship, or repeat a recorded flight belong to other systems, which
+come later.
 
 `Voyage` contains what this system shares with `fall`, its brother for points. Every system in the
 phase `Forces` may add something to `Push`, and at the end of the step it is set back to zero.

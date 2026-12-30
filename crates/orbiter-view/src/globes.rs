@@ -91,7 +91,9 @@ pub(crate) struct Light {
 
 impl GlobeMaterial {
     fn new(light: Light, map: Handle<Image>, airs: &Airs) -> Self {
-        let Airs { airs, rays, glows } = airs.clone();
+        let Airs {
+            airs, rays, glows, ..
+        } = airs.clone();
         Self {
             light,
             bands: map.clone(),

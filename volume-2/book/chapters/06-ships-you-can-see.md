@@ -266,14 +266,14 @@ pub struct Animations {
 }
 
 /// Something with a state between 0 and 1, such as a landing gear. C++: `ANIMATION`.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Animation {
     /// The state in which the ship is drawn in its mesh file. C++: `defstate`.
     pub drawn: f64,
     /// The state in which the ship begins.
     pub start: f64,
-    /// The word in front of its state in a scenario.
-    pub word: Option<&'static str>,
+    /// How a scenario writes its state.
+    pub word: Option<Word>,
 }
 
 /// One movement of some groups of a mesh. C++: `ANIMATIONCOMP`, `MGROUP_TRANSFORM`.
@@ -417,10 +417,10 @@ fn gear_and_nose() -> Animations {
             parent: None,
         },
     ];
-    let state = |drawn, word| Animation {
+    let state = |drawn, word: &'static str| Animation {
         drawn,
         start: 0.0,
-        word: Some(word),
+        word: Some(Word::Speed(word.into())),
     };
     Animations {
         // The mesh has the wheels out and the nose closed.
@@ -674,7 +674,7 @@ states until they arrive. A scenario can contain both numbers, such as `GEAR 1.0
 
 ```rust
 /// Moves what has begun to move, until it arrives. C++: `AnimState2::Process`.
-fn run(clock: Res<Clock>, mut ships: Query<&mut AnimationStates>) {
+pub(crate) fn run(clock: Res<Clock>, mut ships: Query<&mut AnimationStates>) {
     let seconds = clock.step();
     for mut states in &mut ships {
         if states.0.iter().all(|progress| progress.speed == 0.0) {
@@ -726,7 +726,9 @@ fn order(
         for (name, _) in &shape.meshes {
             workshop.0.entry(name.clone()).or_insert_with(|| {
                 let (orbiter, name) = (orbiter.clone(), name.clone());
-                let read = async move { Drawing::read(&orbiter, &name) };
+                let read = async move {
+                    Drawing::read(&orbiter, Model::load(&orbiter, &name))
+                };
                 Work::Reading(AsyncComputeTaskPool::get().spawn(read))
             });
         }
@@ -864,22 +866,34 @@ moons cover:
 ```rust
 /// The lamp for everything with one of Bevy's materials. The globes have their own light.
 #[derive(Component)]
-struct Sunlight;
+pub(crate) struct Sunlight;
 
-fn hang_lamp(mut commands: Commands) {
-    let shadows = CascadeShadowConfigBuilder {
-        minimum_distance: 1.0,
-        first_cascade_far_bound: 30.0,
+/// For something that no camera sees, but that throws a shadow.
+pub(crate) const SHADOWS_ONLY: RenderLayers = RenderLayers::layer(2);
+
+/// Up to which distances the shadows are drawn, and how finely. In a cockpit, the first
+/// piece of the shadows is much smaller.
+pub(crate) fn shadows(in_cockpit: bool) -> CascadeShadowConfig {
+    let [nearest, first] = if in_cockpit { [0.05, 3.0] } else { [1.0, 30.0] };
+    let builder = CascadeShadowConfigBuilder {
+        minimum_distance: nearest,
+        first_cascade_far_bound: first,
         maximum_distance: 1000.0,
         ..default()
     };
+    builder.build()
+}
+
+fn hang_lamp(mut commands: Commands) {
     commands.spawn((
         Sunlight,
         DirectionalLight {
             shadow_maps_enabled: true,
             ..default()
         },
-        shadows.build(),
+        shadows(false),
+        RenderLayers::layer(0).union(&SHADOWS_ONLY),
+        OfFlight,
     ));
 }
 
@@ -927,6 +941,10 @@ fn color(light: DVec3) -> Color {
 }
 ```
 
+(`in_cockpit` and the second layer of the lamp are for the shadows inside a virtual cockpit, in
+Volume 4, Chapter 3. `OfFlight` marks what disappears when a flight ends, in Chapter 6 of the same
+volume.)
+
 In space there is no other light, because the `sky` in the last lines is black there. The side of a
 ship that faces away from the Sun is black, too, as in photographs from the Moon, where there is no
 air to scatter the light. In a low orbit this is not the whole truth, as you will see in Exercise 4.
@@ -966,8 +984,8 @@ not a mesh: Hyperion.msh, line 1: ``: the file ends too early
 ```
 
 One file is empty, and it is empty in the original, too. No picture is missing. One of them, in the
-cockpit of the Delta-glider, is of a third kind, DXT5, which `Picture::dds` learned for the clouds of
-Volume 3, Chapter 15.
+cockpit of the Delta-glider, is of a third kind, DXT5, which `Picture::dds` learned for the clouds
+of Volume 3, Chapter 15.
 
 The last part of the program follows the lowest corner of two wheels while the gear comes out:
 
@@ -1046,8 +1064,8 @@ with the original's code and make the same mistake twice. But we know what a fla
 pilot wants the nose up, the ends of the elevator go up, so that the air pushes the tail down:
 
 ```rust
-/// With the elevator at 1 the nose shall go up, so the ends of the flaps go up, into the
-/// air that comes from the front.
+/// With the elevator at 1 the nose shall go up, so the ends of the flaps go up,
+/// into the air that comes from the front.
 #[test]
 fn the_flaps_of_the_shuttle_pb() {
     let animations = shuttle_pb().animations;

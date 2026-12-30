@@ -4,9 +4,9 @@ For everybody who wants to fly: installing, the launchpad and scenarios, time, c
 instrument, five missions from the runway to the Moon and back, and the ships and places. You need neither mathematics nor
 programming.
 
-The manual is ahead of the program. Each chapter begins with a **Status** note that says what works
-today. At the moment, you can fly two ships: from a runway into orbit, to a station, to the Moon, and back
-through the air to a landing; [Chapter 3](book/chapters/03-your-first-minutes.md) shows how to begin.
+The manual describes version 1.0 of the program. [Chapter 3](book/chapters/03-your-first-minutes.md)
+shows how to begin. If you know the original, read
+[Appendix F](book/chapters/app-f-coming-from-orbiter.md) first.
 
 ## Contents
 

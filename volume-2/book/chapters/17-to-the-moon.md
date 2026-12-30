@@ -268,8 +268,9 @@ impl Forecast {
         self.flight.state + center
     }
 
-    /// Goes on for so long that the velocity changes by about `change` m/s. The function says
-    /// where all bodies are at a date. C++: `Instrument_Transfer::CalcStep`.
+    /// Goes on for so long that the velocity changes by about `change` m/s. The
+    /// function says where all bodies are at a date.
+    /// C++: `Instrument_Transfer::CalcStep`.
     pub fn go_on(&mut self, change: f64, sky: impl FnOnce(f64) -> Vec<StateVector>) {
         self.fly(self.time_for(change), sky);
     }
@@ -279,11 +280,11 @@ impl Forecast {
         &mut self,
         end: f64,
         change: f64,
-        sky: impl Fn(f64) -> Vec<StateVector>,
+        mut sky: impl FnMut(f64) -> Vec<StateVector>,
     ) {
         while self.date() < end {
             let rest = (end - self.date()) * DAY;
-            self.fly(self.time_for(change).min(rest), &sky);
+            self.fly(self.time_for(change).min(rest), &mut sky);
         }
     }
 
@@ -327,8 +328,8 @@ With 40 meters per second in each step, the whole way to the Moon takes some 500
 one lasts four seconds, and far from everything a step takes hours.
 
 The forecast does not know where the bodies are. Whoever calls it passes a function `sky`, which
-says this for any date. In the simulator it asks the theories of Volume 1. In a test it is a Moon on
-a circle.
+says this for any date. In the simulator the theories of Volume 1 give the answer. In a test it is a
+Moon on a circle.
 
 A forecast that shall find the Moon has to know when to stop:
 
@@ -351,13 +352,13 @@ impl Forecast {
         &mut self,
         (body, radius): (usize, f64),
         end: f64,
-        sky: impl Fn(f64) -> Vec<StateVector>,
+        mut sky: impl FnMut(f64) -> Vec<StateVector>,
     ) -> Visit {
         /// Shorter steps move the lowest point above the Moon by less than 20 meters.
         const CHANGE: f64 = 40.0;
         let mut nearest = (self.date(), self.seen_from(body));
         while self.date() < end {
-            self.go_on(CHANGE, &sky);
+            self.go_on(CHANGE, &mut sky);
             let state = self.seen_from(body);
             let [now, least] = [state, nearest.1].map(|seen| seen.position.length());
             if now < least {
@@ -444,6 +445,8 @@ pull, and `Sky` tells where they will be:
 pub struct Prediction {
     /// Everything that pulls, in the order in which the forecast has it.
     bodies: Vec<Entity>,
+    /// The curves on which they move. The flight has others, for another time.
+    curves: Curves,
     forecast: Forecast,
 }
 
@@ -458,7 +461,8 @@ impl Prediction {
         without: Option<Entity>,
     ) -> Option<Self> {
         let sky = world.get_resource::<Sky>()?;
-        let states: Vec<_> = sky.at(date).collect();
+        let mut curves = sky.curves();
+        let states: Vec<_> = sky.on(&mut curves, date).collect();
         let (_, origin) = states.iter().find(|(body, _)| *body == center)?;
         let ship = StateVector::from(*origin) + motion;
         let pulling = states.iter().filter(|(body, _)| Some(*body) != without);
@@ -473,7 +477,11 @@ impl Prediction {
             bodies: attractors,
         };
         let forecast = Forecast::new(ship, field)?;
-        Some(Self { bodies, forecast })
+        Some(Self {
+            bodies,
+            curves,
+            forecast,
+        })
     }
 
     /// The date that the prediction has reached.
@@ -488,22 +496,21 @@ impl Prediction {
 
     /// Goes on for so long that the velocity changes by about `change` m/s.
     pub fn go_on(&mut self, world: &World, change: f64) {
-        let sky = world.resource::<Sky>();
-        self.forecast.go_on(change, states(sky, &self.bodies));
+        let sky = states(world, &mut self.curves, &self.bodies);
+        self.forecast.go_on(change, sky);
     }
 
     /// Goes on until a date, in steps that change the velocity by `change` m/s or less.
     pub fn go_to(&mut self, world: &World, end: f64, change: f64) {
-        let sky = world.resource::<Sky>();
-        self.forecast.go_to(end, change, states(sky, &self.bodies));
+        let sky = states(world, &mut self.curves, &self.bodies);
+        self.forecast.go_to(end, change, sky);
     }
 
     /// Goes on until the ship has passed a body, or until the date `end`.
     pub fn visit(&mut self, world: &World, body: Entity, end: f64) -> Option<Visit> {
         let index = self.index(body)?;
         let Radius(radius) = world.get(body)?;
-        let sky = world.resource::<Sky>();
-        let sky = states(sky, &self.bodies);
+        let sky = states(world, &mut self.curves, &self.bodies);
         Some(self.forecast.visit((index, *radius), end, sky))
     }
 
@@ -513,13 +520,22 @@ impl Prediction {
 }
 
 /// Where these bodies are at a date.
-fn states(sky: &Sky, bodies: &[Entity]) -> impl Fn(f64) -> Vec<StateVector> {
+fn states(
+    world: &World,
+    curves: &mut Curves,
+    bodies: &[Entity],
+) -> impl FnMut(f64) -> Vec<StateVector> {
+    let sky = world.resource::<Sky>();
     |date| {
-        let states = sky.at(date).filter(|(body, _)| bodies.contains(body));
+        let states = sky.on(curves, date);
+        let states = states.filter(|(body, _)| bodies.contains(body));
         states.map(|(_, state)| state.into()).collect()
     }
 }
 ```
+
+The `curves` are there only to save time: with them, the long theories are asked now and then, and not
+for each of 500 steps (Volume 4, Chapter 13).
 
 What is the parameter `without` for? The instrument can also plan a flight that starts at a planet,
 with the planet as the *source*. Then the path begins in the middle of the Earth, and the Earth must
@@ -598,8 +614,9 @@ And here is where a path begins:
 ```rust
 /// Where the computed path begins: at the burn if there is one, and here and now
 /// otherwise.
-// DIVERGES: the original lets the ship start at the place of the burn, but at the present
-// date. The Moon is then too far back by the time that the ship has to wait.
+// DIVERGES: the original lets the ship start at the place of the burn, but at the
+// present date. The Moon is then too far back by the time that the ship has to
+// wait.
 fn start(&self, cockpit: Cockpit) -> Option<(Prediction, f64)> {
     let source = self.source(cockpit);
     let own = self.orbit(cockpit, source)?;
@@ -701,8 +718,8 @@ pub fn predict(&self, motion: StateVector, date: f64) -> [Visit; 2] {
     })
 }
 
-/// How far a visit is from the goal. A ship that passes ahead of the Moon goes around it
-/// against the Moon's own sense of motion.
+/// How far a visit is from the goal. A ship that passes ahead of the Moon goes
+/// around it against the Moon's own sense of motion.
 pub fn miss(&self, visit: &Visit) -> f64 {
     let normal = self.goal_at(self.date()).angular_momentum();
     let normal = if self.is_ahead { -normal } else { normal };

@@ -4,6 +4,7 @@
 
 use std::mem;
 
+use bevy::ecs::query::QueryData;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use orbiter_core::config::{Item, Mistake};
@@ -11,7 +12,12 @@ use orbiter_core::scenario::Notes;
 use orbiter_core::vessel::Group;
 
 use crate::air::Nearby;
+use crate::cabin::Crew;
+use crate::cargo::Cargo;
 use crate::celestials::Mass;
+use crate::pilot::Lever;
+use crate::playback::is_playing;
+use crate::session::FlightResources;
 use crate::turning::Push;
 use crate::vessels::{FedBy, Hull, Parts, Tank, Throttle, Thruster, ThrusterGroup};
 use crate::{Clock, SimStep, StepPhase};
@@ -76,15 +82,34 @@ fn burn(
     }
 }
 
+/// Everything on a ship that has a mass, except for its tanks.
+#[derive(QueryData)]
+#[query_data(mutable)]
+pub(crate) struct Weighed {
+    hull: &'static Hull,
+    parts: &'static Parts,
+    crew: Option<&'static Crew>,
+    cargo: Option<&'static Cargo>,
+    mass: &'static mut Mass,
+}
+
 /// Weighs all ships at the end of the step. C++: `Vessel::UpdateMass`.
-pub(crate) fn weigh(mut ships: Query<(&Hull, &Parts, &mut Mass)>, tanks: Query<&Tank>) {
-    for (hull, parts, mut mass) in &mut ships {
-        let tanks = parts.iter().filter_map(|part| tanks.get(part).ok());
+pub(crate) fn weigh(mut ships: Query<Weighed>, tanks: Query<&Tank>) {
+    for mut ship in &mut ships {
+        let tanks = ship.parts.iter().filter_map(|part| tanks.get(part).ok());
         let contents: f64 = tanks.map(|tank| tank.contents).sum();
-        mass.set_if_neq(Mass(hull.empty_mass + contents));
+        let crew = ship.crew.map_or(0.0, Crew::mass);
+        let cargo = ship.cargo.map_or(0.0, |cargo| cargo.0);
+        let mass = Mass(ship.hull.empty_mass + crew + cargo + contents);
+        ship.mass.set_if_neq(mass);
     }
 }
 // ANCHOR_END: burn
+
+/// Weighs all ships at once, for somebody who has changed a tank or a hull.
+pub fn weigh_all(world: &mut World) {
+    world.run_system_cached(weigh).ok();
+}
 
 // ANCHOR: helm
 /// Gives commands to the engines of ships.
@@ -168,6 +193,60 @@ impl Helm<'_, '_> {
 }
 // ANCHOR_END: levers
 
+/// The throttles of a group.
+fn group_of(world: &World, ship: Entity, kind: Group) -> Vec<Entity> {
+    let groups = parts_with::<ThrusterGroup>(world, ship).into_iter();
+    let mut groups = groups.filter_map(|part| world.get::<ThrusterGroup>(part));
+    let group = groups.find(|group| group.kind == kind);
+    group.map_or_else(Vec::new, |group| group.thrusters.clone())
+}
+
+/// Where the lever of a group is, from 0 to 1, for somebody who has the whole world.
+pub(crate) fn lever(world: &World, ship: Entity, group: Group) -> f64 {
+    let engines = group_of(world, ship, group);
+    let levers = engines.iter().filter_map(|&one| world.get::<Throttle>(one));
+    levers.map(|one| one.lever).sum::<f64>() / engines.len().max(1) as f64
+}
+
+/// Lets a group work during the next step, for somebody who has the whole world.
+pub(crate) fn hold(world: &mut World, ship: Entity, group: Group, level: f64) {
+    for engine in group_of(world, ship, group) {
+        if let Some(mut throttle) = world.get_mut::<Throttle>(engine) {
+            throttle.held += level;
+        }
+    }
+}
+
+/// Puts a lever to a value: that of one engine, or those of all. The lever of the main
+/// engines also has values below zero, for the retro engines. C++: `SetMainRetroLevel`.
+pub fn put_lever(
+    world: &mut World,
+    ship: Entity,
+    lever: Lever,
+    engine: Option<usize>,
+    value: f64,
+) {
+    if is_playing(world, ship) {
+        return;
+    }
+    let levels = match lever {
+        Lever::Main => vec![(Group::Main, value), (Group::Retro, -value)],
+        Lever::Hover => vec![(Group::Hover, value)],
+        Lever::Ramjet => vec![(Group::Ramjet, value)],
+        Lever::Pods => vec![(Group::Pods, value)],
+        Lever::Trim | Lever::Tilt(_) | Lever::Joint(_) => return,
+    };
+    for (kind, level) in levels {
+        for (number, thruster) in group_of(world, ship, kind).into_iter().enumerate() {
+            if engine.is_none_or(|engine| engine == number)
+                && let Some(mut throttle) = world.get_mut::<Throttle>(thruster)
+            {
+                throttle.lever = level.clamp(0.0, 1.0);
+            }
+        }
+    }
+}
+
 // ANCHOR: supplies
 /// What the notes of a ship say about its tanks and engines.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -192,7 +271,7 @@ enum Fuel {
 }
 
 /// Pairs such as `0:1.000 1:0.993`.
-fn levels(item: Item) -> Result<Vec<(usize, f64)>, Mistake> {
+pub(crate) fn levels(item: Item) -> Result<Vec<(usize, f64)>, Mistake> {
     let pair = |word: &str| {
         let (number, level) = word.split_once(':')?;
         Some((number.parse().ok()?, level.parse().ok()?))
@@ -245,7 +324,7 @@ impl Supplies {
         for (number, &engine) in engines.iter().enumerate() {
             let lever = find(&self.levers, number);
             if let Some(mut throttle) = world.get_mut::<Throttle>(engine) {
-                throttle.lever = lever;
+                throttle.begin(lever);
             }
         }
         for part in parts_with::<ThrusterGroup>(world, ship) {
@@ -257,11 +336,11 @@ impl Supplies {
             let Some(&(_, level)) = level else { continue };
             for thruster in thrusters {
                 if let Some(mut throttle) = world.get_mut::<Throttle>(thruster) {
-                    throttle.lever = level;
+                    throttle.begin(level);
                 }
             }
         }
-        world.run_system_cached(weigh).ok();
+        weigh_all(world);
     }
 
     /// Writes into the notes what has changed. A ship whose class is not known has no
@@ -328,7 +407,7 @@ pub fn parts_with<C: Component>(world: &World, ship: Entity) -> Vec<Entity> {
 }
 
 pub(crate) fn plugin(app: &mut App) {
-    app.init_resource::<UnlimitedFuel>()
+    app.init_flight_resource::<UnlimitedFuel>()
         .configure_sets(
             SimStep,
             (Thrust::Command, Thrust::Burn)

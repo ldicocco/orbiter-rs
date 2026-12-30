@@ -37,7 +37,7 @@ pub fn selection() -> Canvas {
     let key = |name: &str| MODES.iter().find(|(other, _)| *other == name);
     let modes = WORKING.into_iter().filter_map(key);
     let rows = modes.map(|(name, key)| ([*name, ""], *key));
-    glass::live(&[], &mfd::list("MODES", 'L', rows), |_| ())
+    glass::live(&[], &mfd::list("MODES", "LShift-", rows), |_| ())
 }
 
 /// The page that explains the buttons of the current mode: here of the Orbit MFD.
@@ -53,7 +53,7 @@ pub fn menu() -> Canvas {
         (["Distance display", "Radius/Altitude"], 'D'),
         (["Copy data to HUD", ""], 'H'),
     ];
-    glass::live(&[], &mfd::list("Orbit", 'L', rows), |_| ())
+    glass::live(&[], &mfd::list("Orbit", "LShift-", rows), |_| ())
 }
 
 /// The parts of an MFD.

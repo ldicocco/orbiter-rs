@@ -23,8 +23,8 @@ pub struct Equator {
 }
 
 impl Equator {
-    /// The turn that takes the plane of reference to this one: x goes to the ascending node,
-    /// and y to the pole. C++: `R_ecl`, `R_ref`.
+    /// The turn that takes the plane of reference to this one: x goes to the ascending
+    /// node, and y to the pole. C++: `R_ecl`, `R_ref`.
     pub fn rotation(self) -> DQuat {
         turn(DVec3::Y * self.node) * turn(-DVec3::X * self.obliquity)
     }

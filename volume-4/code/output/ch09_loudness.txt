@@ -1,0 +1,15 @@
+            the shuttle now             what one hears of it
+  time  altitude  distance  Mach    from   pitch   nature  original
+   0 s    0.0 km    5.0 km  0.00  silence
+  10 s    0.3 km    5.0 km  0.15  silence
+  20 s    1.1 km    5.0 km  0.34    5.3 s   1.01 -32.0 dB  silence
+  30 s    2.6 km    5.5 km  0.57   15.3 s   0.99 -32.0 dB  silence
+  40 s    4.8 km    6.8 km  0.81   24.5 s   0.88 -32.3 dB  silence
+  50 s    7.4 km    9.1 km  1.05   32.5 s   0.75 -33.3 dB  silence
+  60 s   10.5 km   12.2 km  1.38   39.2 s   0.65 -36.1 dB  silence
+  70 s   14.1 km   16.4 km  1.76   45.1 s   0.58 -38.6 dB  silence
+  80 s   18.3 km   21.9 km  2.26   50.4 s   0.53 -40.0 dB  silence
+  90 s   23.3 km   29.0 km  2.82   55.2 s   0.49 -41.2 dB  silence
+ 100 s   29.0 km   37.9 km  3.37   59.5 s   0.45 -42.3 dB  silence
+ 110 s   35.4 km   48.6 km  3.86   63.5 s   0.42  silence  silence
+the first sound arrives after 10.7 s

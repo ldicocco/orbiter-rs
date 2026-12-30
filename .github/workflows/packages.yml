@@ -1,0 +1,86 @@
+# A tag such as v1.0.0 makes the packages for all systems, installs them on machines that have
+# never seen the program, and puts them into the draft of a release. A person reads the draft
+# and publishes it. Without a tag (Actions > Packages > Run workflow), the packages stay with
+# the run, where they can be downloaded for some days.
+name: Packages
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  pack:
+    strategy:
+      fail-fast: false
+      matrix:
+        # A program for Linux runs on systems that are not older than the one that built it.
+        os: [macos-latest, ubuntu-22.04, ubuntu-22.04-arm, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev
+      - uses: ./.github/actions/data
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: packages
+      - run: python tools/package.py --test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.os }}
+          path: target/packages/*
+          if-no-files-found: error
+          retention-days: 14
+
+  install:
+    # As a user does it, on a newer system than the one that built the package.
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            packages: packages-ubuntu-22.04
+          - os: ubuntu-24.04-arm
+            packages: packages-ubuntu-22.04-arm
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/data
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.packages }}
+          path: downloads
+      - run: sudo apt-get update && sudo apt-get install -y ./downloads/*.deb
+      - run: orbiter --version
+      - run: orbiter --data "$PWD/data" -s "Delta-glider/Docked at ISS" --headless -f 0.05 -t 60 --save landed.scn
+      - run: sudo apt-get remove -y orbiter-rs && ! command -v orbiter
+
+  release:
+    needs: [pack, install]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: downloads
+          merge-multiple: true
+      - name: The tag is the version in Cargo.toml
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: cd downloads && sha256sum * | tee SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" downloads/* --draft --verify-tag --title "orbiter-rs ${GITHUB_REF_NAME#v}" --notes-file packaging/release.md
+        env:
+          GH_TOKEN: ${{ github.token }}

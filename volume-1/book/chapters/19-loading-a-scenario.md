@@ -178,7 +178,8 @@ The first one reads everything and touches no world. Its result is a value of th
 you have one, then every file was there and every ship has a place. (An `Outfit` is what a ship gets
 besides its place, such as fuel. The pilot's instruments also come from the file. All of this is for
 Volume 2, and you can read over it here. So are the bases, except for the places of their pads, and
-`atlases`, the maps for an instrument. They wait for Volume 3.)
+`atlases`, the maps for an instrument. They wait for Volume 3. The rules, the recorded flight and
+the fields of bodies that are no balls belong to Volume 4.)
 
 ```rust
 /// A scenario that has been read and checked, with everything that the world will need.
@@ -189,8 +190,14 @@ pub struct Loaded {
     pub system: System,
     /// What the file says about the camera.
     pub camera: Option<Setting>,
+    /// The views that its author likes.
+    pub presets: Vec<Preset>,
+    /// Whether the pilot sits behind an instrument panel. C++: `BEGIN_PANEL`.
+    pub has_panel: bool,
+    /// Whether the pilot sits in a virtual cockpit. C++: `BEGIN_VC`.
+    pub has_cockpit: bool,
     /// What it says about the head-up display.
-    pub display: Option<hud::Mode>,
+    head_up: Option<Notes>,
     /// What it says about the multifunction displays.
     instruments: Vec<(Side, Notes)>,
     /// The bases on the ground of the bodies.
@@ -204,6 +211,17 @@ pub struct Loaded {
     /// What the ships begin with, in the order of the scenario.
     starts: Vec<(Start, Outfit)>,
     orbiter: Installation,
+    /// The rules for which it was read.
+    pub(crate) rules: Rules,
+    /// What the simulation shall take into account.
+    pub(crate) physics: Physics,
+    /// The name of the recorded flight that this scenario shows, if it does.
+    /// C++: `State::playback`.
+    pub film_name: Option<String>,
+    /// This flight, if its files are in the same folder as the scenario.
+    pub film: Option<Recording>,
+    /// How the bodies pull that are no balls, in the order of the bodies.
+    fields: Vec<Option<Arc<Harmonics>>>,
     text: String,
 }
 
@@ -235,9 +253,20 @@ impl Loaded {
         orbiter: &Installation,
         file: TextFile,
     ) -> Result<Self, LoadError> {
+        Self::with_rules(orbiter, file, &Rules::default(), &Physics::default())
+    }
+
+    /// The same for the rules that somebody wants.
+    pub fn with_rules(
+        orbiter: &Installation,
+        file: TextFile,
+        rules: &Rules,
+        physics: &Physics,
+    ) -> Result<Self, LoadError> {
         let config = Config::parse(&file.text);
         let wrong = |mistake| file.wrong(mistake);
-        let scenario = Scenario::from_config(&config).map_err(wrong)?;
+        let mut scenario = Scenario::from_config(&config).map_err(wrong)?;
+        complete(&mut scenario.ships);
         let camera = Setting::read(&config).map_err(wrong)?;
         let name = scenario.system.as_deref().unwrap_or("Sol");
         let system = System::read(orbiter, name)?;
@@ -251,20 +280,28 @@ impl Loaded {
             }))
         });
         let atlases = atlases.collect();
+        let bodies = system.bodies.iter().filter(|_| physics.uneven_gravity);
+        let fields =
+            bodies.map(|body| Ok(Harmonics::read(orbiter, body)?.map(Arc::new)));
+        let fields = fields.collect::<Result<_, FileError>>()?;
         let starts = scenario
             .ships
             .iter()
             .map(|ship| {
                 let start = start(&system, &bases, &scenario.ships, ship)?;
-                let outfit = Outfit::read(orbiter, &file, ship)?;
+                let outfit = Outfit::read(orbiter, &file, ship, rules.flight_model)?;
                 Ok((start, outfit))
             })
             .collect::<Result<_, LoadError>>()?;
+        let film_name = film_name(&config, &scenario, &file.path);
         Ok(Self {
             scenario,
             system,
             camera,
-            display: hud::Mode::read(&config),
+            presets: Preset::all(&config),
+            has_panel: config.list("PANEL").is_some(),
+            has_cockpit: config.list("VC").is_some(),
+            head_up: config.list("HUD").map(notes),
             instruments: instruments(&config),
             bases,
             atlases,
@@ -272,6 +309,13 @@ impl Loaded {
             almanac,
             starts,
             orbiter: orbiter.clone(),
+            rules: rules.clone(),
+            physics: physics.clone(),
+            film: film_name
+                .as_deref()
+                .and_then(|name| Recording::read(orbiter, name)),
+            film_name,
+            fields,
             text: file.text,
         })
     }
@@ -414,7 +458,8 @@ impl std::error::Error for LoadError {
 The second step fills the world, and nothing can go wrong any more. It uses what we have,
 `spawn_system` from Chapter 16 and `launch` from Chapter 17. `Focus` is the ship of the pilot, and
 `connect` belongs to the outfit. `settle`, `chart` and `look_around` prepare the bases, the maps and
-the air of Volume 3:
+the air of Volume 3. What you see about a film and about the `Shipyard`, from which more ships can
+come during the flight, belongs to Volume 4:
 
 ```rust
 /// The text from which the world was made.
@@ -429,13 +474,7 @@ impl Loaded {
     ///
     /// If the world was not set up by [`SimulationPlugin`](crate::SimulationPlugin).
     pub fn spawn(self, world: &mut World, now: f64) {
-        let mut old =
-            world.query_filtered::<Entity, Or<(With<Ship>, With<Celestial>, With<SurfaceBase>)>>();
-        let old: Vec<_> = old.iter(world).collect();
-        for entity in old {
-            world.despawn(entity);
-        }
-
+        clear(world);
         let date = self.scenario.date.unwrap_or(now);
         world.insert_resource(Clock(SimClock::new(date)));
         spawn_system(world, &self.system, self.almanac);
@@ -443,13 +482,29 @@ impl Loaded {
         for (body, atlas) in bodies.iter().zip(self.atlases) {
             chart(world, *body, atlas);
         }
+        for (body, field) in bodies.iter().zip(self.fields) {
+            if let Some(field) = field {
+                world.entity_mut(*body).insert(Uneven(field));
+            }
+        }
         for (body, base) in self.bases {
             settle(world, &self.orbiter, bodies[body], base);
         }
+        world.insert_resource(Shipyard {
+            orbiter: self.orbiter,
+            model: self.rules.flight_model,
+        });
         let mut focus = None;
         let mut bonds = Vec::new();
-        for (ship, (start, outfit)) in self.scenario.ships.into_iter().zip(self.starts)
+        let mut in_film = Vec::new();
+        for (mut ship, (start, outfit)) in
+            self.scenario.ships.into_iter().zip(self.starts)
         {
+            if ship.notes.get(IN_FILM).is_some() {
+                in_film.push(ship.name.clone());
+                // Whoever saves the world during the film gets a flight like any other.
+                ship.notes.remove(IN_FILM);
+            }
             // Without a word about it, the pilot sits in the first ship.
             let has_focus = self.scenario.focus.as_ref();
             let has_focus = has_focus.is_none_or(|name| *name == ship.name);
@@ -476,8 +531,11 @@ impl Loaded {
         }
         world.insert_resource(Focus(focus));
         world.insert_resource(Source(self.text));
-        connect(world, bonds, self.instruments);
+        connect(world, bonds, self.head_up, self.instruments);
         look_around(world);
+        if let Some(film) = self.film {
+            show(world, film, &|ship| in_film.iter().any(|name| name == ship));
+        }
     }
 }
 ```
@@ -700,9 +758,10 @@ text says with what is true now, and exchange only the lines that are wrong:
 
 ```rust
 impl Scenario {
-    /// Writes this scenario into the text of an older one, and changes only what is not the
-    /// same any more: the date, the places of the ships that have moved, and the notes about
-    /// them. Every other line stays as it is, also those that nobody here understands.
+    /// Writes this scenario into the text of an older one, and changes only what is not
+    /// the same any more: the date, the places of the ships that have moved, and the
+    /// notes about them. Every other line stays as it is, also those that nobody here
+    /// understands.
     // DIVERGES: the original writes a new file from everything that it knows.
     pub fn write_into(&self, text: &str) -> Result<String, Mistake> {
         let config = Config::parse(text);
@@ -972,20 +1031,6 @@ has a function that writes its lines. If a part would write the same as at the b
 flight, its old lines stay.
 
 ```rust
-/// The world as the text of a scenario: the text from which it was made, with the date
-/// and the places of the ships as they are now. C++: `Orbiter::SaveScenario`.
-///
-/// # Panics
-///
-/// If the world was not set up by [`SimulationPlugin`](crate::SimulationPlugin).
-pub fn save(world: &mut World) -> Result<String, Mistake> {
-    let scenario = current(world);
-    let text = world
-        .get_resource::<Source>()
-        .map_or("", |source| &source.0);
-    scenario.write_into(text)
-}
-
 /// The part of the world that belongs into a scenario.
 fn current(world: &mut World) -> Scenario {
     let mut ships = world.query_filtered::<(
@@ -1031,9 +1076,33 @@ fn current(world: &mut World) -> Scenario {
         date: Some(world.resource::<Clock>().date()),
         ships,
         focus,
+        // Nobody changes it during a flight, and so its line stays as it is.
+        script: None,
     }
 }
 ```
+
+And with this, saving is a comparison and nothing else:
+
+```rust
+/// The world as the text of a scenario: the text from which it was made, with the date,
+/// the places of the ships and the displays as they are now. C++: `Orbiter::SaveScenario`.
+///
+/// # Panics
+///
+/// If the world was not set up by [`SimulationPlugin`](crate::SimulationPlugin).
+pub fn save(world: &mut World) -> Result<String, Mistake> {
+    let scenario = current(world);
+    let text = world
+        .get_resource::<Source>()
+        .map_or("", |source| &source.0);
+    let text = scenario.write_into(text)?;
+    Ok(with_displays(world, &text))
+}
+```
+
+`with_displays` does the same for the instruments of the pilot: it exchanges their blocks if they
+show something else now.
 
 ## At work
 
@@ -1076,22 +1145,25 @@ An hour later, saved:
 -   AROT 0.00 0.00 -159.44
 
 +   Date MJD 52006.79017991926
++   NAV 0
 +   RPOS -505475.3142109482 6486451.154482273 -1732753.5932225252
 +   RVEL 7543.404889719321 177.24195391385453 -1511.672951839591
 +   RPOS 6648614.88072985 -30213.594447563395 -493988.4610405364
 +   RVEL 573.8093019818659 470.8794341019944 7698.81704126753
-+   RPOS 765185.0928192011 -2103136.290095647 -32.96773636325747
-+   RVEL 1390.847187359895 506.12756801825486 0.00861490904231393
++   RPOS 765185.0928192011 -2103136.290095647 -32.96773636333615
++   RVEL 1390.847187359895 506.12756801825486 0.008614909042322951
 +   AROT 0 -0 -159.440000012407
-93 lines before, 96 after
+93 lines before, 97 after
 loaded again: the same, to the last bit
 ```
 
-The date and the three stations. Five ships stand where they stood. The elements became states,
-because after an hour under the pull of Sun and Moon the old ellipse is not right any more.
-`Luna-OB1` is a wheel that turns by ten degrees per second. In an hour it has turned exactly a
-hundred times, so its `AROT` is the same again, except for the eighth digit behind the point. (How
-ships turn is the beginning of Volume 2.) The last line is the one that counts.
+The date, a radio and the three stations. The line `NAV 0` belongs to the display on the left
+(Volume 2, Chapter 14): it now says to which of the receivers it listens. Five ships stand where
+they stood. The elements became states, because after an hour under the pull of Sun and Moon the old
+ellipse is not right any more. `Luna-OB1` is a wheel that turns by ten degrees per second. In an
+hour it has turned exactly a hundred times, so its `AROT` is the same again, except for the eighth
+digit behind the point. (How ships turn is the beginning of Volume 2.) The last line is the one that
+counts.
 
 Then a stone is thrown at a height of 400 kilometers, with a quarter of the necessary speed. Ten
 minutes later it is a line in a file:
@@ -1100,8 +1172,8 @@ minutes later it is a line in a file:
 A flight that ends early:
 Stone:Stone
   STATUS Landed Earth
-  POS -116.51230403663313 2.185578972468693
-  HEADING 60.478987942746414
+  POS -116.51230148290033 2.185580416940974
+  HEADING 60.47898931163588
 END
 ```
 
@@ -1134,9 +1206,15 @@ Solaris.cfg: not found
               advance(app.world_mut(), 0.7);
           }
           let text = save(app.world_mut()).expect("a scenario");
-          let copy = TextFile { text, ..file };
+          let copy = TextFile {
+              text: text.clone(),
+              ..file
+          };
           let mut again = world(orbiter, copy);
           assert_eq!(ships(&mut app), ships(&mut again), "{path}");
+          // The displays are open as before, so nothing about them has to change.
+          let twice = save(again.world_mut()).expect("a scenario");
+          assert_eq!(displays(&text), displays(&twice), "{path}");
       };
       std::thread::scope(|scope| {
           for some in paths.chunks(paths.len().div_ceil(4)) {

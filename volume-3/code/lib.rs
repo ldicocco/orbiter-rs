@@ -1,6 +1,6 @@
-//! What the examples of Volume 3 share: a ship and its pilot, or two ships that meet, the air
-//! of the planet files, the high air in four moods, a wing, programs that fly to orbit,
-//! home and to the Moon, and a runway.
+//! What the examples of Volume 3 share: a ship and its pilot, or two ships that meet,
+//! the air of the planet files, the high air in four moods, a wing, programs that fly
+//! to orbit, home and to the Moon, and a runway.
 
 pub mod approach;
 pub mod climb;

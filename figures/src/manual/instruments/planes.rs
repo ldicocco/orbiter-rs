@@ -247,8 +247,9 @@ pub fn launch() -> Canvas {
     };
     visible(circle.collect(), Color::Paper, 1.6);
     visible(orbit.collect(), Color::Sun, 2.2);
-    // Where the site's circle meets the plane: sin(east) = tan(latitude) / tan(i). The site
-    // comes from above the plane where the orbit climbs: for the site this is the descending node.
+    // Where the site's circle meets the plane: sin(east) = tan(latitude) / tan(i). The
+    // site comes from above the plane where the orbit climbs: for the site this is the
+    // descending node.
     let east = (latitude.tan() / inclination.tan()).asin();
     let site = view.place(sphere(east - 1.1, latitude));
     let [descending, ascending] =

@@ -1,6 +1,6 @@
 // harness: run data
-//! Chapter 7: the first flight, without a window. A program holds the keys: it looks around,
-//! flies the four burns of 1000 m/s, and tries to visit the station.
+//! Chapter 7: the first flight, without a window. A program holds the keys: it looks
+//! around, flies the four burns of 1000 m/s, and tries to visit the station.
 
 use bevy::prelude::*;
 use orbiter_core::constants::GRAVITATIONAL_CONSTANT;

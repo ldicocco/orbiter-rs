@@ -40,8 +40,8 @@ down to the bodies. The right side, ships and their shapes, belongs to Volume 2.
 
 > [!NOTE]
 > Since 2026 the original has a second set of files for the planets, made for NASA's SPICE toolkit.
-> They have the same names, in folders called `SPICE`, and slightly different numbers. We read the
-> classic ones. SPICE follows in Volume 4, Chapter 12.
+> They have the same names, in folders called `SPICE`, and slightly different numbers. Here we read
+> the classic ones. The others get their turn in Volume 4, Chapter 12.
 
 ## A format without a description
 
@@ -271,7 +271,7 @@ pub struct Mistake {
 }
 
 /// Why a value cannot be used.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Problem {
     /// Not enough numbers.
@@ -285,6 +285,8 @@ pub enum Problem {
     Flag,
     /// The file ends where something should follow.
     End,
+    /// The value names a script, and the script makes a mistake. These are its words.
+    Script(String),
 }
 
 impl fmt::Display for Mistake {
@@ -302,6 +304,7 @@ impl fmt::Display for Mistake {
             }
             Problem::Flag => f.write_str("expected TRUE or FALSE"),
             Problem::End => f.write_str("the file ends too early"),
+            Problem::Script(words) => f.write_str(words),
         }
     }
 }
@@ -454,69 +457,81 @@ wanted is usually clear to the compiler from the place where they go.
 ## Files as Windows sees them
 
 On Windows `Config\Earth.cfg`, `CONFIG\EARTH.CFG` and `config/earth.cfg` are the same file. On Linux
-they are three, and at most one of them exists. On a Mac it depends on how the disk was formatted.
-Authors of scenarios have never had a reason to be careful, so our reader must find files as Windows
-does:
+they are three, and usually only one of them exists. On a Mac it depends on how the disk was
+formatted. Authors of scenarios have never had a reason to be careful, so our reader must find files
+as Windows does:
 
 ```rust
-/// The folder that contains `Config`, `Scenarios` and the others.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// The folder that contains `Config`, `Scenarios` and the others, and the folders of
+/// add-ons, which look the same.
+#[derive(Clone, Debug)]
 pub struct Installation {
     root: PathBuf,
+    /// What is in the first of them hides a file with the same path in all others.
+    add_ons: Vec<PathBuf>,
+    /// Programs that describe ships.
+    modules: Modules,
 }
 
 impl Installation {
     /// An installation in this folder.
     pub fn new(root: impl Into<PathBuf>) -> Self {
-        Self { root: root.into() }
+        Self {
+            root: root.into(),
+            add_ons: Vec::new(),
+            modules: Modules::default(),
+        }
     }
 
     /// Finds a file by its path below the folder, such as `Config\Earth.cfg`. Upper and
     /// lower case do not matter, and both kinds of slashes separate folders.
     pub fn find(&self, path: &str) -> Result<PathBuf, FileError> {
-        path.split(['/', '\\'])
-            .filter(|name| !name.is_empty())
-            .try_fold(self.root.clone(), |folder, name| entry(&folder, name))
-            .ok_or_else(|| FileError {
-                path: self.root.join(path),
-                problem: FileProblem::Missing,
-            })
+        self.all(path).next().ok_or_else(|| FileError {
+            path: self.root.join(path),
+            problem: FileProblem::Missing,
+        })
+    }
+
+    /// All files or folders with a path below one of the folders. The one that counts is
+    /// the first.
+    fn all(&self, path: &str) -> impl Iterator<Item = PathBuf> {
+        let roots = self.add_ons.iter().chain([&self.root]);
+        roots.flat_map(move |root| below(root.clone(), path))
     }
 
     /// The names of the files in a folder that end with `.extension`, sorted. A folder
     /// that does not exist has none.
     pub fn names(&self, folder: &str, extension: &str) -> Vec<String> {
-        let entries = self.find(folder).and_then(|path| {
-            fs::read_dir(&path).map_err(|error| FileError {
-                path,
-                problem: FileProblem::Unreadable(error),
-            })
-        });
-        let mut names: Vec<_> = entries
-            .into_iter()
-            .flatten()
-            .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
-            .filter(|name| {
-                name.rsplit_once('.')
-                    .is_some_and(|(_, end)| end.eq_ignore_ascii_case(extension))
-            })
-            .collect();
-        names.sort();
-        names
+        self.entries(folder, |name, _| {
+            name.rsplit_once('.')
+                .is_some_and(|(_, end)| end.eq_ignore_ascii_case(extension))
+        })
     }
 
     /// The names of the folders in a folder, sorted.
     pub fn folders(&self, folder: &str) -> Vec<String> {
+        self.entries(folder, |_, path| path.is_dir())
+    }
+
+    /// The names of everything in a folder that the caller wants, sorted.
+    fn entries(
+        &self,
+        folder: &str,
+        is_wanted: impl Fn(&str, &Path) -> bool,
+    ) -> Vec<String> {
         let entries = self
-            .find(folder)
-            .ok()
-            .and_then(|path| fs::read_dir(path).ok());
-        let folders = entries.into_iter().flatten().flatten();
-        let mut names: Vec<_> = folders
-            .filter(|entry| entry.path().is_dir())
-            .filter_map(|entry| entry.file_name().into_string().ok())
+            .all(folder)
+            .filter_map(|path| fs::read_dir(path).ok())
+            .flatten()
+            .flatten();
+        let mut names: Vec<_> = entries
+            .filter_map(|entry| {
+                let name = entry.file_name().into_string().ok()?;
+                is_wanted(&name, &entry.path()).then_some(name)
+            })
             .collect();
         names.sort();
+        names.dedup();
         names
     }
 
@@ -540,36 +555,53 @@ impl Installation {
     }
 }
 
-/// The file or folder with this name in `folder`. No name leads out of it.
-fn entry(folder: &Path, name: &str) -> Option<PathBuf> {
-    if name == ".." || name == "." {
-        return None;
+/// Everything with this path below a folder, the most exact one first.
+fn below(folder: PathBuf, path: &str) -> Box<dyn Iterator<Item = PathBuf> + '_> {
+    const SLASHES: [char; 2] = ['/', '\\'];
+    let path = path.trim_start_matches(SLASHES);
+    let (name, rest) = path.split_once(SLASHES).unwrap_or((path, ""));
+    if name.is_empty() {
+        return Box::new(iter::once(folder));
     }
-    let exact = folder.join(name);
-    if exact.exists() {
-        return Some(exact);
-    }
-    let mut same: Vec<_> = fs::read_dir(folder)
-        .ok()?
-        .filter_map(|entry| Some(entry.ok()?.path()))
-        .filter(|path| {
-            path.file_name()
-                .is_some_and(|other| other.eq_ignore_ascii_case(name))
-        })
-        .collect();
-    // The order of a folder is not the same on all disks.
-    same.sort();
-    same.into_iter().next()
+    Box::new(spellings(folder, name).flat_map(|inside| below(inside, rest)))
+}
+
+/// The files and folders with this name in `folder`: first the one that is written in the
+/// same way, then all others. No name leads out of the folder.
+fn spellings(folder: PathBuf, name: &str) -> impl Iterator<Item = PathBuf> {
+    let is_inside = !matches!(name, "." | "..");
+    let exact = Some(folder.join(name)).filter(|path| is_inside && path.exists());
+    let found = exact.clone();
+    let others = iter::once_with(move || {
+        let entries = fs::read_dir(folder).into_iter().flatten().flatten();
+        let mut same: Vec<_> = entries
+            .filter(|entry| entry.file_name().eq_ignore_ascii_case(name))
+            .map(|entry| entry.path())
+            .collect();
+        // The order of a folder is not the same on all disks.
+        same.sort();
+        match found {
+            // This disk makes no difference between the two ways to write it.
+            Some(exact) if !same.contains(&exact) => Vec::new(),
+            Some(exact) => same.into_iter().filter(|path| *path != exact).collect(),
+            None => same,
+        }
+    });
+    exact.into_iter().chain(others.flatten())
 }
 ```
 
-`find` walks down the path name by name. `try_fold` is a fold that can stop: it carries the folder
-reached so far, and if a name is not there, it ends with `None`. Every name is first tried as it is
-written, which nearly always works and costs little. Only then do we read the folder and compare
-without regard to case. `names` lists the files of a folder, for example all bases on a planet, and
-`folders` its folders.
+Next to the folder there are two more fields, for files and ships that other people add. Both are
+empty until Volume 4, Chapter 10, and `find` then only looks into the folder itself.
 
-Two details have a reason:
+`all` asks `below` for each folder. This function takes the first name of the path, looks for it,
+and calls itself with the rest. The function `spellings` finds a name. First it tries the name as it
+is written, which nearly always works and costs little. Only then does it read the folder and
+compare without regard to case. Iterators are lazy, and `find` takes one item. So what is in
+`once_with` does not even run if the first try leads to the file. `names` lists the files of a
+folder, for example all bases on a planet, and `folders` its folders.
+
+Three details have a reason:
 
 - **`..` is refused.** A scenario comes from the internet, from people you do not know. A file name
   in it must not lead out of the folder of the installation. Reading a wrong file would do little
@@ -577,6 +609,9 @@ Two details have a reason:
 - **The candidates are sorted.** On Linux a folder can contain `Earth.cfg` *and* `earth.cfg`. The
   order in which a disk lists them is different from one computer to the next, and then the solar
   system would be, too.
+- **The search goes on.** Somebody packs a folder `Config` and a folder `config` into one archive.
+  On Windows they become one folder, on Linux two. If a file is not in the first, it may be in the
+  second.
 
 The second problem of old files is their letters. In a text file, *é* is a number, and which number
 depends on when and where the file was written. New files use UTF-8. Old ones from Windows use a
@@ -768,6 +803,11 @@ pub struct OrbitSource {
     pub error_limit: Option<f64>,
     /// How many seconds apart the theory is asked; in between, a curve will do.
     pub sampling_interval: Option<f64>,
+    /// Files from which the theory reads, and in them the names of the body and of the
+    /// point from which it is seen. Only the theory `spice` needs them.
+    pub kernels: Vec<String>,
+    /// See `kernels`.
+    pub target: Option<[String; 2]>,
     /// A mean orbit.
     pub elements: Option<EpochElements>,
     /// Whether the mean orbit is all there is.
@@ -788,7 +828,8 @@ pub struct EpochElements {
 ```
 
 `Module` names a DLL, a piece of a Windows program. We cannot run it. But we can write in Rust what
-it computes, and choose it by its name. That is the subject of the next two chapters.
+it computes, and choose it by its name. That is the subject of the next two chapters. The fields
+`kernels` and `target` stay empty until Volume 4, where the planets come from NASA's files.
 
 ## Ships in a scenario
 
@@ -821,6 +862,9 @@ pub struct Scenario {
     pub ships: Vec<Ship>,
     /// The name of the ship in which the pilot sits. C++: `Orbiter::g_focusobj`.
     pub focus: Option<String>,
+    /// The script that runs during the flight, as a path in the folder `Script` without
+    /// `.lua`. C++: `State::Script`.
+    pub script: Option<String>,
 }
 
 /// A ship at the beginning.

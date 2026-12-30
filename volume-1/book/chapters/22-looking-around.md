@@ -203,11 +203,11 @@ pub fn follow(&mut self, target: &Target, other: Option<DVec3>) -> View {
     let direction = match (self.mode, to_other) {
         (TrackMode::TargetTo, Some(direction)) => Some(direction),
         (TrackMode::TargetFrom, Some(direction)) => Some(-direction),
-        (TrackMode::AbsoluteDirection, _) => Some(self.direction),
+        (TrackMode::AbsoluteDirection, _) => self.direction,
         _ => None,
     };
     if let Some(direction) = direction {
-        self.direction = direction;
+        self.direction = Some(direction);
         let heading = Heading::toward(self.frame(target).inverse() * direction);
         // When the axis of the target turns over the line of sight, the picture
         // would jump from upright to upside down. The camera keeps the side that
@@ -223,6 +223,7 @@ pub fn follow(&mut self, target: &Target, other: Option<DVec3>) -> View {
         };
     }
     let attitude = self.frame(target) * self.heading.rotation();
+    self.direction.get_or_insert(attitude * DVec3::Z);
     self.up = attitude * DVec3::Y;
     View {
         position: target.position
@@ -267,10 +268,8 @@ pub fn view(&self, planet: &Target, elevation: f64, target: DVec3) -> View {
         latitude: self.latitude,
         radius: planet.radius + elevation + self.altitude,
     };
-    let horizon = place.horizon();
-    let position = planet.position + planet.attitude * horizon.origin;
-    // The original's observer has z to the east.
-    let ground = planet.attitude * horizon.rotation * turn(-DVec3::Y * FRAC_PI_2);
+    let position = planet.position + planet.attitude * DVec3::from(place);
+    let ground = self.ground(planet.attitude);
     let heading = self
         .heading
         .unwrap_or_else(|| Heading::toward(ground.inverse() * (target - position)));
@@ -468,15 +467,15 @@ pub enum Tie {
     Track(Tracker, Option<Entity>),
     /// It stands on this body.
     Ground(Entity, GroundObserver),
-    /// It is the pilot of its target.
-    Cockpit(Head),
+    /// It sits in its target.
+    Cockpit(Sitter),
 }
 ```
 
 An `enum` with data is exactly right here. A camera follows, or it stands. If it stands, there is a
 planet and a place. If it follows, there is a tracker. (The third way is the seat of a pilot, in
-Volume 2.) The original has one class with the fields for all cases, and a comment next to them says
-when they are valid.
+Volume 2, who can also lean, in Volume 4.) The original has one class with the fields for all cases,
+and a comment next to them says when they are valid.
 
 A journey remembers where it began:
 
@@ -651,7 +650,11 @@ impl Clicks<'_, '_> {
         /// A hand is never quite still.
         const STILL: f32 = 4.0;
         if self.buttons.just_pressed(MouseButton::Left) {
-            *self.way = if self.taken.0 { f32::INFINITY } else { 0.0 };
+            *self.way = if self.taken.is_taken() {
+                f32::INFINITY
+            } else {
+                0.0
+            };
         }
         *self.way += self.motion.delta.length();
         let is_click =

@@ -391,9 +391,9 @@ a point of it:
 ('5', "480805354443321203"),
 ```
 
-The `4` is one line: from (3, 2) up to (3, 8), then down to (0, 4) at the left, and to (4, 4) at
-the right. The whole alphabet of 96 letters needs less than a hundred lines, and any width of the
-pen and any size will do.
+The `4` is one line: from (3, 2) up to (3, 8), then down to (0, 4) at the left, and to (4, 4) at the
+right. The whole alphabet of 97 letters needs less than a hundred lines, and any width of the pen
+and any size will do.
 
 **Painting.** The program has one short function that puts a drawing over the scene. For every point
 it asks the camera for the direction behind it, and draws the line two meters away in this
@@ -425,8 +425,14 @@ fn choose_width(window: Single<&Window>, mut store: ResMut<GizmoConfigStore>) {
     config.line.width = WIDTH * window.scale_factor();
     // In front of everything.
     config.depth_bias = -1.0;
+    // These have a place in the room, and what is nearer hides them.
+    let (config, _) = store.config_mut::<OnPane>();
+    config.line.width = WIDTH * window.scale_factor();
 }
 ```
+
+`OnPane` is the same for the glass of a virtual cockpit, which has a real place in a room
+(Volume 4, Chapter 3).
 
 **Sitting inside.** Until now the camera had two ways to follow a target. It could fly with it, or
 stand on a planet. The cockpit is the third, and the compiler shows us every `match` that has to
@@ -441,8 +447,8 @@ pub struct Head {
 }
 
 impl Head {
-    /// How far a head can turn to the left and to the right, in radians. C++:
-    /// `camdp_left`.
+    /// How far a head can turn to the left and to the right, in radians.
+    /// C++: `camdp_left`.
     const TURN: f64 = 0.8 * PI;
     /// How far it can look up and down.
     const NOD: f64 = 0.8 * FRAC_PI_2;
@@ -560,8 +566,8 @@ cargo run --release -- --scenario volume-2/code/scenarios/first-flight.scn --coc
 Start with the ship as the scenario has it, with the nose forward and the Earth below, and press
 `;`, the autopilot for the normal. The circle with the cross leaves the window to the side, the
 ladder runs through the window, and in the end the nose is on the bar with the number +90, which is
-a cross. Then turn to retrograde with `]`. When the nose is on the circle with the dot, the ship
-is ready for a burn that brings it down.
+a cross. Then turn to retrograde with `]`. When the nose is on the circle with the dot, the ship is
+ready for a burn that brings it down.
 
 Now load the scenario again, so that the nose points forward, and change to the surface mode with
 `H`. The mark for the velocity is not on the nose any more, but a little to the left, by 0.7

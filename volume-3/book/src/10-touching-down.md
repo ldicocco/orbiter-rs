@@ -44,8 +44,8 @@ later:
 ```
 
 A ship can have as many feet as it wants. The first three of them are the legs on which it stands.
-The others are the ends of the wings, the fins, the nose: everything that should not touch the
-ground, and sometimes does.
+(A freighter in Volume 4 has four, and needs one idea more.) The others are the ends of the wings,
+the fins, the nose: everything that should not touch the ground, and sometimes does.
 
 How does it stand? Each leg $i$ sinks in by some depth $x_i$ and carries $k_i x_i$. Nothing moves if
 the three together carry the weight, and if their torques cancel each other in both directions,
@@ -230,6 +230,20 @@ high, and at the end one kilometer below the ground. To avoid this, a piece is n
 half of the time to the ground, plus one short piece. The ship comes closer with steps that shrink
 like those of Achilles behind his tortoise. But because of the short piece, it does arrive.
 
+The time to the ground is the height divided by the speed. But a ship that hangs still in the air,
+or that is at the top of a jump, has no speed, and this rule alone gives it a very long time. It
+would be wrong, since the ship starts to fall at once. In the time $t$ it falls by
+$\tfrac{1}{2}at^2$, and this is half of the height $h$ if $t = \sqrt{h/a}$. So a piece is not longer
+than this either. For $a$ we take 30 m/s², three times the gravity of the Earth, because we do not
+know what the engines do.
+
+> [!WARNING]
+> The first version of this method did not have the second rule, and no test noticed it. A glider
+> that hung 20 meters above the ground was allowed a piece of 8 seconds, in which it falls 340
+> meters. Springs that are pressed together so far push with a force that has nothing to do with
+> physics. In an example of Volume 4, a crash on the Moon threw the ship away with 8,300 km/s. The
+> test at the end of this chapter lets 36 gliders crash, and looks for such wonders.
+
 Speed here means the whole speed over the ground and not only the sink rate. In front of a ship that
 flies low there may be a mountain.
 
@@ -265,9 +279,11 @@ bounce, the speed is zero for a moment, too.
 
 `hold_still` changes nothing about where the ship is. It writes down the place and the attitude that
 the ship has, crooked or not. If ships are docked, one of them that stands still is enough, and all
-of them stop together.
+of them stop together. (The filter `Without<Playing>` leaves out ships that repeat a recorded
+flight, a subject of Volume 4.)
 
-The way back is short. An engine works, or the wheels move, and the component is taken away:
+The way back is short. An engine works, or the wheels move, and the component is taken away. Only
+the space shuttle of Volume 4 stays on its pad until the boosters burn, because bolts hold it there:
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/feet.rs:wake}}
@@ -277,7 +293,9 @@ This works without a jerk only if a ship that is tied down has the same place an
 that rests on its springs. After five seconds of rest it does. But most ships do not come to their
 base by landing there. They come from a scenario, and there is only a longitude, a latitude and a
 heading in it. For them we need the three equations from the beginning of the chapter. `stand_up`
-puts the ship on its feet, with its springs already compressed and its axes tilted as the ground is:
+puts the ship on its feet, with its springs already compressed and its axes tilted as the ground is.
+(`come_down` does the same for a ship at the end of a recorded flight, if its ground was at another
+height.)
 
 ```rust
 {{#include ../../../crates/orbiter-sim/src/feet.rs:stand_up}}
@@ -373,6 +391,15 @@ equations say:
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/contact.rs:test_drop}}
+```
+
+Not every ship comes down on its wheels. The next test throws gliders to the ground, on their noses,
+their sides and their backs, with up to 740 km/h. What becomes of them is hard to say, and the test
+does not try. But it knows one thing: a crash costs energy. No ship may have more of it afterwards
+than before.
+
+```rust
+{{#include ../../../crates/orbiter-core/src/contact.rs:test_crash}}
 ```
 
 And one test tells the whole story, in the simulator: a ship sleeps, hops with its hover engines,
