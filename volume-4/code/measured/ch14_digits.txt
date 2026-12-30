@@ -1,3 +1,5 @@
 not the nearest number, in %      sin      cos      exp    + - * / and roots
 macOS, arm64                    4.284    5.006    0.152    1795f67a6181e6e3
 Linux, arm64 (glibc 2.43)       0.197    0.060    0.090    1795f67a6181e6e3
+Linux, x86-64 (glibc 2.43)      0.197    0.060    0.090    1795f67a6181e6e3
+Windows, x86-64                 3.680    4.451    0.452    1795f67a6181e6e3

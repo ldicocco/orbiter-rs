@@ -12,8 +12,10 @@ use bevy::app::{PluginGroupBuilder, ScheduleRunnerPlugin};
 use bevy::camera::{CameraUpdateSystems, ImageRenderTarget, RenderTarget};
 use bevy::dev_tools::ci_testing::CiTestingCustomEvent;
 use bevy::prelude::*;
-use bevy::render::render_resource::TextureFormat;
-use bevy::render::view::screenshot::{Screenshot, save_to_disk};
+use bevy::render::render_resource::{PollType, TextureFormat};
+use bevy::render::renderer::RenderDevice;
+use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured, save_to_disk};
+use bevy::render::{Render, RenderApp, RenderSystems};
 use bevy::winit::WinitPlugin;
 use orbiter_view::sound::Loudspeaker;
 
@@ -24,12 +26,15 @@ pub(crate) fn is_wanted() -> bool {
     env::var_os("ORBITER_OFFSCREEN").is_some()
 }
 
+/// Whether the next frame is wanted at once, because somebody measures.
+fn hurries() -> bool {
+    env::var_os("ORBITER_OFFSCREEN").is_some_and(|word| word == "fast")
+}
+
 /// Bevy without a connection to the screen, the keyboard and the mouse.
 pub(crate) fn bevy(plugins: impl PluginGroup) -> PluginGroupBuilder {
     // As on a screen. Maps and mountains come from other threads, and need their time.
-    // Whoever measures wants the next frame at once.
-    let hurries = env::var_os("ORBITER_OFFSCREEN").is_some_and(|word| word == "fast");
-    let rate = if hurries { f64::INFINITY } else { 60.0 };
+    let rate = if hurries() { f64::INFINITY } else { 60.0 };
     let frame = Duration::from_secs_f64(1.0 / rate);
     plugins
         .build()
@@ -69,7 +74,8 @@ fn turn_to_image(
     }
 }
 
-/// Saves the picture when the tool asks for it, and presses the buttons of the Launchpad.
+/// Saves the picture when the tool asks for it, and then quits. Presses the buttons of the
+/// Launchpad, too.
 fn obey(
     mut asked: MessageReader<CiTestingCustomEvent>,
     canvas: Res<Canvas>,
@@ -81,10 +87,25 @@ fn obey(
             commands.queue(move |world: &mut World| launchpad::ask(world, &wish));
             continue;
         }
+        let mut save = save_to_disk(format!("screenshot-{name}.png"));
         commands
             // `Screenshot::image` would look for a target with a scale factor of 1.
             .spawn(Screenshot(canvas.0.clone()))
-            .observe(save_to_disk(format!("screenshot-{name}.png")));
+            .observe(
+                move |captured: On<ScreenshotCaptured>,
+                      mut exit: MessageWriter<AppExit>| {
+                    save(captured);
+                    exit.write(AppExit::Success);
+                },
+            );
+    }
+}
+
+/// Waits until the picture is drawn. A window does this by itself, but nobody waits for an
+/// image. Where the processor has to draw, hundreds of frames would stand in a queue.
+fn wait(device: Res<RenderDevice>) {
+    if let Err(error) = device.poll(PollType::wait_indefinitely()) {
+        warn!("the graphics do not answer: {error}");
     }
 }
 
@@ -94,4 +115,7 @@ pub(crate) fn plugin(app: &mut App) {
         .add_systems(PostUpdate, turn_to_image.before(CameraUpdateSystems))
         // Nobody wants to hear forty flights while a book is made.
         .insert_resource(Loudspeaker::None);
+    if let Some(render) = app.get_sub_app_mut(RenderApp).filter(|_| !hurries()) {
+        render.add_systems(Render, wait.in_set(RenderSystems::PostCleanup));
+    }
 }

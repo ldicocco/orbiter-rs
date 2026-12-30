@@ -240,10 +240,12 @@ everywhere: it covers all bits of half a million additions, multiplications, div
 Whoever computes only with these gets the same digits on every computer.
 
 The second is a warning. The sines are not the same. They are never wrong by more than one unit of
-the last place, but not always in the same places. A flight calls them a thousand times, and the
-differences grow (Volume 1, Chapter 3). That is why the golden files have tolerances, why 25 of the
-examples in these books say in their first line which digits depend on the system, and why a
-recording stores where a ship was, and not which keys were pressed (Chapter 8).
+the last place, but not always in the same places. It is the library that decides, and not the
+processor: the two machines with Linux have different processors and the same library, and all their
+sines are equal to the last bit. A flight calls them a thousand times, and the differences grow
+(Volume 1, Chapter 3). That is why the golden files have tolerances, why 25 of the examples in these
+books say in their first line which digits depend on the system, and why a recording stores where a
+ship was, and not which keys were pressed (Chapter 8).
 
 Exercise 5 shows a way out: a sine of our own. It is not even worse than that of the Mac. Then a
 flight would end at the same place everywhere. We have not taken this way, because the libraries

@@ -209,6 +209,19 @@ def make_app(folder: Path) -> Path:
 # ANCHOR_END: app
 
 
+def hdiutil(*words: str | Path) -> None:
+    """Works on disk images. macOS looks into new files by itself, and as long as it does, this
+    program may say "Resource busy". So it gets more than one chance."""
+    for pause in [5, 10, 20, 40]:
+        try:
+            run("hdiutil", *words)
+            return
+        except subprocess.CalledProcessError:
+            print(f"hdiutil {words[0]} failed; again in {pause} seconds", flush=True)
+            time.sleep(pause)
+    run("hdiutil", *words)
+
+
 def pack_macos() -> list[Path]:
     image = OUT / f"{NAME}-{VERSION}-macos-{platform.machine()}.dmg"
     with tempfile.TemporaryDirectory() as folder:
@@ -217,8 +230,8 @@ def pack_macos() -> list[Path]:
         make_app(Path(folder))
         # People drag the app onto this folder.
         (Path(folder) / "Applications").symlink_to("/Applications")
-        run("hdiutil", "create", "-quiet", "-ov", "-volname", f"{NAME} {VERSION}",
-            "-srcfolder", folder, "-format", "UDZO", image)
+        hdiutil("create", "-ov", "-volname", f"{NAME} {VERSION}",
+                "-srcfolder", folder, "-format", "UDZO", image)
     return [image]
 
 
@@ -365,11 +378,11 @@ def installed(package: Path, folder: Path) -> list[Path]:
     """Installs a package as a user would, but into this folder. Returns the programs."""
     if package.suffix == ".dmg":
         disk = folder / "disk"
-        run("hdiutil", "attach", "-quiet", "-nobrowse", "-readonly", "-mountpoint", disk, package)
+        hdiutil("attach", "-nobrowse", "-readonly", "-mountpoint", disk, package)
         try:
             run("ditto", disk / f"{NAME}.app", folder / f"{NAME}.app")
         finally:
-            run("hdiutil", "detach", "-quiet", disk)
+            hdiutil("detach", disk)
         run("codesign", "--verify", "--deep", "--strict", folder / f"{NAME}.app")
         return [folder / f"{NAME}.app" / "Contents" / "MacOS" / "orbiter"]
     if package.suffix == ".deb":

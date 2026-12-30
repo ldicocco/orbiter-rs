@@ -61,6 +61,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/data
+      # The recorded sounds, 200 MB. One test compares them with the lists of the original.
+      - uses: actions/cache@v4
+        id: sounds
+        with:
+          path: |
+            data/XRSound
+            upstream/Sound/XRSound/assets
+          key: sounds-1-${{ hashFiles('upstream.toml', 'tools/upstream.py') }}
+      - if: steps.sounds.outputs.cache-hit != 'true'
+        run: python3 tools/upstream.py sounds
       - uses: Swatinem/rust-cache@v2
         with:
           key: original
@@ -94,9 +104,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p pictures
-          python3 tools/screenshot.py --out pictures/saturn.png --timeout 900 -- --data "$PWD/data" --look-at Saturn
-          python3 tools/screenshot.py --out pictures/iss.png --timeout 900 -- --data "$PWD/data" --scenario "Delta-glider/Docked at ISS"
-          python3 tools/screenshot.py --out pictures/launchpad.png --timeout 900 -- --data "$PWD/data"
+          python3 tools/screenshot.py --out pictures/saturn.png --frame 40 --timeout 900 -- --data "$PWD/data" --look-at Saturn
+          python3 tools/screenshot.py --out pictures/iss.png --frame 40 --timeout 900 -- --data "$PWD/data" --scenario "Delta-glider/Docked at ISS"
+          python3 tools/screenshot.py --out pictures/launchpad.png --frame 40 --timeout 900 -- --data "$PWD/data"
       - uses: actions/upload-artifact@v4
         with:
           name: pictures-${{ matrix.os }}

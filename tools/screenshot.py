@@ -4,7 +4,7 @@
 The program is built with its `screenshots` feature, which turns on Bevy's CI-testing
 harness (`bevy_dev_tools::ci_testing`). The harness reads a RON file named by the
 `CI_TESTING_CONFIG` environment variable; this script writes one that takes a screenshot
-at `--frame` and then sends `AppExit`. The program itself needs no changes.
+at `--frame` and then quits. The program itself needs no changes.
 
     tools/screenshot.py --name ch01-first-light              the simulator, for Volume 1
     tools/screenshot.py --volume manual --name first-light   the same, for the manual
@@ -93,10 +93,12 @@ def main() -> int:
         # `Custom` is for `offscreen.rs` in the simulator, and `NamedScreenshot` for a window.
         offscreen = is_simulator and not a.window
         event = "Custom" if offscreen else "NamedScreenshot"
+        # The simulator quits when the picture is saved. Bevy can only count frames.
+        end = "" if offscreen else f", ({a.frame + 120}, AppExit)"
         # One wish after another, as soon as the Launchpad is there.
         asked = "".join(f'({10 * (i + 1)}, Custom("ask {wish}")), ' for i, wish in enumerate(a.ask))
-        config.write_text(f'({setup}events: [{asked}({a.frame}, {event}("capture")), '
-                          f"({a.frame + 120}, AppExit)])\n", encoding="utf-8", newline="\n")
+        config.write_text(f'({setup}events: [{asked}({a.frame}, {event}("capture")){end}])\n',
+                          encoding="utf-8", newline="\n")
         # Pictures do not depend on the settings of whoever makes them, and change nothing.
         home = Path(tmp) / "home"
         if a.home:
