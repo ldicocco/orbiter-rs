@@ -32,8 +32,8 @@ porting.
 |---|---|---|---|
 | macOS (Apple silicon) | all tests pass, and all 199 examples | runs | 2026-12-30 |
 | Ubuntu 26.04 (ARM, virtual machine, 2 cores) | all tests pass, also those with the original's files; 178 examples print the same as on macOS, except for last digits that depend on the system's sines (25 examples say so in their first lines). The other 21 need the maps of an installed Orbiter or NASA's files, which this machine does not have | tests pass, and it runs, slowly (Wayland, software rendering) | 2026-12-30 |
-| Linux (x86-64, GitHub's machines) | all tests pass, also those with the original's files; figures and generated chapters are the same as on macOS | builds | 2026-12-28 |
-| Windows (x86-64, GitHub's machines) | all tests pass that need no files of the original | tests pass, and it builds; nobody has looked at it yet | 2026-12-29 |
+| Linux (x86-64, GitHub's machines) | all tests pass, also those with the original's files; the same 178 examples print the same as on macOS, and figures and generated chapters are the same, too | tests pass, and it draws pictures (software rendering) | 2026-12-31 |
+| Windows (x86-64, GitHub's machines) | all tests pass that need no files of the original, and so do the 78 examples without them | tests pass, and it draws pictures (software rendering); no person has flown it yet | 2026-12-31 |
 
 `tools/test_on.sh user@host --window` repeats the test on another machine over SSH.
 

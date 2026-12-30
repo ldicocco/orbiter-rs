@@ -41,9 +41,8 @@ What users get is different everywhere:
 | settings are in | `~/Library/Application Support` | `%APPDATA%` | `~/.config`, `~/.local/share` |
 | trust comes from | a signature and Apple's servers | a signature and many users | the one who gave you the package |
 
-`tools/package.py` makes the package for the system on which it runs. It has nearly 500 lines, and
-we look at those that teach something. First it builds the program with a profile of its own,
-`dist`:
+`tools/package.py` makes the package for the system on which it runs. It has 500 lines, and we look
+at those that teach something. First it builds the program with a profile of its own, `dist`:
 
 - The linker looks at all crates together once more (`lto`), and removes what nobody calls.
 - The names of the functions go (`strip`).
@@ -289,9 +288,16 @@ be given to people is a question for a person.
 | speed, sound, controllers, displays with a high resolution | | | ✓ |
 | the warnings of Gatekeeper and SmartScreen | | ✓ | ✓ |
 
-For the third row, the tests make three pictures on each system and keep them. The machines of
-GitHub have no graphics card. On Linux, Mesa computes the picture, and on Windows a part of Direct3D
-named *WARP*.
+For the third row, the tests make three pictures on each system and keep them. GitHub's machines
+with Linux and Windows have no graphics card. On Linux, Mesa computes the picture, and on Windows a
+part of Direct3D named *WARP*. This is the first time that we see our program on Windows:
+
+![Saturn on a computer with Windows. It has no graphics card, so the processor has drawn the picture.](../images/screens/ch14-windows.png)
+
+Its two processor cores needed more than two minutes for the forty frames up to this one. The first
+attempt gave no picture at all. The program had asked for all its frames in less than half a minute
+and left, long before its picture was drawn. Now it waits for each frame, and quits when the picture
+is saved.
 
 ## In Orbiter
 

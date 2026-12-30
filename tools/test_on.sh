@@ -5,7 +5,8 @@
 #     tools/test_on.sh user@host            the crates without a window, and the examples
 #     tools/test_on.sh user@host --window   also the renderer, and a picture of the simulator
 #
-# If there is a folder data/, the files of the original that the tests read go along (340 MB).
+# If there is a folder data/, the files of the original that the tests read go along (340 MB,
+# and 210 MB of sounds if they are there).
 # The other machine needs rustup, Python 3 and rsync, and for --window the packages of
 # Volume 1, Appendix A. Everything stays in the folder ~/orbiter-rs-test.
 set -eu
@@ -23,6 +24,10 @@ if [ -d data ]; then
     rsync -a data/Config data/Flights data/GravityModels data/Meshes data/Scenarios \
         data/Script data/Textures data/Textures2 "$host:orbiter-rs-test/data/"
 fi
+# The recorded sounds are a link into upstream/, which stays here.
+if [ -d data/XRSound ]; then
+    rsync -aL --delete data/XRSound "$host:orbiter-rs-test/data/"
+fi
 
 # Without debug information the build takes much less space, which virtual machines lack.
 ssh "$host" 'cat > /tmp/orbiter-rs-test.sh && sh /tmp/orbiter-rs-test.sh' <<REMOTE
@@ -33,8 +38,8 @@ uname -sm
 cargo test -q -p orbiter-core -p orbiter-golden -p orbiter-sim -p orbiter-extras \\
     -p orbiter-script -p 'volume-*'
 if [ -d data ]; then
-    cargo test -q -p orbiter-core --test installation --test catalogue -- --ignored
-    cargo test -q -p orbiter-sim --test scenarios -- --ignored
+    sounds=\$([ -d data/XRSound ] || echo "--skip every_sound")
+    cargo test -q -p orbiter-core -p orbiter-sim -- --ignored \$sounds
     cargo test -q -p orbiter-script --test originals --test ships -- --ignored
     cargo test -q -p volume-2 --lib -- --ignored
 fi
