@@ -75,9 +75,8 @@ impl Wall {
 /// All corners of a group.
 pub(super) const ALL: std::ops::Range<usize> = 0..usize::MAX;
 
-/// Something that turns around an axis from left to right, by so many degrees for a
-/// value of
-/// 1. In the file, the value is `rest`.
+/// Something that turns around an axis from left to right, by so many degrees for the
+/// value 1. In the file, the value is `rest`.
 fn tilt(hinge: DVec3, degrees: f64, rest: f64) -> Change {
     turn([hinge, DVec3::X], degrees, rest)
 }

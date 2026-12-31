@@ -84,7 +84,8 @@ HUDColour = H ALT
 ```
 
 To the left stands the name of the function, to the right the name of the key, and behind it the
-keys that must be held: `SHIFT`, `CTRL`, `ALT`, or one side only, such as `LSHIFT` and `RCTRL`.
+keys that must be held: `SHIFT`, `CTRL` or `ALT`. The original can ask for one side only, such as
+`LSHIFT` or `RCTRL`. Here either side will do.
 
 1. Quit the program. It reads the file when it starts.
 2. Let the program write a file with all keys: `cargo run --release -- --keys > keymap.cfg`. Move it
@@ -98,9 +99,10 @@ read has none. If you give one key to two functions, it does both, which is rare
 And if nothing works anymore, delete the file. The program then returns to the normal keys. Appendix
 A has the names of all functions and keys.
 
-The keys of the multifunction displays and those that belong to a ship, such as `G` for the landing
-gear, are fixed and not in the file. A file `keymap.cfg` in the folder with the original's files
-works, too. If both are there, yours has the last word.
+The keys of the multifunction displays are fixed and not in the file. Those that belong to a ship,
+such as `G` for the landing gear, are in it; in the original they are fixed, too. A file
+`keymap.cfg` in the folder with the original's files works as well. If both are there, yours has the
+last word.
 
 > [!NOTE]
 > The simulator goes by the **place** of a key. On a German keyboard, the key for the normal
@@ -125,8 +127,8 @@ You can use two devices together, such as a stick and a separate throttle.
 | hat | look around, or turn the outside camera | the same |
 
 If your stick cannot be twisted and you have no pedals, use the keys `Numpad 1` and `Numpad 3` for
-turning the nose. In the original, you can also hold button 2: left and right then turn the nose
-instead of rolling the ship.
+turning the nose. In the original, while you hold button 2, left and right turn the nose, and the
+hat moves the panel. Here the buttons do nothing.
 
 In air the stick also moves the flaps and rudders (Chapter 12). In space it fires the thrusters, and
 the further you push, the harder they fire. But remember: when you let go, the ship keeps turning.
@@ -148,8 +150,7 @@ disappears. That is why the middle is switched off:
   quarter of the way, which is generous. If your stick is good, make it smaller, and fine movements
   become easier. If the ship turns without your touching anything, make it larger.
 - **Throttle saturation:** full thrust is reached a little before the end of the lever, and zero a
-  little after the start. So you can be sure that *closed* means closed. The normal value cuts off
-  five percent.
+  little after the start. So you can be sure that *closed* means closed. This cuts off five percent.
 
 There is one trap at the start. If the throttle of the stick stands at half when you begin a flight,
 should the engines run at once? Normally not: the program ignores the lever until you move it. If
@@ -167,8 +168,8 @@ Ten minutes that are worth it. Take a scenario in which the ship is in free spac
 3. Do the same with `Numpad 1` and `Numpad 4`.
 4. Turn the ship around completely, so that you look back along your path, with as few key presses
    as possible.
-5. Press `Numpad /`, look for `LIN` on the display, and move forward for two seconds. Now stop. What
-   shows you that you have stopped?
+5. Press `Numpad /`, look for `Thrusters move` in the box with your ship, and move forward for two
+   seconds. Now stop. What shows you that you have stopped?
 
 The last question has no answer from the window. Without something nearby, you cannot see whether
 you drift. You need an instrument, or a station. That is what Part IV is about.

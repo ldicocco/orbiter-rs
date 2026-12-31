@@ -133,10 +133,15 @@
 <text x="290.10" y="153.45" text-anchor="middle" font-size="8.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">on, off</text>
 <rect x="310.70" y="121.60" width="38.00" height="38.00" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="314.20" y="132.09" text-anchor="start" font-size="9.429999999999998" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#a8a29e" xml:space="preserve">J</text>
-<rect x="350.30" y="121.60" width="38.00" height="38.00" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="353.80" y="132.09" text-anchor="start" font-size="9.429999999999998" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#a8a29e" xml:space="preserve">K</text>
-<rect x="389.90" y="121.60" width="38.00" height="38.00" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="393.40" y="132.09" text-anchor="start" font-size="9.429999999999998" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#a8a29e" xml:space="preserve">L</text>
+<rect x="350.30" y="121.60" width="38.00" height="38.00" rx="4" fill="#ffffff" stroke="#f59e0b" stroke-width="1.2"/>
+<polygon points="351.80,158.10 386.80,158.10 386.80,123.10 351.80,123.10" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="353.80" y="132.09" text-anchor="start" font-size="9.429999999999998" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">K</text>
+<text x="369.30" y="144.43" text-anchor="middle" font-size="8.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">retro</text>
+<text x="369.30" y="153.45" text-anchor="middle" font-size="8.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">doors</text>
+<rect x="389.90" y="121.60" width="38.00" height="38.00" rx="4" fill="#ffffff" stroke="#f59e0b" stroke-width="1.2"/>
+<polygon points="391.40,158.10 426.40,158.10 426.40,123.10 391.40,123.10" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="393.40" y="132.09" text-anchor="start" font-size="9.429999999999998" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">L</text>
+<text x="408.90" y="153.45" text-anchor="middle" font-size="8.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#334155" xml:space="preserve">beacons</text>
 <rect x="429.50" y="121.60" width="38.00" height="38.00" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="433.00" y="132.09" text-anchor="start" font-size="9.429999999999998" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#a8a29e" xml:space="preserve">;</text>
 <rect x="469.10" y="121.60" width="38.00" height="38.00" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>

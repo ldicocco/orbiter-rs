@@ -6,6 +6,7 @@
 //! make sure that it runs only while the simulation waits. Here a script is a coroutine:
 //! a function that can pause.
 
+use std::collections::VecDeque;
 use std::mem;
 
 use bevy::prelude::{Entity, World};
@@ -31,9 +32,12 @@ pub struct Line {
 }
 // ANCHOR_END: line
 
-/// What a script has written since somebody has asked for it.
+/// So many lines somebody can read again.
+pub(crate) const LINES: usize = 1000;
+
+/// What a script has written since somebody has asked for it: the last lines.
 #[derive(Default)]
-struct Transcript(Vec<Line>);
+struct Transcript(VecDeque<Line>);
 
 /// The ship to which a script belongs, if it is a part of one.
 #[derive(Clone, Copy)]
@@ -116,10 +120,23 @@ struct Worked(u32);
 const PATIENCE: u32 = 10_000_000;
 /// How often somebody looks.
 const GLANCE: u32 = 10_000;
+/// Every coroutine counts for itself, and nobody looks at one that is shorter. So it
+/// counts as this many instructions when a script goes on with one.
+const RESUME: u32 = 1_000;
+
+const TOO_LONG: &str = "the script works without a pause, call proc.skip()";
 
 fn is_overdue(lua: &Lua) -> bool {
     lua.app_data_ref::<Worked>()
         .is_some_and(|worked| worked.0 > PATIENCE)
+}
+
+/// Counts more instructions. The answer is whether these are too many.
+fn count(lua: &Lua, instructions: u32) -> bool {
+    if let Some(mut worked) = lua.app_data_mut::<Worked>() {
+        worked.0 = worked.0.saturating_add(instructions);
+    }
+    is_overdue(lua)
 }
 
 /// Stops a script that works too long. It counts instructions and not seconds, so that the
@@ -128,12 +145,8 @@ fn limit(lua: &Lua) -> mlua::Result<()> {
     lua.set_app_data(Worked::default());
     let triggers = HookTriggers::new().every_nth_instruction(GLANCE);
     lua.set_global_hook(triggers, |lua, debug| {
-        if let Some(mut worked) = lua.app_data_mut::<Worked>() {
-            worked.0 = worked.0.saturating_add(GLANCE);
-        }
-        if is_overdue(lua) {
-            let text = "the script works without a pause, call proc.skip()";
-            return Err(Error::runtime(format!("{}{text}", place(debug))));
+        if count(lua, GLANCE) {
+            return Err(Error::runtime(format!("{}{TOO_LONG}", place(debug))));
         }
         Ok(VmState::Continue)
     })
@@ -255,7 +268,7 @@ impl Interpreter {
     /// Takes away what the script has written.
     pub fn take_lines(&self) -> Vec<Line> {
         let transcript = self.lua.app_data_mut::<Transcript>();
-        transcript.map_or_else(Vec::new, |mut it| mem::take(&mut it.0))
+        transcript.map_or_else(Vec::new, |mut it| mem::take(&mut it.0).into())
     }
 }
 // ANCHOR_END: step
@@ -288,10 +301,20 @@ impl Interpreter {
 }
 // ANCHOR_END: call
 
-/// Writes something down for the terminal.
-pub(crate) fn write(lua: &Lua, text: String, is_error: bool) {
+/// Writes something down for the terminal. After its own end, a script has nothing to
+/// say.
+pub(crate) fn write(lua: &Lua, mut text: String, is_error: bool) {
+    /// The longest text of one line, in bytes.
+    const LONGEST: usize = 1 << 16;
+    if lua.app_data_ref::<Ended>().is_some() {
+        return;
+    }
+    text.truncate(text.floor_char_boundary(LONGEST));
     if let Some(mut transcript) = lua.app_data_mut::<Transcript>() {
-        transcript.0.push(Line { text, is_error });
+        transcript.0.push_back(Line { text, is_error });
+        if transcript.0.len() > LINES {
+            transcript.0.pop_front();
+        }
     }
 }
 
@@ -311,6 +334,14 @@ pub(crate) fn end(lua: &Lua) -> mlua::Result<()> {
 /// Whether a script has worked too long. For `init.lua`.
 pub(crate) fn overdue(lua: &Lua, (): ()) -> mlua::Result<bool> {
     Ok(is_overdue(lua))
+}
+
+/// A script goes on with a coroutine, if there is still time. For `init.lua`.
+pub(crate) fn resume(lua: &Lua, (): ()) -> mlua::Result<()> {
+    if count(lua, RESUME) {
+        return Err(Error::runtime(TOO_LONG));
+    }
+    Ok(())
 }
 
 // ANCHOR: explain

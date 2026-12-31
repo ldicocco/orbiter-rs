@@ -228,6 +228,7 @@ mod tests {
 
     use super::*;
     use crate::advance;
+    use crate::collisions::destroy;
     use crate::orders::{Order, obey};
     use crate::pilot::{Control, Pilot};
     use crate::ships::launch;
@@ -289,6 +290,19 @@ mod tests {
         assert_close(gain.length(), 2_128_720.0 / 127_167.7, 1e-6);
     }
     // ANCHOR_END: test_mass
+
+    #[test]
+    fn a_load_that_is_destroyed_weighs_nothing() {
+        for is_in_place in [false, true] {
+            let (mut app, ship, [load, _]) = freight([0, 3]);
+            put_in_place(app.world_mut(), is_in_place);
+            destroy(app.world_mut(), load);
+            assert_eq!(mass(&app, ship), 87_200.0 + 20_000.0);
+            let stowed = app.world().get(ship);
+            let places = stowed.map(|Stowed(loads)| loads.len());
+            assert_eq!(places, is_in_place.then_some(1));
+        }
+    }
 
     // ANCHOR: test_place
     #[test]

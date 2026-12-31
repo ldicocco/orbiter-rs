@@ -88,7 +88,7 @@ impl Tass17 {
     pub fn parse(text: &str, moon: usize) -> Result<Self, Mistake> {
         let mut table = Table::new(text);
         let [gauss, sun, tilt, node] = table.numbers()?;
-        // How many times Saturn's mass contains those of the moons and of the rings.
+        // How many times Saturn's mass contains those of the moons and of the Sun.
         let shares: [f64; 9] = table.numbers()?;
         let motions: [f64; 9] = table.numbers()?;
 
@@ -108,7 +108,7 @@ impl Tass17 {
                 }
                 *series = waves(&mut table, count, true)?;
                 if element == 2 {
-                    slow[index].0.extend(&series.0[..long_waves]);
+                    slow[index].0.extend(series.0.iter().take(long_waves));
                 }
             }
             if index == moon {
@@ -242,3 +242,18 @@ impl Ephemeris for Tass17 {
     }
 }
 // ANCHOR_END: state
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_file_with_a_wrong_count_does_not_stop_the_program() {
+        // The first series is that of the longitude (2). It promises three slow waves and
+        // has none.
+        let numbers = "1 ".repeat(22) + "1 2 3 0 0 0.5 0.1 " + &"0 ".repeat(200);
+        let mimas = Tass17::parse(&numbers, 0).expect("numbers");
+        assert!(mimas.is_empty());
+        assert_eq!(mimas.mean_longitude, [0.5, 0.1]);
+    }
+}

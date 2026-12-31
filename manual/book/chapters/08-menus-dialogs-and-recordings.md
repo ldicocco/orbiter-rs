@@ -17,8 +17,8 @@ the windows behind it, the recorder that turns a flight into a film, and what yo
 - **Upper edge, in the middle:** the menu, which hides until you need it.
 - **Upper right:** the time, as Chapter 5 explains it. If you record a flight or watch one, there is
   a line more.
-- **Left:** all planets, moons and ships. A click moves the camera there. This list and the next one
-  are there when you look from outside.
+- **Left:** all planets, moons and ships. A click moves the camera there. This list is
+  there when you look from outside.
 - **Lower edge:** buttons for the time, and for orbits, names and the lines in the sky.
 - **Lower right:** altitude, speed, thrust and fuel of your ship, and which autopilot works.
 - **Windows.** Any number of them can be open. Drag them by their title. `Esc` closes the one that
@@ -103,7 +103,7 @@ against gravity up there, so you fall, and everything in the ship falls with you
 
 ## Settings during the flight
 
-`F6` opens the settings without going back to the Launchpad: limited fuel, damage, the instruments,
+`F6` opens the settings without going back to the Launchpad: limited fuel, damage, the sound,
 the joystick, and more (Chapter 4). They take effect at once. Two of them wait for the next flight,
 and the window says which.
 
@@ -284,7 +284,7 @@ print(v:get_altitude())
 Appendix B of Volume 4 lists all functions, and says which of the original are missing. If a script
 needs one of these, it stops with a sentence that says so.
 
-**Your own scripts** belong into the folder `Script` of an add-on (Chapter 4), with the ending
+**Your own scripts** belong in the folder `Script` of an add-on (Chapter 4), with the ending
 `.lua`. A scenario starts one with a line (Appendix B), and the command line with `--script`
 (Appendix C).
 

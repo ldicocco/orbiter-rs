@@ -99,9 +99,10 @@ it, and early pushes are cheap.
 
 - **After two hours** refresh the numerical path with `Shift`+`U`, look at `Min`, and bring it back
   to 1.86M with a few meters per second. A test flight in the simulator needed 7 m/s.
-- **After 66 hours** the Moon's pull is the stronger one. Change the reference of the Orbit MFD to
-  `Moon` (`Shift`+`R`). It shows an open curve, and `PeA` is the height at which you will pass. Turn
-  the ship at a right angle to the flight, to the left or right, and push until `PeA` is **120
+- **After 66 hours** you come into the realm of the Moon: from now on, an orbit around the Moon
+  describes your path better than an orbit around the Earth. Change the reference of the Orbit MFD
+  to `Moon` (`Shift`+`R`). It shows an open curve, and `PeA` is the height at which you will pass.
+  Turn the ship at a right angle to the flight, to the left or right, and push until `PeA` is **120
   kilometers**.
 - **Now the base.** Open the Map MFD with the reference `Moon` and look at your track. It must pass
   over Brighton Beach, at 41° north and 33° west. Push along `;` (normal) or `'` (antinormal) until
@@ -144,9 +145,10 @@ way back, or brake later and accept a long ellipse.
 The Moon turns under your orbit, but only by about one degree per loop. One loop takes two hours.
 
 > [!TIP]
-> With the setting `uneven-gravity` (Appendix C), do not leave a ship in a low orbit for weeks. The
-> Moon is lumpy, and an orbit 100 kilometers high can come down by itself: with an inclination of 11
-> degrees within three weeks. With 86 degrees it stayed up for all three months of our test.
+> With the setting *Planets pull as they are* (Chapter 5), do not leave a ship in a low orbit for
+> weeks. The Moon is lumpy, and an orbit 100 kilometers high can come down by itself: with an
+> inclination of 11 degrees within three weeks. With 86 degrees it stayed up for all three months of
+> our test.
 
 ## The landing
 
@@ -168,7 +170,7 @@ MHz.
    Give full thrust at **84 kilometers**.
 4. Keep the nose exactly on the horizon, by hand as soon as you begin to sink. The main engines
    brake, and the hover engines carry you (`Numpad 0`). You need little at first, because at this
-   speed the ship nearly flies around the Moon, and 26 kN at the end.
+   speed the ship nearly flies around the Moon, and 27 kN at the end.
 5. After **85 seconds** you have 100 m/s left, are 13.7 kilometers above the base, and have 6
    kilometers to go. Engines off. Turn the nose forward and level the ship with `L`, and open the
    doors of the retro engines with `Ctrl`+`K`. From 3 kilometers on take away the rest of the speed
@@ -212,7 +214,7 @@ pads fill the tanks* on the launchpad (Chapter 4).
    home, you must leave it *backward*, against its motion, so that almost nothing of that speed is
    left. The push at the western edge sends you out on the other side, backward and a little toward
    the Earth.
-4. **16 hours later** the Earth's pull is the stronger one. Set the reference of the Orbit MFD to
+4. **16 hours later** you leave the realm of the Moon. Set the reference of the Orbit MFD to
    `Earth` and look at `PeA`. Do not be alarmed if it is negative: one degree more or less at the
    burn is worth more than 1,000 kilometers here. Turn the ship at a right angle to the flight, and
    push. Each meter per second changes `PeA` by about 57 kilometers. Our flight needed 17 m/s for

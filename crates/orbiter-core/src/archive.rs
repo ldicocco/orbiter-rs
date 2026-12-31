@@ -3,7 +3,7 @@
 //! Port of: Src/Orbiter/ZTreeMgr.cpp, Src/Orbiter/elevmgr.cpp
 
 use std::collections::BTreeSet;
-use std::fs::File;
+use std::fs::{self, File};
 use std::io::{self, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
@@ -140,7 +140,8 @@ impl Archive {
         let mut packed = Vec::new();
         {
             let mut file = self.file.lock().unwrap_or_else(PoisonError::into_inner);
-            file.seek(SeekFrom::Start(start + node.place)).ok()?;
+            let place = start.checked_add(node.place)?;
+            file.seek(SeekFrom::Start(place)).ok()?;
             let mut tile = file.by_ref().take(end.checked_sub(node.place)?);
             tile.read_to_end(&mut packed).ok()?;
         }
@@ -180,8 +181,10 @@ impl Archive {
 #[derive(Debug, Default)]
 pub struct TileSource {
     archive: Option<Archive>,
-    /// The folder of the single files, and their extension.
-    folder: Option<(PathBuf, &'static str)>,
+    /// Where single files can be: first in the add-ons, then in the installation.
+    folders: Vec<PathBuf>,
+    /// The extension of these files.
+    extension: &'static str,
     files: BTreeSet<Tile>,
 }
 
@@ -205,10 +208,8 @@ impl TileSource {
         }
         Self {
             archive: Archive::open(orbiter, planet, layer).ok(),
-            folder: orbiter
-                .find(&folder)
-                .ok()
-                .map(|folder| (folder, layer.extension())),
+            folders: orbiter.all(&folder).collect(),
+            extension: layer.extension(),
             files,
         }
     }
@@ -231,8 +232,9 @@ impl TileSource {
     /// of an archive.
     pub fn read(&self, tile: Tile) -> Option<Vec<u8>> {
         let file = self.files.contains(&tile).then(|| {
-            let (folder, extension) = self.folder.as_ref()?;
-            std::fs::read(folder.join(tile.path()).with_extension(extension)).ok()
+            let path = format!("{}.{}", tile.path(), self.extension);
+            let mut folders = self.folders.iter();
+            folders.find_map(|folder| fs::read(folder.join(&path)).ok())
         });
         let archived = || self.archive.as_ref()?.read(tile);
         file.flatten().or_else(archived)
@@ -272,6 +274,41 @@ mod tests {
         }
         bytes.extend(packed.concat());
         std::fs::write(path, bytes).unwrap();
+    }
+
+    #[test]
+    fn single_files_can_be_in_several_folders() {
+        let place = std::env::temp_dir().join(format!("tiles-{}", std::process::id()));
+        for (path, text) in [
+            ("root/Textures/Mars/Surf/05/000001/000002.dds", "old"),
+            ("root/Textures/Mars/Surf/05/000001/000003.dds", "far"),
+            ("add-on/Textures/Mars/Surf/05/000001/000002.dds", "new"),
+        ] {
+            let path = place.join(path);
+            fs::create_dir_all(path.parent().expect("a folder")).expect("a folder");
+            fs::write(path, text).expect("a file");
+        }
+        let orbiter =
+            Installation::new(place.join("root")).with_add_ons([place.join("add-on")]);
+        let tiles = TileSource::open(&orbiter, "Mars", Layer::Surf);
+        let read = |column| {
+            let tile = Tile {
+                level: 5,
+                row: 1,
+                column,
+            };
+            tiles.has(tile).then(|| tiles.read(tile))
+        };
+        let read = [2, 3, 4].map(read);
+        fs::remove_dir_all(place).expect("our own folder");
+        assert_eq!(
+            read,
+            [
+                Some(Some(b"new".to_vec())),
+                Some(Some(b"far".to_vec())),
+                None
+            ]
+        );
     }
 
     #[test]

@@ -42,7 +42,7 @@ Without such a comment, a difference from the original is a bug.
    a file says otherwise. **`OVP/D3D9Client` is under the LGPL/GPL: do not port, translate or
    paraphrase anything from it,** and do not read it while you write the renderer. TransX and other
    add-ons have licenses of their own; check them first. Look at the first lines of every file:
-   some name another author, whose notice belongs into `LICENSE-ORBITER` and the module
+   some name another author, whose notice belongs in `LICENSE-ORBITER` and the module
    (`PinesGrav.cpp`, `spice.cpp`), and some say "All rights reserved" (`Atlantis/Common.cpp`,
    `ExtMFD`, `Notes`, `LuaInline`), so ask before you port them.
 6. **Data** of the original (meshes, textures, scenarios) is not copied into this repository.

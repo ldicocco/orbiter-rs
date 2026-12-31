@@ -2,7 +2,7 @@
 
 A trip to Mars takes seven months, and nobody wants to sit through it. Orbiter can run a hundred
 thousand times faster than real time. At 60 frames per second, one step then covers 28 minutes. The
-ISS makes a revolution in 92. How can a program go around the Earth in three and a half steps and
+ISS makes a revolution in 92. How can a program go around the Earth in three and a third steps and
 arrive at the right place?
 
 The original answers with a trick from the nineteenth century. When we ported it, we found that it
@@ -50,31 +50,32 @@ comet on an ellipse, and Jupiter disturbs it a little. To integrate the whole mo
 compute, again and again, the large and boring part that is already known. Encke integrated only the
 rest.
 
-Write the place of the ship as the place $\vec r_K$ on a Kepler ellipse, plus a deviation $\vec d$:
+Write the place of the ship as the place $\mathbf{r}_K$ on a Kepler ellipse, plus a deviation
+$\mathbf{d}$:
 
 $$
-\vec r = \vec r_K + \vec d.
+\mathbf{r} = \mathbf{r}_K + \mathbf{d}.
 $$
 
 ![Encke's method. The ellipse is solved exactly, and only the small deviation from it is integrated.](../images/ch18-encke.svg)
 
-How does $\vec d$ change? The ship feels the pull of the planet and everything else, which we call
-$\vec a_\text{rest}$:
+How does $\mathbf{d}$ change? The ship feels the pull of the planet and everything else, which we
+call $\mathbf{a}_\text{rest}$:
 
 $$
-\ddot{\vec r} = -\mu\frac{\vec r}{r^3} + \vec a_\text{rest}.
+\ddot{\mathbf{r}} = -\mu\frac{\mathbf{r}}{r^3} + \mathbf{a}_\text{rest}.
 $$
 
 An imaginary ship on the ellipse feels only the planet:
 
 $$
-\ddot{\vec r}_K = -\mu\frac{\vec r_K}{r_K^3}.
+\ddot{\mathbf{r}}_K = -\mu\frac{\mathbf{r}_K}{r_K^3}.
 $$
 
 Subtract the second equation from the first:
 
 $$
-\ddot{\vec d} = \vec a_\text{rest} + \mu\left(\frac{\vec r_K}{r_K^3} - \frac{\vec r}{r^3}\right).
+\ddot{\mathbf{d}} = \mathbf{a}_\text{rest} + \mu\left(\frac{\mathbf{r}_K}{r_K^3} - \frac{\mathbf{r}}{r^3}\right).
 $$
 
 There are two reasons for a deviation. The first is that something disturbs the ship. The second is
@@ -83,9 +84,9 @@ ellipse. If it is a bit higher, it is pulled a bit less.
 
 We have seen this difference before. It is the pull at one place minus the pull at another place
 nearby, and in Chapter 14 this was called a tide. Sit on the imaginary ship and look around: the
-planet stands at $-\vec r_K$, and the real ship at $\vec d$. The second term is the tide of the
-planet. So we do not need any new formula, and we inherit the careful subtraction of `Source::tide`,
-which loses no digits when $\vec d$ is small:
+planet stands at $-\mathbf{r}_K$, and the real ship at $\mathbf{d}$. The second term is the tide of
+the planet. So we do not need any new formula, and we inherit the careful subtraction of
+`Source::tide`, which loses no digits when $\mathbf{d}$ is small:
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/encke.rs:encke}}
@@ -274,15 +275,16 @@ work at all. The clock jumps as in Chapter 3. And the ships?
 
 First come the bodies, and then the ships. `travel` moves a ship. If its orbit does not touch the
 ground, it moves along its ellipse. A ship whose ellipse touches the ground cannot do that, because
-it would have crashed long before. It might stand on a runway, or it is just climbing. The
-original's editor suggests to leave it above the same place of the planet, and we do that. The turn
-of the planet between the two dates does it. `Moves` holds these two choices, and in Volume 4 the
-pilot can make others.
+it would have crashed long before. It might stand on a runway, or be on its way up. The original's
+editor suggests leaving it above the same place of the planet, and we do that. The turn of the
+planet between the two dates does it. `Moves` holds these two choices, and in Volume 4 the pilot can
+make others.
 
-The rest belongs to later volumes. Ships that are docked to each other travel as one, and so do
-ships and their cargo (Volume 2). The last two lines are about the ground and the air: ships that
-were far apart before the jump cannot have bumped into each other on the way, and the air around a
-ship is another one now (Volume 3).
+The rest belongs to later volumes. The first two lines tell the recorder and the listener for sounds
+that the world jumps (Volume 4). Ships that are docked to each other travel as one, and so do ships
+and their cargo (Volume 2). The last two lines are about the ground and the air: ships that were far
+apart before the jump cannot have bumped into each other on the way, and the air around a ship is
+another one now (Volume 3).
 
 A jump is not a flight. It forgets all that disturbs, and for a low orbit around the Earth the plane
 is wrong by five degrees for every day of the jump. For a ship on its way to Mars, or for planets,

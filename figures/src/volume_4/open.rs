@@ -36,15 +36,17 @@ pub fn wheel() -> Canvas {
         let place = |x: f64| {
             let at = from_outside(x);
             // The crew turns with the station.
-            let at = match inside {
-                true => DVec2::from_angle(-turned * x).rotate(at),
-                false => at,
+            let at = if inside {
+                DVec2::from_angle(-turned * x).rotate(at)
+            } else {
+                at
             };
             center + at
         };
-        let below = match inside {
-            true => -PI / 2.0,
-            false => -PI / 2.0 + turned,
+        let below = if inside {
+            -PI / 2.0
+        } else {
+            -PI / 2.0 + turned
         };
         c.dashed(
             center + unit(below) * start,

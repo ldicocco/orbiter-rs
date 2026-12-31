@@ -5,7 +5,7 @@ use orbiter_core::composite::{Composite, Member};
 use orbiter_core::docking::mated;
 use orbiter_core::frames::Frame;
 use orbiter_core::gimbal::Gimbal;
-use orbiter_core::glam::DVec3;
+use orbiter_core::glam::{DQuat, DVec3};
 use orbiter_core::ships::atlantis::{
     ENGINES_OF_THE_STACK, MOTOR, PORT_BELOW, PORT_FOR_ORBITER, PORTS_FOR_BOOSTERS,
     booster, orbiter, tank,
@@ -50,7 +50,7 @@ impl Stack {
         let own = orbiter.tanks.iter().map(|tank| tank.capacity).sum();
         let start = Frame {
             origin: DVec3::ZERO,
-            rotation: Default::default(),
+            rotation: DQuat::IDENTITY,
         };
         let parts = [Some((orbiter, start, own)), Some((tank, below, self.tank))];
         let parts = parts.into_iter().chain(beside).flatten();

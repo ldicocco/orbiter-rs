@@ -102,7 +102,7 @@ pub fn two_descriptions() -> Canvas {
         Axis::linear("distance from the Moon, in 1000 km", [0.0, 100.0], 20.0),
         Axis::log("disturbance, in parts of the pull", [-4, 1]),
     );
-    let ways = steps(4.0, 100.0, 200);
+    let mut ways = steps(4.0, 100.0, 200);
     plot.curve(
         ways.clone().map(|away| (away, around_moon(away))),
         Color::Orbit,
@@ -112,7 +112,6 @@ pub fn two_descriptions() -> Canvas {
         Color::Other,
     );
     let crossing = ways
-        .clone()
         .find(|&away| around_moon(away) > around_earth(away))
         .expect("they cross");
     plot.dashed([(crossing, 1e-4), (crossing, 10.0)], Color::Neutral);

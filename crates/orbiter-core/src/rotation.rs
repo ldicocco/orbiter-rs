@@ -16,15 +16,16 @@ use crate::system::Spin;
 /// The plane of an equator, or any other plane, against a plane of reference.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Equator {
-    /// The longitude of the ascending node, in radians.
+    /// The longitude of the node where the equator goes below the plane of reference, in
+    /// radians. (The ascending node of an orbit is the other one.)
     pub node: f64,
     /// The angle between the planes, in radians.
     pub obliquity: f64,
 }
 
 impl Equator {
-    /// The turn that takes the plane of reference to this one: x goes to the ascending
-    /// node, and y to the pole. C++: `R_ecl`, `R_ref`.
+    /// The turn that takes the plane of reference to this one: x goes to the node, and y
+    /// to the pole. C++: `R_ecl`, `R_ref`.
     pub fn rotation(self) -> DQuat {
         turn(DVec3::Y * self.node) * turn(-DVec3::X * self.obliquity)
     }

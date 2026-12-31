@@ -32,8 +32,8 @@ ported something. `tools/upstream.py` knows them, because every module of ours n
 {{#include ../../code/measured/ch16_lines.txt:24}}
 ```
 
-So 176 files with 150,000 lines have become 342 files with 112,000 lines. Without comments and empty
-lines it is 102,000 against 67,000, and 21,000 more for tests. Please do not conclude that Rust
+So 176 files with 150,000 lines have become 342 files with 114,000 lines. Without comments and empty
+lines it is 102,000 against 68,000, and 22,000 more for tests. Please do not conclude that Rust
 needs a third less. A file counts as ported if one function of it is. On the other hand, our count
 contains a renderer, and that of the original does not, because its graphics client is a program of
 its own, which we do not follow. Lines are a bad measure for almost everything. They are good for
@@ -257,7 +257,7 @@ the data, would fit a simulator better. Here is what became of it:
 **A ship in pieces.** For its author a ship is one thing. Here it is an entity with 46 components,
 and each engine and each tank is an entity as well. Is it still one thing? For the person who writes
 a ship, yes, because there is one description of it, the `Design`, and one function that builds
-everything from it. For the person who searches an error, not always. You cannot look at "the ship"
+everything from it. For the person who looks for an error, not always. You cannot look at "the ship"
 in a debugger. You look at 46 small things, and you have to know which one is interesting.
 
 **Adding things.** This is where the bet was won. A recorded ship is an ordinary ship with one more
@@ -378,7 +378,7 @@ and some weekends, and each has a chapter where it could begin:
 
 ## Summary
 
-- 176 files with 150,000 lines became 112,000 lines, a fifth of them tests. Lines say how long a way
+- 176 files with 150,000 lines became 114,000 lines, a fifth of them tests. Lines say how long a way
   is, and not how good.
 - Of 8,623 numbers, half are the same as in the original to the last bit, and nearly all others to
   11 digits. Each larger deviation has a reason.

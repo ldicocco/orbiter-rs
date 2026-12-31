@@ -332,9 +332,10 @@ pub fn around_the_orbit() -> Canvas {
             // Equal times lie between the ships.
             let mean = TAU * f64::from(i) / 8.0;
             let at = orbit.at_mean(mean);
-            let heading = match holds {
-                true => orbit.heading(at.to_angle()).to_angle(),
-                false => first,
+            let heading = if holds {
+                orbit.heading(at.to_angle()).to_angle()
+            } else {
+                first
             };
             let color = if holds { Color::Motion } else { Color::Orbit };
             ship(&mut c, center + at, heading, 26.0, color);

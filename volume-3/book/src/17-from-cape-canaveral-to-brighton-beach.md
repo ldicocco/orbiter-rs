@@ -142,7 +142,7 @@ $$
 
 In a time $T$ of even braking a ship falls $\tfrac{1}{4}gT^2$, even if it switches its hover engines
 off completely (Exercise 2). In 98 seconds that is less than four kilometers. The small
-thrusters push down as well as they can, and the ship arrives above the pad, slow, and 12.5
+thrusters push down as well as they can, and the ship arrives above the pad, slow, and 12
 kilometers too high.
 
 ```text

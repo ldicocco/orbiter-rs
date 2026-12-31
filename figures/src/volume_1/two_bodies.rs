@@ -281,7 +281,7 @@ pub fn kepler_equation() -> Canvas {
             let mean = angle - e * angle.sin();
             (mean.to_degrees(), angle.to_degrees())
         });
-        plot.curve(points.collect::<Vec<_>>(), color);
+        plot.curve(points, color);
     }
     for (line, (text, color)) in [
         ("𝑒 = 0.95", Color::Motion),
@@ -938,7 +938,7 @@ pub fn drift() -> Canvas {
         let points = run(method, start, h)
             .zip((0..=100 * count).map(|i| f64::from(i) / f64::from(count)))
             .map(|(state, t)| (t, (state.energy(1.0) / start.energy(1.0) - 1.0) * 1e3));
-        plot.curve(points.collect::<Vec<_>>(), color);
+        plot.curve(points, color);
     }
     let left = |color| (Anchor::Left, color);
     plot.label(
@@ -975,7 +975,7 @@ pub fn flight_path() -> Canvas {
     let [level, climb] = [along.to_angle(), velocity.to_angle()];
     c.turn(ship, 0.75, [level, climb], Color::Other);
     c.label(
-        ship + unit((level + climb) / 2.0) * 0.9,
+        ship + unit(0.65 * level + 0.35 * climb) * 0.58,
         "γ",
         Anchor::Center,
         Color::Other,
@@ -1006,9 +1006,9 @@ pub fn flight_path() -> Canvas {
         Color::Neutral,
     );
     c.note(
-        ship + along * 1.7 + v(-0.06, 0.0),
+        ship + along * 1.7 + v(-0.07, -0.14),
         "horizon",
-        Anchor::Right,
+        Anchor::Center,
         Color::Neutral,
     );
     c.disc(DVec2::ZERO, 0.13, Color::Planet);

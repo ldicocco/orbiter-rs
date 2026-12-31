@@ -773,8 +773,8 @@ walls had two sides, gauges that belong to nobody floated in front of the pilot,
 
 ## What it leaves out
 
-- **The missing functions** of the last section: gimbals, balance, cooling, and folding the glass
-  away.
+- **The missing functions** from the section "In Orbiter": gimbals, balance, cooling, and folding
+  the glass away.
 - **Hands.** The left hand of the pilot lies on the throttle, and it stays there when the throttle
   moves. The original does not move it either.
 - **Virtual reality.** A headset needs two eyes and a head that is measured. Nothing here makes that
@@ -805,7 +805,7 @@ walls had two sides, gauges that belong to nobody floated in front of the pilot,
    until a mark straight ahead disappears? How far for a mark that is 10° to the right, if the pilot
    moves to the left? *Hint:* The ray goes through the glass at $x = e + d\tan\beta$.
 3. From which distance to the Sun on does the step between two `f64` numbers become larger than a
-   tenth of a millimeter? *Hint:* A `f64` has 52 bits after the first one.
+   tenth of a millimeter? *Hint:* An `f64` has 52 bits after the first one.
 4. A handle is 20 cm above its hinge. The lever turns by 50° from one end to the other. How far does
    the handle travel, and how far would it be along a straight line? *Hint:* An arc and a chord.
 5. Programming: which of the five seats sees the most switches? Look from each seat at the middle of

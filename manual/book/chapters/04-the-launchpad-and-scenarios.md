@@ -109,11 +109,14 @@ works from the next flight on.
 | Sunlight pushes every ship | off | a push of some millionths of a newton for each square meter; solar sails always feel it |
 | Long steps | along an ellipse | how ships move at high time warp |
 | Orbits, names, lines in the sky | names and orbits | what you see around you; during the flight there are buttons for it |
+| Names of places on the ground | off | names of towns, bases and craters |
+| Shadows of ships and buildings | on | off is faster on a slow computer |
+| Smooth edges | on | off: edges and thin lines have steps |
 | Sound | on | off makes the program silent |
 | Everything, ships, cabin … | 100 %, music 70 % | how loud each group of sounds is (Chapter 8) |
 | Space is silent | on | off lets you hear engines also from outside, where there is no air |
 | Sound needs time for its way | on | off: you hear at once what happens far away |
-| Sounds get quieter | as in nature | "faster" is the rule of the original: engines end after 600 meters |
+| With the distance it fades | as in nature | "faster" is the rule of the original: engines end after 600 meters |
 | Joystick | | see Chapter 10 |
 | It fills the screen | off | the window has no frame and covers everything |
 | Pictures wait for the screen | on | off gives more pictures per second and more heat |
@@ -206,9 +209,10 @@ Choose the ship at the top. Then every page changes something about it:
 | *Docking* | Docks the ship to another one, however far away it is. The other ship does not move. |
 | *New ship* | Makes a ship. It begins on a round orbit, and you can put it where you want. |
 
-Nothing happens before you press the button on the page: *Put it there*, *Set it down*, *Dock*, *Make
-it*. *Or like* on the page *Orbit* copies the orbit of another ship, and then you only change the
-true anomaly by a small number to be near it.
+*Attitude* and *Tanks* act while you change them. On the other pages nothing happens before you
+press the button: *Put it there*, *Set it down*, *Dock*, *Make it*. *Or like* on the page *Orbit*
+copies the orbit of another ship, and then you only change the true anomaly by a small number to be
+near it.
 
 *Delete the ship* asks once more before it does it. The last ship with a pilot cannot be deleted.
 There is no way to take a change back. So save before you begin. When everything is as you want it, *Save…*

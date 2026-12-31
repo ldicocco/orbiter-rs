@@ -181,8 +181,8 @@ a formula.
 The two seconds are seconds of *real* time, unless you change this in the settings. That sounds
 strange at first. If you fly at 100 times the normal speed, two seconds on your clock are 200 in the
 simulation, and the ship has flown 1,500 kilometers. But whoever watches the film will watch it at
-the same speed, and a flight of three days does not become 150,000 lines. And the second rule is
-still there. Is it enough?
+the same speed, and a flight of three and a half days does not become 150,000 lines. And the second
+rule is still there. Is it enough?
 
 ## What is between the points
 
@@ -690,8 +690,8 @@ what happened to it:
   40 FUEL 0:0.993392 1:0.999949
 ```
 
-We read and write the files of the original. An own format would have been a little easier, but the
-original comes with 13 recorded flights, and its users have published more.
+We read and write the files of the original. A format of our own would have been a little easier,
+but the original comes with 13 recorded flights, and its users have published more.
 
 > [!NOTE]
 > **Different from the original.** `FUEL` is new. In a film of the original the engines burn what is
@@ -1128,9 +1128,9 @@ line:
 cargo run --release -- --scenario "Tutorials/DG to the moon"
 ```
 
-`Ctrl+F5` opens the recorder. `Ctrl+C` starts and stops a recording, and also ends a film. Start any
-scenario, press `Ctrl+C`, fly for a minute, and press it again. In the Launchpad there is now a
-folder "Playback" with your flight.
+`Ctrl`+`F5` opens the recorder. `Ctrl`+`C` starts and stops a recording, and also ends a film. Start
+any scenario, press `Ctrl`+`C`, fly for a minute, and press it again. In the Launchpad there is now
+a folder "Playback" with your flight.
 
 `ch08_films` plays the 12 recordings of the original that have a scenario, from the beginning to the
 end, and tells where the pilot is then:

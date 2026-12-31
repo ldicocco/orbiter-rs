@@ -10,6 +10,7 @@ use glam::DVec3;
 
 use crate::archive::TileSource;
 use crate::config::{Config, Mistake};
+use crate::constants::DAY;
 use crate::files::{FileError, Installation};
 use crate::frames::Place;
 use crate::pictures::{Picture, Shades};
@@ -51,7 +52,7 @@ impl Clouds {
     /// Date, in radians. C++: `Planet::Update`.
     pub fn lead(&self, date: f64) -> f64 {
         self.period
-            .map_or(0.0, |period| (date * 86_400.0 / period).fract() * TAU)
+            .map_or(0.0, |period| (date * DAY / period).fract() * TAU)
     }
 
     // ANCHOR: crossing

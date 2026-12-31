@@ -40,7 +40,9 @@ fn main() -> Result<(), Failure> {
     ];
     let counts = [4, 8, 16, 32];
     print!("error in %, steps:");
-    counts.iter().for_each(|count| print!("{count:7}"));
+    for count in counts {
+        print!("{count:7}");
+    }
     println!();
     // ANCHOR: errors
     let up = 50_f64.to_radians().sin();

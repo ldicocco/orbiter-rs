@@ -354,11 +354,13 @@ impl Chart {
         const POINTS: i32 = 96;
         let steps = (0..=POINTS).map(|step| f64::from(step) / f64::from(POINTS));
         let e = orbit.elements.eccentricity;
-        // From one edge of the screen to the other, if the orbit is open.
+        let farthest = orbit.apoapsis_distance();
+        let fits = farthest.is_some_and(|distance| distance <= self.limit());
+        // From one edge of the screen to the other, if the orbit leaves it.
         let edge = (orbit.semi_latus_rectum / self.limit() - 1.0) / e;
         let end = edge.clamp(-1.0, 1.0).acos();
         steps.map(move |part| {
-            let angle = if orbit.is_closed() {
+            let angle = if fits {
                 // Equal steps of the eccentric anomaly are close together where the
                 // curve is sharp.
                 true_from_eccentric((part - 0.5) * TAU, e)
@@ -786,7 +788,8 @@ of the Earth. You can check it in the screenshot.
 - The real path. An ellipse is honest only near the present. The original draws a path under all
   forces in another mode, for flights to the Moon (Chapter 17).
 - Typing a name. You choose from a list.
-- The original writes the settings into the scenario when it saves one. We only read them.
+- Saving the settings with a flight. `write` is ready for it, but nobody calls it before Volume 4
+  (Chapter 6).
 - Forgotten targets. If you change to another ship, your target stays the same, even if it is the
   ship in which you now sit. Then the display shows one orbit twice.
 

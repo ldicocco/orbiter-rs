@@ -56,7 +56,8 @@ highest point.
 | RATE | how fast they change | 0.0006°/s to the west, 0.0012°/s to the north |
 
 DNP deserves your attention during a climb and a reentry: it is what bends wings. Every ship has a
-limit (Chapter 26). Above the air, the fields show N/A or dashes.
+limit (Chapter 26). Above the air, OAT and M show N/A, IAS and TAS show dashes, and DNS and the
+pressures are zero.
 
 ### Which speed?
 
@@ -113,7 +114,7 @@ in the COM/NAV MFD (Chapter 20).
 **The runway beams** (ILS) fix the course, so that `OB-` and `OB+` do nothing. In return you get the
 horizontal bar. It works like the needle: if the bar is above the middle, the glide slope is above
 you, and you are too low. The slope is always 4.0°, at every runway. A glider comes down much more
-steeply (Chapter 26), and then the bar stays at its lower end. The bar stops at 2° above and below
+steeply (Chapter 25), and then the bar stays at its lower end. The bar stops at 2° above and below
 the middle.
 
 ## The Map MFD
@@ -129,12 +130,12 @@ Key on the mode page: `M`.
 | 3 | bright line | where your orbit will take you |
 | 4 | dim line | where you have been, as long as this display has been watching |
 | 5 | circle | your horizon: from inside it you are visible, and you can see everything in it |
-| 6 | grey line | the *terminator*, the border between day and night; the lighter side has day |
+| 6 | gray line | the *terminator*, the border between day and night; the lighter side has day |
 | 7 | small square | a base |
 
-The lines at the bottom give your position, altitude and course (Crs), and those of the target. If
-you choose a base as the target, you get its distance (Dst) and direction (Brg) instead, and the HUD
-marks this base on its compass tape.
+The lines at the bottom give your position, altitude and course (Crs), and the position and the
+altitude of the target. If you choose a base as the target, you get its distance (Dst) and direction
+(Brg) instead, and the HUD marks this base on its compass tape.
 
 | Button | Key | What it does |
 |---|---|---|
@@ -196,6 +197,6 @@ of another airfield, in case this landing fails.
 - **Flying by TAS in thin air.** At 20 km a TAS of 300 m/s is dangerously slow for a wing. Look at
   IAS and AOA.
 - **An empty dial.** *[no signal]* means that the frequency is wrong or the transmitter too far
-  away: a runway reaches 30 km, a beacon some 500 km.
+  away: a runway reaches 30 km, the beacon of a base some 500 km.
 - **Expecting a straight ground track.** An orbit is a circle around the planet, and on a flat map a
   circle is a wave.

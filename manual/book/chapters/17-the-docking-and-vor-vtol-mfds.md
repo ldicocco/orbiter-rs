@@ -146,7 +146,7 @@ moves. It also shows the way to a radio beacon (VOR), as a second HSI that is ea
 | 6 | bar ALT | your altitude above the pad in m |
 | 7 | bar VSPD | the vertical speed in m/s: yellow when you sink, green when you rise, red when you sink too fast |
 
-The rings and the bars again count in powers of ten: the ring with the white 2 is 100 m for the
+The rings and the bars again count in powers of ten: the ring with the green 2 is 100 m for the
 cross, and the same ring with the yellow 1 is 10 m/s for the arrow.
 
 ![The cone over a landing pad, and the fastest descent that is still allowed at each altitude: a tenth of the altitude per second.](../images/ch17-cone.svg)

@@ -373,11 +373,7 @@ pub fn events() -> Canvas {
             &["200,000 km away:", "correct the path"],
             Kind::Burn,
         ),
-        (
-            "66 h",
-            &["the Moon's pull", "takes over: aim again"],
-            Kind::Burn,
-        ),
+        ("66 h", &["the realm of the", "Moon: aim again"], Kind::Burn),
         ("79 h", &["brake at 120 km:", "863 m/s, 47 s"], Kind::Burn),
         (
             "+ 1 orbit",

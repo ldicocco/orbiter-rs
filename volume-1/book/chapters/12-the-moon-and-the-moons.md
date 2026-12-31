@@ -74,7 +74,7 @@ The Moon's ellipse of the moment:
 ```
 
 When the long axis points to the Sun, in May and June 2026, the eccentricity is 0.075. When it
-points sideways, it is 0.027. The perigee of the ellipse moves by 13,000 kilometers in three months.
+points sideways, it is 0.027. The perigee of the ellipse moves by 13,000 kilometers in four months.
 A pilot who plans a flight to the Moon with *the* orbit of the Moon from a table will arrive
 somewhere else. This is the reason why the transfer instrument of Volume 2 asks for the Moon's
 present state and not for its average.
@@ -132,8 +132,9 @@ width of the Moon in the sky. The third is the variation, with twice the angle t
 has the rhythm of the year: in January, when the Sun is nearest, the month is a little longer than
 in July.
 
-The file contains 829 terms for all three coordinates, and the program uses the 244 that are larger
-than a millionth of a radian, or of the distance. How far the Moon is from us follows from the same
+The file contains 829 terms for all three coordinates, and this example uses the 244 that are larger
+than a millionth of a radian, or of the distance. (The `ErrorLimit` in the Moon's file is ten times
+larger, and so the simulator needs only 116.) How far the Moon is from us follows from the same
 sum, and we can look for the extremes of a decade:
 
 ```text
@@ -192,7 +193,7 @@ habits. Lieske counts days from 1976, TASS counts years from 1980. Lieske's coor
 plane of Jupiter's equator, those of ELP82 in the ecliptic *of the date*, which turns slowly against
 that of J2000. The files are lists of numbers without a word of explanation.
 
-Some moons are worse off. Phobos, Deimos, the moons of Uranus and a few others have DLLs that exist
+Some moons are worse off. Phobos, Deimos, Triton and the moons of Uranus have DLLs that exist
 only as programs for 32-bit Windows. The project does not have their source code. The 64-bit version
 of Orbiter cannot load them and falls back to the six numbers in the moon's file. We do the same,
 and at the end of this chapter we shall see how good this is.
@@ -387,17 +388,17 @@ kilometers:
 ![The path of Jupiter's center around the barycenter with its four large moons, in thirty days. The moons were placed as in the figure above. On this scale Jupiter's disk would be more than thirty meters wide.](../images/ch12-barycenter.svg)
 
 The center of mass of a planet with the mass $M$ and moons with masses $m_i$ at the places
-$\vec r_i$ is, seen from the planet, at
+$\mathbf{r}_i$ is, seen from the planet, at
 
 $$
-\vec b = \frac{\sum m_i \vec r_i}{M + \sum m_i}.
+\mathbf{b} = \frac{\sum m_i \mathbf{r}_i}{M + \sum m_i}.
 $$
 
-So the planet itself is at the barycenter minus $\vec b$. A moon could have moons of its own, and
-the planets are the "moons" of the Sun, so the same must happen on all levels. The original calls a
-function for every body that calls itself for all moons. We have a simpler way, because in our list
-a parent always comes before its children. One loop runs backward, from the moons to the Sun, and
-collects masses. Another one runs forward and adds up positions:
+So the planet itself is at the barycenter minus $\mathbf{b}$. A moon could have moons of its own,
+and the planets are the "moons" of the Sun, so the same must happen on all levels. The original
+calls a function for every body that calls itself for all moons. We have a simpler way, because in
+our list a parent always comes before its children. One loop runs backward, from the moons to the
+Sun, and collects masses. Another one runs forward and adds up positions:
 
 ```rust
 /// The states of the centers of all bodies, in the order of [`System::bodies`],
@@ -573,7 +574,7 @@ Errors in km, on four dates between 1900 and 2090:
 ```
 
 The Moon is at most 40 kilometers off in two centuries. The next eleven moons have theories, too,
-and are off by some hundred kilometers, or at most 3,100. For most of them this is less than the
+and are off by a few hundred kilometers, or at most 3,100. For most of them this is less than the
 moon's own size.
 
 **The moons without a theory** begin with Phobos. Its ellipse is good, because its six numbers were
@@ -592,7 +593,7 @@ Errors of the other mean orbits, on 1 January of 2010, 2011 and 2012:
   Hyperion      85680   779297  1023429   period 21.1996 days
 ```
 
-On the first day, the moons of Uranus and Triton are right within some hundred kilometers. A year
+On the first day, the moons of Uranus and Triton are right within a few hundred kilometers. A year
 later Triton is 121,000 kilometers away from its place. What happened?
 
 The *shape* and the *plane* of the orbit are still right. What is wrong is the period. The file
@@ -626,7 +627,7 @@ Kepler allows. We come to this in Chapter 15.
 - ELP82, E15, TASS 1.7 and a plain ellipse are four answers to the same question, and all implement
   `Ephemeris`.
 - From Mars on, the theories of the planets describe barycenters. The planet is at the barycenter
-  minus $\sum m_i\vec r_i / (M + \sum m_i)$.
+  minus $\sum m_i\mathbf{r}_i / (M + \sum m_i)$.
 - `Almanac::states_at` gives the states of all bodies: one pass from the moons to the Sun, one back.
 - Six numbers are good for the plane and the shape of an orbit for a long time, but for the place on
   it only for months.

@@ -18,8 +18,9 @@ All formulas are for one body around another, with $\mu = GM$ and the distance $
 {{#include ../../code/output/appe_circular.txt}}
 ```
 
-The first table ends with the geostationary orbit: 1435.7 minutes are the 23 hours and 56 minutes of
-a sidereal day. An orbit with the period of the Martian day is 17,032 kilometers high.
+The first table ends with the geostationary orbit: 1436.1 minutes are the 23 hours and 56 minutes of
+a sidereal day. An orbit with the period of the Martian day is 17,038 kilometers high. (Both heights
+are those above the mean radius. Tables that count from the equator have 35,786 and 17,032.)
 
 ## Any orbit
 

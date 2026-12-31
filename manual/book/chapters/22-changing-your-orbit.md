@@ -31,7 +31,8 @@ the point, return to normal time, burn while you watch *one* number, and stop.
 
 Start `Delta-glider/DG Mk4 in orbit`. You are in GL-01, in space, on 14 March 2001. Open the Orbit
 MFD on the left; press left `Shift`+`D` if it shows `PeR` and `ApR`, so that you read altitudes. The
-display on the right shows the Surface MFD, which you will need only in exercise 3. You see:
+display on the right shows the Surface MFD. You need it only in exercise 3, for another instrument.
+You see:
 
 | Reading | Value | In words |
 |---|---:|---|
@@ -88,9 +89,8 @@ second burn at the lowest point until `ApA` has followed.
 
 ## Exercise 3: turn the plane
 
-The station flies in another plane. Switch the display on the right on with right `Shift`+`Esc`,
-open the Align Planes MFD there (right `Shift`+`F1`, then right `Shift`+`A`), and select the target
-`ISS` with right `Shift`+`T`.
+The station flies in another plane. Open the Align Planes MFD on the right (right `Shift`+`F1`,
+then right `Shift`+`A`), and select the target `ISS` with right `Shift`+`T`.
 
 ![The two orbits lie in planes that are inclined by 24 degrees to each other; they cross at the two nodes, and only there can a burn turn one into the other.](../images/ch22-planes.svg)
 
@@ -112,7 +112,7 @@ ship it is one long burn.
 
 ![Align Planes 200 seconds before the node: what to do is in the line at the bottom, turn to NML-, wait 110 seconds, burn for 180.](../images/ch22-align-mfd.svg)
 
-The instrument says 180 seconds, but you will need only about 174. It calculates with the mass that
+The instrument says 180 seconds, but you will need only about 173. It calculates with the mass that
 the ship has now, and the ship becomes lighter while it burns.
 
 If something remains, half a degree perhaps, repeat the maneuver at the next node, 52 minutes later.

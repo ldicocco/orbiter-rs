@@ -339,10 +339,10 @@ Only ships feel gravity in this simulator, and in the next chapter they will.
 3. Give the Moon a satellite and print the order of a query before and after. Which bodies change
    their places? *Hint:* any entity with `Orbits(moon)` will do.
 4. Add a comet that the catalogue does not know: Halley, with the elements $a$ = 17.86 AU, $e$ =
-   0.9679, and its perihelion on February 9,
-   1986. Write a component for its orbit and a system for `SimStep`, without changing the library.
-         How far from the Sun is it today? *Hint:* `Orbit::state_at` wants the seconds since the
-         time to which the elements belong, and the comet needs a phase of the step.
+   0.9679, and its perihelion on 9 February 1986. Write a component for its orbit and a system for
+   `SimStep`, without changing the library. How far from the Sun is it today? *Hint:*
+   `Orbit::state_at` wants the seconds since the time to which the elements belong, and the comet
+   needs a phase of the step.
 5. Make a relation with `linked_spawn` and build a ship with two tanks. Show that both tanks are
    gone after the ship is. Why is this right for a tank and wrong for a docked ship? *Hint:* the
    attribute belongs to the side that has the list.

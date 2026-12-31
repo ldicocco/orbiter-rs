@@ -1,7 +1,6 @@
 //! Ships that point somewhere, turn, and push.
 //!
 //! Port of: Src/Orbiter/Rigidbody.cpp, Src/Orbiter/Vessel.cpp
-//!
 
 use bevy::ecs::query::QueryData;
 use bevy::prelude::*;

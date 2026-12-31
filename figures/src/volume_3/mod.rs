@@ -5,26 +5,6 @@ mod flight;
 mod ground;
 mod light;
 
-// The volume's own functions, so that the figures show what its programs compute.
-#[allow(dead_code)]
-#[path = "../../../volume-3/code/entry.rs"]
-mod entry;
-#[allow(dead_code)]
-#[path = "../../../volume-3/code/high_air.rs"]
-mod high_air;
-#[allow(dead_code)]
-#[path = "../../../volume-3/code/landing.rs"]
-mod landing;
-#[allow(dead_code)]
-#[path = "../../../volume-3/code/path.rs"]
-mod path;
-#[allow(dead_code)]
-#[path = "../../../volume-3/code/rocket.rs"]
-mod rocket;
-#[allow(dead_code)]
-#[path = "../../../volume-3/code/wing.rs"]
-mod wing;
-
 use crate::Figure;
 
 pub const FIGURES: &[Figure] = &[

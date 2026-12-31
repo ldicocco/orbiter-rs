@@ -70,8 +70,8 @@ moment in which the engine stops lies a quarter of a second. At `100x` that is 2
 
 The figure shows a Delta-glider with full tanks that wants to raise the highest point of its orbit
 from 300 to 657 kilometers, for which it needs 100 meters per second. Stopped late at normal speed,
-the error is small. At `100x` the ship is 364 meters per second too fast, and its highest point is
-almost 2,200 kilometers up.
+the error is small. At `100x` the ship is 327 meters per second too fast, and its highest point is
+about 2,000 kilometers up.
 
 The throttle is no help, because it runs on simulated time as well: a key that moves it by a fifth
 per second moves it from zero to full in one blink at `10x`.
@@ -99,9 +99,9 @@ that it almost is, and moves the ship along it like a bead on a wire. The orbit 
 price: small influences are left out. The pull of the Moon and the Sun hardly matters to a satellite
 in a low orbit: after ten days it is one kilometer beside its place. The flattened Earth is a
 different matter. It turns the plane of such an orbit by several degrees per day, and at `10,000x`
-and more this does not happen. If you have switched on *Nonspherical gravity* (Chapter 4), stay at
-`1,000x` or below, where nothing is left out. Volume 1, Chapter 18 explains the trick and measures
-its errors.
+and more this does not happen. If you have switched on *Planets pull as they are* (Chapter 4),
+stay at `1,000x` or below, where nothing is left out. Volume 1, Chapter 18 explains the trick and
+measures its errors.
 
 Three situations are **not** safe at high warp:
 
@@ -142,9 +142,9 @@ The second list is for ships whose orbit leads through the ground, because they 
 are about to land. They turn with the ground if you do not choose something else.
 
 > [!TIP]
-> A jump knows only the perfect ellipse. With *Nonspherical gravity* switched on, the plane of a low
-> orbit turns by several degrees per day, and a jump leaves this out. Jump first, and plan
-> afterward.
+> A jump knows only the perfect ellipse. With *Planets pull as they are* switched on, the
+> plane of a low orbit turns by several degrees per day, and a jump leaves this out. Jump first, and
+> plan afterward.
 
 The planets are right to within a tiny part of their distance for dates between about 1000 and 3000.
 You can watch eclipses of the past and of the future with it.

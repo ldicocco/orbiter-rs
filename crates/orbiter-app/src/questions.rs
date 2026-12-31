@@ -119,7 +119,7 @@ impl Reply {
 }
 
 /// Shows the question that somebody has asked, and brings back the answer.
-/// C++: `InputBox::Open`, `InputBox::ConsumeKey`.
+/// C++: `InputBox::Open`, `InputBox::OnDraw`.
 pub(crate) fn ask(ctx: &Context, world: &mut World) {
     let question = question(world);
     let mut reply = mem::take(&mut *world.get_resource_or_init::<Reply>());

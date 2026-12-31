@@ -424,9 +424,10 @@ fn shine(
     light.color = color(daylight.ray);
     let away = frame::direction(-to_sun);
     transform.look_to(away, away.any_orthonormal_vector());
-    // Without air there is no other light. (The original has a setting for a little
-    // more, `AmbientLevel`, with 2 of 255 as its default.) In air, the sky shines from
-    // above, and the ground sends back a part of what falls on it.
+    // In air, the sky shines from above, and the ground sends back a part of what falls
+    // on it. In space the sky is black. The part of the ground stays there, too, with 3
+    // percent of the sunlight, so that somebody can see the dark side of a ship. (The
+    // original has a setting for this, `AmbientLevel`, with 2 of 255 as its default.)
     let ground = 0.12 * (daylight.sky + daylight.ray * left * 0.5);
     sky.brightness = (strength / PI) as f32;
     sky.color = color((daylight.sky + ground) / 2.0);

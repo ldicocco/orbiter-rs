@@ -230,8 +230,8 @@ and Appendix A has all names. Delete the file to return to the normal keys.
 
 ## The menu: `MenuInfoBar.cfg`
 
-The order of the buttons in the menu bar, and which of them are visible. You do not have to edit it:
-drag the buttons with the mouse, or use the dialog for the menu bar (Chapter 8).
+In the original: the order of the buttons in the menu bar, and which of them are visible. Orbiter-rs
+does not read this file. Its menu bar always looks the same (Chapter 8).
 
 ## Ships: `Config/Vessels`
 
@@ -312,7 +312,7 @@ mistake, too.
 | `inertia` | how hard it is to turn, about three axes, for each kilogram |
 | `eyes` | where the pilot looks out |
 | `pilot` | `false` if nobody can take the controls |
-| `transponder`, `receivers` | the channel of the radio beacon; the number of radio receivers |
+| `transponder`, `receivers` | the channel of the radio beacon; the number of radio receivers, 255 at most |
 | `exhaust-speed` | for all engines that do not say anything else, in meters per second |
 | `tidal-damping` | how fast a long ship stops swinging when gravity turns it |
 | `offered` | `false` hides it from the list of the scenario editor |
@@ -341,9 +341,9 @@ Two blocks can be there once:
 | `[ground]` | `feet`, three places: the nose, the left and the right wheel or foot; `hull`, places that scrape; `stiffness`, `damping`; `grip`, the friction to the side; `roll`, that of a rolling wheel |
 | `[air]` | `cross-sections`, in square meters: from the side, from above and from the front; `turning-drag`; `drag`, for a ship without wings; the blocks `[[air.wing]]` and `[[air.rudder]]` |
 
-The keys of wings and rudders need more explanation than fits here. The file `ships/dragonfly.toml`
-in the folder `crates/orbiter-core` is a ship with many thrusters, and Volume 3 explains what the
-numbers of a wing mean.
+The keys of wings and rudders need more explanation than fits here. In the source code of the
+program, the file `crates/orbiter-core/ships/dragonfly.toml` is a ship with many thrusters, and
+Volume 3 explains what the numbers of a wing mean.
 
 ### Something that opens
 
@@ -362,7 +362,7 @@ groups = [1]
 turn = { hinge = [1.02, 0, 0.6], axis = [0, -1, 0], degrees = 110 }
 ```
 
-This is the hatch of the Cricket, an example that comes with the program (folder `templates`).
+This is the hatch of the Cricket, an example in the source code of the program (folder `templates`).
 
 - `number` puts it on the key `Ctrl`+`1`, up to `9`. Instead there can be a `kind` that many ships
   have, such as `gear`, `nose-cone`, `air-brake` or `hatch`, with the usual key.

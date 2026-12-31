@@ -13,7 +13,7 @@ use orbiter_core::units::{Reading, signed};
 
 use crate::cage::roll;
 use crate::functions::Functions;
-use crate::interpreter::{end, with_world, write};
+use crate::interpreter::{end, see_world, with_world, write};
 use crate::requests::{DebugLine, Request, Requests};
 use crate::values::words;
 
@@ -50,7 +50,8 @@ pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
     oapi.add(
         "formatvalue",
         |_, (number, digits): (f64, Option<usize>)| {
-            let digits = digits.unwrap_or(4);
+            // Rust ends the program if somebody wants more than 65535 of them.
+            let digits = digits.unwrap_or(4).min(1000);
             Ok(signed(format!("{:.digits$}", Reading(number))))
         },
     )?;
@@ -84,7 +85,7 @@ pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
     // DIVERGES: the original ends the whole program. Here it is the end of the script.
     oapi.add("exit", |lua, _: MultiValue| end(lua))?;
     oapi.add("get_mainmenuvisibilitymode", |lua, ()| {
-        with_world(lua, |world| {
+        see_world(lua, |world| {
             world
                 .get_resource::<MenuMode>()
                 .copied()

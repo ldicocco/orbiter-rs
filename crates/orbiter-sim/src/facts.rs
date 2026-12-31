@@ -357,17 +357,23 @@ fn about_base(
         title: "Landing aids",
         rows: stations.iter().filter_map(radio).collect(),
     };
-    let ships = cockpit.ships().into_iter().filter(|ship| {
-        let landed = world.get::<Landed>(*ship);
-        let spot = landed.and_then(|landed| landed.spot.base.as_ref());
-        let name = spot.map(|spot| spot.split(':').next().unwrap_or(spot));
+    let is_here = |landed: &Landed| {
+        let spot = landed.spot.base.as_ref();
+        let name = spot.and_then(|spot| spot.split(':').next());
         name.is_some_and(|name| name.eq_ignore_ascii_case(&base.name))
+    };
+    let ships = world.try_query_filtered::<(&Name, &Landed), With<Ship>>();
+    let ships = ships.into_iter().flat_map(|mut ships| {
+        let here = ships.iter(world).filter(|(_, landed)| is_here(landed));
+        here.map(|(name, _)| (name.to_string(), String::new()))
+            .collect::<Vec<_>>()
     });
-    let ships = ships.map(|ship| (cockpit.name(ship).to_owned(), String::new()));
-    let guests = Section {
+    let mut guests = Section {
         title: "Ships on the ground",
         rows: ships.collect(),
     };
+    // A query promises no order.
+    guests.rows.sort();
     vec![name, radio, guests]
 }
 // ANCHOR_END: base
@@ -375,9 +381,12 @@ fn about_base(
 #[cfg(test)]
 mod tests {
     use orbiter_core::glam::DVec3;
+    use orbiter_core::scenario::Spot;
 
     use super::*;
+    use crate::bases::tests::airfield;
     use crate::composites::tests::pair;
+    use crate::ground::land;
 
     fn find<'a>(sections: &'a [Section], title: &str, name: &str) -> &'a str {
         let section = sections.iter().find(|section| section.title == title);
@@ -403,5 +412,26 @@ mod tests {
         let planet = about(app.world(), planet);
         assert_eq!(find(&planet, "Body", "Mean radius"), "1.000 Mm");
         assert_eq!(find(&planet, "Designation", "Moves around"), "Star");
+    }
+
+    #[test]
+    fn a_base_knows_its_guests() {
+        let (mut app, field, _) = airfield(0.0);
+        let world = app.world_mut();
+        let body = world.get::<SurfaceBase>(field).expect("a base").body;
+        for (name, base) in [("PB-02", "FIELD:1"), ("PB-01", "Field"), ("PB-03", "")] {
+            let spot = Spot {
+                base: Some(base.to_owned()),
+                ..default()
+            };
+            let landed = Landed::new(spot, [30.0, 40.0], 1e6);
+            land(world, name, body, landed).expect("a planet");
+        }
+        let sections = about(world, field);
+        assert_eq!(find(&sections, "Landing aids", "Pad 1"), "130.00 MHz");
+        let guests = sections.last().expect("a section");
+        assert_eq!(guests.title, "Ships on the ground");
+        let names: Vec<_> = guests.rows.iter().map(|(name, _)| name).collect();
+        assert_eq!(names, ["PB-01", "PB-02"]);
     }
 }

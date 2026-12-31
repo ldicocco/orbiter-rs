@@ -122,7 +122,7 @@ key again. Or the stick of your joystick does not rest in the middle: make the d
 **The engine does not start.** Is there fuel in the main tank? Is the simulation paused? With a
 joystick: move its throttle once.
 
-**The engine does not stop.** The thrust was locked, or set with `Ctrl`. `Numpad *` stops main and
+**The engine does not stop.** The thrust was set with `Ctrl`, and stays. `Numpad *` stops main and
 retro engines, `Numpad .` lowers the hover engines.
 
 **I burn forward, but I do not go there.** You are still moving with your old speed, and the new one
@@ -224,7 +224,8 @@ If something does not work, tell us. A good report has five parts:
 1. What did you want to do, and what did you do, step by step?
 2. What did you expect, and what happened instead?
 3. Your system: for example, *macOS 15, M2* or *Ubuntu 24.04, NVIDIA driver 550*.
-4. The version: `git rev-parse --short HEAD` prints it, in the folder of the program.
+4. The version: the option `--version` prints it (Appendix C). If you have built the program
+   yourself, `git rev-parse --short HEAD` says it more exactly, in the folder of the program.
 5. The last twenty lines from the terminal, and, if a flight went wrong, the scenario file.
 
 Read the lines from the terminal before you send them. They can contain the name of your user

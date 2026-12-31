@@ -351,7 +351,7 @@ def main() -> int:
     if not options.first < options.last:
         parser.error("--from must be before --to")
     names = [name for name in options.only if name not in options.without]
-    # Without their planet, moons have nothing to go around.
+    # Everything goes around the Sun, so it is always there.
     names = ["Sun", *(name for name in names if name != "Sun")]
     years = f"the years {options.first} to {options.last}"
     found = contents(needed(names), seconds(options.first), seconds(options.last))

@@ -37,7 +37,7 @@ $$
 
 in Orbiter's axes: the second is up, the third is forward. Nobody has to write this formula into the
 program. The pods are drawn, and to draw them, they are an animation: a part of the mesh that turns
-around an axis by half a circle, with a state between 0 and 1 (Volume 3, Chapter 9). An engine that
+around an axis by half a circle, with a state between 0 and 1 (Volume 2, Chapter 6). An engine that
 sits on this part only has to go with it:
 
 ```rust

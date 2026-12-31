@@ -89,7 +89,7 @@ impl Facts<'_> {
 }
 // ANCHOR_END: facts
 
-/// Half the size of a letter, compared with the larger font. C++: `GetDefaultFont (1)`.
+/// The size of a small letter, compared with the larger font. C++: `GetDefaultFont (1)`.
 const SMALL: f64 = 0.8;
 /// Half the width of the horizon, and half its height. C++: `hrzr`.
 const HORIZON: f64 = 54.0;

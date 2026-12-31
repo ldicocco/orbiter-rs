@@ -17,7 +17,7 @@ use mlua::{Error, FromLua, Lua, MultiValue, Value};
 
 use crate::asking::{Ship, handle_in, ships_of};
 use crate::functions::Functions;
-use crate::interpreter::with_world;
+use crate::interpreter::see_world;
 use crate::simulation::Which;
 use crate::values::Handle;
 
@@ -37,20 +37,20 @@ pub(crate) fn add(ship: &Functions) -> mlua::Result<()> {
 fn find(lua: &Lua, which: Value) -> mlua::Result<Option<Entity>> {
     if let Ok(handle) = Handle::from_value(&which) {
         let ship = Entity::try_from(handle)?;
-        let is_there = with_world(lua, |world| ships_of(world).contains(&ship))?;
+        let is_there = see_world(lua, |world| ships_of(world).contains(&ship))?;
         return Ok(is_there.then_some(ship));
     }
     if which.is_nil() {
         return Ok(None);
     }
     let which = Which::from_lua(which, lua)?;
-    with_world(lua, |world| which.find(world, &ships_of(world)))
+    see_world(lua, |world| which.find(world, &ships_of(world)))
 }
 
 /// The ship of the pilot.
 fn focus(lua: &Lua) -> mlua::Result<Option<Entity>> {
     use orbiter_sim::pilot::Focus;
-    with_world(lua, |world| world.get_resource::<Focus>()?.0)
+    see_world(lua, |world| world.get_resource::<Focus>()?.0)
 }
 
 /// Adds the table `vessel`, which finds ships.
@@ -58,7 +58,7 @@ pub(crate) fn add_table(lua: &Lua) -> mlua::Result<()> {
     let table = lua.create_table()?;
     let vessel = Functions::new(lua, "vessel", table.clone());
     vessel.add("get_count", |lua, _: MultiValue| {
-        with_world(lua, |world| ships_of(world).len())
+        see_world(lua, |world| ships_of(world).len())
     })?;
     vessel.add("get_handle", |lua, which: Value| {
         handle_in(lua, find(lua, which)?)

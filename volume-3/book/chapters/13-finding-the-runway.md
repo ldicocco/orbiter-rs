@@ -601,8 +601,8 @@ fn between(from: Place, to: Place, part: f64) -> Place {
 The points are five degrees apart on the orbit, and not some seconds apart. An ellipse has its fast
 part near the ground, and there the points have to come more often. Kepler's second law gives the
 time for five degrees: the area per second is constant, so $\dot\theta = L/r^2$, with the angular
-momentum $L$. If the orbit goes into the ground, the line ends there. Before a landing without air,
-this is the most useful point on the map.
+momentum $L$ of one kilogram. If the orbit goes into the ground, the line ends there. Before a
+landing without air, this is the most useful point on the map.
 
 Around the ship there is a circle: the horizon. From everywhere inside, somebody on the ground can
 see the ship, and a station there could talk to it. From the center of the Earth, the ship and its
@@ -686,6 +686,7 @@ clock. The farther north the pad is, the closer together are both chances. At 51
 the same moment, and north of it there is none. Then the display shows the moment when the plane is
 closest.
 
+> [!NOTE]
 > **Different from the original.** A node is ascending if the ship crosses the plane to the north.
 > The original tells the two apart by the time between them, and this gives them the wrong names
 > south of the equator.

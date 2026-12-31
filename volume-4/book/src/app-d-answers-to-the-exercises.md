@@ -4,7 +4,7 @@ Most answers come with a small program. It is in the folder `volume-4/code/examp
 `appd_answers_N`, and what it prints is in `volume-4/code/output`. If your own answer looks
 different and gives the same numbers, it is just as good.
 
-## Chapter 1
+## Chapter 1: The Delta-glider
 
 **1.** From $T_d/T_0 = 1 + 0.2\,M^2$ follows $M = \sqrt{(T_d/T_0 - 1)/0.2}$:
 
@@ -425,9 +425,10 @@ Compare the second flight and not the first. The first one also creates what sta
 {{#include ../../code/examples/appd_answers_6.rs:rotate}}
 ```
 
-With the last two of every flight, two of six files can go. As a number, 3 is smaller than 10. As a
-text, too, as long as it is written `0003`, but after 9999 files this ends. Delete old files only
-when the new one is written, and not before. If the disk is full, the old ones are the only ones.
+The list in the program is short, so it keeps only the last two of every flight, and two of its six
+files can go. As a number, 3 is smaller than 10. As a text, too, as long as it is written `0003`,
+but after 9999 files this ends. Delete old files only when the new one is written, and not before.
+If the disk is full, the old ones are the only ones.
 
 **6.** Two letters are exchanged, and this counts as two changes. The distance of two words follows
 from the distances between their beginnings. The last letter is either changed, or added, or taken
@@ -568,7 +569,7 @@ takes off the velocity of the ground:
 ```
 
 The flight lasts five and a half minutes. The heights are those above the mean radius of the Earth,
-and the desert of Mojave lies some hundred meters above it.
+and the desert of Mojave lies several hundred meters above it.
 
 **5.** Two samples, one at each end. Between them the old ones stay as they are:
 
@@ -854,8 +855,8 @@ is $2a\,(\varphi/2)^{13}/13!$. Trying some lengths gives:
 ```
 
 So pieces of seven and a half days would be enough, two and a half times as long as those of JPL.
-The thirteenth power is why the border is so sharp: one day more, and the error is ten times as
-large. JPL has chosen shorter pieces because the estimate is for a circle. Titan's orbit has an
+The thirteenth power is why the border is so sharp: one day more, and the error is about five times
+as large. JPL has chosen shorter pieces because the estimate is for a circle. Titan's orbit has an
 eccentricity of 0.029 and its neighbors pull at it, and both add faster waves.
 
 **3.** `fit` finds the coefficients in the file again, as in `ch12_kernels`. From the end of each
@@ -894,12 +895,12 @@ original are made from the same numbers.
 ```
 
 For Titan this is what happens, until only the grain of the date is left: an `f64` with some 60,000
-days has steps of half a microsecond, and in this time Titan moves by three millimeters. For Uranus
-the factor is never larger than 6. The last column shows why. The worst place is always within half
-a percent of a seam between two pieces. The curve through the samples needs position and velocity,
-and these are right there. But the error of a cubic depends on the fourth derivative, and in a
-polynomial of degree 15 this one runs away near the ends. The moons shake Uranus so fast that 16
-coefficients are not quite enough for its pieces of four days:
+days has steps of 0.6 microseconds, and in this time Titan moves by three and a half millimeters.
+For Uranus the factor is never larger than 6. The last column shows why. The worst place is always
+within half a percent of a seam between two pieces. The curve through the samples needs position and
+velocity, and these are right there. But the error of a cubic depends on the fourth derivative, and
+in a polynomial of degree 15 this one runs away near the ends. The moons shake Uranus so fast that
+16 coefficients are not quite enough for its pieces of four days:
 
 ```text
 {{#include ../../code/output/appd_answers_12_uranus.txt:11:13}}
@@ -923,8 +924,8 @@ are half of the part, so it took 6.7. If it disappeared completely, 13.3 millise
 {{#include ../../code/output/appd_answers_13.txt:1:2}}
 ```
 
-After the first step more than half of the possible gain is there already. This is *Amdahl's law*,
-and it says: when a part has become small, look for another one.
+The first step has already brought half of the possible gain. This is *Amdahl's law*, and it says:
+when a part has become small, look for another one.
 
 **2.** From the smallest window to the largest one, 8.06 million pixels cost 15.7 milliseconds. That
 is 1.95 for each million, and 3.95 are left for a picture without any pixels: the shadows, for
@@ -1092,7 +1093,7 @@ second. The author knew what the second step was for.
   be the same.
 - *Fix crashes in Orbiter's log code* repairs lines of C that write more letters into a text than it
   has room for. In Rust a `String` grows, so we have nothing to port. It is still worth a look:
-  which long texts did they meet? They belong into our tests.
+  which long texts did they meet? They belong in our tests.
 - *Mesh colliders* is a new ability of 4,299 lines. This is not a line in a list but a decision, and
   a chapter.
 

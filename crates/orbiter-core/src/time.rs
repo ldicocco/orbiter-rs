@@ -244,6 +244,7 @@ mod tests {
         // 4.8e-7 away.
         assert_close(clock.now() - start, 0.01, 1e-4);
     }
+
     #[test]
     fn the_warp_goes_through_the_powers_of_ten() {
         let mut clock = SimClock::new(0.0);

@@ -194,7 +194,8 @@ pub struct Phasing {
 
 impl Phasing {
     /// For two ships on the same circle, after so many revolutions of the one behind. The
-    /// other one is ahead of it by the angle `lead`.
+    /// other one is ahead of it by the angle `lead`. If that is more than 232 degrees for
+    /// each revolution, no orbit is short enough, and `burn` is not a number.
     pub fn new(mu: f64, radius: f64, lead: f64, revolutions: u32) -> Self {
         let speed = (mu / radius).sqrt();
         let part = 1.0 - lead / (TAU * f64::from(revolutions));

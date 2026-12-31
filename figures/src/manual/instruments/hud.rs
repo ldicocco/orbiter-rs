@@ -273,7 +273,7 @@ pub fn surface() -> Canvas {
     let corners = [(0.0, -46.0), (0.0, 46.0), (5_131.0, 46.0), (5_131.0, -46.0)]
         .map(|(far, wide)| view.place(start + ahead * far + side * wide));
     let corners = corners.into_iter().flatten().map(|p| middle + p);
-    c.fill(corners.collect::<Vec<_>>(), Color::Paper, 0.9);
+    c.fill(corners, Color::Paper, 0.9);
 
     // In the simulator, x is east, y is up and z is north here.
     let climb = (a.vertical_speed / a.true_airspeed).asin().to_degrees();

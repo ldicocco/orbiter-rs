@@ -366,7 +366,8 @@ pub fn align() -> Canvas {
         pole: DVec3::Y,
     };
     let sketch = align::draw(&facts, align::Plan::new(&facts, None).as_ref());
-    let (mut c, screen) = Screen::live(Anchor::Right, &["REF", "AR", "TGT"], &sketch);
+    let buttons = ["REF", "AR", "TGT", "ELS", "MOD"];
+    let (mut c, screen) = Screen::live(Anchor::Right, &buttons, &sketch);
     let mut remark = |at: [f64; 2], y: f64, lines: &[&str]| {
         screen.remark(&mut c, at, y, lines);
     };

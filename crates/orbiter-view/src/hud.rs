@@ -167,7 +167,8 @@ struct OnGlass;
 
 /// Draws a sketch on a sheet of glass in front of the camera.
 fn draw(sketch: &Sketch, finder: &Finder, lines: &mut Gizmos<OnGlass>) {
-    /// The distance of the glass, in meters. Nothing in the scene is closer than a meter.
+    /// The distance of the glass, in meters. What is nearer does not hide the lines:
+    /// see `depth_bias` below.
     const DISTANCE: f64 = 2.0;
     for (Ink([red, green, blue]), stroke) in sketch.strokes() {
         let points = stroke.into_iter().map(|point| {

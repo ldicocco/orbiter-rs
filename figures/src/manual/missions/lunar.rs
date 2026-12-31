@@ -185,7 +185,9 @@ pub fn landing() -> Vec<Descent> {
         })
         .collect();
     let start = path.first().map_or(0.0, |first| first.time);
-    path.iter_mut().for_each(|moment| moment.time -= start);
+    for moment in &mut path {
+        moment.time -= start;
+    }
     path
 }
 

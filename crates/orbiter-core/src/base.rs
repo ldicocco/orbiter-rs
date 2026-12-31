@@ -13,6 +13,8 @@ mod pads;
 pub mod shapes;
 pub mod trains;
 
+use std::collections::BTreeSet;
+
 use glam::{DQuat, DVec2, DVec3};
 
 use crate::config::{Config, Item, Line, Mistake, Problem};
@@ -296,8 +298,7 @@ impl<'a> Fields<'a> {
 
     /// A number of something.
     fn count(&self, key: &str) -> Result<Option<u32>, Mistake> {
-        // `as` ends at the limits of the type, which is what we want here.
-        Ok(self.number(key)?.map(|count| count as u32))
+        Ok(self.number(key)?.map(count))
     }
 
     fn skin(&self, key: &str) -> Option<Skin> {
@@ -305,6 +306,14 @@ impl<'a> Fields<'a> {
     }
 }
 // ANCHOR_END: fields
+
+/// A number of things. Nobody builds a thousand of anything in a row, so a larger number is
+/// a mistake in the file. It must not fill the memory.
+// DIVERGES: the original has no such limit.
+fn count(number: f64) -> u32 {
+    // `as` makes 0 of everything below.
+    number.min(1000.0) as u32
+}
 
 // ANCHOR: read
 impl Base {
@@ -415,7 +424,7 @@ impl Pad {
 
 impl Runway {
     fn read(fields: &Fields) -> Result<Self, Mistake> {
-        let count = fields.count("NRWSEG")?.unwrap_or(0);
+        let pieces = fields.count("NRWSEG")?.unwrap_or(0);
         let piece = |index: u32| {
             // Until a line says more, only the first piece is there, as long as the
             // runway.
@@ -423,9 +432,9 @@ impl Runway {
             let is_first = index == 0;
             let whole = [f64::from(u8::from(is_first)) * 4.0, f64::from(is_first)];
             let usual = [whole[0], whole[1], 0.0, 0.5, 0.0, 10.0];
-            let [count, length, left, right, top, bottom] = piece.unwrap_or(usual);
+            let [steps, length, left, right, top, bottom] = piece.unwrap_or(usual);
             Ok(RunwayPiece {
-                count: count as u32,
+                count: count(steps),
                 length,
                 part: [[left, right], [top, bottom]],
             })
@@ -435,7 +444,7 @@ impl Runway {
             width: fields.number("WIDTH")?.unwrap_or(20.0),
             frequencies: [fields.number("ILS1")?, fields.number("ILS2")?],
             picture: fields.skin("RWTEX").map(|skin| skin.picture),
-            pieces: (0..count).map(piece).collect::<Result<_, _>>()?,
+            pieces: (0..pieces).map(piece).collect::<Result<_, _>>()?,
         })
     }
 }
@@ -505,7 +514,13 @@ pub fn bases(
         base.map(Some).map_err(|mistake| file.wrong(mistake))
     };
     let files = files.filter_map(|path| read(path).transpose());
-    Ok(bare.chain(files).collect())
+    // Of several bases with the same name, the first one counts. C++: `Planet::AddBase`.
+    let mut names = BTreeSet::new();
+    let is_new = |base: &Result<Base, _>| match base {
+        Ok(base) => names.insert(base.name.to_ascii_lowercase()),
+        Err(_) => true,
+    };
+    Ok(bare.chain(files).filter(is_new).collect())
 }
 // ANCHOR_END: files
 

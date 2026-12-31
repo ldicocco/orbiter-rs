@@ -29,15 +29,13 @@ sudo apt-get install g++ pkg-config libx11-dev libasound2-dev libudev-dev \
     libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev
 ```
 
-`libasound2-dev` is for sound. The simulator is still silent, and only the tool that takes
-screenshots needs it already.
+`libasound2-dev` is for sound.
 
 For other distributions see `docs/linux_dependencies.md` in Bevy's repository. The graphics driver
 must support Vulkan.
 
-The crates without a window (`orbiter-core`, `orbiter-sim`) and the examples of this volume are
-tested on Linux with every change. The window has been tried on Ubuntu 26.04 and is tested regularly
-from Volume 2 on.
+The tests run on Linux with every change, also those of the simulator with its window. The program
+has been tried on Ubuntu 26.04.
 
 A virtual machine without access to a graphics card draws everything with the processor. That works,
 at a few frames per second: enough to see that a program starts, not enough to fly.
@@ -45,8 +43,8 @@ at a few frames per second: enough to see that a program starts, not enough to f
 ## Windows
 
 Install the Visual Studio Build Tools with the workload *Desktop development with C++*, then Rust
-from `https://rustup.rs`. As on Linux, the crates without a window are tested, and the simulator
-builds. Nobody has looked at its window on Windows yet.
+from `https://rustup.rs`. As on Linux, the tests run with every change, and machines have drawn
+pictures with the simulator. No person has flown it on Windows yet.
 
 ## What to run
 

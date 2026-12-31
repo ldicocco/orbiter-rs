@@ -483,8 +483,8 @@ impl Pen {
         self.event(sight.time, Event::Engines(changed));
         // New: in the original, the tanks are only nearly right when a film ends, because
         // small changes of the engines are not in it.
-        let is_less = |(last, now): (&f64, &f64)| (now - last).abs() > LITTLE;
-        let has_changed = self.tanks.iter().zip(sight.tanks).any(is_less);
+        let differs = |(last, now): (&f64, &f64)| (now - last).abs() > LITTLE;
+        let has_changed = self.tanks.iter().zip(sight.tanks).any(differs);
         if (is_due && self.tanks != sight.tanks) || has_changed {
             self.tanks = sight.tanks.to_vec();
             let levels = sight.tanks.iter().copied().enumerate().collect();

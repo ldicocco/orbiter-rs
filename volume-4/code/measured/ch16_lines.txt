@@ -15,10 +15,10 @@ all                              557   226,775       176   149,606     102,094
 The port (.rs and .wesl)
 
                                files     lines   code only    tests
-orbiter-core                     138    49,305      26,900   10,929
-orbiter-sim                       76    30,184      17,231    6,916
-orbiter-view                      43    12,938       9,202    1,100
-orbiter-app                       43    10,610       7,463    1,240
-orbiter-script                    39     8,890       6,420      915
-orbiter-extras                     3       555         285      132
-all                              342   112,482      67,501   21,232
+orbiter-core                     138    49,695      26,971   11,293
+orbiter-sim                       76    30,468      17,868    6,584
+orbiter-view                      43    13,077       9,224    1,214
+orbiter-app                       43    10,825       7,516    1,367
+orbiter-script                    39     9,008       6,464      964
+orbiter-extras                     3       555         285      134
+all                              342   113,628      68,328   21,556

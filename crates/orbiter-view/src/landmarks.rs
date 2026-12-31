@@ -51,7 +51,7 @@ fn read_landmarks(
     bodies: Query<(Entity, &Name, &Radius), With<Celestial>>,
     bases: Query<&SurfaceBase>,
     mut commands: Commands,
-) -> Result {
+) {
     for (body, name, &Radius(radius)) in &bodies {
         let own = bases.iter().filter(|base| base.body == body);
         let own = own.map(|base| Landmark {
@@ -59,11 +59,13 @@ fn read_landmarks(
             name: base.base.name.clone(),
             color: COLORS[0],
         });
-        let lists = match orbiter.as_deref() {
-            Some(Pictures(orbiter)) => MarkerList::all(orbiter, name)?,
-            None => Vec::new(),
-        };
-        let marks = lists.into_iter().filter(|list| list.is_on);
+        let lists = orbiter.as_deref().map(|Pictures(orbiter)| {
+            MarkerList::all(orbiter, name).unwrap_or_else(|error| {
+                warn!("{name} has no landmarks: {error}");
+                Vec::new()
+            })
+        });
+        let marks = lists.into_iter().flatten().filter(|list| list.is_on);
         let marks = marks.flat_map(|list| {
             list.marks.into_iter().map(move |mark| {
                 let [longitude, latitude] = mark.location.map(f64::to_radians);
@@ -84,7 +86,6 @@ fn read_landmarks(
             commands.entity(body).insert(Landmarks(landmarks));
         }
     }
-    Ok(())
 }
 
 // ANCHOR: choose

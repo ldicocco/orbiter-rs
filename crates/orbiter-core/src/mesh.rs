@@ -312,7 +312,9 @@ impl MeshGroup {
                 "TEXTURE" => group.texture = count(line.number()?).checked_sub(1),
                 "LABEL" => group.label = Some(line.value.to_owned()),
                 "FLAG" => {
-                    group.flags = u32::from_str_radix(line.value, 16).unwrap_or(0);
+                    // As C reads it: with or without `0x`, and up to the next space.
+                    let digits = line.entry().key.trim_start_matches(['0', 'x', 'X']);
+                    group.flags = u32::from_str_radix(digits, 16).unwrap_or(0);
                 }
                 "NONORMAL" => has_normals = false,
                 "FLIP" => flipped = true,
@@ -481,6 +483,15 @@ sign.dds D
         assert_eq!(Model::read(&model.to_string()).as_ref(), Ok(&model));
     }
     // ANCHOR_END: test_write
+
+    #[test]
+    fn flags_are_read_like_c_does() {
+        for (line, flags) in [("FLAG 1F", 31), ("FLAG 0x3 old", 3), ("FLAG 0", 0)] {
+            let text = ROOF.replace("LABEL sign", line);
+            let model = Model::read(&text).expect("a mesh");
+            assert_eq!(model.groups[0].flags, flags, "{line}");
+        }
+    }
 
     #[test]
     fn missing_normals_are_computed() {

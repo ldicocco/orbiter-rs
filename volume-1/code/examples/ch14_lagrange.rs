@@ -135,9 +135,12 @@ fn everybody(system: &System, almanac: &Almanac, date: f64) -> Result<(), Failur
             let cells: String = away
                 .iter()
                 .zip(gone)
-                .map(|(away, gone)| match gone {
-                    true => format!("{:>7}", "gone"),
-                    false => format!("{away:>7.1}"),
+                .map(|(away, gone)| {
+                    if gone {
+                        format!("{:>7}", "gone")
+                    } else {
+                        format!("{away:>7.1}")
+                    }
                 })
                 .collect();
             println!("  {day:>3}{cells}");

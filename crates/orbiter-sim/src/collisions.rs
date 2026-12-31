@@ -20,6 +20,7 @@ use orbiter_core::system::Spin;
 use crate::animations::{AnimationStates, Shape};
 use crate::attachments::{carry, first_carrier, follow};
 use crate::bases::{SurfaceBase, Walls};
+use crate::cargo::stow_again;
 use crate::celestials::{Orbits, Rotation};
 use crate::composites::{frames, lead_of, motions, place, whole};
 use crate::displays::Cockpit;
@@ -522,11 +523,16 @@ fn strike(
 // ANCHOR_END: strike
 
 // ANCHOR: destroy
-/// Takes a ship out of the world. Whoever was docked to it flies on alone, and its pilot
-/// changes to another ship. C++: `Vessel::RequestDestruct`, `PlanetarySystem::DelVessel`.
+/// Takes a ship out of the world. Whoever was docked to it flies on alone, whoever carried
+/// it gets lighter, and its pilot changes to another ship.
+/// C++: `Vessel::RequestDestruct`, `PlanetarySystem::DelVessel`.
 pub fn destroy(world: &mut World, ship: Entity) {
+    let carrier = Cockpit { world, ship }.carrier_of(ship);
     world.despawn(ship);
     world.flush();
+    if let Some(carrier) = carrier {
+        stow_again(world, carrier);
+    }
     if world.resource::<Focus>().0 == Some(ship) {
         let mut pilots = world.query_filtered::<Entity, With<Pilot>>();
         let next = pilots.iter(world).min();
@@ -741,7 +747,7 @@ mod tests {
 
     #[test]
     fn a_ship_bounces_off_a_building() {
-        // Slowly, and with 200 m/s in steps of 20 meters.
+        // Slowly and fast, in steps of 40 centimeters.
         for speed in [5.0, 200.0] {
             let place = DVec3::new(-10.0, 45.0, -50.0);
             let (mut app, ship, base) = tower(place, DVec3::Z * speed);
@@ -754,6 +760,20 @@ mod tests {
                 "{}",
                 end.velocity
             );
+        }
+    }
+
+    #[test]
+    fn nobody_flies_through_a_wall() {
+        // Steps of 20 meters end in the tower, and steps of 80 meters behind it.
+        for step in [0.1, 0.4] {
+            let place = DVec3::new(-10.0, 45.0, -50.0);
+            let (mut app, ship, base) = tower(place, DVec3::Z * 200.0);
+            for _ in 0..3 {
+                fly(&mut app, 1, step);
+                let now = seen_from_base(&app, ship, base);
+                assert!(now.position.z < -20.0, "{}", now.position);
+            }
         }
     }
 

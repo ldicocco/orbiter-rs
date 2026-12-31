@@ -45,6 +45,11 @@ configuration file, bases, meshes, textures and planets. In the original you unp
 into the folder of the program, and its files mix with all others. Here every add-on stays in a
 folder of its own in *Add-ons*, and a switch turns it off (Chapter 4).
 
+The plugins that come with the original are such programs, too. The scenario editor, the performance
+meter, the sound and the scripts are a part of orbiter-rs. *TransX*, MFDs in windows of their own,
+the remote control for the engines of other ships, the graphs of flight data and head tracking are
+missing.
+
 **Scripts in Lua** run here, and so do ships that are scripts (Chapter 8). All scripts of the
 original work, except those that draw. About 400 of its functions are there. What is missing are
 pictures, panels and MFDs that a script draws, meshes that it changes, sounds, and lamps. Appendix B
@@ -82,7 +87,6 @@ written down. Seven cases matter for pilots:
   log, and the planet becomes a ball. If a number in a configuration file is no number, it takes a
   default without a word. A planet without a mass gets one kilogram. orbiter-rs tells you which file
   and which line are wrong.
-
 - **Long steps.** At a high time warp, both programs move a ship along its perfect ellipse when a
   step is longer than a hundredth of a revolution. The original also contains the better way,
   Encke's method, but it is switched off. We found three mistakes in it. One of them is still
@@ -139,8 +143,9 @@ You will notice these in the cockpit:
   the longest ones it returns to the shortest. The path begins again after each change of the plan,
   so you need `UPD` only if you want it anew. A new line `Min` says how close it comes to the
   target. And the path begins when the burn is planned, from the place where the ship will be then.
-  In the original it begins there, but at the present time, and near the Moon this makes a
-  difference of more than a thousand kilometers (Volume 2, Chapter 17).
+  In the original it begins there, but at the present time, and near the Moon this can make a
+  difference of more than a thousand kilometers. The original's steps also contain a mistake, and
+  its path ends beside the right place (Volume 2, Chapter 17).
 - **Docking MFD.** The sideways velocities stay right while the ship turns. `TGT` takes the free
   port of a ship that is nearest to you.
 - **Docking.** A port catches a ship at every time warp, and it notices each ship in each step. Like
@@ -152,11 +157,15 @@ You will notice these in the cockpit:
 - **Autopilots.** They stay calm at a high time warp. When ships are docked, they reckon with the
   mass of all of them. Kill rotation has a wrong sign in the original, which nobody notices in
   flight. If *level* is on and you press `Numpad 5`, the ship first stops turning and then levels
-  itself. In the original both happen at once. And the autopilots leave a ship alone that stands on
+  itself. In the original both happen at once. On the Shuttle-PB, the same thrusters raise the nose
+  and bank the ship, and in the original these two commands disturb each other. The autopilots
+  reckon with the strength of the thrusters that fire. The original often takes the ones on the
+  other side, which are equally strong on all its ships. And they leave a ship alone that stands on
   the ground.
 - **Head-up display.** When you turn your head, all of it stays in view, not only the marks for
-  directions. The gates before a port are cut off at the edge of the window and do not disappear. A
-  ship that does not move has no velocity mark.
+  directions. The bars of the ladder stand in their true directions, and not at equal distances. The
+  gates before a port are cut off at the edge of the window and do not disappear. A ship that does
+  not move has no velocity mark.
 - **Cargo.** A load on a turning ship has the velocity of its own place, so it flies off in the
   right direction when you let it go. A ship that is docked somewhere cannot become a load.
 - **Ships with a DLL.** A ship of an add-on whose DLL the port cannot use is there, with everything
@@ -176,10 +185,12 @@ You will notice these in the cockpit:
 - **Collisions.** Ships that hit each other bounce and turn, as in the original. Here a fast ship
   cannot jump through another one between two pictures. Near a docking port a contact is forgiven,
   and two ships that begin inside each other may leave without being thrown away. Buildings are
-  solid, too.
+  solid, too, and so are trains with the word `COLLISION` in their base, such as the monorail of
+  Brighton Beach. The original does not read the word there.
 - **Bases.** A word that the program does not know in a file of a base is reported and skipped, and
   the objects after it are still there. The lamps of runways stand on the ground. In the original
-  some of them are under it. The posts of railways reach down to the ground, also on a hill.
+  some of them are under it. The posts of railways reach down to the ground, also on a hill. Nothing
+  comes more than 1,000 times in a row, whatever the file says.
 - **Radio.** All antennas count as standing at sea level. That changes the distance to a beacon by a
   few meters, and by more only if you are close to one in the mountains.
 - **Map MFD.** The list of targets shows bases, ships and moons together. The dim line, where you
@@ -196,6 +207,7 @@ You will notice these in the cockpit:
   each has its own.
 - **Air in the cabin.** The pressures behind the valves do not depend on the time warp. In the
   original, one long step can give another result than many short ones.
+- **Paint.** All gliders have the standard paint. The line `SKIN` of a scenario does nothing.
 - **Ramjets.** The flames of the DG-S follow each engine. In the original both follow the left one.
 - **The size of a panel.** `Ctrl` with the wheel makes a panel larger or smaller in small steps. The
   original changes between two sizes.
@@ -261,11 +273,9 @@ You will notice these in the cockpit:
   that is tilted by 60 degrees gets half of the push that it has there. Straight toward the Sun both
   are the same.
 - **Light and shadow.** For ships without a sail, the light is a setting in both programs. The solar
-  sail feels it here in any case.
+  sail feels it here in any case. A ship that touches the ground does not feel it here.
 - **Steering the sail.** In the original a script moves the paddles, and here it is the stick. The
   original also draws the paddles as if they turned the other way.
-- **Keys.** The parts of the Hubble telescope are on `Ctrl`+`1`, `2` and `3`, and not on the keys
-  without `Ctrl`.
 - **The Dragonfly** flies without its panels, fuel cells and air supply.
 - **The wheel Luna-OB1** turns as its scenarios say, in both programs. The line `ZrotFreq` in its
   file does nothing in either of them.

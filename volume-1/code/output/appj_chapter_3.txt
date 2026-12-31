@@ -3,7 +3,7 @@ Exercise 2: the distance from one f64 to the next
   Sat Jan 01 12:00:00 2000: 0.63 µs
   Thu Apr 22 00:00:00 2038: 0.63 µs
   Fri Apr 23 00:00:00 2038: 1.26 µs
-  the same day in seconds since 1970: 0.24 µs
+  Fri Apr 23 00:00:00 2038 in seconds since 1970: 0.48 µs
 
 Exercise 3: steps per revolution at 400 km, at 60 frames per second
   warp      1:  332692.0

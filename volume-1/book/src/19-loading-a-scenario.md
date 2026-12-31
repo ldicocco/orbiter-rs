@@ -46,13 +46,14 @@ our habit. This is on purpose, and we will see the reason when we write them bac
 
 A base needs one more file. `Config/Moon/Base/Brighton.cfg` has the name of the base, its location,
 and a list of its buildings and pads. Every body has a folder with such files, or it names other
-folders in a list. Some of them count only for a while: a base of 1969 looks different in 1981.
+folders in a list. Some of them count only for a while: a base of 1969 looks different in 1981. If
+two folders have a base with the same name, the first one counts.
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/base.rs:files}}
 ```
 
-`Base::read` is the subject of (Volume 3, Chapter 12). Here we need only one answer from it: where
+`Base::read` is the subject of Volume 3, Chapter 12. Here we need only one answer from it: where
 is the pad with this number?
 
 ```rust
@@ -204,6 +205,9 @@ How do we know that this is right? Two sentences describe it completely:
 1. If you write what you have read, the text does not change. Not a space.
 2. If you read what you have written, you get what you wrote.
 
+There is one exception to the first law. If a file breaks off in the middle of a ship, that ship
+gets its missing `END`, because nothing new could follow it otherwise.
+
 ```rust
 {{#include ../../../crates/orbiter-core/src/scenario.rs:test_laws}}
 ```
@@ -246,7 +250,8 @@ show something else now.
 
 ## At work
 
-*Delta-glider/Brighton Beach* has ships on three planets and three stations in orbit:
+*Delta-glider/Brighton Beach* has ships on the Earth, the Moon and Mars, and three stations in
+orbit:
 
 ```sh
 cargo run --release -p volume-1 --example ch19_scenario -- data

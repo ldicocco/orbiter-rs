@@ -100,6 +100,13 @@ impl Throttle {
     pub(crate) fn begin(&mut self, lever: f64) {
         (self.lever, self.level) = (lever, lever);
     }
+
+    /// Puts the lever to a place. An engine that shall do less does it at once, one that
+    /// shall do more waits for the next step, which knows whether there is fuel.
+    pub(crate) fn put(&mut self, lever: f64) {
+        self.lever = lever.clamp(0.0, 1.0);
+        self.level = self.level.min(self.lever);
+    }
 }
 
 /// Engines that work together.

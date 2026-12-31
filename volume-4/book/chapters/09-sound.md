@@ -65,9 +65,7 @@ impl Plugin for NoisePlugin {
                     .after(tell)
                     .before(Moment::Watch),
             )
-            .add_systems(EndFlight, |mut memory: ResMut<Memory>| {
-                *memory = Memory::default();
-            });
+            .add_systems(EndFlight, forget);
     }
 }
 ```
@@ -719,11 +717,11 @@ $v_e = v_s$.
 
 ## Where sounds come from
 
-The original has had sound of its own only since a few years. For two decades it had to come from
+The original has had sound of its own only for a few years. For two decades it had to come from
 add-ons. The last one, *XRSound* by Douglas Beachy, became a part of the original's repository,
 under the MIT license. It has 461 files: motors, thumps, a wind, voices that say numbers, and people
-who talk to a shuttle on the radio. One of them says for each sound which file it is, and another
-one for each class of ships what is different there:
+who talk to a shuttle on the radio. One text file says for each sound which recording it is, and
+four others say what is different for some classes of ships:
 
 ```rust
 /// Where the recording of a sound is.
@@ -1121,7 +1119,7 @@ repeated must be the same flight, so a dice of the simulation begins with a fixe
 number is the time at which the program has started. Nobody wants to hear the same talk on the radio
 every evening. It does no harm, because nothing in the simulation listens to the radio.
 
-If the simulation makes a pause, everything is silent, including the music.
+If the simulation is paused, everything is silent, including the music.
 
 ## Sound for a video
 

@@ -45,8 +45,9 @@ sounds are among them. The examples of Chapter 12 also need NASA's paths of the 
 what it prints.
 
 The numbers about speed in Chapter 13 are those of one computer. They stand in `code/measured/`, and
-your own will be different. All other results are in `code/output/`, and a script checks them after
-every change.
+your own will be different. Some tables of Chapters 14 to 16 are there, too. They come from other
+computers, from the history of the original, or from counting our own files. All other results are
+in `code/output/`, and a script checks them after every change.
 
 Appendix A is for people who have written add-ons in C++. Appendix B lists what a script can do,
 Appendix C has all options, settings and folders, and Appendix D answers the exercises.

@@ -6,8 +6,8 @@ array and bounced into the module *Spektr*. Air began to escape through a hole i
 closed the hatch in time, and *Spektr* stayed without air until the end of the station.
 
 In Orbiter, nothing would have happened. For twenty-five years its ships flew through each other
-like ghosts. In June 2026 the original learned to collide. It is the youngest part of its physics,
-and it brought some of the most elegant algorithms of computational geometry with it.
+like ghosts. In October 2026 the original learned to collide. It is the youngest part of its
+physics, and it brought some of the most elegant algorithms of computational geometry with it.
 
 **In this chapter you will learn:**
 
@@ -404,7 +404,8 @@ ship:
 
 In the ECS this is a short function. The parts of the ship go with it, its ports free their
 partners, and the picture disappears with the components from which it is drawn. The original has to
-tell each of them.
+tell each of them. (`stow_again` weighs a ship that has lost its cargo in this way. Cargo comes in
+Volume 4, Chapter 4.)
 
 ## At work
 

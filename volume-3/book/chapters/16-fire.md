@@ -636,7 +636,7 @@ pub fn spread_out(drift: DVec3, up: DVec3, room: f64, aside: DVec3) -> DVec3 {
 ### Glowing gas
 
 For flames, flat squares are not good enough. A camera can look at a flame from the side or exactly
-from behind, and there it is a bright disc. A flame has an inside, and we know the brightness of
+from behind, and there it is a bright disk. A flame has an inside, and we know the brightness of
 every cubic meter:
 
 ```rust
@@ -711,8 +711,8 @@ exist only as a file have a line `MEngineRef1` for it, and our `Design` reads th
 > speed, and the opacity belongs to the trail and not to a puff. The glow around a ship begins at
 > one megawatt per square meter and not at sixty, and only above two kilometers per second. How
 > flames look is our own work: their width and their knots depend on the air, and the pictures that
-> a ship brings along are not used. The scramjets of the Delta-glider and the thin jets of its air
-> vents are still missing.
+> a ship brings along are not used. The scramjets of the Delta-glider come in Volume 4, Chapter 1.
+> The thin jets of its air vents are missing.
 
 ## At work
 

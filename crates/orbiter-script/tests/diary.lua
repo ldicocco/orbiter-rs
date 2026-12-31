@@ -35,6 +35,7 @@ end
 
 function clbk_savestate(scn)
     oapi.writescenario_string(scn, 'PAGES', count .. ' of ' .. room)
+    oapi.writescenario_float(scn, 'TIME', oapi.get_simtime())
     vi:set_emptymass(5)
 end
 

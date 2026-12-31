@@ -171,8 +171,9 @@ two has to go. Try both:
 ```
 
 Switch off thruster 3. Then the last two sit on the same side of the ship, one in front and one
-behind, and nothing banks. The turn takes twice as long, because half of the torque is gone. The
-propellant for the same turn is the same, since every newton still pushes with the same lever arm.
+behind, and nothing banks. The ship needs twice as long to reach the same spin, because half of the
+torque is gone. The propellant for this spin is the same, since every newton still pushes with the
+same lever arm.
 
 **3.** The module only has to change the contents of the tank:
 
@@ -200,7 +201,7 @@ fn leaking_module(app: &mut App) {
 }
 ```
 
-It belongs into the phase `Forces`. The ships are weighed at the end of each step, so the loss of a
+It belongs in the phase `Forces`. The ships are weighed at the end of each step, so the loss of a
 step makes the ship lighter from the next step on. (Propellant that burns counts already in its own
 step, but for this leak the difference is too small to matter.) We have put it into
 `Thrust::Command`, although it commands nothing. The reason is that `burn` changes tanks, too, and
@@ -526,7 +527,7 @@ the Earth alone:
 [0.8, -0.17] m/s: -3.1 m ahead, 1.1 m above
 ```
 
-The simple estimate is right within a meter. The ship passes the station by 3 meters in the
+The simple estimate is right to about a meter. The ship passes the station by 3 meters in the
 direction of flight. In the ShuttlePB, 0.17 m/s are a tap of a quarter of a second on `Num 8`,
 because four thrusters push at once. And do not forget the 40 meters to the right. Chapter 13 makes
 a method out of this.

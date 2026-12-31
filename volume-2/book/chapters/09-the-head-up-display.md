@@ -406,7 +406,8 @@ struct OnGlass;
 
 /// Draws a sketch on a sheet of glass in front of the camera.
 fn draw(sketch: &Sketch, finder: &Finder, lines: &mut Gizmos<OnGlass>) {
-    /// The distance of the glass, in meters. Nothing in the scene is closer than a meter.
+    /// The distance of the glass, in meters. What is nearer does not hide the lines:
+    /// see `depth_bias` below.
     const DISTANCE: f64 = 2.0;
     for (Ink([red, green, blue]), stroke) in sketch.strokes() {
         let points = stroke.into_iter().map(|point| {
@@ -635,8 +636,8 @@ has drawn the planet and our formula has drawn the bar, and the two know nothing
 
 - The docking mode with its gates (Chapter 14).
 - The speed in the air, the height above hills and the arrow to a surface base (Volume 3).
-- A key for another reference than the planet around which the ship flies, `Ctrl`+`R` in the
-  original. The button `HUD` of the Orbit MFD can set one (Chapter 11).
+- The key for another reference than the planet around which the ship flies, `Ctrl`+`R` as in the
+  original. The button `HUD` of the Orbit MFD can set one, too (Chapter 11).
 - The brightness of the display, and marks that a ship adds itself.
 - The walls of a cockpit. You sit in a ship that you cannot see (Volume 4).
 

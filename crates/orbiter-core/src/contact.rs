@@ -611,7 +611,7 @@ mod tests {
         throw(height, DVec3::ZERO, DQuat::IDENTITY, seconds)
     }
 
-    /// The same with a velocity to the north, up, and to the east, and turned out of its
+    /// The same with a velocity to the east, up, and to the north, and turned out of its
     /// stance.
     fn throw(
         height: f64,
@@ -701,7 +701,7 @@ mod tests {
             assert!(below.velocity.length() < 2e-3, "{}", below.velocity);
             let up = (below.to_body * turning.attitude).inverse() * below.up;
             assert!(up.angle_between(stance.up) < 1e-4);
-            // The springs are 2.4 to 11 centimeters shorter than without weight.
+            // The springs are 2.2 to 11 centimeters shorter than without weight.
             assert!((2.46..2.52).contains(&stance.height), "{}", stance.height);
         }
     }

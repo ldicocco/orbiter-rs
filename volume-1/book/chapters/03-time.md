@@ -563,8 +563,9 @@ same day for all 28 entries.
 **Two differences** came to light in this way. The first was found by a test that sounds too simple
 to be useful: write each second of a day as an MJD, read it back, and compare. In the original
 42,192 of the 86,400 seconds come back one second early. An MJD is rounded, up or down, by less than a
-millionth of a second. If it was rounded down, as it is today at half past five, 17:30:00 has become
-17:29:59.9999998, and the original cuts the fraction off. Our function first adds a microsecond. The second concerns dates before 17 November
+millionth of a second. If it was rounded down, as it is today at four in the afternoon, 16:00:00 has
+become 15:59:59.9999998, and the original cuts the fraction off. Our function first adds a
+microsecond. The second concerns dates before 17 November
 1858, whose MJD is negative. There, the original cuts toward zero and then counts the hours backward,
 so that noon on 2 March 1448 becomes 3 March, "-12:00:00". Rounding down instead of toward zero
 repairs it. Neither is a tragedy. Both are typical: *the errors live where a number is negative, or

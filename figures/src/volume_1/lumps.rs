@@ -48,12 +48,7 @@ pub fn waves() -> Canvas {
             .map(|angle| center + unit(angle) * (1.0 + 0.2 * shape(angle.sin())))
             .collect();
         c.fill(outline, Color::Planet, 0.5);
-        c.stroke(
-            ring(center, 1.0).collect::<Vec<_>>(),
-            Color::Neutral,
-            0.8,
-            "4 3",
-        );
+        c.stroke(ring(center, 1.0), Color::Neutral, 0.8, "4 3");
         if column < 3 {
             c.dashed(center - v(0.0, 1.35), center + v(0.0, 1.35), Color::Neutral);
         } else {

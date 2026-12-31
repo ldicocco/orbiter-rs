@@ -15,9 +15,9 @@ use orbiter_sim::displays::Cockpit;
 use orbiter_sim::ships::Ship;
 use orbiter_sim::turning::Attitude;
 
-use crate::asking::{ask, focus, handle_in, ships_of};
+use crate::asking::{ask, focus, handle_in, or_focus, ships_of};
 use crate::functions::Functions;
-use crate::interpreter::with_world;
+use crate::interpreter::see_world;
 use crate::questions::body_attitude;
 use crate::values::{Handle, Matrix, Vector, expected};
 
@@ -151,25 +151,25 @@ pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
 
 fn find(oapi: &Functions) -> mlua::Result<()> {
     oapi.add("get_objhandle", |lua, which: Which| {
-        let found = with_world(lua, |world| which.find(world, &objects(world)))?;
+        let found = see_world(lua, |world| which.find(world, &objects(world)))?;
         handle_in(lua, found)
     })?;
     oapi.add("get_objcount", |lua, ()| {
-        with_world(lua, |world| objects(world).len())
+        see_world(lua, |world| objects(world).len())
     })?;
     oapi.add("get_objname", |lua, thing: Handle| {
         ask(lua, thing, |it| it.name(it.ship).to_owned())
     })?;
     oapi.add("get_objecttype", |lua, thing: Handle| {
         let thing = Entity::try_from(thing).ok();
-        with_world(lua, |world| thing.map_or(0, |thing| kind(world, thing)))
+        see_world(lua, |world| thing.map_or(0, |thing| kind(world, thing)))
     })?;
     oapi.add("get_gbody", |lua, which: Which| {
-        let found = with_world(lua, |world| which.find(world, &bodies(world)))?;
+        let found = see_world(lua, |world| which.find(world, &bodies(world)))?;
         handle_in(lua, found)
     })?;
     oapi.add("get_gbodycount", |lua, ()| {
-        with_world(lua, |world| bodies(world).len())
+        see_world(lua, |world| bodies(world).len())
     })?;
     oapi.add("get_gbodyparent", |lua, body: Handle| {
         let parent = ask(lua, body, |it| it.center(it.ship))?;
@@ -228,12 +228,12 @@ fn motions(oapi: &Functions) -> mlua::Result<()> {
         }
     }
     oapi.add("get_globalpos", |lua, thing: Option<Handle>| {
-        let thing = thing.map_or_else(|| focus(lua).map(Handle::from), Ok)?;
-        ask(lua, thing, |it| it.place(it.ship).map(Vector))
+        ask(lua, or_focus(lua, thing)?, |it| {
+            it.place(it.ship).map(Vector)
+        })
     })?;
     oapi.add("get_globalvel", |lua, thing: Option<Handle>| {
-        let thing = thing.map_or_else(|| focus(lua).map(Handle::from), Ok)?;
-        ask(lua, thing, |it| velocity(it).map(Vector))
+        ask(lua, or_focus(lua, thing)?, |it| velocity(it).map(Vector))
     })?;
     oapi.add("get_relativepos", |lua, both: Variadic<Handle>| {
         let [thing, from] = pair(lua, both)?;

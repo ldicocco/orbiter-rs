@@ -178,7 +178,7 @@ The distance is $R_p\sigma$, and $\psi$ is the heading at the start.
 | light in the penumbra, as in the original | $f = (\theta + \alpha_s - \alpha_p)/(2\alpha_s)$ | 15 |
 | power of the air per area | $\frac{1}{2}\varrho v^3$ | 16 |
 
-The exact part of a disc of the radius 1 that is covered by a disc of the radius $\rho$ at the
+The exact part of a disk of the radius 1 that is covered by a disk of the radius $\rho$ at the
 distance $d$, when the two edges cross:
 
 $$

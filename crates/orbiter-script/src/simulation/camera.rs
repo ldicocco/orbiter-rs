@@ -15,7 +15,7 @@ use orbiter_sim::displays::Cockpit;
 use super::bodies::{Which, bodies};
 use crate::asking::handle_in;
 use crate::functions::Functions;
-use crate::interpreter::with_world;
+use crate::interpreter::{see_world, with_world};
 use crate::requests::{Interior, Lens, Request, Requests};
 use crate::values::{Handle, Vector};
 
@@ -109,7 +109,7 @@ pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
         })?
     })?;
     oapi.add("get_cameratarget", |lua, ()| {
-        let target = with_world(lua, |world| lens(world).target)?;
+        let target = see_world(lua, |world| lens(world).target)?;
         handle_in(lua, target)
     })?;
     oapi.add(
@@ -137,7 +137,7 @@ pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
         },
     )?;
     oapi.add("get_cameraaperture", |lua, ()| {
-        with_world(lua, |world| lens(world).aperture)
+        see_world(lua, |world| lens(world).aperture)
     })?;
     oapi.add("set_cameraaperture", |lua, aperture: f64| {
         with_world(lua, |world| {
@@ -148,14 +148,14 @@ pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
         })
     })?;
     oapi.add("cockpit_mode", |lua, ()| {
-        with_world(lua, |world| match lens(world).interior {
+        see_world(lua, |world| match lens(world).interior {
             Interior::Glass => 1,
             Interior::Panel => 2,
             Interior::Room => 3,
         })
     })?;
     oapi.add("get_viewport_size", |lua, ()| {
-        let [width, height] = with_world(lua, |world| lens(world).size)?;
+        let [width, height] = see_world(lua, |world| lens(world).size)?;
         // The last one are the bits of a pixel.
         lua.create_table_from([("w", width), ("h", height), ("bpp", 32)])
     })?;
@@ -166,7 +166,7 @@ pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
     ];
     for (name, question) in vectors {
         oapi.add(name, move |lua, ()| {
-            with_world(lua, |world| Vector(question(lens(world))))
+            see_world(lua, |world| Vector(question(lens(world))))
         })?;
     }
     Ok(())

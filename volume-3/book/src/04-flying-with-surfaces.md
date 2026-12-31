@@ -193,8 +193,8 @@ from a fiftieth of a second to two seconds:
 {{#include ../../code/output/ch04_trim.txt:35:44}}
 ```
 
-At 60 frames per second all is well. At half a second, the nose goes on swinging and never comes to
-rest. At one second it swings more and more, and at two seconds the ship turns over in the air. At
+At 60 frames per second all is well. At half a second, the nose is still swinging after 20 seconds.
+At one second it swings more and more, and at two seconds the ship turns over in the air. At
 the start of the step the spring says "back!", and it goes on saying so for two seconds, when the
 nose has long been on the other side. The original knows this. A comment in its source warns that
 this "may cause catastrophic instabilities at high time acceleration".
@@ -216,8 +216,8 @@ integrator cuts the step into such pieces, and asks again after each of them:
 
 A step of two seconds in dense air becomes some forty pieces, and the same step in space stays a
 single one. The right half of the table is the simulator. It has no errors that we could print. If
-somebody flies through dense air with a time warp of 1000, the pieces run out at 4000. Then the ship
-keeps its attitude until the end of the step. This is wrong, but it is not chaos.
+somebody flies through dense air with a time warp of 100,000, the pieces run out at 4000. Then the
+ship keeps its attitude until the end of the step. This is wrong, but it is not chaos.
 
 > [!NOTE]
 > **Different from the original.** With short steps, both give the same flight. With long steps the
@@ -281,8 +281,8 @@ lift that is needed:
 
 The turns agree with the formula to a few percent. The engines push a little into the curve as well,
 and nobody asked them. With 60 degrees of bank, the pilot has twice their weight, because
-$1/\cos 60° = 2$. At 184 meters per second, the circle has a diameter of four kilometers. The radius
-grows with the square of the speed, so at 2000 meters per second it would be nearly 500 kilometers.
+$1/\cos 60° = 2$. At 184 meters per second, the circle has a diameter of four kilometers. It grows
+with the square of the speed, so at 2000 meters per second it would be nearly 500 kilometers.
 This is why ships do not fly curves in space, and only wide ones on their way home.
 
 ## In Orbiter
@@ -322,8 +322,8 @@ the simulator agrees with both within a few percent.
   the wing.
 - The flaps of a real wing change its whole curve, and slats move the stall. The enum has an entry
   `Flap`, but no ship of the original uses it.
-- Nothing breaks. The original's Delta-glider can lose a wing if the load becomes too high. The port
-  does not have this damage yet.
+- Nothing breaks. The original's Delta-glider can lose a wing if the load becomes too high. Ours
+  learns this in Volume 4, Chapter 1.
 
 ## Summary
 

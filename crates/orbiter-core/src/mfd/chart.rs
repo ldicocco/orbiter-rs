@@ -90,11 +90,13 @@ impl Chart {
         const POINTS: i32 = 96;
         let steps = (0..=POINTS).map(|step| f64::from(step) / f64::from(POINTS));
         let e = orbit.elements.eccentricity;
-        // From one edge of the screen to the other, if the orbit is open.
+        let farthest = orbit.apoapsis_distance();
+        let fits = farthest.is_some_and(|distance| distance <= self.limit());
+        // From one edge of the screen to the other, if the orbit leaves it.
         let edge = (orbit.semi_latus_rectum / self.limit() - 1.0) / e;
         let end = edge.clamp(-1.0, 1.0).acos();
         steps.map(move |part| {
-            let angle = if orbit.is_closed() {
+            let angle = if fits {
                 // Equal steps of the eccentric anomaly are close together where the
                 // curve is sharp.
                 true_from_eccentric((part - 0.5) * TAU, e)
@@ -217,6 +219,18 @@ mod tests {
         // The turn leaves the line of nodes where it is.
         let node = DVec3::new(1_f64.cos(), 0.0, 1_f64.sin());
         assert!((chart.view * node).distance(node) < 1e-14);
+    }
+
+    #[test]
+    fn an_orbit_that_leaves_the_screen_ends_at_its_edge() {
+        let near = orbit(0.1);
+        let chart = Chart::new(DQuat::IDENTITY, [(&near, near.state_at(0.0))]);
+        // The other end of this orbit is farther away than Neptune.
+        let far = orbit(1.0 - 1e-6);
+        let mut sketch = Sketch::new(Ink([255; 3]));
+        chart.dashed_path(&mut sketch, &far);
+        let dashes = sketch.marks().count();
+        assert!((10..200).contains(&dashes), "{dashes}");
     }
 
     #[test]

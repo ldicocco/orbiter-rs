@@ -76,9 +76,7 @@ impl Plugin for NoisePlugin {
                     .after(tell)
                     .before(Moment::Watch),
             )
-            .add_systems(EndFlight, |mut memory: ResMut<Memory>| {
-                *memory = Memory::default();
-            });
+            .add_systems(EndFlight, forget);
     }
 }
 // ANCHOR_END: noises
@@ -86,6 +84,14 @@ impl Plugin for NoisePlugin {
 /// What the listener remembers of each ship.
 #[derive(Resource, Default)]
 struct Memory(BTreeMap<Entity, Ear>);
+
+/// Forgets all ships: what the listener remembers belongs to another flight, or to a time
+/// from which the world has jumped away.
+pub(crate) fn forget(world: &mut World) {
+    if let Some(mut memory) = world.get_resource_mut::<Memory>() {
+        *memory = Memory::default();
+    }
+}
 
 // ANCHOR: listen
 /// Listens to all ships after a step. C++: `XRSoundDLL::clbkPreStep`.
@@ -689,6 +695,7 @@ mod tests {
     use crate::docking::undock_first;
     use crate::engines::put_lever;
     use crate::feet::tests::standing;
+    use crate::jump::jump_to;
     use crate::pilot::Lever;
     use bevy::math::DVec3;
 
@@ -750,6 +757,25 @@ mod tests {
         }
     }
     // ANCHOR_END: test_hop
+
+    #[test]
+    fn the_voice_goes_on_after_a_jump_back_in_time() {
+        let (mut app, _, ship) = standing(&delta_glider(false));
+        app.add_plugins(NoisePlugin);
+        let hop = |app: &mut App| {
+            put_lever(app.world_mut(), ship, Lever::Hover, None, 1.0);
+            listen_to(app, ship, 4.0);
+            put_lever(app.world_mut(), ship, Lever::Hover, None, 0.0);
+            let heard = only_sounds(listen_to(app, ship, 30.0));
+            let voice = heard.into_iter().map(|(sound, _)| sound);
+            let numbers = voice.filter(|sound| matches!(sound, Sound::Altitude(_)));
+            numbers.count()
+        };
+        assert!(hop(&mut app) > 0);
+        let date = app.world().resource::<Clock>().date();
+        jump_to(app.world_mut(), date - 1.0);
+        assert!(hop(&mut app) > 0);
+    }
 
     #[test]
     fn a_door_begins_moves_and_ends() {

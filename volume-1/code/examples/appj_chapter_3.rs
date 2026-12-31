@@ -19,10 +19,10 @@ fn resolution() {
         let step = (mjd.next_up() - mjd) * DAY;
         println!("  {}: {:.2} µs", Date::from_mjd(mjd), step * 1e6);
     }
-    let since_1970 = Date::new(2026, 12, 28).mjd() - Date::new(1970, 1, 1).mjd();
-    let seconds = since_1970 * DAY;
+    let date = Date::new(2038, 4, 23);
+    let seconds = (date.mjd() - Date::new(1970, 1, 1).mjd()) * DAY;
     let step = seconds.next_up() - seconds;
-    println!("  the same day in seconds since 1970: {:.2} µs", step * 1e6);
+    println!("  {date} in seconds since 1970: {:.2} µs", step * 1e6);
 }
 
 /// Exercise 3: steps per revolution at every time warp.

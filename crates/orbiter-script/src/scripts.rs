@@ -16,7 +16,7 @@ use orbiter_sim::{Clock, SimStep, loading, modules::Moment};
 
 use crate::asking::Ship;
 use crate::cage::Cage;
-use crate::interpreter::{Interpreter, Line, Loan, explain};
+use crate::interpreter::{Interpreter, LINES, Line, Loan, explain};
 use crate::requests::{
     DebugLine, Elapsed, Keyboard, Lens, Question, Request, Requests,
 };
@@ -54,9 +54,6 @@ fn cage(world: &World) -> Cage {
 // ANCHOR_END: script
 
 impl Script {
-    /// So many lines somebody can read again.
-    const LINES: usize = 1000;
-
     /// Types a line. It begins as soon as everything before it has ended.
     pub fn enter(&mut self, line: &str) {
         self.write(Line {
@@ -97,7 +94,7 @@ impl Script {
 
     fn write(&mut self, line: Line) {
         self.lines.push(line);
-        let superfluous = self.lines.len().saturating_sub(Self::LINES);
+        let superfluous = self.lines.len().saturating_sub(LINES);
         self.lines.drain(..superfluous);
     }
 

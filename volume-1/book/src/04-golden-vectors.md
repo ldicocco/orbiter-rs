@@ -49,7 +49,7 @@ and, through them, 19 headers of the project and a good part of Windows. What do
 of an orbit need from all this? One date, `td.MJD0`. So we write our own `Orbiter.h`, which declares
 the clock and nothing else of substance, and an empty file with the name `windows.h`. The compiler
 searches our folder and never sees the real ones. Such a stand-in is a **shim**, after the thin
-piece of metal or wood that fills a gap. Seven of them, 278 lines in all, are enough for everything
+piece of metal or wood that fills a gap. Eight of them, 328 lines in all, are enough for everything
 in this volume.
 
 The files of the original themselves are not touched, apart from a few edits by a script which the
@@ -84,7 +84,7 @@ it runs on every system. The crate `orbiter-golden` reads them, and this is the 
 {{#include ../../../crates/orbiter-core/src/frames.rs:courses_test}}
 ```
 
-Most of its lines translate names, from `lng1` to `longitude`. Two comments point to a place where
+Most of its lines translate names, from `lng1` to `longitude`. One comment points to a place where
 the original is wrong. We will come back to it. But first, what are those `1e-14`?
 
 ## How close is close enough?
@@ -175,7 +175,7 @@ digits on a Mac and on a PC. We compiled the oracle both ways to see what it mea
 
 | | numbers | changed by fused operations | largest relative change |
 |---|---:|---:|---:|
-| `dynamics.json` | 4084 | 928 | $4.8 \cdot 10^{-11}$ |
+| `dynamics.json` | 4198 | 921 | $4.8 \cdot 10^{-11}$ |
 | `ephemeris.json` | 3375 | 2504 | $5.2 \cdot 10^{-9}$ |
 | `planets.json` | 1729 | 602 | $1.2 \cdot 10^{-10}$ |
 
@@ -327,7 +327,7 @@ and Chapter 9 introduces the first of them.
    $1 - \cos x = 2\sin^2(x/2)$.
 3. How wrong is the special case of `Orthodome` for two places at 52.5 degrees north that are 90
    degrees of longitude apart? And is the way along the parallel, which has the length
-   $R\,\Delta\lambda \cos\varphi$, the shortest one? *Hint:* `Place::course_to`.
+   $R\,\Delta\lambda \cos\phi$, the shortest one? *Hint:* `Place::course_to`.
 4. William Kahan's sum keeps a second number with what rounding took away from the last addition,
    and takes it into account in the next one. Write it as a type that implements `Sum`, and add 0.7
    a million times. *Hint:* `(sum + x) - sum` is what was really added.

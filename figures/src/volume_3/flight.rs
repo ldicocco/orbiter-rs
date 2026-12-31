@@ -3,17 +3,17 @@
 use std::f64::consts::{FRAC_PI_2, PI, SQRT_2};
 use std::sync::LazyLock;
 
+use orbiter_core::aerodynamics::wave_drag;
+use orbiter_core::atmosphere::US_STANDARD_1976;
 use orbiter_core::glam::DVec2;
+use volume_3::entry::{capsule, glider, hardest, heat};
+use volume_3::path::{Flight, GRAVITY, RADIUS, density, gravity};
+use volume_3::rocket::{Climb, Rocket};
+use volume_3::wing::{WING, delta_glider};
 
-use super::entry::{capsule, glider, hardest, heat};
-use super::path::{Flight, GRAVITY, RADIUS, density, gravity};
-use super::rocket::{Climb, Rocket};
-use super::wing::{WING, delta_glider};
 use crate::canvas::{Anchor, Canvas, Color, Text, rectangle, steps, unit, v};
 use crate::plot::{Axis, Plot};
 use crate::shapes::{heading, ship_side};
-use orbiter_core::aerodynamics::wave_drag;
-use orbiter_core::atmosphere::US_STANDARD_1976;
 
 const LEFT: fn(Color) -> (Anchor, Color) = |color| (Anchor::Left, color);
 const RIGHT: fn(Color) -> (Anchor, Color) = |color| (Anchor::Right, color);

@@ -5,9 +5,9 @@ use orbiter_core::atmosphere::{
 };
 use orbiter_core::bodies::find;
 use orbiter_core::glam::DVec2;
+use volume_3::high_air::HighAir;
+use volume_3::path::{Flight, runge_kutta};
 
-use super::high_air::HighAir;
-use super::path::{Flight, runge_kutta};
 use crate::canvas::{Anchor, Canvas, Color, rectangle, steps, v};
 use crate::plot::{Axis, Plot};
 

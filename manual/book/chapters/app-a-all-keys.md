@@ -1,7 +1,8 @@
 # Appendix A · All Keys
 
 These are the normal settings. Most of them can be changed, as Chapter 10 explains. The names in the
-right column are the ones to use in the file `keymap.cfg`. Where there is a dash, the key is fixed.
+right column are the ones to use in the file `keymap.cfg`. Where a table has no names, its keys are
+fixed.
 
 ## Two keyboards to print
 
@@ -36,8 +37,8 @@ right column are the ones to use in the file `keymap.cfg`. Where there is a dash
 | `Numpad 0` | more hover thrust | `IncHoverThrust` |
 | `Numpad .` | less hover thrust | `DecHoverThrust` |
 
-Press `Ctrl` in addition while you hold `Numpad +` or `Numpad -`, and let go of both: the thrust
-stays.
+The thrust that you set with `Ctrl` stays when you let go. Press `Ctrl` in addition while you hold
+`Numpad +` or `Numpad -`, and let go of both: Full thrust stays.
 
 ## Turning and moving
 
@@ -75,7 +76,7 @@ front: `LPRCSPitchUp` and so on.
 |---|---|---|
 | `Delete` | trim: nose up | `IncElevatorTrim` |
 | `Insert` | trim: nose down | `DecElevatorTrim` |
-| `Alt`+`Numpad /` | control surfaces on or off | – |
+| `Alt`+`Numpad /` | control surfaces on or off | `ControlSurfaces` (new) |
 | `,` | left wheel brake | `WheelbrakeLeft` |
 | `.` | right wheel brake | `WheelbrakeRight` |
 
@@ -166,61 +167,61 @@ ship, and `T` and `R`, wait until time goes on.
 
 ## Keys of the ships
 
-Each ship may have its own keys, and they are fixed. A ship looks at a key first. What it does not
-use goes on to the general functions.
+Each ship may have its own keys. They have names, too, so that you can change them. In the original
+they are fixed.
 
 ### Delta-glider
 
-| Key | What it does |
-|---|---|
-| `G` | landing gear |
-| `B`, `Ctrl`+`B` | airbrake out, in; half each time |
-| `K` | nose cone, over the docking port |
-| `O`, `Ctrl`+`O` | outer, inner airlock |
-| `U` | hatch in the roof |
-| `D` | radiator |
-| `Ctrl`+`K` | doors of the retro engines (new) |
-| `Alt`+`K` | ladder; the nose cone has to be open (new) |
-| `Ctrl`+`L` | beacons (new) |
-| `Alt`+`L` | the next search light: docking, landing, none (new) |
-| `Ctrl`+`Space` | a window with all of these |
-| `Alt`+`Numpad +`, `Alt`+`Numpad -` | ramjets, in the version that has them |
+| Key | What it does | Name |
+|---|---|---|
+| `G` | landing gear | `Gear` |
+| `B`, `Ctrl`+`B` | airbrake out, in; half each time | `AirBrakeOpen`, `AirBrakeClose` |
+| `K` | nose cone, over the docking port | `NoseCone` |
+| `O`, `Ctrl`+`O` | outer, inner airlock | `OuterAirlock`, `InnerAirlock` |
+| `U` | hatch in the roof | `TopHatch` |
+| `D` | radiator | `Radiator` |
+| `Ctrl`+`K` | doors of the retro engines (new) | `RetroDoors` |
+| `Alt`+`K` | ladder; the nose cone has to be open (new) | `Ladder` |
+| `Ctrl`+`L` | beacons (new) | `Beacons` |
+| `Alt`+`L` | the next search light: docking, landing, none (new) | `SearchLight` |
+| `Ctrl`+`Space` | a window with all of these | `ShipControls` |
+| `Alt`+`Numpad +`, `Alt`+`Numpad -` | ramjets, in the version that has them | `IncScramThrust`, `DecScramThrust` |
 
 ### Shuttle-A
 
-| Key | What it does |
-|---|---|
-| `G` | landing gear |
-| `K` | docking port |
-| `O`, `Ctrl`+`O` | outer, inner airlock |
-| `Ctrl`+`Numpad 0`, `Ctrl`+`Numpad .` | thrust of the engine pods |
-| `Alt`+`Numpad 0`, `Alt`+`Numpad .` | turn the engine pods ahead, back (new) |
-| `Alt`+`C` | safety of the clamps for the cargo (new) |
-| `Alt`+`1` to `Alt`+`6` | open or close a clamp (new) |
+| Key | What it does | Name |
+|---|---|---|
+| `G` | landing gear | `Gear` |
+| `K` | docking port | `NoseCone` |
+| `O`, `Ctrl`+`O` | outer, inner airlock | `OuterAirlock`, `InnerAirlock` |
+| `Ctrl`+`Numpad 0`, `Ctrl`+`Numpad .` | thrust of the engine pods | `IncPodThrust`, `DecPodThrust` |
+| `Alt`+`Numpad 0`, `Alt`+`Numpad .` | turn the engine pods ahead, back (new) | `PodsAhead`, `PodsBack` |
+| `Alt`+`C` | safety of the clamps for the cargo (new) | `ArmClamps` |
+| `Alt`+`1` to `Alt`+`6` | open or close a clamp (new) | `Clamp1` to `Clamp6` |
 
 ### Atlantis
 
-| Key | What it does |
-|---|---|
-| `J` | drop the boosters, then the tank, then the load in the bay |
-| `G` | landing gear |
-| `K` | doors of the cargo bay |
-| `Ctrl`+`B` | speedbrake |
-| `Ctrl`+`U` | antenna in the cargo bay |
-| `Ctrl`+`Space` | a window with the doors, the lamps and the robot arm |
-| `8`, `9` | the arm: grab or release a satellite; fold it |
-| `E` | an astronaut leaves the ship, or comes back from the port |
+| Key | What it does | Name |
+|---|---|---|
+| `J` | drop the boosters, then the tank, then the load in the bay | `Jettison` |
+| `G` | landing gear | `Gear` |
+| `K` | doors of the cargo bay | `CargoDoors` |
+| `Ctrl`+`B` | speedbrake | `Speedbrake` |
+| `Ctrl`+`U` | antenna in the cargo bay | `Antenna` |
+| `Ctrl`+`Space` | a window with the doors, the lamps and the robot arm | `ShipControls` |
+| `8`, `9` | the arm: grab or release a satellite; fold it | `Grapple`, `FoldArm` |
+| `E` | an astronaut leaves the ship, or comes back from the port | `Walk` |
 
 ### Hubble Space Telescope
 
-| Key | What it does |
-|---|---|
-| `Ctrl`+`1` | antennas |
-| `Ctrl`+`2` | cover of the telescope |
-| `Ctrl`+`3` | solar panels |
+| Key | What it does | Name |
+|---|---|---|
+| `Ctrl`+`1` | antennas | `Device1` |
+| `Ctrl`+`2` | cover of the telescope | `Device2` |
+| `Ctrl`+`3` | solar panels | `Device3` |
 
 The keys `Ctrl`+`1` to `Ctrl`+`9` are free for the doors and other moving parts of ships that people
-add (Appendix C). The original uses the keys `1`, `2` and `3` without `Ctrl` for the telescope.
+add (Appendix C).
 
 Chapter 26 presents the ships.
 
@@ -230,7 +231,7 @@ Chapter 26 presents the ships.
 |---|---|
 | left button | operate switches, buttons, dialogs; elsewhere like the right button |
 | right button, held | turn the camera |
-| wheel | outside: distance; in the cockpit: field of view |
+| wheel | outside: distance |
 | `Ctrl` with the wheel | size of the 2D panel |
 
 ## Joystick
@@ -238,11 +239,10 @@ Chapter 26 presents the ships.
 | Movement | What it does |
 |---|---|
 | back, forward | nose up, down |
-| left, right | roll; with button 2 held: nose left, right |
+| left, right | roll |
 | twist or pedals | nose left, right |
 | throttle | main engines |
 | hat | look around, or turn the camera |
-| hat with button 2 | move the 2D panel, or turn the camera on the ground |
 
 ## On a Mac
 
@@ -281,6 +281,6 @@ For `keymap.cfg`. Names of letters, digits and function keys are the obvious one
 | Moving about | `UP`, `DOWN`, `LEFT`, `RIGHT`, `HOME`, `END`, `PGUP`, `PGDOWN`, `INSERT`, `DELETE` |
 | Punctuation | `MINUS`, `EQUALS`, `LBRACKET`, `RBRACKET`, `SEMICOLON`, `APOSTROPHE`, `GRAVE`, `BACKSLASH`, `COMMA`, `PERIOD`, `SLASH` |
 | Others | `ESC`, `TAB`, `BACK`, `RETURN`, `SPACE`, `CAPITAL`, `NUMLOCK`, `SCROLL`, `SYSRQ` (`PrtSc`), `OEM_102` (the extra key next to the left `Shift` in Europe) |
-| Held keys | `SHIFT`, `CTRL`, `ALT`; one side only: `LSHIFT`, `RSHIFT`, `LCTRL`, `RCTRL`, `LALT`, `RALT` |
+| Held keys | `SHIFT`, `CTRL`, `ALT`; the original can ask for one side with `LSHIFT`, `RSHIFT` and so on, and here either side counts |
 
 The names on the left of the `=` must be written as in the tables above.

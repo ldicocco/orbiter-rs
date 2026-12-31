@@ -50,7 +50,7 @@ the solar system. In the longitude of the Earth there is one clock that turns on
 the ellipse itself. One turns in 398.9 days, the time after which the Earth overtakes Jupiter. And
 one turns in 29.5 days, from full moon to full moon.
 
-![The 63 largest terms of the Earth's longitude. The first is the ellipse, the others are pulls of the Moon and the planets. After J. Meeus.](../images/ch11-series.svg)
+![The 63 largest terms of the Earth's longitude. The first two are the ellipse, the others are pulls of the Moon and the planets. After J. Meeus.](../images/ch11-series.svg)
 
 Why this works at all is a deep question. Laplace and Lagrange hoped that it would work forever, and
 Poincaré found around 1890 that it does not: such sums do not converge in the end. For a few
@@ -313,8 +313,8 @@ rest, and so nobody noticed. We let such brackets pass now, and know about them.
 
 ## Once every few minutes
 
-Even a short series has hundreds of cosines for every planet, and the simulator asks 60 times per
-second. So the original asks the theory only every `SamplingInterval` seconds, and puts a curve
+Even a short series has about a hundred cosines for every planet, and the simulator asks 60 times
+per second. So the original asks the theory only every `SamplingInterval` seconds, and puts a curve
 through the answers. For Mercury these are 39 seconds, for Neptune an hour and a half.
 
 ![Two samples with their velocities, and three ways from one to the other.](../images/ch11-curve.svg)

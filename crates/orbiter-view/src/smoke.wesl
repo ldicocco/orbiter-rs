@@ -8,7 +8,7 @@ import orbiter_view::air::{mist, on_film, phase, veil};
 @group(constants::MATERIAL_BIND_GROUP) @binding(1) var grain: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(2) var grain_sampler: sampler;
 
-/// A corner of a puff, as `Corner` in `fire.rs`.
+/// A corner of a puff, as `Seen` in `fire.rs`.
 struct Corner {
     @location(0) center: vec3<f32>,
     @location(1) corner: vec2<f32>,

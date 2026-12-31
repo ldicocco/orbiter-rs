@@ -197,6 +197,6 @@ The **limit** is `AtmAltLimit`: above it there is vacuum. Remarks to single rows
 - **Jupiter** and the other giants have no ground. Their altitude zero is the mean radius of the
   file, at a pressure between 4 and 20 atmospheres.
 - **Titan** has a density of 6.1 kilograms per cubic meter, five times that of the Earth. With a
-  gravity of 1.35 meters per second squared, it is the easiest place for wings in the solar system.
+  gravity of 1.36 meters per second squared, it is the easiest place for wings in the solar system.
 - The speed of sound of this section follows from 288 kelvins everywhere. On Titan it is really
   about 195 meters per second, because it is cold there.

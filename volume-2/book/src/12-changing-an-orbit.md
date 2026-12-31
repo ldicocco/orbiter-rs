@@ -91,7 +91,7 @@ right angle to the path, but a little backward, by half of the angle $i$. A pilo
 simpler. The autopilot holds the nose at a right angle to the orbit (Chapter 8), and the direction
 turns together with the orbit during the burn. Then the velocity never changes its length, and its
 tip moves along an arc of a circle instead of the straight line. The arc is exactly $v \cdot i$
-long. At one degree the difference to the straight line is a few millimeters per second, and at 28
+long. At one degree the difference to the straight line is two millimeters per second, and at 28
 degrees it is one percent.
 
 ## Engines need time
@@ -267,7 +267,7 @@ At last, the program climbs to 2000 kilometers four times, with weaker and weake
 ```
 
 With a tenth of the thrust, nearly nothing is lost. With one percent, the burn takes a third of a
-revolution, and nine percent of the fuel are for nothing.
+revolution, and nine percent of the fuel is for nothing.
 
 Try the first maneuver yourself. Start the scenario, speed up the time until `TtB` is below 100
 seconds, go back to normal time, press `'`, and wait for the yellow word. Then hold the main engine,

@@ -58,20 +58,21 @@
 //!
 //! | Question | Modules |
 //! |---|---|
-//! | Where is a ship after some time? | [`kepler`], [`elements`] for one planet; [`gravity`], [`sources`], [`harmonics`], [`integrators`] for everything else; [`flight`], [`encke`] among moving planets; [`forecast`] ahead of the clock |
-//! | Where are the planets and moons? | [`almanac`] for all of them; [`vsop87`], [`elp82`], [`e15`], [`tass17`] for one theory; [`spice`], [`spk`], [`chebyshev`] for NASA's files; [`ephemeris`] to ask it often |
-//! | Which way is up, and what is below? | [`frames`], [`attitude`], [`rotation`], [`ground`] |
+//! | Where is a ship after some time? | [`kepler`], [`elements`] for one planet; [`gravity`], [`sources`], [`harmonics`], [`radiation`], [`integrators`] for everything else; [`flight`], [`encke`] among moving planets; [`forecast`] ahead of the clock |
+//! | Where are the planets and moons? | [`almanac`] for all of them; [`vsop87`], [`elp82`], [`e15`], [`tass17`] for one theory; [`spice`], [`spk`], [`chebyshev`] for NASA's files; [`ephemeris`], [`curves`] to ask it often; [`bodies`] without any files |
+//! | Which way is up, and what is below? | [`frames`], [`attitude`], [`rotation`], [`ground`], [`ground_track`] |
 //! | How high is the ground, and what covers it? | [`tiles`], [`archive`], [`elevation`]; [`cover`], [`patch`] |
-//! | How does a ship turn, and what is it made of? | [`attitude`], [`rigid`]; [`vessel`], [`ships`], [`engine`], [`ramjet`] |
+//! | What have people built there, and what has a name? | [`base`], [`stations`], [`markers`], [`atlas`] |
+//! | How does a ship turn, and what is it made of? | [`attitude`], [`rigid`]; [`vessel`], [`ships`], [`blueprint`], [`engine`], [`gimbal`], [`ramjet`] |
 //! | What does the air do? | [`atmosphere`], [`jacchia`]; [`aerodynamics`], [`surroundings`], [`parachute`] |
-//! | What happens if a ship touches something? | [`contact`] for the ground; [`hull`], [`collision`] for another ship |
+//! | What happens if a ship touches something? | [`contact`] for the ground; [`neighbors`], [`hull`], [`collision`] for another ship |
 //! | What can break, and what do people breathe? | [`damage`], [`dice`]; [`cabin`] |
-//! | How does a ship get somewhere else? | [`maneuvers`], [`lambert`] |
+//! | How does a ship get somewhere else? | [`ascent`], [`maneuvers`], [`lambert`] |
 //! | How do ships meet, and how do they stay together? | [`rendezvous`], [`docking`], [`composite`], [`attachment`] |
-//! | What does the pilot see, and who helps? | [`mfd`], [`hud`], [`panel`], [`ball`]; [`sketch`], [`canvas`]; [`radio`], [`autopilot`] |
-//! | What day is it, and how far is that? | [`time`], [`dates`]; [`units`] |
+//! | What does the pilot see and hear, and who helps? | [`mfd`], [`hud`], [`panel`], [`ball`]; [`sketch`], [`canvas`]; [`sound`]; [`radio`], [`autopilot`] |
+//! | What day is it, and how far is that? | [`time`], [`dates`], [`timing`]; [`units`], [`constants`] |
 //! | What is in the original's files? | [`files`], [`config`], [`table`], [`system`], [`scenario`], [`blocks`], [`stars`], [`constellations`] |
-//! | Which flights are there, and how shall they be? | [`catalog`], [`description`]; [`settings`], [`stick`] |
+//! | Which flights are there, and how shall they be? | [`catalog`], [`description`], [`recording`]; [`editing`], [`settings`], [`stick`] |
 //! | What does a body look like, and from where? | [`looks`], [`pictures`], [`sunlight`]; [`skylight`], [`clouds`]; [`mesh`], [`animation`], [`exhaust`], [`lamps`]; [`camera`] |
 //! | Where does a small body keep up with two large ones? | [`lagrange`] |
 

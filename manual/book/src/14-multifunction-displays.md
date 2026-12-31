@@ -25,8 +25,8 @@ them only from the cockpit, not from outside. Panels and virtual cockpits may ha
 | 6 | `MNU` | opens a page that explains the function buttons |
 
 Click a button with the left mouse button. Some buttons, such as those that move a line or tune a
-radio, repeat while you hold them down. The two that change a planned burn become ten times as fast
-after a second.
+radio, repeat while you hold them down. Some of these, such as the two that change a planned burn,
+become ten times as fast after a second.
 
 ## With the keyboard
 
@@ -54,7 +54,7 @@ others.
 ![The mode page of the left MFD: the names of the modes beside the buttons, with their keys below them.](../images/ch14-selection.svg)
 
 1. Press `SEL`, or `Shift`+`F1`. The page lists the modes, each beside a button.
-2. Press the button beside a mode, or `Shift` and the letter that stands in grey below its name.
+2. Press the button beside a mode, or `Shift` and the letter that stands in gray below its name.
    `LShift` on the page means the left Shift key, `RShift` the right one.
 
 The letters choose a mode *only while this page is open*. When it is closed, the same letters are
@@ -127,7 +127,7 @@ angles in degrees. To turn thousands of seconds into hours, multiply by 0.28: on
 1,000 G on, the letters AU for the distance from the Earth to the Sun take over.
 
 The colors have the same meaning in most modes. Titles are white. **Green** is for your ship, **yellow**
-for the target. White and grey are for scales and helping lines. **Red** warns: the number is right,
+for the target. White and gray are for scales and helping lines. **Red** warns: the number is right,
 but the situation is not.
 
 > [!TIP]
@@ -136,10 +136,10 @@ but the situation is not.
 
 ## How often they change
 
-The displays are not drawn with every picture of the simulation, but every half second. This is
-simulated time. In time warp they are drawn more often, though never more than ten times in a real
-second, because nobody can read faster. So under a high time warp the numbers jump. While the
-simulation is paused, they stand still, but the buttons work.
+The displays are not drawn with every picture of the simulation, but every half second, and the
+Surface MFD every quarter. This is simulated time. In time warp they are drawn more often, though
+never more than ten times in a real second, because nobody can read faster. So under a high time
+warp the numbers jump. While the simulation is paused, they stand still, but the buttons work.
 
 ## What stays and what goes
 
@@ -159,8 +159,9 @@ that goes far beyond the Transfer MFD, and an *Attitude* mode written as a scrip
 made by its users. None of them runs here, but people who write a plugin for orbiter-rs can add
 modes of their own (Volume 4, Chapter 10).
 
-One ship brings a mode that no other ship has: the solar sail. Its page *Solar sail* has the letter
-`W` and shows from where the light comes and how much it pushes (Chapter 26).
+Two ships bring a mode that no other ship has. On the solar sail it is *Solar sail*, with the letter
+`W`, which shows from where the light comes and how much it pushes. On Atlantis it is *Ascent*, with
+the letter `B`, the page of the autopilot for the launch. Chapter 26 has both.
 
 ## Using it: two displays for each phase
 

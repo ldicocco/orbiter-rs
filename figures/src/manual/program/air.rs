@@ -4,6 +4,7 @@ use std::f64::consts::FRAC_PI_2;
 
 use orbiter_core::glam::DVec2;
 
+use super::ships::FULL_GLIDER;
 use super::{glider, lines, sans, title};
 use crate::canvas::{Anchor, Canvas, Color, rectangle, steps, v};
 use crate::plot::{Axis, Plot};
@@ -163,7 +164,7 @@ fn density(altitude: f64) -> f64 {
 /// The speed at which the wings carry a full Delta-glider.
 pub fn speed_and_height() -> Canvas {
     let speed = |altitude: f64, angle: f64| {
-        (2.0 * 22e3 * 9.81 / (density(altitude) * 90.0 * lift(angle))).sqrt()
+        (2.0 * FULL_GLIDER * 9.81 / (density(altitude) * 90.0 * lift(angle))).sqrt()
     };
     let mut plot = Plot::sized(
         Axis::linear("speed in m/s", [0.0, 800.0], 100.0),
@@ -177,10 +178,7 @@ pub fn speed_and_height() -> Canvas {
     ];
     for (angle, color, name) in cases {
         let points = steps(0.0, 30e3, 120).map(|h| (speed(h, angle), h / 1e3));
-        plot.curve(
-            points.filter(|(s, _)| *s <= 800.0).collect::<Vec<_>>(),
-            color,
-        );
+        plot.curve(points.filter(|(s, _)| *s <= 800.0), color);
         let height = 25.5;
         let at = [speed(height * 1e3, angle), height];
         plot.label(at, v(9.0, -6.0), name, (Anchor::Left, color));

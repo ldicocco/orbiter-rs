@@ -304,7 +304,7 @@ without its mass  24.01 m/s
 with its mass      4.80 m/s
 ```
 
-At first the capsule is five meters above the center of the ship. The hook is then almost two meters
+At first the capsule is five meters above the center of the ship. The hook is then two meters
 from the hold, so it is not in reach. `attach` takes it nevertheless, because it does not ask for
 the distance, and the capsule jumps to its place.
 

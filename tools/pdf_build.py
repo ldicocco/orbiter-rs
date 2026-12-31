@@ -47,7 +47,7 @@ def run(cmd: list[str], cwd: Path | None = None) -> None:
 def to_typst(build: Path, src_md: Path, stem: str, idprefix: str | None = None, includes: bool = True) -> Path:
     """Convert one Markdown source into a Typst fragment in `build`.
 
-    `includes` expands `{{#include}}` directives (chapter sketches have none).
+    `includes` expands `{{#include}}` directives.
     """
     text = src_md.read_text(encoding="utf-8")
     if includes:
@@ -173,11 +173,11 @@ license.
 """
 
 ABOUT_MANUAL = """
-This manual describes a program in development. The first chapter says which parts work
-today, and every chapter begins with the state of what it describes.
+This manual describes version 1.0 of the program. A chapter begins with a note if you have to
+know something first, for example what is simpler than in the original.
 
 The instruments, keyboards and flight paths are drawings made by programs
-(`figures/`), not photographs. Pictures of the running program say so in their captions.
+(`figures/`). Pictures of the running program were taken from it.
 
 The text of this manual and its figures are licensed under the Creative Commons
 Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0). The
@@ -199,7 +199,7 @@ def about_page(vol: Volume, date: str) -> str:
 
 Copyright © 2026 {volumes.AUTHOR}
 
-Draft of {date}.
+{date}.
 {about}{NOT_AFFILIATED}
 #v(1cm)
 ]
@@ -211,7 +211,7 @@ def book_main(vol: Volume, entries: list[bb.Entry], typs: dict[str, Path]) -> Pa
     lines = [
         TEMPLATE_IMPORT,
         f"#show: book-doc.with({book_info(vol)})",
-        f"#title-page({book_info(vol)}, right: [Draft · {date}])",
+        f"#title-page({book_info(vol)}, right: [{date}])",
         about_page(vol, date),
         "#toc()",
         "#set page(numbering: \"i\")",

@@ -927,9 +927,10 @@ fn shine(
     light.color = color(daylight.ray);
     let away = frame::direction(-to_sun);
     transform.look_to(away, away.any_orthonormal_vector());
-    // Without air there is no other light. (The original has a setting for a little
-    // more, `AmbientLevel`, with 2 of 255 as its default.) In air, the sky shines from
-    // above, and the ground sends back a part of what falls on it.
+    // In air, the sky shines from above, and the ground sends back a part of what falls
+    // on it. In space the sky is black. The part of the ground stays there, too, with 3
+    // percent of the sunlight, so that somebody can see the dark side of a ship. (The
+    // original has a setting for this, `AmbientLevel`, with 2 of 255 as its default.)
     let ground = 0.12 * (daylight.sky + daylight.ray * left * 0.5);
     sky.brightness = (strength / PI) as f32;
     sky.color = color((daylight.sky + ground) / 2.0);
@@ -945,9 +946,10 @@ fn color(light: DVec3) -> Color {
 Volume 4, Chapter 3. `OfFlight` marks what disappears when a flight ends, in Chapter 6 of the same
 volume.)
 
-In space there is no other light, because the `sky` in the last lines is black there. The side of a
-ship that faces away from the Sun is black, too, as in photographs from the Moon, where there is no
-air to scatter the light. In a low orbit this is not the whole truth, as you will see in Exercise 4.
+In space the `sky` in the last lines is black, because there is no air to scatter the light. Only
+the part of the `ground` stays, with three percent of the sunlight, so that you can still see the
+side of a ship that faces away from the Sun. Far away from all planets this is too much, because
+that side would be black. In a low orbit it is too little, as you will see in Exercise 4.
 
 ## At work
 

@@ -273,6 +273,10 @@ impl ShipNotes {
     /// Takes a line away for good.
     pub(crate) fn forget(&mut self, key: &str) {
         self.lines.remove(key);
+        // The writers have not changed anything else.
+        for lines in &mut self.start {
+            lines.remove(key);
+        }
     }
 }
 
@@ -462,4 +466,21 @@ mod tests {
         assert_eq!(now.get("SEAT"), Some("warm"));
     }
     // ANCHOR_END: test_lines
+
+    #[test]
+    fn who_forgets_a_line_leaves_the_others_alone() {
+        let mut app = App::new();
+        app.add_plugins(SimulationPlugin { start: 0.0 });
+        let world = app.world_mut();
+        let ship = world.spawn((Ship, State::default())).id();
+        equip(world, ship, &delta_glider(false));
+        let mut lines = Notes::default();
+        lines.set("FUEL", "1.000");
+        lines.set("ATTACHED", "0:1,GL-02");
+        Supplies::read(&lines).unwrap().deliver(world, ship);
+        let mut notes = ShipNotes::new(world, ship, lines.clone());
+        notes.forget("ATTACHED");
+        lines.remove("ATTACHED");
+        assert_eq!(notes.now(world, ship), lines);
+    }
 }

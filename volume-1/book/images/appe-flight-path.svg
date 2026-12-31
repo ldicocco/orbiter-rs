@@ -12,12 +12,12 @@
 <polygon points="150.29,32.42 155.40,41.82 160.35,36.05" fill="#c2410c"/>
 <polyline points="184.64,103.18 184.85,102.54 185.07,101.91 185.30,101.28 185.52,100.65 185.76,100.03 186.00,99.40 186.24,98.78 186.49,98.16 186.74,97.54 187.00,96.92 187.27,96.31 187.54,95.70 187.81,95.09 188.09,94.48 188.37,93.88 188.66,93.27 188.95,92.67 189.25,92.07 189.56,91.48 189.86,90.88 190.18,90.29 190.49,89.70 190.82,89.12 191.14,88.54 191.48,87.96 191.81,87.38 192.15,86.80 192.50,86.23 192.85,85.66 193.20,85.09 193.56,84.53 193.93,83.97 194.30,83.41 194.67,82.86 195.05,82.31 195.43,81.76 195.82,81.21 196.21,80.67 196.60,80.13 197.00,79.60 197.41,79.06 197.82,78.53 198.23,78.01 198.64,77.48 199.07,76.97 199.49,76.45 199.92,75.94 200.35,75.43" fill="none" stroke="#7e22ce" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
 <polygon points="200.35,75.43 191.21,80.99 197.21,85.65" fill="#7e22ce"/>
-<text x="176.79" y="85.02" text-anchor="middle" font-size="14" fill="#7e22ce" xml:space="preserve">γ</text>
+<text x="205.68" y="105.66" text-anchor="middle" font-size="14" fill="#7e22ce" xml:space="preserve">γ</text>
 <text x="139.29" y="26.04" text-anchor="middle" font-size="14" fill="#c2410c" xml:space="preserve">𝐯</text>
 <text x="300.49" y="78.17" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">𝑣<tspan dy="3.08" font-size="10.08">r</tspan><tspan dy="-3.08">&#8203;</tspan></text>
 <text x="130.33" y="109.18" text-anchor="middle" font-size="14" fill="#15803d" xml:space="preserve">𝑣<tspan dy="3.08" font-size="10.08">h</tspan><tspan dy="-3.08">&#8203;</tspan></text>
 <text x="250.27" y="219.37" text-anchor="middle" font-size="14" fill="#334155" xml:space="preserve">𝐫</text>
-<text x="78.87" y="74.03" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">horizon</text>
+<text x="77.77" y="89.42" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">horizon</text>
 <circle cx="209.00" cy="291.50" r="14.30" fill="#60a5fa"/>
 <circle cx="262.93" cy="129.19" r="3.20" fill="#1d4ed8"/>
 </svg>

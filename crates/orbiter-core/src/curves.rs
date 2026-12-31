@@ -30,6 +30,8 @@ impl Curve {
     /// itself: a date as one number is wrong by up to half a microsecond.
     pub fn new(theory: &dyn Ephemeris) -> Self {
         const LONGEST: f64 = 64.0 * DAY;
+        /// In seconds. Below it, the search gives up.
+        const SHORTEST: f64 = 10.0;
         const LATE: f64 = 1e-6;
         const ROUNDED: f64 = 1e-13;
         /// A place where the curve does not meet the theory, near the end of a piece.
@@ -45,9 +47,9 @@ impl Curve {
                 (ours - exact).position.length() <= allowed
             })
         };
-        let lengths = (0..20).map(|halvings| LONGEST * 0.5_f64.powi(halvings));
+        let mut lengths = (0..20).map(|halvings| LONGEST * 0.5_f64.powi(halvings));
         // Other days may be harder, so it takes half of what was good on these.
-        let length = lengths.clone().find(follows).unwrap_or(LONGEST) / 2.0;
+        let length = lengths.find(follows).unwrap_or(SHORTEST) / 2.0;
         Self::with_pieces(length)
     }
     // ANCHOR_END: new
@@ -160,5 +162,23 @@ mod tests {
             curve.state_at(&moon, epoch + days);
         }
         assert_eq!(curve.state_at(&moon, epoch + 58.0), direct);
+    }
+
+    /// Something that goes around a large circle ten times in a second.
+    struct Shaking;
+
+    impl Ephemeris for Shaking {
+        fn state_at(&self, mjd: f64) -> StateVector {
+            let angle = (mjd - MJD_J2000) * DAY * 10.0 * TAU;
+            StateVector {
+                position: DVec3::new(angle.cos(), 0.0, angle.sin()) * 1e8,
+                velocity: DVec3::ZERO,
+            }
+        }
+    }
+
+    #[test]
+    fn a_way_that_no_curve_follows_gets_short_pieces() {
+        assert!(Curve::new(&Shaking).length() < 10.0);
     }
 }

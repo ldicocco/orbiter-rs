@@ -34,6 +34,7 @@ volume-N/code/compile_fail/chNN_*.rs
 
 A volume's examples are compiled with one `cargo build` (package `volume-N` of the
 workspace), and the programs then run in parallel. Compiler warnings count as failures.
+Several runs at once, one for each volume, do not disturb each other.
 Programs with a window are not here: tools/screenshot.py runs those.
 """
 
@@ -43,7 +44,6 @@ import argparse
 import difflib
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -63,9 +63,17 @@ NUMBER_RE = re.compile(r"\d+(?:\.\d+)?(?:e-?\d+)?")
 DATA = ROOT / "data"
 TILES = DATA / "Textures" / "Earth" / "Archive"
 KERNEL = DATA / "Add-ons" / "SPICE" / "Kernels" / "orbiter.bsp"
-# The same folder without the maps, made of links.
-WITHOUT_MAPS = TARGET / "data-without-maps"
 ENV = {**os.environ, "CARGO_TERM_COLOR": "never"}
+
+
+@dataclass(frozen=True)
+class Task:
+    """What this run has to do."""
+    only: str
+    bless: bool
+    patience: float
+    # data/ as everybody has it: without the maps of an installation.
+    data: Path
 
 
 @dataclass
@@ -115,14 +123,15 @@ def compare(snapshot: Path, actual: str, bless: bool, last_digits: set[int] = fr
     return "\n".join(list(lines)[:30])
 
 
-def run_example(vol: Volume, path: Path, bless: bool, patience: float) -> Result:
+def run_example(vol: Volume, path: Path, task: Task) -> Result:
     start = time.time()
     name = path.stem
     mode, options = directive(path)
     if mode != "run":
         return Result("example", name, "line 1 must be '// harness: run'")
-    timeout = patience * next((float(o[8:]) for o in options if o.startswith("timeout=")), 60.0)
-    data = DATA if "tiles" in options or not TILES.exists() else WITHOUT_MAPS
+    limit = next((float(o[8:]) for o in options if o.startswith("timeout=")), 60.0)
+    timeout = task.patience * limit
+    data = DATA if "tiles" in options else task.data
     arguments = [str(data)] if {"data", "tiles", "kernel"} & set(options) else []
     if arguments and not DATA.exists():
         return Result("example", name, skipped="needs data/: tools/upstream.py fetch, then data")
@@ -138,25 +147,24 @@ def run_example(vol: Volume, path: Path, bless: bool, patience: float) -> Result
         problem = f"exit code {done.returncode}\n{done.stdout[-1500:]}{done.stderr[-1500:]}"
     else:
         last_digits = next((line_numbers(o[12:]) for o in options if o.startswith("last-digits=")), set())
-        problem = compare(vol.output / f"{name}.txt", done.stdout, bless, last_digits)
+        problem = compare(vol.output / f"{name}.txt", done.stdout, task.bless, last_digits)
     return Result("example", name, problem, time.time() - start)
 
 
-def hide_maps() -> None:
-    """Makes a folder with links to everything in data/, except for the maps of planets."""
+def hide_maps(folder: Path) -> None:
+    """Fills a folder with links to everything in data/, except for the maps of planets."""
     maps = set(DATA.glob("Textures/*/Archive"))
     around = {folder for archive in maps for folder in archive.parents}
 
     def link(source: Path, copy: Path) -> None:
-        copy.mkdir(parents=True)
+        copy.mkdir(exist_ok=True)
         for entry in source.iterdir():
             if entry in around:
                 link(entry, copy / entry.name)
             elif entry not in maps:
                 (copy / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
 
-    shutil.rmtree(WITHOUT_MAPS, ignore_errors=True)
-    link(DATA, WITHOUT_MAPS)
+    link(DATA, folder)
 
 
 def run_compile_fail(vol: Volume, path: Path, bless: bool) -> Result:
@@ -202,7 +210,7 @@ def report(result: Result) -> None:
         print("     " + result.problem.replace("\n", "\n     "))
 
 
-def check_volume(vol: Volume, only: str, bless: bool, patience: float) -> list[Result]:
+def check_volume(vol: Volume, task: Task) -> list[Result]:
     if not vol.has_code:
         return []
     print(f"{vol.name}")
@@ -211,12 +219,14 @@ def check_volume(vol: Volume, only: str, bless: bool, patience: float) -> list[R
     if built.returncode or built.stderr.strip():
         results = [Result("build", vol.name, built.stderr[-4000:])]
     else:
-        examples = [p for p in sorted((vol.code / "examples").glob("*.rs")) if p.stem.startswith(only)]
-        rejected = [p for p in sorted(vol.compile_fail.glob("*.rs")) if p.stem.startswith(only)]
+        examples = [p for p in sorted((vol.code / "examples").glob("*.rs"))
+                    if p.stem.startswith(task.only)]
+        rejected = [p for p in sorted(vol.compile_fail.glob("*.rs"))
+                    if p.stem.startswith(task.only)]
         with ThreadPoolExecutor() as pool:
-            results = list(pool.map(lambda p: run_example(vol, p, bless, patience), examples))
-            results += pool.map(lambda p: run_compile_fail(vol, p, bless), rejected)
-        if not only:
+            results = list(pool.map(lambda p: run_example(vol, p, task), examples))
+            results += pool.map(lambda p: run_compile_fail(vol, p, task.bless), rejected)
+        if not task.only:
             results += orphans(vol)
     for result in results:
         report(result)
@@ -234,9 +244,14 @@ def main() -> int:
     args = parser.parse_args()
     if args.need_data and not DATA.exists():
         parser.error("there is no data/: tools/upstream.py fetch, then data")
-    if TILES.exists():
-        hide_maps()
-    results = [r for vol in volumes.select(args.volume) for r in check_volume(vol, args.only, args.bless, args.patience)]
+    TARGET.mkdir(parents=True, exist_ok=True)
+    # A folder of its own for every run, because several may be at work.
+    with tempfile.TemporaryDirectory(dir=TARGET, prefix="data-without-maps-") as folder:
+        without_maps = TILES.exists()
+        if without_maps:
+            hide_maps(Path(folder))
+        task = Task(args.only, args.bless, args.patience, Path(folder) if without_maps else DATA)
+        results = [r for vol in volumes.select(args.volume) for r in check_volume(vol, task)]
     failed = sum(bool(r.problem) for r in results)
     skipped = sum(bool(r.skipped) for r in results)
     print(f"\n{len(results) - failed - skipped} passed, {failed} failed, {skipped} skipped")

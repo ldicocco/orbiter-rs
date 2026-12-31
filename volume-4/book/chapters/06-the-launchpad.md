@@ -642,13 +642,13 @@ fn switch_glass(
 ```
 
 It comes after all others (`order: 2`), and it does not clear what they have drawn. During a flight
-it is switched off.
+it is on only while the menu or a window is open.
 
 ## Settings
 
-The original knows 161 settings. It writes them into a file when the program ends, but only those
-that are not as they were in a new installation. That is a good idea. When a later version improves
-a default value, everybody gets it who has never touched it.
+The original knows more than 160 settings. It writes them into a file when the program ends, but
+only those that are not as they were in a new installation. That is a good idea. When a later
+version improves a default value, everybody gets it who has never touched it.
 
 In Rust, a structure holds the settings, and `Default` says how they begin:
 
@@ -766,8 +766,8 @@ original writes a new file from everything that it knows. We exchange blocks in 
 do not understand stays as it was.
 
 There are three occasions. When a flight ends, it is saved as `(Current state)`, and the first line
-of the list is then "Continue the last flight". When the pilot presses `Ctrl+S`, the flight is saved
-in the folder `Quicksave`, with a number:
+of the list is then "Continue the last flight". When the pilot presses `Ctrl`+`S`, the flight is
+saved in the folder `Quicksave`, with a number:
 
 ```rust
 /// Saves the flight in between, and never overwrites anything. The answer is the name
@@ -790,12 +790,14 @@ pub(crate) fn quicksave(
     Ok(name)
 }
 
-/// The highest number that a flight with this name has in a folder, or 0.
+/// The highest number that a flight with this name has in a folder, or 0. On most Macs
+/// and on Windows, a file is the same with small and with large letters.
 // DIVERGES: the original counts from 1 again after every start, and overwrites older files.
 fn last_number(names: &[String], name: &str) -> u32 {
+    let name = name.to_lowercase();
     let numbers = names.iter().filter_map(|other| {
-        let number = other.strip_prefix(name)?.strip_prefix(' ')?;
-        number.parse().ok()
+        let (first, number) = other.rsplit_once(' ')?;
+        number.parse().ok().filter(|_| first.to_lowercase() == name)
     });
     numbers.max().unwrap_or(0)
 }
@@ -890,7 +892,12 @@ are 1. With $z = 0.25$, the thrusters fire with one percent of their force at 26
 /// never exactly in the middle, so a part of the way does nothing. Behind it the effect
 /// begins at zero. C++: `DIPROP_DEADZONE`, which does the same in DirectX.
 pub fn without_middle(value: f64, dead_zone: f64) -> f64 {
-    let way = (value.abs() - dead_zone) / (1.0 - dead_zone);
+    // If everything is the middle, nothing is left of the way.
+    let way = if dead_zone < 1.0 {
+        (value.abs() - dead_zone) / (1.0 - dead_zone)
+    } else {
+        0.0
+    };
     way.clamp(0.0, 1.0).copysign(value)
 }
 ```
@@ -1042,7 +1049,7 @@ Without options the program opens the Launchpad:
 cargo run --release
 ```
 
-Type a part of a name, and press `Enter` to fly. `Ctrl+Q` ends the flight and brings you back, and
+Type a part of a name, and press `Enter` to fly. `Ctrl`+`Q` ends the flight and brings you back, and
 the flight that you left is the first in the list. An option about a flight skips the Launchpad:
 
 ```sh

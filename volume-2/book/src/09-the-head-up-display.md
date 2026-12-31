@@ -317,8 +317,8 @@ has drawn the planet and our formula has drawn the bar, and the two know nothing
 
 - The docking mode with its gates (Chapter 14).
 - The speed in the air, the height above hills and the arrow to a surface base (Volume 3).
-- A key for another reference than the planet around which the ship flies, `Ctrl`+`R` in the
-  original. The button `HUD` of the Orbit MFD can set one (Chapter 11).
+- The key for another reference than the planet around which the ship flies, `Ctrl`+`R` as in the
+  original. The button `HUD` of the Orbit MFD can set one, too (Chapter 11).
 - The brightness of the display, and marks that a ship adds itself.
 - The walls of a cockpit. You sit in a ship that you cannot see (Volume 4).
 

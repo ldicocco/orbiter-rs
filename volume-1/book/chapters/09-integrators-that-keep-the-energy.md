@@ -404,9 +404,8 @@ times as much.
    step of Euler's method as 2×2 matrices. What are their determinants? How much does the area grow
    in one turn, with 60 steps of Euler's method? *Hint:* the determinant is the factor by which a
    matrix changes areas (Appendix D).
-2. Show that Chapter 1's loop produces the same positions as the leapfrog, if the leapfrog starts
-   with a different velocity. *Hint:* write three steps of both in a row, and join neighboring half
-   drifts.
+2. Show that Chapter 1's loop is the same chain of kicks and drifts as the leapfrog, slipped by half
+   a step. *Hint:* write three steps of both in a row, and join neighboring half drifts.
 3. Real motion can run backward. Fly 1000 steps forward and then 1000 steps with $-\Delta t$. Which
    methods return to the start? *Hint:* read a leapfrog step from right to left.
 4. How far is a ship at 400 kilometers from its right place after one revolution, at the warps 100,

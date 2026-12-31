@@ -2,8 +2,8 @@
 
 > [!NOTE]
 > **About the data.** All of them are those of the original simulator, from its ship files. You can
-> fly every ship of this chapter. Only the Dragonfly is not complete: its panels, its fuel cells and
-> its supply of air are missing.
+> fly every ship of this chapter. Only the Dragonfly is not complete: its panels, its fuel cells,
+> its supply of air and its antennas are missing.
 
 Orbiter comes with ships of two kinds. Some could be built only in the future: their engines are ten
 times better than real ones, and they fly to the Moon with one tank. Others are real and have real
@@ -32,8 +32,9 @@ the way from the ground into orbit, 3.1 from there to the Moon, and 0.1 to come 
 
 ![Range against strength: to the right lie the ships that reach far, at the top those that push hard.](../images/ch26-performance.svg)
 
-The numbers hold for empty space and full tanks. Close to the ground the engines of the Delta-glider
-reach only 80 percent of their thrust.
+The numbers hold for empty space and full tanks. The two Delta-gliders carry four passengers here,
+340 kilograms together; without them they weigh 24.5 and 26.5 tons. Close to the ground the engines
+of the Delta-glider reach only 80 percent of their thrust.
 
 ## Delta-glider
 
@@ -249,7 +250,7 @@ satellite in the bay, `Space Shuttle Atlantis/Atlantis MMU Satellite Repair`, an
 | | ISS | Mir | Luna-OB1 |
 |---|---|---|---|
 | Mass | 450 t | 124 t | 1,000 t |
-| Orbit | Earth, 364 km, 51.6° | Earth, 306 km | Moon, 500 km, over the poles |
+| Orbit | Earth, 364 km, 51.6° | Earth, 300 km | Moon, 500 km, over the poles |
 | Transponder | 131.30 MHz | 132.10 MHz | 132.70 MHz |
 | Docks | five, 137.00 to 137.40 | three, 135.00 to 135.20 | two, 136.00 and 136.20 |
 

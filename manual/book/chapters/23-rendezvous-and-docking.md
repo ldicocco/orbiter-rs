@@ -201,7 +201,7 @@ slowly with `Numpad 9`.
 | `RInc` is red | the planes differ by more than 1° | align them again at the next node, before you warp |
 | you are too fast | you braked too late | keep burning toward `-V[ISS]`; you pass the station, stop on the other side and come back |
 | the distance grows although you push toward it | you have waited too long on another orbit | brake to 0 relative to the station first, then start again |
-| `NO SIGNAL` in the Docking MFD | wrong frequency, wrong receiver, or too far | check COM/NAV; the docking system reaches 20 km |
+| `NO SIGNAL` in the Docking MFD | wrong frequency, wrong receiver, or too far | check COM/NAV; the docking system reaches 10 km here |
 | the cross runs away when you push | the ship is in ROT, or upside down | check the mode; bring the bank to 0 first |
 | the ship begins to turn slowly | leftover rotation | ROT, `Numpad 5`, back to LIN |
 

@@ -9,7 +9,7 @@ use crate::constants::ASTRONOMICAL_UNIT;
 
 // ANCHOR: distance
 /// A distance in meters, written with four digits and the letter of its unit: `6.371M` for
-/// the radius of the Earth, `1.000AU` for the way to the Sun. C++: `DistStr`.
+/// the radius of the Earth, `149.6G` for the way to the Sun. C++: `DistStr`.
 ///
 /// A precision, as in `{:.6}`, asks for another number of digits.
 #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
@@ -22,7 +22,6 @@ pub const PARSEC: f64 = 206_264.806_247_096_36 * ASTRONOMICAL_UNIT;
 impl fmt::Display for Distance {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let (unit, letter) = match self.0.abs() {
-            // Below a thousand astronomical units.
             size if size < 1e12 => prefix(size),
             size if size < 1e3 * ASTRONOMICAL_UNIT => (ASTRONOMICAL_UNIT, "AU"),
             _ => (PARSEC, "pc"),

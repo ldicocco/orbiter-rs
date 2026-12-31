@@ -243,9 +243,10 @@ there?
 {{#include ../../../crates/orbiter-core/src/ascent.rs:rates}}
 ```
 
-For five seconds nothing turns, because the tower is near. Then, until 35 seconds, the shuttle rolls
-until its back looks to where the flight goes, and only after that the nose sinks over the back. So
-from now on it flies upside down.
+For five seconds nothing turns, because the tower is near. Then the shuttle rolls until its back
+looks to where the flight goes, and the nose sinks over the back. So from now on it flies upside
+down. Until 35 seconds only the roll keeps the direction. After that the yaw does it, and the roll
+keeps the back down.
 
 So the autopilot has three floors. The table says where to point. `rates` makes a spin out of it.
 And `follow` turns the engines until the shuttle has this spin. Each of them knows only the one
@@ -461,8 +462,8 @@ Ours agree to at least nine digits. The test of the limiter is a small flight of
 ```
 
 **The parts.** A shuttle in empty space loses its boosters, and both fly away to the side and never
-touch the tank. The charge gives a booster 2.546 meters per second, in short and in long steps. A
-flight that is saved while the boosters burn goes on from the file and arrives.
+touch the tank. The charge gives a full booster 2.546 meters per second, in short and in long steps.
+A flight that is saved while the boosters burn goes on from the file and arrives.
 
 **The whole flight.** All this proves that the pieces are right. Do they fly together as in the
 original? For most things in this book we could not ask. Here we can. "Space Shuttle to ISS"

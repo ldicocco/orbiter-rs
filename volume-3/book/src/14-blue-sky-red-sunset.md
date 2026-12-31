@@ -194,7 +194,7 @@ you can make a table. Eric Bruneton and Fabrice Neyret showed in 2008 how far th
 
 The second is made with the first, and the third with both.
 
-What belongs into which column? If all columns had the same angle between them, the whole sunset
+What belongs in which column? If all columns had the same angle between them, the whole sunset
 would be in two or three of them. Bruneton and Neyret count the *way to the top of the air* instead.
 Near the horizon a small angle makes a large difference in this way, so that is where most of the
 columns are:
@@ -299,8 +299,8 @@ Here the whole sky shines on it:
 ```
 
 At noon the sky gives a twelfth of the Sun's light. At 5 degrees it gives more than the Sun, and
-that is why evening shadows are so soft. On Mars, with its dust, the sky is brighter than on the
-Earth, although the Sun is weaker.
+that is why evening shadows are so soft. On Mars, with its dust, the sky around a high Sun is
+brighter than on the Earth, although the Sun is weaker.
 
 A ship gets both lights, too. It has one lamp for the Sun, with the color that `rays` gives for its
 place, and an even light for the sky and the ground around it.

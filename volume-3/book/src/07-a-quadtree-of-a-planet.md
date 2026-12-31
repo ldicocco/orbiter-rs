@@ -58,7 +58,7 @@ Center:
 Every picture has 512 by 512 pixels. So on level 19 a pixel is 1.2 meters of runway from north to
 south, and one meter from west to east. A picture of the whole planet in this quality would have
 $2^{31}$ tiles. Nobody has them, and nobody has to: the last column says which layers have a tile
-here, and on most of the planet the table ends at level 10.
+here, and on most of the land the table ends at level 10.
 
 ## Seven thousand tiles in one file
 

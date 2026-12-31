@@ -20,8 +20,8 @@ and latitudes to the north are positive, as in the scenario files.
 |---:|---|---:|---:|---|
 | 1 | Cape Canaveral | −80.65° | +28.58° | 2 runways, 10 landing pads |
 | 2 | Habana | −82.40° | +23.00° | runway, 4 pads |
-| 3 | White Sands | −106.42° | +32.94° | 3 runways |
-| 4 | Edwards | −117.89° | +34.92° | runway |
+| 3 | White Sands | −106.42° | +32.94° | 3 runways, pad |
+| 4 | Edwards | −117.89° | +34.92° | runway, 2 pads |
 | 5 | Baikonur | +63.33° | +45.92° | runway, 7 pads |
 | 6 | Woomera | +136.80° | −31.10° | runway, 8 pads |
 | 7 | Kourou | −52.73° | +5.20° | 4 pads |
@@ -55,7 +55,7 @@ and latitudes to the north are positive, as in the scenario files.
 > [!TIP]
 > The latitude of a base decides about the orbits you reach cheaply. A launch straight to the east
 > gives an orbit whose inclination equals the latitude. Every other direction makes it larger, none
-> smaller. From Kourou you reach orbits above the equator, from Plesetsk you do not.
+> smaller. From Kourou you reach orbits close to the equator, from Plesetsk you do not.
 
 In the desert of California several fields lie close together. The standard installation knows
 Edwards, Mojave, Palmdale, China Lake and Inyokern; number 4 stands for all of them:
@@ -73,7 +73,7 @@ Its beam reaches 30 kilometers.
 | Cape Canaveral, SLF | 5,131 m | 33 / 15 | 134.20 for both |
 | Cape Canaveral, Skid Strip | 3,055 m | 31 / 13 | 132.60 for both |
 | Habana | 4,434 m | 060° / 240° | 110.50, one direction |
-| Edwards | 4,594 m | 238° / 058° | 110.10 |
+| Edwards | 4,594 m | 238° / 058° | 110.10, one direction |
 | White Sands | 11,000 m | 008° / 188° | 124.0 to 124.5 |
 | White Sands | 11,000 m | 244° / 064° | 124.0 to 124.5 |
 | White Sands | 3,900 m | 220° / 040° | 124.0 to 124.5 |
@@ -103,7 +103,7 @@ Besides the beacons of the bases, the original knows about 3,250 real VOR beacon
 Earth. The map (`Ctrl`+`M`) shows them, and any of them helps you to find your way.
 
 Habana, the neighbor in the south, has the beacon `UHA` on 116.10 MHz (400 km). The flight from the
-Cape to Habana covers 640 kilometers. It is a good first journey in the air.
+Cape to Habana covers 645 kilometers. It is a good first journey in the air.
 
 ## Brighton Beach on the Moon
 
@@ -138,7 +138,7 @@ MHz. Mars has thin air: wings carry little, and the hover engines must do the wo
 | | ISS | Mir | Luna-OB1 |
 |---|---|---|---|
 | Around | Earth | Earth | Moon |
-| Height | 364 km | 306 km | 500 km |
+| Height | 364 km | 300 km | 500 km |
 | Inclination | 51.6° | 26.9° | over the poles |
 | One turn | 92 min | 90½ min | 158 min |
 | Transponder (XPDR) | 131.30 | 132.10 | 132.70 |
@@ -180,8 +180,8 @@ change of a few degrees is then the cheaper way.
 
 `Ctrl`+`I` opens the information window: choose a planet, then the base, and you see its position,
 its runways, its pads and its frequencies. `Ctrl`+`M` shows the map with all bases. For the ship,
-the Map MFD does the same: `Shift`+`T`, then the name (Chapter 16). In the planetarium (`F9`) the
-names stand directly on the planet.
+the Map MFD does the same: `Shift`+`T`, then the name (Chapter 16). With `Alt`+`F9` the names stand
+directly on the planet.
 
 How a base becomes a place on a turning planet is told in Volume 3, Chapter 12, and how beacons and
 beams lead you to the runway in Chapter 13 there.

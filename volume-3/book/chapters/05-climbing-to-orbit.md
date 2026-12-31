@@ -547,9 +547,10 @@ Without wind, `GS` and `TAS` are the same. The interesting one is `IAS`, the **i
 An airplane measures its speed with a small tube that points forward. The air stops in it, and its
 pressure rises by something that is close to the dynamic pressure $\tfrac12\varrho v^2$. The
 instrument then shows the speed with which one would get the same pressure at sea level. So the
-needle does not show the speed at all. It shows max q. This is not a weakness. A wing carries the
-same weight at the same indicated speed at every altitude, and it breaks at the same one, too. In a
-climb to orbit, the indicated speed rises, falls, and is nearly zero when the ship is fastest.
+needle does not show the speed at all. It shows the dynamic pressure. This is not a weakness. A wing
+carries the same weight at the same indicated speed at every altitude, and it breaks at the same
+one, too. In a climb to orbit, the indicated speed rises, falls, and is nearly zero when the ship is
+fastest.
 
 Atlantis has an autopilot of its own, `AscentAP.cpp`. We shall port it together with the ship, in
 Volume 4, but now you can read it already. It contains a table of 20 pitch angles, from 90 degrees

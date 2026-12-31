@@ -29,7 +29,7 @@ use crate::Clock;
 use crate::air::look_around;
 use crate::bases::{SurfaceBase, chart, settle};
 use crate::celestials::{Celestial, Mass, Orbits, Paths, Sky, spawn_system};
-use crate::displays::{Displays, Side};
+use crate::displays::{Cockpit, Displays, Side};
 use crate::ground::{Landed, land};
 use crate::hud::HeadUp;
 use crate::outfit::{Bonds, Outfit, ShipNotes, restore_bonds};
@@ -412,7 +412,7 @@ impl Loaded {
             orbiter: self.orbiter,
             model: self.rules.flight_model,
         });
-        let mut focus = None;
+        let [mut first, mut focus] = [None; 2];
         let mut bonds = Vec::new();
         let mut in_film = Vec::new();
         for (mut ship, (start, outfit)) in
@@ -423,9 +423,7 @@ impl Loaded {
                 // Whoever saves the world during the film gets a flight like any other.
                 ship.notes.remove(IN_FILM);
             }
-            // Without a word about it, the pilot sits in the first ship.
-            let has_focus = self.scenario.focus.as_ref();
-            let has_focus = has_focus.is_none_or(|name| *name == ship.name);
+            let has_focus = self.scenario.focus.as_ref() == Some(&ship.name);
             let entity = match start {
                 Start::Flying { body, relative } => {
                     let mu = GRAVITATIONAL_CONSTANT * self.system.bodies[body].mass;
@@ -445,9 +443,11 @@ impl Loaded {
             let Some(entity) = entity else { continue };
             world.entity_mut(entity).insert(VesselClass(ship.class));
             bonds.push(outfit.deliver(world, entity, ship.notes));
+            first = first.or(Some(entity));
             focus = focus.or(has_focus.then_some(entity));
         }
-        world.insert_resource(Focus(focus));
+        // If there is no ship with this name, the pilot sits in the first one.
+        world.insert_resource(Focus(focus.or(first)));
         world.insert_resource(Source(self.text));
         connect(world, bonds, self.head_up, self.instruments);
         look_around(world);
@@ -587,17 +587,13 @@ fn name_of(world: &World, thing: Entity) -> String {
     let Some(&PartOf(ship)) = world.get::<PartOf>(thing) else {
         return name(thing).to_owned();
     };
-    let parts = world
-        .get::<Parts>(ship)
-        .into_iter()
-        .flat_map(|all| all.iter());
-    let mut ports = parts.filter(|part| world.get::<DockingPort>(*part).is_some());
+    let mut ports = Cockpit { world, ship }.ports(ship);
     let number = ports.position(|port| port == thing).unwrap_or_default();
     format!("{} {number}", name(ship))
 }
 
 // ANCHOR: current
-/// The part of the world that belongs into a scenario.
+/// The part of the world that belongs in a scenario.
 fn current(world: &mut World) -> Scenario {
     let mut ships = world.query_filtered::<(
         Entity,

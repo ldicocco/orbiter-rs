@@ -266,11 +266,11 @@ on purpose.
 ```
 
 Read this like a logbook. For six minutes after the edge of the air, nothing happens. At 75
-kilometers the wings catch the ship, and for a quarter of an hour it glides at nearly the same
-altitude, with a fifth of its weight on the wings, and the orbit still carries the rest. At 5.8
-kilometers per second the nose comes down. Now it flies like an airplane, but at Mach 17. It becomes
+kilometers the wings catch the ship, and for nine minutes it glides at nearly the same altitude,
+with about a fifth of its weight on the wings, and the orbit still carries the rest. At 5.8
+kilometers per second the nose comes down. Now it flies like an airplane, but at Mach 18. It becomes
 slower and heavier, changes the side nine times, and never feels more than 2 g. After 54 minutes and
-15,700 kilometers it is one kilometer from the place where it should be.
+15,600 kilometers it is one kilometer from the place where it should be.
 
 The capsule had 8 g and three minutes. The glider has 2 g and most of an hour, but its nose had to
 stand 998 megajoules per square meter. You cannot have both.
@@ -302,7 +302,7 @@ or too much load on the wings damages it. In our flight the pressure was 10 kilo
 No instrument of the original predicts where an entry ends. The Map MFD shows the track of the orbit
 over the ground, and pilots learn from tables how far before the runway they have to burn
 (User Manual, Chapter 25). The port does it in the same way. A forecast like that of this chapter
-would be a good MFD, but it is not a part of Orbiter, and so it belongs into a plugin
+would be a good MFD, but it is not a part of Orbiter, and so it belongs in a plugin
 (Volume 4, Chapter 10).
 
 The pilot of this chapter uses nothing that the simulator does not offer to everybody: it looks at
@@ -317,7 +317,7 @@ The pilot of this chapter uses nothing that the simulator does not offer to ever
 {{#include ../../code/entry.rs:test_formula}}
 ```
 
-- The flights of the capsule use the standard atmosphere of Chapter 1, and those of the glider in
+- The flights of the capsule use the standard atmosphere of Chapter 2, and those of the glider in
   the simulator use the airframe of Chapter 3, which is compared with the original's C++ code.
 - The forecast is checked by the flight itself. Four orbits end within seven kilometers of the goal
   after more than 15,000. If the forecast were wrong by one percent all the way, this would be a

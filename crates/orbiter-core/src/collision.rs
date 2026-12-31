@@ -343,12 +343,16 @@ impl Solid {
         self.state.velocity + kick.velocity + lever.cross(spin)
     }
 
-    /// The change of the spin, along its own axes, for a push of one newton second.
-    // The original turns no body faster than one with a quarter of the largest moment.
-    fn turned(&self, lever: DVec3, push: DVec3) -> DVec3 {
+    /// The moments of inertia, in kg m². As in the original, none of them is less than a
+    /// quarter of the largest one, so that no push turns a slim body too fast.
+    fn moments(&self) -> DVec3 {
         let least = DVec3::splat(0.25 * self.inertia.max_element());
-        let inertia = self.inertia.max(least) * self.mass;
-        (self.turning.attitude.inverse() * push.cross(lever)) / inertia
+        self.inertia.max(least) * self.mass
+    }
+
+    /// The change of the spin, along its own axes, for a push of one newton second.
+    fn turned(&self, lever: DVec3, push: DVec3) -> DVec3 {
+        (self.turning.attitude.inverse() * push.cross(lever)) / self.moments()
     }
 
     /// How easily a push at the end of a lever moves this point: the velocity in the
@@ -453,10 +457,7 @@ pub fn bounce(bodies: [&Solid; 2], hit: &Hit, grip: Grip, step: f64) -> [Kick; 2
     // Bodies that lie on each other stop spinning on the spot.
     if closing > -0.5 && closing <= 0.0 {
         let axes = bodies.map(|body| body.turning.attitude.inverse() * normal);
-        let inverse = bodies.map(|body| {
-            let least = DVec3::splat(0.25 * body.inertia.max_element());
-            (body.inertia.max(least) * body.mass).recip()
-        });
+        let inverse = bodies.map(|body| body.moments().recip());
         let ease: f64 = (0..2).map(|i| (axes[i] * inverse[i]).dot(axes[i])).sum();
         let spins = bodies.map(|body| body.turning.attitude * body.turning.spin);
         let twist = (spins[0] - spins[1]).dot(normal);

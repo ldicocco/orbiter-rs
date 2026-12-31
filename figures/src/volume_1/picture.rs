@@ -150,7 +150,7 @@ pub fn light() -> Canvas {
     let mut c = Canvas::new(v(-4.0, -1.55), v(8.0, 3.2), 74.0);
     sun(&mut c, v(-3.4, 0.0), 0.3);
     for y in [-0.7, -0.35, 0.0, 0.35, 0.7] {
-        c.arrow(v(-2.7, y), v(-1.5, y), Color::Sun);
+        c.arrow(v(-2.9, y), v(-1.8, y), Color::Sun);
     }
     planet(&mut c, DVec2::ZERO, 1.0, PI);
     let normal = unit(PI - 0.85);

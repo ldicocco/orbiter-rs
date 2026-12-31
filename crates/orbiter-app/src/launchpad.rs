@@ -165,7 +165,10 @@ pub(crate) fn ask(world: &mut World, text: &str) {
 /// Does what somebody asks for.
 fn answer(world: &mut World, request: Request) {
     match request {
-        Request::Select(choice) => select(world, choice),
+        Request::Select(choice) => {
+            world.resource_mut::<Trouble>().0 = None;
+            select(world, choice);
+        }
         Request::Describe(folder) => describe(world, &folder),
         Request::Launch => {
             let selected = world.resource::<Launchpad>().shelf.selected.clone();
@@ -209,7 +212,6 @@ fn select(world: &mut World, choice: Choice) {
         let preview = Preview::read(&folder, &path, &orbiter);
         Some(preview.map_err(|error| error.to_string()))
     });
-    world.resource_mut::<Trouble>().0 = None;
     let mut launchpad = world.resource_mut::<Launchpad>();
     launchpad.shelf.selected = Some(choice);
     launchpad.shelf.preview = preview;
@@ -252,8 +254,11 @@ fn take_stock(world: &mut World) {
     });
     let add_ons = add_ons.collect();
     let orbiter = world.get_resource::<Pictures>().cloned();
+    let has_trouble = world.resource::<Trouble>().0.is_some();
     let mut launchpad = world.resource_mut::<Launchpad>();
     let shelf = &mut launchpad.shelf;
+    // Whoever reads why a flight has not begun still sees which one it was.
+    let wanted = shelf.selected.clone().filter(|_| has_trouble);
     shelf.saved = saved.unwrap_or_default();
     shelf.own = own.unwrap_or_default();
     (shelf.add_ons, shelf.add_on_folder) = (add_ons, add_on_folder);
@@ -270,8 +275,9 @@ fn take_stock(world: &mut World) {
         launchpad.search = Some(search(orbiter, all));
     }
     // As in the original, the last flight is the first choice.
-    if has_last {
-        select(world, Choice::Saved(LAST.to_owned()));
+    let last = has_last.then(|| Choice::Saved(LAST.to_owned()));
+    if let Some(choice) = wanted.or(last) {
+        select(world, choice);
     }
 }
 
@@ -361,6 +367,7 @@ fn keep(world: &mut World, name: &str) {
     };
     match logbook::keep(&saved, places.flights(), name) {
         Ok(name) => {
+            world.resource_mut::<Trouble>().0 = None;
             take_stock(world);
             select(world, Choice::Saved(name));
             world.resource_mut::<Launchpad>().form.name.clear();
@@ -376,9 +383,8 @@ fn clear_quicksaves(world: &mut World) {
     let Some(places) = world.resource::<Flights>().0.clone() else {
         return;
     };
-    if let Err(error) = logbook::clear_quicksaves(places.flights()) {
-        world.resource_mut::<Trouble>().0 = Some(error.to_string());
-    }
+    let result = logbook::clear_quicksaves(places.flights());
+    world.resource_mut::<Trouble>().0 = result.err().map(|error| error.to_string());
     take_stock(world);
 }
 
@@ -435,4 +441,51 @@ pub(crate) fn plugin(app: &mut App) {
                 change_window.run_if(resource_changed::<Choices>),
             ),
         );
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{env, fs, process};
+
+    use orbiter_core::settings::Settings;
+
+    use super::*;
+    use crate::places::Places;
+
+    #[test]
+    fn the_reason_stays_until_somebody_chooses_again() {
+        AsyncComputeTaskPool::get_or_init(default);
+        let home = env::temp_dir().join(format!("orbiter-reason-{}", process::id()));
+        fs::create_dir_all(home.join(SCENARIOS)).expect("a folder");
+        for name in [LAST, "Broken"] {
+            let path = home.join(SCENARIOS).join(format!("{name}.scn"));
+            fs::write(path, "BEGIN_SHIPS\nEND_SHIPS\n").expect("a file");
+        }
+        let mut world = World::new();
+        world.init_resource::<Launchpad>();
+        world.insert_resource(Choices::unwritten(Settings::default()));
+        world.insert_resource(Flights(Some(Places::below(&home))));
+        world.insert_resource(Pictures(Installation::new(&home)));
+        let selected = |world: &World| {
+            let choice = world.resource::<Launchpad>().shelf.selected.clone();
+            choice.map(|choice| choice.name().to_owned())
+        };
+
+        // The file with the settings has a mistake.
+        let reason = Trouble(Some("Something is wrong.".to_owned()));
+        world.insert_resource(reason.clone());
+        take_stock(&mut world);
+        assert_eq!(*world.resource::<Trouble>(), reason);
+        assert_eq!(selected(&world).as_deref(), Some(LAST));
+
+        let broken = Choice::Saved("Broken".to_owned());
+        answer(&mut world, Request::Select(broken));
+        assert_eq!(world.resource::<Trouble>().0, None);
+        // It could not begin, and the Launchpad opens again.
+        world.insert_resource(reason.clone());
+        take_stock(&mut world);
+        assert_eq!(*world.resource::<Trouble>(), reason);
+        assert_eq!(selected(&world).as_deref(), Some("Broken"));
+        fs::remove_dir_all(home).expect("our own folder");
+    }
 }

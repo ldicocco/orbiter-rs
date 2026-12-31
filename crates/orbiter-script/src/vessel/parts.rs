@@ -20,7 +20,7 @@ use orbiter_sim::vessels::{
 use super::missing;
 use crate::asking::{Ship, ask, handle_in, order};
 use crate::functions::Functions;
-use crate::interpreter::{Owner, with_world};
+use crate::interpreter::{Owner, see_world};
 use crate::values::{Handle, Kind, Vector};
 
 // ANCHOR: part
@@ -65,7 +65,7 @@ pub(crate) fn part_at<C: Part>(
     handle: Handle,
 ) -> mlua::Result<Entity> {
     let owner = lua.app_data_ref::<Owner>().and_then(|owner| owner.0);
-    let part = with_world(lua, |world| match handle.number(C::KIND) {
+    let part = see_world(lua, |world| match handle.number(C::KIND) {
         Some(number) => {
             let ship = ship.or(owner)?;
             parts_with::<C>(world, ship).get(number).copied()
@@ -94,7 +94,7 @@ pub(super) fn look<C: Part, R>(
     question: impl FnOnce(&C) -> R,
 ) -> mlua::Result<R> {
     let part = part_at::<C>(lua, Some(ship.0), handle)?;
-    let answer = with_world(lua, |world| world.get::<C>(part).map(question))?;
+    let answer = see_world(lua, |world| world.get::<C>(part).map(question))?;
     answer.ok_or_else(|| missing(C::NAME))
 }
 
@@ -229,7 +229,7 @@ fn engines(ship: &Functions) -> mlua::Result<()> {
         |lua, (ship, engine): (Ship, Handle)| {
             let engine = part_at::<Thruster>(lua, Some(ship.0), engine)?;
             let tank =
-                with_world(lua, |world| world.get::<FedBy>(engine).map(|it| it.0))?;
+                see_world(lua, |world| world.get::<FedBy>(engine).map(|it| it.0))?;
             handle_in(lua, tank)
         },
     )?;
@@ -287,9 +287,7 @@ fn engines(ship: &Functions) -> mlua::Result<()> {
     ship.add(
         "set_thrusterdir",
         |lua, (ship, engine, way): (Ship, Handle, Vector)| {
-            let way = way.0.try_normalize();
-            let way =
-                way.ok_or_else(|| Error::runtime("a direction needs a length"))?;
+            let way = direction(way)?;
             change(lua, ship, engine, |it: &mut Thruster| it.0.direction = way)
         },
     )?;
@@ -369,14 +367,14 @@ fn levels(ship: &Functions) -> mlua::Result<()> {
         "get_thrusterlevel",
         |lua, (ship, engine): (Ship, Handle)| {
             let engine = part_at::<Thruster>(lua, Some(ship.0), engine)?;
-            with_world(lua, |world| level_of(world, &[engine]))
+            see_world(lua, |world| level_of(world, &[engine]))
         },
     )?;
     ship.add(
         "get_thrustergrouplevel",
         |lua, (ship, group): (Ship, Value)| {
             let engines = engines_of(lua, ship, &group)?;
-            with_world(lua, |world| level_of(world, &engines))
+            see_world(lua, |world| level_of(world, &engines))
         },
     )?;
     let ways = [

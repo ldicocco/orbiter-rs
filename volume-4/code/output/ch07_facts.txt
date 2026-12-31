@@ -76,3 +76,5 @@ Habana
     Pad 3                            136.20 MHz
     Pad 4                            136.30 MHz
     Runway 06                        110.50 MHz
+  Ships on the ground
+    GL-01                            

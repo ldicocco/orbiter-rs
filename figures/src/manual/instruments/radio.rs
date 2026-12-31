@@ -57,7 +57,7 @@ pub fn ranges() -> Canvas {
 
     let bars = [
         ("XPDR", 1_000.0, "ships and stations", Color::Other),
-        ("VOR", 500.0, "bases and beacons, typical", Color::Orbit),
+        ("VOR", 500.0, "bases; in the country less", Color::Orbit),
         ("ILS", 30.0, "runways", Color::Frame),
         ("VTOL", 30.0, "landing pads", Color::Frame),
         ("IDS", 20.0, "docking ports", Color::Motion),

@@ -34,7 +34,7 @@ impl StateVector {
     }
 
     /// The angular momentum per kilogram, in m²/s. Orbiter's axes are left-handed, so the
-    /// factors have changed places (Chapter 2). C++: `Elements::HVec`.
+    /// factors have changed places (Volume 1, Chapter 2). C++: `Elements::HVec`.
     pub fn angular_momentum(&self) -> DVec3 {
         self.velocity.cross(self.position)
     }

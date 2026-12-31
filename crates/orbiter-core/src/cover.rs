@@ -93,7 +93,6 @@ impl Viewer {
         let width = Tile::size(tile.level).to_radians() * self.ground;
         width > self.coarseness * self.distance(tile)
     }
-
     // ANCHOR_END: coarse
 
     // ANCHOR: cover

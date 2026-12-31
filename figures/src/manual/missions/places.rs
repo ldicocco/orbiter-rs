@@ -363,7 +363,7 @@ pub fn planes() -> Canvas {
         Anchor::Right,
         Color::Frame,
     );
-    c.label(v(1.18, -0.62), "Mir: 306 km,", Anchor::Left, Color::Motion);
+    c.label(v(1.18, -0.62), "Mir: 300 km,", Anchor::Left, Color::Motion);
     c.label(
         v(1.18, -0.74),
         "26.9° to the equator",

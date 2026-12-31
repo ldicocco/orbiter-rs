@@ -204,7 +204,7 @@ pub fn joystick() -> Canvas {
     let texts: [(DVec2, &[&str], Anchor, Color); 5] = [
         (
             v(300.0, 186.0),
-            &["left and right: roll", "(with button 2: yaw)"],
+            &["left and right: roll"],
             Anchor::Left,
             Color::Orbit,
         ),
@@ -222,7 +222,7 @@ pub fn joystick() -> Canvas {
         ),
         (
             v(186.0, 276.0),
-            &["hat: look around", "with button 2: move the panel"],
+            &["hat: look around"],
             Anchor::Right,
             Color::Other,
         ),
@@ -653,6 +653,8 @@ pub fn keyboard_ctrl() -> Canvas {
         "C" => ("record", PROGRAM),
         "M" => ("map", PROGRAM),
         "B" => ("airbrake|in", SHIP),
+        "K" => ("retro|doors", SHIP),
+        "L" => ("beacons", SHIP),
         "O" => ("inner|airlock", SHIP),
         "Space" => ("the ship's own dialog", SHIP),
         "PrtSc" => ("picture", PROGRAM),

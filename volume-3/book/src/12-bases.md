@@ -66,8 +66,8 @@ $$
 h = \sqrt{R^2 + d^2} - R \approx \frac{d^2}{2R}.
 $$
 
-The square makes the difference between a small base and a large one. For the buildings of Brighton
-Beach the fall is a few centimeters. The ends of Cape Canaveral are another matter:
+The square makes the difference between a small base and a large one. For the pads around the hall
+of Brighton Beach the fall is one centimeter. The ends of Cape Canaveral are another matter:
 
 ![How far the round Earth falls below a flat base, and three places of Cape Canaveral.](../images/ch12-curvature.svg)
 
@@ -137,6 +137,10 @@ at the same time:
 ```rust
 {{#include ../../../crates/orbiter-core/src/base.rs:words}}
 ```
+
+Numbers can be wrong, too. A runway with four billion pieces would fill the memory before anybody
+sees it. So nothing in a base comes more than 1000 times in a row, whatever the file says. The
+original has no such limit, and no base that we know comes near it.
 
 ## Houses from three strokes
 

@@ -87,9 +87,9 @@ behind the formulas.
   took facts from them, such as keys, frequencies and data of ships. The sentences are our own.
 - **The original's source code and files.** If the documentation and the code disagreed, the code
   counts, because it is what flies. Where that matters, the text says so.
-- **Calculations.** The numbers of the missions in Part V come from the program that also draws the
-  figures. It uses the masses, engines and wings of the original's ships. What still needs a real
-  test flight is marked with "to be confirmed in flight".
+- **Calculations and flights.** Some numbers of the missions in Part V are computed, and others come
+  from flights in the simulator with a small program as the pilot. Both use the masses, engines and
+  wings of the original's ships. A note at the beginning of each chapter says which is which.
 - **For the history:** the article *Orbiter (video game)* in Wikipedia,
   <https://en.wikipedia.org/wiki/Orbiter_(video_game)>, and "Review: Orbiter space flight
   simulator", *The Space Review*, 14 November 2005, <https://www.thespacereview.com/article/494/1>.

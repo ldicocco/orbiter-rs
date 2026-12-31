@@ -87,12 +87,13 @@ tank. The other list connects a place with an `Act`:
 {{#include ../../../crates/orbiter-sim/src/panels.rs:act}}
 ```
 
-There are only seven of them. An order happens at once, like opening a door, and with `Repeat` it
+There are only nine of them. An order happens at once, like opening a door, and with `Repeat` it
 happens again and again while the button is held, which only the ship of Chapter 4 needs. A brake
-pedal works as long as somebody stands on it. A button of a display goes to the display. A lever
-follows the hand, until the hand lets go. The knob of a light, which only the room of the next
-chapter has, turns as long as it is held. And a wish is a number for an autopilot, which grows
-faster and faster while the hand is there (Chapter 11).
+pedal works as long as somebody stands on it. A button of a display goes to the display. The ship of
+Chapter 5 has only a few buttons below each display. One act presses them, and another one shows
+what they do besides. A lever follows the hand, until the hand lets go. The knob of a light, which
+only the room of the next chapter has, turns as long as it is held. And a wish is a number for an
+autopilot, which grows faster and faster while the hand is there (Chapter 11).
 
 Now the controls of the Delta-glider are a table. This is the part for the two dials, the trim, the
 air brake and the wheel brakes:
@@ -102,7 +103,7 @@ air brake and the wheel brakes:
 ```
 
 The numbers are pixels, and they come from the source code of the original, where they are spread
-over fifteen files. `sides` cuts an area into a left and a right half, `halves` into an upper and a
+over sixteen files. `sides` cuts an area into a left and a right half, `halves` into an upper and a
 lower one, and `slide` and `pieces` make a `Change`.
 
 Note what is *not* in this table. No switch knows its own state. The dial for the thrusters does not
@@ -285,14 +286,15 @@ anything.
 There are two generations of panels in the original. The older one copies pieces of pictures into
 the window. The newer one, with the function `VESSEL3::clbkLoadPanel2D`, uses a mesh, and
 `Panel2D.cpp` moves it. We port the newer one. The Delta-glider uses it, and its subsystems register
-their switches with `AddElement`. The five instruments that it shares with other ships are in
-`Src/Vessel/Common/Instrument.cpp`.
+their switches with `AddElement`. The base classes, which other ships use as well, are in
+`Src/Vessel/Common/Instrument.cpp`. The instruments themselves are among the files of the
+Delta-glider, such as `Horizon.cpp` and `InstrHsi.cpp`.
 
-Our types are in three places. `orbiter-core/src/panel.rs` knows how corners move and where a ray
+Our types are in three crates. `orbiter-core/src/panel.rs` knows how corners move and where a ray
 meets an area. `orbiter-sim/src/panels.rs` connects them with a ship, and
 `orbiter-sim/src/panels/glider.rs` is the table of the Delta-glider. `orbiter-view/src/panels.rs`
-draws, with the flat camera in `panels/flat.rs`. The first three need no window, and so the tests
-need none either.
+draws, with the flat camera in `panels/flat.rs`. The first three files need no window, and so
+the tests need none either.
 
 > [!NOTE]
 > **Different from the original.** Some instruments show something else in rare moments. Just before
@@ -360,7 +362,7 @@ panel larger and asks whether the point under the pointer is still the same.
 - An element of a panel has two lists: what it shows, and what a hand does there. It never remembers
   its own state, but asks the ship.
 - A half-covered scale needs two corners that walk along a square.
-- Drawing uses $\mathbf{o} + s\,\mathbf{p}$, and the mouse uses the inverse. Both belong into one
+- Drawing uses $\mathbf{o} + s\,\mathbf{p}$, and the mouse uses the inverse. Both belong in one
   type.
 - A hand is a ray, so that the same code works for a panel and for a room.
 - Comparing the corners of two frames is simpler than remembering who has to be painted again.

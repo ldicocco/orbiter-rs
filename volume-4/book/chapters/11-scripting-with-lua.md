@@ -2,7 +2,7 @@
 
 The scenario *ADI training* begins with a lesson. A text explains the attitude ball, the ball
 blinks, the ship turns a little, and the next text comes. Nobody has compiled this lesson. It is a
-file with 271 lines, and whoever finds a mistake in it corrects the file and starts again.
+file with 623 lines, and whoever finds a mistake in it corrects the file and starts again.
 
 ![A lesson about the attitude ball in the Shuttle-A. The text at the top and the orange light on the instrument come from a script.](../images/screens/ch11-lesson.png)
 
@@ -123,7 +123,7 @@ impl Interpreter {
     /// Takes away what the script has written.
     pub fn take_lines(&self) -> Vec<Line> {
         let transcript = self.lua.app_data_mut::<Transcript>();
-        transcript.map_or_else(Vec::new, |mut it| mem::take(&mut it.0))
+        transcript.map_or_else(Vec::new, |mut it| mem::take(&mut it.0).into())
     }
 }
 ```
@@ -163,17 +163,20 @@ coroutine. When this pauses, it pauses as well:
 -- In Lua 5.1 a function that is called through `pcall` cannot wait. In a coroutine it can:
 -- when it pauses, whoever called `pcall` pauses, too, and goes on with it afterwards.
 local resume, status = coroutine.resume, coroutine.status
+local is_overdue, count_resume = proc.is_overdue, proc.count_resume
+proc.count_resume = nil
 
 -- An error, or the news that the script has worked too long without a pause. Nobody can
 -- catch the second one.
 local function checked(ok, ...)
-  if not ok and proc.is_overdue() then
+  if not ok and is_overdue() then
     error((...), 0)
   end
   return ok, ...
 end
 
 function coroutine.resume(co, ...)
+  count_resume()
   return checked(resume(co, ...))
 end
 
@@ -213,8 +216,11 @@ function xpcall(func, handler)
 end
 ```
 
-What remains are functions that call back, such as `table.sort` with an own comparison. A script
-that waits in there gets an error, and with a thread it would work:
+The functions `is_overdue` and `count_resume` belong to the cage for scripts, further down in this
+chapter.
+
+What remains are functions that call back, such as `table.sort` with a comparison of your own. A
+script that waits in there gets an error, and with a thread it would work:
 
 ```text
 29 s  > table.sort({2, 1}, function(a, b) proc.skip() return a < b end)
@@ -484,12 +490,10 @@ fn elapsed(world: &World) -> Elapsed {
 
 pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
     for (name, question) in QUESTIONS {
-        oapi.add(name, move |lua, ()| {
-            with_world(lua, |world| question(world))
-        })?;
+        oapi.add(name, move |lua, ()| see_world(lua, question))?;
     }
     oapi.add("time2mjd", |lua, time: f64| {
-        with_world(lua, |world| {
+        see_world(lua, |world| {
             let clock = clock(world);
             clock.date() + (time - clock.now()) / DAY
         })
@@ -839,10 +843,23 @@ struct Worked(u32);
 const PATIENCE: u32 = 10_000_000;
 /// How often somebody looks.
 const GLANCE: u32 = 10_000;
+/// Every coroutine counts for itself, and nobody looks at one that is shorter. So it
+/// counts as this many instructions when a script goes on with one.
+const RESUME: u32 = 1_000;
+
+const TOO_LONG: &str = "the script works without a pause, call proc.skip()";
 
 fn is_overdue(lua: &Lua) -> bool {
     lua.app_data_ref::<Worked>()
         .is_some_and(|worked| worked.0 > PATIENCE)
+}
+
+/// Counts more instructions. The answer is whether these are too many.
+fn count(lua: &Lua, instructions: u32) -> bool {
+    if let Some(mut worked) = lua.app_data_mut::<Worked>() {
+        worked.0 = worked.0.saturating_add(instructions);
+    }
+    is_overdue(lua)
 }
 
 /// Stops a script that works too long. It counts instructions and not seconds, so that the
@@ -851,21 +868,22 @@ fn limit(lua: &Lua) -> mlua::Result<()> {
     lua.set_app_data(Worked::default());
     let triggers = HookTriggers::new().every_nth_instruction(GLANCE);
     lua.set_global_hook(triggers, |lua, debug| {
-        if let Some(mut worked) = lua.app_data_mut::<Worked>() {
-            worked.0 = worked.0.saturating_add(GLANCE);
-        }
-        if is_overdue(lua) {
-            let text = "the script works without a pause, call proc.skip()";
-            return Err(Error::runtime(format!("{}{text}", place(debug))));
+        if count(lua, GLANCE) {
+            return Err(Error::runtime(format!("{}{TOO_LONG}", place(debug))));
         }
         Ok(VmState::Continue)
     })
 }
 ```
 
-It would be easier to look at the clock. But then the same script would be stopped on one computer
-and not on another. The third wall is a limit for the memory, 64 megabytes, and it is a line in the
-constructor. This is how it looks from inside:
+Lua begins to count anew in every coroutine. A script that starts one very short coroutine after the
+other would never be noticed. That is why each start, and each time that a coroutine goes on, counts
+as a thousand instructions.
+
+To look at the clock would be easier than to count. But then the same script would be stopped on one
+computer and not on another. The third wall is a limit for the memory, 64 megabytes, and it is a
+line in the constructor. Lua does not count what is in an open file, so a script can only have 16 of
+them at once. This is how it looks from inside:
 
 ```text
 21 s  > os.execute('ls')
@@ -1235,7 +1253,7 @@ whoever wants it, and no compiler is necessary for this.
 
 ## The terminal
 
-The window *Terminal* is in the list of the window *Functions* (Ctrl+F4). Each script has a tab
+The window *Terminal* is in the list of the window *Functions* (`Ctrl`+`F4`). Each script has a tab
 there, with everything it has written, and one can type into it. A line that you type is a script of
 its own. It begins when the one before has ended, and also while the time stands still.
 
@@ -1316,7 +1334,7 @@ trust our reading of the documentation.
 - *Delta-glider/Atmospheric autopilot* is a tour with this autopilot. Where it speaks of a terminal
   in a multifunction display, use the window.
 
-A script of your own belongs into the folder `Script` of an add-on (Chapter 10). It is found there
+A script of your own belongs in the folder `Script` of an add-on (Chapter 10). It is found there
 like every other file.
 
 ## How we know
@@ -1359,7 +1377,7 @@ like every other file.
 - A loop that looks every $\Delta t$ seconds is stable for $k_d\thinspace \Delta t < 2$.
 - Take the version of a language that people have written for.
 - A cage has walls around files, time and memory. Count instructions and not seconds.
-- The best test of an interface are the programs that were written for it.
+- The best tests of an interface are the programs that were written for it.
 
 ## Exercises
 

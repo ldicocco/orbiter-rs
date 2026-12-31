@@ -423,6 +423,6 @@ it stands still again, but somewhere else, and we can compute by hand where:
 4. Between the planets, a ship tumbles with 10 degrees per second, at a time warp of 10,000 and 60
    frames per second. How large are the parts of a step in the original, and how many parts do we
    need? *Hint:* the original makes at most ten.
-5. Why does LDEF not hang exactly vertical in the end? Compute the angle. *Hint:* its damper brakes *every*
-   turn, as seen from the stars. But a satellite that always points to the Earth turns once per
-   revolution.
+5. Why does LDEF not hang exactly vertical in the end? Compute the angle. *Hint:* its damper brakes
+   *every* turn, as seen from the stars. But a satellite that always points to the Earth turns once
+   per revolution.

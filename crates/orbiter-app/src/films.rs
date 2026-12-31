@@ -30,20 +30,19 @@ const PLAYBACK: &str = "Playback";
 pub(crate) struct FilmName(pub(crate) Option<String>);
 
 /// The name that a recording will get: the one that somebody wants, or that of the
-/// flight. A number behind it makes it a new one.
+/// flight. If no file can have the first name, the recording gets the second, so that
+/// nobody loses it. A number behind it makes it a new one.
 // DIVERGES: the original asks whether it shall overwrite the old recording.
 pub(crate) fn next_name(world: &World) -> Option<String> {
     let places = world.get_resource::<Flights>()?.0.as_ref()?;
     let wanted = world
         .get_resource::<FilmName>()
-        .and_then(|name| name.0.as_ref());
-    let name = match wanted
-        .map(|name| name.trim())
-        .filter(|name| !name.is_empty())
-    {
-        Some(name) => name,
-        None => world.get_resource::<Current>()?.kind(),
-    };
+        .and_then(|name| name.0.as_deref())
+        .map(str::trim);
+    let flight = world.get_resource::<Current>().map(Current::kind);
+    let mut names = [wanted, flight].into_iter().flatten();
+    let name = names.find(|name| check_name(name).is_ok());
+    let name = name.unwrap_or("Flight");
     let is_free = |name: &String| {
         let [scenario, flight] = files(places.flights(), name);
         !scenario.exists() && !flight.exists()
@@ -251,4 +250,30 @@ pub(crate) fn plugin(app: &mut App) {
     app.init_flight_resource::<FilmName>()
         .add_systems(BeginFlight, build)
         .add_systems(Update, (watch.after(Fly), write_caption).chain());
+}
+
+#[cfg(test)]
+mod tests {
+    use orbiter_core::settings::View;
+
+    use super::*;
+    use crate::places::Places;
+
+    #[test]
+    fn a_bad_name_costs_nobody_a_recording() {
+        let mut world = World::new();
+        let places = Places::below("/nowhere");
+        world.insert_resource(Flights(Some(places)));
+        let mut name = |wanted: &str, flight: &str| {
+            world.insert_resource(FilmName(Some(wanted.to_owned())));
+            let flight = Current::new(flight.to_owned(), None, View::default());
+            world.insert_resource(flight);
+            next_name(&world).expect("a name")
+        };
+        assert_eq!(name(" To the Moon ", "Docked at ISS"), "To the Moon");
+        assert_eq!(name("", "Docked at ISS 0003"), "Docked at ISS");
+        assert_eq!(name("ISS/Moon", "Docked at ISS"), "Docked at ISS");
+        // A file outside of our folders can have a name that we do not give.
+        assert_eq!(name("12:30", ".hidden"), "Flight");
+    }
 }

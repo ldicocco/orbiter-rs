@@ -27,8 +27,8 @@ The HUD has three modes, one for each kind of flight:
 | `Ctrl`+`Alt`+`R` | docking mode: asks for the name of a target, with the number of a port if you like: `ISS 1` |
 | `Alt`+`H` | changes the color: green, red, yellow, blue |
 
-The button `HUD` of the Orbit MFD and of the Docking MFD brings the HUD into the matching mode, with
-the same body, or the same receiver, as the display (Chapters 15 and 17).
+The button `HUD` of the Orbit, Surface and Docking MFDs brings the HUD into the matching mode, with
+the same body, or the same receiver, as the display (Chapters 15 to 17).
 
 If the HUD asks for a name, a small window appears in the middle. Type the name and press `Enter`.
 It does not matter whether you write `Moon` or `moon`. The letter `a` instead of a name means *auto*:

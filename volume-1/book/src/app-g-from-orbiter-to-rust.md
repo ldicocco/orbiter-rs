@@ -32,8 +32,8 @@ the headers of the Rust modules.
 | `VesselBase`, `Vessel` | many components and systems | 2, 3 |
 | `SuperVessel` | an entity of its own with relations | 2, 15 |
 | `HUD`, `Instrument` (MFD) | canvas and widgets | 2, 9 to 12 |
-| `TileManager2`, `ZTreeMgr` | quadtree in `orbiter-view` | 3, 7 to 9 |
-| `Launchpad`, dialogs | Bevy UI or egui | 4, 6 and 7 |
+| `ZTreeMgr`, `ElevationManager` | `tiles`, `archive` and `elevation` in `orbiter_core` | 3, 7 and 8 |
+| `Launchpad`, dialogs | windows made with egui | 4, 6 and 7 |
 | `VESSEL` (API for add-ons) | plugins and Lua | 4, 10 and 11 |
 
 ## Vectors
@@ -62,7 +62,7 @@ there.
 | pointers from a ship to its planet | `Entity`, a relation |
 | virtual functions | components; a trait where add-ons need it |
 | `bool Calc(..., double *result)` | `Option<f64>`, `Result<_, Error>` |
-| flags in a `DWORD` | `bitflags` or an `enum` |
+| flags in a `DWORD` | an `enum`, or a `bool` with a name |
 | a sentinel such as `1e20` or `-1` | `Option` |
 | `char cbuf[256]` and `sscanf` | `&str`, iterators, `parse` |
 | `#ifdef` for an experiment | nothing; the experiment is in Git |

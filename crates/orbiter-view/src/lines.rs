@@ -10,6 +10,7 @@ use bevy::prelude::*;
 use orbiter_core::constants::GRAVITATIONAL_CONSTANT;
 use orbiter_core::constellations::Constellations;
 use orbiter_core::elements::Orbit;
+use orbiter_core::files::FileError;
 use orbiter_core::frames::Place;
 use orbiter_core::glam::DVec3;
 use orbiter_core::gravity::StateVector;
@@ -214,19 +215,24 @@ fn draw_sky(sky: Res<Sky>, mut lines: Gizmos<Thin>) {
 }
 // ANCHOR_END: sky
 
-pub(crate) fn read_sky(
-    mut commands: Commands,
-    pictures: Option<Res<Pictures>>,
-) -> Result {
-    let mut sky = Sky::default();
-    if let Some(Pictures(orbiter)) = pictures.as_deref() {
-        let read =
-            |name| orbiter.read_bytes(&format!("Config/CSphere/Data/{name}.bin"));
-        let [(_, lines), (_, names)] = [read("const_lines")?, read("const_labels")?];
-        sky.0 = Constellations::read(&lines, &names);
-    }
-    commands.insert_resource(sky);
-    Ok(())
+pub(crate) fn read_sky(mut commands: Commands, pictures: Option<Res<Pictures>>) {
+    let sky = match pictures.as_deref().map(read_constellations) {
+        Some(Ok(sky)) => sky,
+        Some(Err(error)) => {
+            warn!("there are no constellations: {error}");
+            Constellations::default()
+        }
+        None => Constellations::default(),
+    };
+    commands.insert_resource(Sky(sky));
+}
+
+fn read_constellations(
+    Pictures(orbiter): &Pictures,
+) -> Result<Constellations, FileError> {
+    let read = |name| orbiter.read_bytes(&format!("Config/CSphere/Data/{name}.bin"));
+    let [(_, lines), (_, names)] = [read("const_lines")?, read("const_labels")?];
+    Ok(Constellations::read(&lines, &names))
 }
 
 fn configure(mut store: ResMut<GizmoConfigStore>) {

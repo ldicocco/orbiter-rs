@@ -85,7 +85,9 @@ fn main() -> Result<(), Failure> {
 
     println!("\nother burns at the same place, and how far they lead");
     println!("lowest point        burn   to 750 m/s");
-    choices.iter().for_each(|line| println!("{line}"));
+    for line in &choices {
+        println!("{line}");
+    }
     println!("\nthe whole flight");
     println!(
         "    time    altitude   longitude  latitude     speed        up      to go  attack   bank    load"

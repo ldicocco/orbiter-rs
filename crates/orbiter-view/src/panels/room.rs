@@ -205,7 +205,7 @@ pub(super) fn place(
 
 // ANCHOR: seat
 /// Sits down on the seat beside this one, if somebody asks for it.
-/// C++: `Pane::SwitchVC`.
+/// C++: `Pane::SwitchPanel`.
 pub(super) fn change_seat(
     controls: Controls,
     cockpits: Query<&VirtualCockpit>,
@@ -309,15 +309,17 @@ pub(super) fn lighten(
 // ANCHOR_END: lighten
 
 /// The shadows of window frames need a finer grid than those of ships on the ground.
+/// Every flight has a lamp of its own.
 pub(super) fn fit_shadows(
     shown: InWindow,
     sun: Single<Entity, With<Sunlight>>,
-    mut was_inside: Local<bool>,
+    mut fitted: Local<Option<(Entity, bool)>>,
     mut commands: Commands,
 ) {
     let is_inside = matches!(shown.around(), Around::Room(..));
-    if is_inside != *was_inside {
-        *was_inside = is_inside;
+    let now = Some((*sun, is_inside));
+    if *fitted != now {
+        *fitted = now;
         commands.entity(*sun).insert(models::shadows(is_inside));
     }
 }

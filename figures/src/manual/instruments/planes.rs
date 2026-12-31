@@ -46,9 +46,10 @@ pub fn align() -> Canvas {
         pole: DVec3::Y,
     };
     let screen = align::draw(&facts, align::Plan::new(&facts, None).as_ref());
-    glass::live(&["REF", "AR", "TGT", "MOD"], &screen, |g| {
-        let radius = SCREEN * 0.25;
-        let center = v(SCREEN - radius - 2.0 * CELL.x, SCREEN * 0.55);
+    glass::live(&["REF", "AR", "TGT", "ELS", "MOD"], &screen, |g| {
+        // The circle of `orbiter_core::mfd::align`.
+        let radius = SCREEN * 0.2;
+        let center = v(SCREEN - radius - 3.0 * CELL.x, SCREEN * 0.48);
         let plane = Plane::of(&ship);
         let toward = |direction: DVec3, share: f64| {
             center + plane.place(direction).normalize() * v(1.0, -1.0) * radius * share
@@ -57,7 +58,7 @@ pub fn align() -> Canvas {
         for (mark, at) in [
             (1, cell(24.0, 0.5)),
             (2, cell(35.4, 2.5)),
-            (3, cell(17.2, 8.0)),
+            (3, cell(16.0, 7.0)),
             (4, toward(ship.position(), 0.6) + v(-9.0, 4.0)),
             (5, toward(-ascending, 0.6) + v(6.0, -9.0)),
             (6, cell(18.0, 15.5)),

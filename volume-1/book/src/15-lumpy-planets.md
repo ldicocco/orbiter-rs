@@ -32,19 +32,19 @@ is south of the equator and is pulled north:
 ![The bulge pulls the ship toward the equator, on both sides. This does not tilt the plane of the orbit. It turns it around the axis of the Earth.](../images/ch15-bulge.svg)
 
 You might think that these pulls fold the plane down to the equator. But an orbit is a gyroscope.
-The two forces together are a torque, and a torque changes the angular momentum $\vec h$ *in its own
-direction*. The torque is perpendicular to the paper, and so the tip of $\vec h$ does not move down
-in the picture. It moves out of it. In the course of days, $\vec h$ walks around the axis of the
-Earth in a circle, like the axis of a spinning top around the vertical. The inclination stays, and
-the node wanders.
+The two forces together are a torque, and a torque changes the angular momentum $\mathbf{h}$ *in its
+own direction*. The torque is perpendicular to the paper, and so the tip of $\mathbf{h}$ does not
+move down in the picture. It moves out of it. In the course of days, $\mathbf{h}$ walks around the
+axis of the Earth in a circle, like the axis of a spinning top around the vertical. The inclination
+stays, and the node wanders.
 
 How strong is this? The potential of a flattened planet with the radius $R$ at its equator is
 
 $$
-U = -\frac{\mu}{r}\left[1 - J_2\left(\frac{R}{r}\right)^2 \frac{3\sin^2\varphi - 1}{2}\right],
+U = -\frac{\mu}{r}\left[1 - J_2\left(\frac{R}{r}\right)^2 \frac{3\sin^2\phi - 1}{2}\right],
 $$
 
-where $\varphi$ is the latitude. The number $J_2$ says how flat the planet is. For the Earth, it is
+where $\phi$ is the latitude. The number $J_2$ says how flat the planet is. For the Earth, it is
 0.00108263. If you add up what this does during one revolution, the node moves with the mean rate
 
 $$
@@ -114,7 +114,7 @@ Each wave has two coefficients, $C_{nm}$ and $S_{nm}$, for its strength and for 
 axis. The potential is the sum of all, and the waves with the degree $n$ fall with $(R/r)^n$:
 
 $$
-U = -\frac{\mu}{r}\left[1 + \sum_{n=2}\left(\frac{R}{r}\right)^n \sum_{m=0}^{n} P_{nm}(\sin\varphi)\left(C_{nm}\cos m\lambda + S_{nm}\sin m\lambda\right)\right].
+U = -\frac{\mu}{r}\left[1 + \sum_{n=2}\left(\frac{R}{r}\right)^n \sum_{m=0}^{n} P_{nm}(\sin\phi)\left(C_{nm}\cos m\lambda + S_{nm}\sin m\lambda\right)\right].
 $$
 
 The $P_{nm}$ are Legendre's functions, and $\lambda$ is the longitude. If you compare this with the
@@ -156,7 +156,7 @@ sides, and all satellites slide along the orbit, slowly, away from the high side
 ![The longitude of geostationary satellites that nobody holds, during more than three years. They swing around two places, like pendulums.](../images/ch15-stationary.svg)
 
 Every satellite swings around one of two places: 75 degrees east, south of India, or 105 degrees
-west, near the Galápagos Islands. A satellite that begins there stays. All others need about two
+west, beyond the Galápagos Islands. A satellite that begins there stays. All others need about two
 meters per second of fuel each year to remain where they are, and when the fuel is gone, they begin
 to swing. This is why the two places are something like graveyards: dead satellites from all over
 the world pass there. A dead one from the longitude of London comes back after more than three
@@ -194,24 +194,24 @@ and the plane of your orbit stands still.
 
 ## In Rust: no trouble at the poles
 
-The formula with $\varphi$ and $\lambda$ has a flaw. For the acceleration we need the slope of $U$,
+The formula with $\phi$ and $\lambda$ has a flaw. For the acceleration we need the slope of $U$,
 and to the east it is
 
 $$
-\frac{1}{r\cos\varphi}\,\frac{\partial U}{\partial\lambda}.
+\frac{1}{r\cos\phi}\,\frac{\partial U}{\partial\lambda}.
 $$
 
-At a pole, $\cos\varphi$ is zero, and so is the slope, and the computer has to divide zero by zero.
+At a pole, $\cos\phi$ is zero, and so is the slope, and the computer has to divide zero by zero.
 Near a pole it loses digits. But nothing special happens there in reality. The trouble comes from
 longitude, not from gravity.
 
-Samuel Pines found a way out in 1973. Every $P_{nm}(\sin\varphi)$ contains the factor
-$\cos^m\varphi$. He takes it away from there and gives it to the sines and cosines of the longitude.
-With the direction to the ship, $s = \cos\varphi\cos\lambda$, $t = \cos\varphi\sin\lambda$ and
-$u = \sin\varphi$, we get
+Samuel Pines found a way out in 1973. Every $P_{nm}(\sin\phi)$ contains the factor
+$\cos^m\phi$. He takes it away from there and gives it to the sines and cosines of the longitude.
+With the direction to the ship, $s = \cos\phi\cos\lambda$, $t = \cos\phi\sin\lambda$ and
+$u = \sin\phi$, we get
 
 $$
-\cos^m\!\varphi\,\cos m\lambda + i\,\cos^m\!\varphi\,\sin m\lambda = (s + i\,t)^m.
+\cos^m\!\phi\,\cos m\lambda + i\,\cos^m\!\phi\,\sin m\lambda = (s + i\,t)^m.
 $$
 
 These are the powers of one complex number. No angle is left, no sine, and nothing to divide by.
@@ -293,9 +293,9 @@ it leaves out everything that is proportional to $J_2^2$.
 For the Moon, everything is different. It turns slowly, and its bulge is five times smaller than
 that of the Earth. But it has **mascons**, *mass concentrations*. When huge rocks fell on the Moon
 four billion years ago, dense material rose from below into the holes. In 1968, Paul Muller and
-William Sjogren found them in the radio signals of the Lunar Orbiter probes. Our file has the first
-ten degrees of the field that Lunar Prospector measured thirty years later. The program puts
-satellites in circular orbits, 100 kilometers high, with five inclinations:
+William Sjogren found them in the radio signals of the Lunar Orbiter probes. Our file has the field
+that Lunar Prospector measured thirty years later, and we use its first ten degrees. The program
+puts satellites in circular orbits, 100 kilometers high, with five inclinations:
 
 ```text
 {{#include ../../code/output/ch15_lumps.txt:16:22}}
@@ -338,7 +338,7 @@ them, or a much higher orbit.
 
 ## What it leaves out
 
-- **The tides.** Moon and Sun deform the Earth by some centimeters, and the bulge changes with them.
+- **The tides.** Moon and Sun deform the Earth by a few decimeters, and the bulge changes with them.
   This moves satellites by meters.
 - **The bulges of the others.** We add the field of the body around which a ship flies. The original
   adds those of all bodies on its list. At the distance of the Moon, the pull of the Earth's bulge
@@ -359,7 +359,7 @@ them, or a much higher orbit.
   is.
 - A field of gravity is a sum of waves with a degree and an order. The bulge is $C_{20} = -J_2$.
 - Pines's form has no angles: $(s+it)^m$ replaces the longitude, and there is no division by
-  $\cos\varphi$.
+  $\cos\phi$.
 - `Harmonics::sum` gives the potential and the acceleration in the axes of the body. It makes no
   difference between rings and waves.
 - Geostationary satellites swing around 75° east and 105° west. Low satellites of the Moon fall
@@ -384,9 +384,9 @@ wait for somebody to call them. In Part IV they become a world.
    $1 - 3J_2(R/r)^2$. How many seconds does this explain, with the measured $J_2$ of 0.00334343 and
    $R = 25{,}559$ km, and how many with the numbers in the file?
 4. Which quantities stay the same during a flight around a planet with a bulge but without other
-   lumps? Test the energy with and without the potential of the bulge, the direction of $\vec h$,
-   and the part of $\vec h$ along the axis, during one day. *Hint:* the planet looks the same after
-   a rotation around its axis.
+   lumps? Test the energy with and without the potential of the bulge, the direction of
+   $\mathbf{h}$, and the part of $\mathbf{h}$ along the axis, during one day. *Hint:* the planet
+   looks the same after a rotation around its axis.
 5. How much fuel does a geostationary satellite need to stay over your longitude? Add up the pull to
    the east or west for a year, in m/s. Which longitude is the most expensive? *Hint:*
    `orbiter_golden::gravity_file(0)` is a file with the first ten degrees of EGM96.

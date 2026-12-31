@@ -163,10 +163,8 @@ fn port(place: DVec3, direction: DVec3, up: DVec3) -> Port {
 // ANCHOR: holds
 /// The clamp in the payload bay and the hand of the arm. C++: `sat_attach`, `rms_attach`.
 fn holds(animations: &Animations) -> Vec<Attachment> {
-    let hand = animations.parts.iter();
-    let hand = hand
-        .into_iter()
-        .position(|part| part.animation == WRIST_ROLL);
+    let mut parts = animations.parts.iter();
+    let hand = parts.position(|part| part.animation == WRIST_ROLL);
     let hold = |place, direction, up, name: &str, is_loose, part| Attachment {
         to_parent: false,
         place,

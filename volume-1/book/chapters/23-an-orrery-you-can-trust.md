@@ -211,7 +211,7 @@ star.
 The original has no orrery. It always begins with a ship, and the camera goes where the ship is.
 What it does have is a map of the planets inside an instrument, a mode for names and lines in the
 sky on the key `F9`, and a window that jumps to another date. And it has eclipses: there is a folder
-with scenarios for them. The one for April 8, 2005, lets you stand in the shadow.
+with scenarios for them. One of the two for April 8, 2005, lets you stand in the shadow, in Panama.
 
 We take the two boxes of text in the upper corners from the file `MenuInfoBar.cpp`: on the left what
 the camera looks at, from how far and with which field of view, and on the right the date and the
@@ -495,7 +495,7 @@ distance uses the four digits of the original, with a letter behind them:
 
 ```rust
 /// A distance in meters, written with four digits and the letter of its unit: `6.371M` for
-/// the radius of the Earth, `1.000AU` for the way to the Sun. C++: `DistStr`.
+/// the radius of the Earth, `149.6G` for the way to the Sun. C++: `DistStr`.
 ///
 /// A precision, as in `{:.6}`, asks for another number of digits.
 #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
@@ -508,7 +508,6 @@ pub const PARSEC: f64 = 206_264.806_247_096_36 * ASTRONOMICAL_UNIT;
 impl fmt::Display for Distance {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let (unit, letter) = match self.0.abs() {
-            // Below a thousand astronomical units.
             size if size < 1e12 => prefix(size),
             size if size < 1e3 * ASTRONOMICAL_UNIT => (ASTRONOMICAL_UNIT, "AU"),
             _ => (PARSEC, "pc"),
@@ -575,10 +574,10 @@ The shadow of the Moon on 12 August 2026
 
 ![The way of the shadow on August 12, 2026. Blue is our program, orange the middle of the path from NASA.](../images/ch23-path.svg)
 
-It crosses the sea west of Iceland at a quarter to six and reaches the coast of Spain at half past.
-The first of our two columns is what the simulator shows. It is wrong by 20 to 50 kilometers, less
-than half the width of the shadow. At each of these eight places, somebody who trusted our program
-would have stood in the dark.
+It crosses the sea west of Iceland at a quarter to six and reaches the coast of Spain at half past
+six. The first of our two columns is what the simulator shows. It is wrong by 20 to 50 kilometers,
+less than half the width of the shadow. At each of these eight places, somebody who trusted our
+program would have stood in the dark.
 
 And here is the same thing, eight minutes before Spain, with nothing but balls and a Sun:
 
@@ -613,8 +612,8 @@ distance                            6.1'          6.1'            6.1'
 ```
 
 All of it agrees to some minutes. But look at the middle column. The eclipse is 40 seconds late.
-Venus is six minutes early, in all five moments. An error that always has the same sign is not an
-accident. It wants to tell us something.
+Venus is six to seven minutes early, in all five moments. An error that always has the same sign is
+not an accident. It wants to tell us something.
 
 ### Light needs time
 
@@ -682,7 +681,7 @@ The last columns of all tables above are made in this way. The eclipse is now ri
 Venus to less than a minute, and the two giant planets met one minute away from the published time.
 The old column was not wrong. It answered another question.
 
-The rest has names, too. Our Venus is some hundred kilometers beside its true place, because the
+The rest has names, too. Our Venus is a few hundred kilometers beside its true place, because the
 files of the original use a shortened theory (Chapter 11). Our Earth is a ball, and the real one is
 flat at the poles by 21 kilometers. And in Chapter 13 we found that our Greenwich is about 14
 kilometers too far west. Near Spain the shadow falls so flat that each of these errors is stretched
@@ -731,7 +730,7 @@ for a revolution.
   marks with names. They have no body and no engines yet.
 - **Dates very far away.** The theory of the planets is good for some thousands of years, that of
   our Moon for less. And the rotation of the Earth slows down in a way that nobody can predict
-  exactly, so an eclipse in the year 3000 may happen beside the ocean where we show it.
+  exactly, so an eclipse in the year 3000 may happen far away from the place where we show it.
 
 ## Summary
 

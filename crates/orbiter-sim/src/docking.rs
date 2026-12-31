@@ -308,9 +308,10 @@ pub(crate) fn catch(world: &World, mut commands: Commands) {
     let mut free: Vec<_> = ports
         .iter(world)
         .filter(|(port, _)| {
+            // If the time has jumped back, a port was not released a moment ago.
             let is_new = world
-                .get::<Released>(*port)
-                .is_some_and(|released| clock.now() <= released.0 + PAUSE);
+                .get(*port)
+                .is_some_and(|&Released(at)| (at..=at + PAUSE).contains(&clock.now()));
             let is_open = world.get::<CatchesNothing>(*port).is_none();
             is_open && !is_new && world.get::<DockedTo>(*port).is_none()
         })
@@ -567,6 +568,7 @@ pub(crate) mod tests {
     use crate::advance;
     use crate::composites::{Company, FliesWith};
     use crate::engines::parts_with;
+    use crate::jump::{Moves, Way, jump};
     use crate::ships::launch;
     use crate::ships::tests::{MU, circle, seen, world};
     use crate::vessels::equip;
@@ -756,6 +758,33 @@ pub(crate) mod tests {
         assert!((apart(&app).distance() - 2.0).abs() < 0.05);
     }
     // ANCHOR_END: test_undock
+
+    #[test]
+    fn a_port_catches_again_after_a_jump_back_in_time() {
+        let (mut app, _, glider) = glider();
+        let start = DVec3::Z * 0.1;
+        let ship = before(&mut app, &shuttle_pb(), glider, start, -DVec3::Z);
+        let docks = |app: &mut App| {
+            (0..100).any(|_| {
+                advance(app.world_mut(), 0.02);
+                app.world().get::<FliesWith>(ship).is_some()
+            })
+        };
+        assert!(docks(&mut app));
+        assert!(undock_first(app.world_mut(), ship));
+        assert!(!docks(&mut app));
+        let world = app.world_mut();
+        let date = world.resource::<Clock>().date();
+        let moves = Moves {
+            orbiting: Way::Space,
+            ..default()
+        };
+        jump(world, date - 1.0, moves);
+        // It turns back.
+        let Attitude(turning) = *world.get(glider).expect("a ship");
+        accelerate(world, &[ship], turning.attitude * DVec3::Z * -0.5);
+        assert!(docks(&mut app));
+    }
 
     #[test]
     fn a_ship_that_disappears_leaves_a_free_port() {

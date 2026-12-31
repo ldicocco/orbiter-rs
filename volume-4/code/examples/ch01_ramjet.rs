@@ -58,9 +58,9 @@ fn main() {
     println!("\nthe thrust in kN, and what limits it");
     print!("   Mach");
     let altitudes = [10.0, 15.0, 20.0, 25.0, 30.0, 40.0];
-    altitudes
-        .iter()
-        .for_each(|altitude| print!("{altitude:>8.0} km "));
+    for altitude in altitudes {
+        print!("{altitude:>8.0} km ");
+    }
     println!();
     for mach in 1..=8 {
         print!("  {mach:>5}");

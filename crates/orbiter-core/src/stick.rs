@@ -129,7 +129,12 @@ impl From<Assignment> for String {
 /// never exactly in the middle, so a part of the way does nothing. Behind it the effect
 /// begins at zero. C++: `DIPROP_DEADZONE`, which does the same in DirectX.
 pub fn without_middle(value: f64, dead_zone: f64) -> f64 {
-    let way = (value.abs() - dead_zone) / (1.0 - dead_zone);
+    // If everything is the middle, nothing is left of the way.
+    let way = if dead_zone < 1.0 {
+        (value.abs() - dead_zone) / (1.0 - dead_zone)
+    } else {
+        0.0
+    };
     way.clamp(0.0, 1.0).copysign(value)
 }
 // ANCHOR_END: dead_zone
@@ -236,6 +241,10 @@ mod tests {
             assert_eq!(without_middle(value, 0.25), way, "{value}");
         }
         assert_eq!(without_middle(0.3, 0.0), 0.3);
+        // Somebody has written percents into the file with the settings.
+        for (value, dead_zone) in [(1.0, 1.0), (0.0, 25.0), (1.0, 25.0)] {
+            assert_eq!(without_middle(value, dead_zone), 0.0, "{dead_zone}");
+        }
     }
 
     #[test]

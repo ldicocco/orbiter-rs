@@ -134,9 +134,12 @@ fn turn(ship: &Design) {
 fn balance(orbiter: &Installation) -> Result<(), Failure> {
     let begin = |has_air: bool| {
         let scenario = orbiter.read(DROP)?.text;
-        Flight::begin_in(orbiter, &scenario, |system| match has_air {
-            true => system,
-            false => system.without_air(),
+        Flight::begin_in(orbiter, &scenario, |system| {
+            if has_air {
+                system
+            } else {
+                system.without_air()
+            }
         })
     };
     let mass = begin(true)?.mass();

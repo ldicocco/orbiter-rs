@@ -194,7 +194,6 @@ fn approach(
     for (entity, SurfaceBase { base, body }, is_built, is_coming) in &bases {
         let Ok((state, &Radius(radius), Rotation(spin), terrain)) = bodies.get(*body)
         else {
-            commands.entity(entity).despawn();
             continue;
         };
         let [longitude, latitude] = base.location.map(f64::to_radians);
@@ -403,11 +402,9 @@ fn shine(
         let Some(lamps) = &built.lamps else { continue };
         let center =
             state.position + spin.attitude_at(clock.date()) * built.frame.origin;
-        // Seen in the mirror, forwards is backwards.
-        let look = camera.forward().as_dvec3() * DVec3::new(1.0, 1.0, -1.0);
         let viewer = Viewer {
             eye: to_base * (eye.0 - center),
-            look: to_base * look,
+            look: to_base * frame::from_scene(*camera.forward()),
             sun,
             time: clock.now(),
         };

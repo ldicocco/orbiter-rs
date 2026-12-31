@@ -347,7 +347,7 @@ arrives where the plan says, on the day that the plan says.
   put this into the first burn. For this one repeats the trick of the archer before the start, with
   the forecast from the low orbit.
 - **Swinging by.** A ship can pass a planet on its way to another one and take some speed from it.
-  This is how Voyager 2 has reached Neptune. Exercise 5 computes the effect at Jupiter.
+  This is how Voyager 2 reached Neptune. Exercise 5 computes the effect at Jupiter.
 - **Braking with air.** Real probes do not carry 2.25 kilometers per second for Mars. They brake in
   its thin atmosphere. This needs the aerodynamics of Volume 3.
 - **Weak engines that push for months.** Their paths are spirals, and Lambert's problem does not

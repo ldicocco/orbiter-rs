@@ -22,7 +22,8 @@ station that shall stay up for a year it is everything.
 Sunlight passes through the air and warms the ground, and the ground warms the air. So the lowest
 layer, in which we live, is warmest at its foot. The second maximum at 50 kilometers comes from
 ozone, which catches ultraviolet light. Above 100 kilometers, the light of the Sun splits the
-molecules themselves, and the temperature climbs without an end in the figure.
+molecules themselves, and the temperature climbs to about a thousand kelvins. (The model of 2006 in
+the figure knows nothing of this and stops at 226.)
 
 A standard atmosphere describes this with a few straight lines. In a layer that begins at the
 altitude $h_b$ with the temperature $T_b$, the temperature is $T = T_b + \beta (h - h_b)$. The
@@ -160,7 +161,7 @@ times:
 {{#include ../../code/output/ch02_atmosphere.txt:29:33}}
 ```
 
-![A station like the ISS without its engines. The same station falls after eight months or stays up for years, depending on the Sun.](../images/ch02-decay.svg)
+![A station like the ISS without its engines. In the day air of an active Sun it falls after eight months, and in the night air of a quiet one it stays up for years. The table above uses the mean of a day.](../images/ch02-decay.svg)
 
 From 420 kilometers, a station without engines falls after eleven months or after six years. It
 depends on the Sun, and nobody can predict the Sun for years. This is not a weakness of our model.
@@ -205,8 +206,8 @@ mistakes are gone. This is the difference at 400 kilometers:
 ```
 
 The third line of numbers is the repaired model for a place with a longitude of 90 degrees, at the
-same moments. It is six hours ahead of the others, as it should be. In the original, all three
-places would have the first line. In the lower half you see the two waves of the year, with more air
+same moments. It is six hours ahead of the others, as it should be. In the original, this place
+would have the first line, too. In the lower half you see the two waves of the year, with more air
 in April and in October. Why the year has these two waves is still not completely clear.
 
 ## In Orbiter
@@ -318,7 +319,7 @@ The result is still good to nine digits, but two compilers do not lose exactly t
 - The geopotential altitude measures a climb by its energy, so that the formulas can use a constant
   gravity.
 - Above 100 kilometers the air depends on the Sun. At the altitude of the ISS its density changes by
-  a factor of twenty.
+  a factor of twenty between a quiet night and an active day.
 - A circular orbit sinks with $\varrho\,(c_D A/m)\sqrt{\mu a}$. Below 200 kilometers, a satellite
   has only days.
 - The original's model of the Earth has mistakes. The port reproduces them, and offers a repaired

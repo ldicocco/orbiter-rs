@@ -201,11 +201,11 @@ A method of the fourth order has become one of the first order. For a flight to 
 original's steps, the path ends more than 2000 kilometers beside the right place. This is more than
 the radius of the Moon. Exercise 4 computes it.
 
-There is a second mistake, and it is larger. The path of a planned burn begins at the place of the
-burn, but at the present time. If you still have to wait 15 minutes for the burn, the forecast lets
-the ship start 15 minutes too early, and the Moon is 900 kilometers behind its real place all the
-way. Right before the burn the error disappears, and this may be the reason why nobody has noticed
-it.
+There is a second mistake, and it can be larger. The path of a planned burn begins at the place of
+the burn, but at the present time. If you still have to wait 15 minutes for the burn, the forecast
+lets the ship start 15 minutes too early, and the Moon is 900 kilometers behind its real place all
+the way. Right before the burn the error disappears, and this may be the reason why nobody has
+noticed it.
 
 We found both by reading. For the first one, a test against an ellipse would have found it in a
 second, and this is the lesson. A picture that looks right proves nothing. An integrator needs a

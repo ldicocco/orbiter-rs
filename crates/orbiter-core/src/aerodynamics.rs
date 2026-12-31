@@ -342,13 +342,13 @@ impl Stream {
     }
 
     /// The angle of attack: how far the flow comes from below, in radians.
-    /// C++: `Vessel::GetAOA`.
+    /// C++: `VESSEL::GetAOA`.
     pub fn angle_of_attack(&self) -> f64 {
         (-self.velocity.y).atan2(self.velocity.z)
     }
 
     /// The angle of slip: how far the flow comes from the left, in radians.
-    /// C++: `Vessel::GetSlipAngle`.
+    /// C++: `VESSEL::GetSlipAngle`.
     pub fn angle_of_slip(&self) -> f64 {
         (-self.velocity.x).atan2(self.velocity.z)
     }
@@ -406,6 +406,7 @@ impl AirControls {
         }
     }
 }
+
 /// Two hands on the same rudder.
 impl Add for AirControls {
     type Output = Self;

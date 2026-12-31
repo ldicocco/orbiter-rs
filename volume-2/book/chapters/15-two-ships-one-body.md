@@ -196,7 +196,7 @@ number beside the diagonal.
 
 ## The axes of the pair
 
-Chapter 2 needed the axes for which nothing stands beside the diagonal. Only for them Euler's
+Chapter 2 needed the axes for which nothing stands beside the diagonal. Only for them do Euler's
 equations have the short form. Every rigid body has such axes, however crooked it is. They are
 called the **principal axes**, and we have to find them.
 

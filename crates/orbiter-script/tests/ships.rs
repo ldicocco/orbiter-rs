@@ -208,6 +208,8 @@ fn a_ship_with_a_script_can_be_saved() {
     let saved = loading::save(trial.app.world_mut()).expect("a text");
     // One page more for every step.
     assert!(saved.contains("PAGES 10 of 100"), "{saved}");
+    // A script can ask everything meanwhile.
+    assert!(saved.contains("TIME 1"), "{saved}");
     // Nothing can change while somebody writes, not even by a script.
     let [line] = trial.part::<Script>().lines.as_slice() else {
         panic!("one line");

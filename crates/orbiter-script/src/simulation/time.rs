@@ -13,7 +13,7 @@ use orbiter_sim::jump::{Moves, Way, jump};
 use orbiter_sim::playback::decides_warp;
 
 use crate::functions::Functions;
-use crate::interpreter::with_world;
+use crate::interpreter::{see_world, with_world};
 use crate::requests::{Elapsed, Request, Requests};
 
 // ANCHOR: time
@@ -43,12 +43,10 @@ fn elapsed(world: &World) -> Elapsed {
 
 pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
     for (name, question) in QUESTIONS {
-        oapi.add(name, move |lua, ()| {
-            with_world(lua, |world| question(world))
-        })?;
+        oapi.add(name, move |lua, ()| see_world(lua, question))?;
     }
     oapi.add("time2mjd", |lua, time: f64| {
-        with_world(lua, |world| {
+        see_world(lua, |world| {
             let clock = clock(world);
             clock.date() + (time - clock.now()) / DAY
         })

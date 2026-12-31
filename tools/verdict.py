@@ -48,6 +48,8 @@ GOLDEN = {
 }
 # Texts in quotes, so that no `//` in them begins a comment; and the comments.
 TOKENS = re.compile(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*.*?\*/', re.DOTALL)
+# Where the tests of a file begin. Tests in a file of their own (`mod tests;`) are counted there.
+TESTS = re.compile(r"^#\[cfg\(test\)\]\s+(?:pub\(crate\) )?mod \w+ \{", re.MULTILINE)
 
 
 def text_of(path: Path) -> str:
@@ -69,8 +71,12 @@ def count(files: Iterable[Path]) -> tuple[int, int, int]:
 
 def split_tests(files: Iterable[Path]) -> tuple[int, int]:
     """The lines of code outside and inside of the modules with tests."""
-    parts = [text_of(file).partition("#[cfg(test)]") for file in files]
-    return tuple(sum(without_comments(part[place]) for part in parts) for place in (0, 2))
+    code, tests = 0, 0
+    for text in map(text_of, files):
+        begin = found.start() if (found := TESTS.search(text)) else len(text)
+        code += without_comments(text[:begin])
+        tests += without_comments(text[begin:])
+    return code, tests
 
 
 def lines() -> str:

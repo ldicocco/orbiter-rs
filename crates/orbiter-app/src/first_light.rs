@@ -1,7 +1,6 @@
 //! The first picture: three bodies of the catalogue, lit by the Sun.
 //!
-//! New: a scene to test the way from the simulation to the screen. Volume 1, Part V
-//!   replaces it.
+//! New: people see it who do not have the files of the original yet.
 
 use std::f64::consts::FRAC_PI_2;
 

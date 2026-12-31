@@ -373,7 +373,8 @@ impl Material for GroundMaterial {
 
 The shader is the one of Volume 1, Chapter 21, with three additions. (The lines with `air`,
 `ceiling` and `embers` are for the sky, the clouds and the red light of an eclipse. Chapters 14 and
-15 come back to them. `lamplight` is the landing light of a ship, in Volume 4, Chapter 1.)
+15 come back to them, and to `left_by_ships`. `lamplight` is the landing light of a ship, in Volume
+4, Chapter 1.)
 
 ```rust
 @fragment

@@ -293,9 +293,10 @@ moons cover:
 Volume 4, Chapter 3. `OfFlight` marks what disappears when a flight ends, in Chapter 6 of the same
 volume.)
 
-In space there is no other light, because the `sky` in the last lines is black there. The side of a
-ship that faces away from the Sun is black, too, as in photographs from the Moon, where there is no
-air to scatter the light. In a low orbit this is not the whole truth, as you will see in Exercise 4.
+In space the `sky` in the last lines is black, because there is no air to scatter the light. Only
+the part of the `ground` stays, with three percent of the sunlight, so that you can still see the
+side of a ship that faces away from the Sun. Far away from all planets this is too much, because
+that side would be black. In a low orbit it is too little, as you will see in Exercise 4.
 
 ## At work
 

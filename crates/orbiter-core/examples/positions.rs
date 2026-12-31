@@ -5,8 +5,9 @@
 //! ```
 //!
 //! `FOLDER` is an installation of Orbiter, or `data` after `tools/upstream.py fetch` and
-//! `data`. The date is written as `2026-12-28`, the scenario as `Scenarios/Mir.scn`, seen
-//! from the folder. Without them, the program takes this moment.
+//! `data`. The date is written as `2026-12-28` or `2026-12-28T12:00`, in terrestrial time,
+//! the scenario as `Scenarios/Mir.scn`, seen from the folder. Without them, the program
+//! takes this moment.
 
 use std::error::Error;
 use std::process::ExitCode;
@@ -22,15 +23,6 @@ use orbiter_core::frames::Place;
 use orbiter_core::gravity::StateVector;
 use orbiter_core::scenario::{Relative, Scenario, Whereabouts};
 use orbiter_core::system::{CelestialBody, System};
-
-/// Midnight of a day such as `2026-12-28`, as a Modified Julian Date.
-fn midnight(text: &str) -> Result<f64, Box<dyn Error>> {
-    let parts: Vec<i32> = text.split('-').map(str::parse).collect::<Result<_, _>>()?;
-    match parts[..] {
-        [year, month @ 1..=12, day @ 1..=31] => Ok(Date::new(year, month, day).mjd()),
-        _ => Err(format!("{text} is not a date such as 2026-12-28").into()),
-    }
-}
 
 /// This moment, in the time scale of the planets.
 fn now() -> Result<f64, Box<dyn Error>> {
@@ -105,7 +97,7 @@ fn run() -> Result<(), Box<dyn Error>> {
                 .map_err(|mistake| file.wrong(mistake))?;
             (scenario.date.map_or_else(now, Ok)?, scenario)
         }
-        Some(day) => (midnight(&day)?, Scenario::default()),
+        Some(date) => (date.parse::<Date>()?.mjd(), Scenario::default()),
     };
 
     let system = System::read(&orbiter, scenario.system.as_deref().unwrap_or("Sol"))?;

@@ -61,9 +61,11 @@ sideways, and so does the Earth. In 25,770 years the axis goes around a cone. Th
 degree in 72 years. This is why this book always speaks of the equinox *of J2000*.
 
 To say where an axis points, astronomers do not give the axis but the plane of the equator. It
-crosses the ecliptic along a line, and one end of this line is the ascending node. This is the same
+crosses the ecliptic along a line, and one end of this line is the node. This is the same
 description as that of an orbit in Chapter 7: a longitude of the node, and an angle between two
-planes.
+planes. But there is a trap. The ascending node of an orbit is where the orbit rises above the
+ecliptic. Orbiter's node of an equator is the other end, where the equator goes *below* it. For the
+Earth this is the direction of the spring equinox.
 
 ## In Orbiter
 
@@ -179,7 +181,7 @@ below it. To find the place on the ground, we need the position of the station i
 *Earth*. Then its latitude and longitude follow from the conversion that we wrote in Chapter 2:
 
 $$
-\sin\varphi = \frac{y}{r}, \qquad \lambda = \operatorname{atan2}(z, x)
+\sin\phi = \frac{y}{r}, \qquad \lambda = \operatorname{atan2}(z, x)
 $$
 
 ```rust

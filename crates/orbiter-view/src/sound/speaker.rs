@@ -182,7 +182,7 @@ where
         })
     }
 
-    /// Moves the sliders. C++: `XRSoundEngine::UpdateMasterVolume`.
+    /// Moves the sliders. C++: `XRSoundConfigFileParser::MasterVolume`.
     fn set_sliders(&mut self, mixer: &Mixer, is_inside: bool) {
         for (&bus, (track, before)) in &mut self.tracks {
             let is_closed = bus == Bus::Cabin && !is_inside;

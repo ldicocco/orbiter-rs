@@ -8,7 +8,7 @@ use mlua::{Error, FromLua, IntoLua, Lua, UserDataRefMut, Value};
 use orbiter_core::files::decode;
 use orbiter_core::glam::DVec3;
 
-use crate::cage::{OpenFile, cage_of};
+use crate::cage::{self, OpenFile};
 use crate::functions::Functions;
 use crate::interpreter::with_world;
 use crate::requests::{Request, Requests};
@@ -37,7 +37,7 @@ fn open(lua: &Lua, path: &str, access: u32) -> mlua::Result<Option<OpenFile>> {
         2 => "a",
         _ => return Err(Error::runtime("use the numbers of FILE_ACCESS_MODE")),
     };
-    match OpenFile::open(&cage_of(lua), path, mode) {
+    match cage::open(lua, path, mode)? {
         Ok(file) => Ok(Some(file)),
         // In the original a file that is missing opens like one that is empty. Only
         // `FILE_IN_ZEROONFAIL` says that it is not there.

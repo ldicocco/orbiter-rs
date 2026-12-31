@@ -398,6 +398,28 @@ mod tests {
     }
     // ANCHOR_END: test_lever
 
+    /// Hold the key of the engines, touch that of the lever, and let go of both.
+    #[test]
+    fn the_lever_takes_over_from_a_key() {
+        let (mut app, ship) = glider();
+        for (group, way, expected) in [
+            (Group::Main, Control::Raise(Lever::Main), [1.0, 0.0, 0.0]),
+            (Group::Retro, Control::Lower(Lever::Main), [0.0, 1.0, 0.0]),
+        ] {
+            hold(&mut app, ship, Control::Cut, 1);
+            hold(&mut app, ship, Control::Fire(group), 1);
+            assert_eq!(levers(&mut app, ship), [0.0; 3], "the key moves no lever");
+            hold(&mut app, ship, way, 1);
+            assert_eq!(levers(&mut app, ship), expected, "{group:?}");
+        }
+        // Off is off, even for somebody who does not let go of the lever.
+        let mut pilot = app.world_mut().get_mut::<Pilot>(ship).expect("a pilot");
+        pilot.hold(Control::Cut, 1.0);
+        pilot.hold(Control::Lower(Lever::Main), 1.0);
+        advance(app.world_mut(), 0.1);
+        assert!(levers(&mut app, ship)[1] < 0.03);
+    }
+
     #[test]
     fn a_joystick_turns_and_opens_the_engines() {
         let (mut app, [_, planet, _]) = world();

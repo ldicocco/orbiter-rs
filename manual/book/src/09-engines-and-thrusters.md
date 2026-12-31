@@ -155,12 +155,12 @@ translation mode the keys mean:
 | `Numpad 1`, `Numpad 3` | to the left, to the right |
 | `Numpad 6`, `Numpad 9` | forward, back |
 
-The display of the RCS mode in the cockpit shows `ROT`, `LIN` or `OFF`. Learn to look at it before
-you press anything near a station. Pressing `Numpad 8` in the wrong mode is how docking ports are
-bent.
+The box with your ship shows the mode, and so does a dial on the panels, with `ROT`, `LIN` and
+`OFF`. Learn to look at it before you press anything near a station. Pressing `Numpad 8` in the
+wrong mode is how docking ports are bent.
 
 What was true for turning is true for shifting: it goes on. After a second of `Numpad 6` you drift
-forward by a quarter of a meter per second, until you press `Numpad 9` for a second.
+forward by a fifth of a meter per second, until you press `Numpad 9` for a second.
 
 ## Why you do not fly where you look
 
@@ -169,7 +169,7 @@ happens to the orbit? Nothing. You now fly sideways. Turn once more, and you fly
 7,700 meters per second, still along the same line.
 
 Only when an engine fires does the direction of the nose matter, and then it decides in which
-direction speed is *added*. If you point to the right and burn for ten seconds, you go 145 meters
+direction speed is *added*. If you point to the right and burn for ten seconds, you go 131 meters
 per second to the right **and still 7,700 forward**. The path bends by about one degree.
 
 So every maneuver in space has three parts: turn to the right direction, wait for the right moment,

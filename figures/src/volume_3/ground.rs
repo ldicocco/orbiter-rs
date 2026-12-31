@@ -2,29 +2,29 @@
 
 use std::f64::consts::{FRAC_PI_2, PI};
 
+use orbiter_core::base::shapes::Land;
+use orbiter_core::base::{Base, Object};
+use orbiter_core::contact::Touch;
+use orbiter_core::cover::{Supply, Viewer};
+use orbiter_core::frames::Place;
 use orbiter_core::glam::{DVec2, DVec3};
+use orbiter_core::ships::delta_glider;
+use orbiter_core::tiles::Tile;
+use volume_3::path::{GRAVITY, RADIUS, runge_kutta};
 
-use super::path::{GRAVITY, RADIUS, runge_kutta};
 use crate::canvas::{
     Anchor, Canvas, Color, Font, Text, rectangle, ring, steps, unit, v,
 };
 use crate::orbit::Projection;
 use crate::plot::{Axis, Plot};
 use crate::shapes::{heading, ship, ship_side};
-use orbiter_core::base::shapes::Land;
-use orbiter_core::base::{Base, Object};
-use orbiter_core::contact::Touch;
-use orbiter_core::cover::{Supply, Viewer};
-use orbiter_core::frames::Place;
-use orbiter_core::ships::delta_glider;
-use orbiter_core::tiles::Tile;
 
 const LEFT: fn(Color) -> (Anchor, Color) = |color| (Anchor::Left, color);
 const RIGHT: fn(Color) -> (Anchor, Color) = |color| (Anchor::Right, color);
 
 /// Longitude and latitude in degrees.
 const CANAVERAL: DVec2 = v(-80.651_65, 28.584_38);
-const BAIKONUR: DVec2 = v(63.31, 45.96);
+const BAIKONUR: DVec2 = v(63.330_002, 45.919_998);
 
 /// The tile of a level that contains a place in degrees.
 fn tile_at(place: DVec2, level: u32) -> Tile {
@@ -1160,6 +1160,14 @@ pub fn energy_home() -> Canvas {
     plot.finish()
 }
 
+/// The course from one place to another at the start of a great circle, in radians.
+fn bearing(from: DVec2, to: DVec2) -> f64 {
+    let [from, to] = [from, to].map(|place| place.map(f64::to_radians));
+    let (sin, cos) = (to.x - from.x).sin_cos();
+    (sin * to.y.cos())
+        .atan2(from.y.cos() * to.y.sin() - from.y.sin() * to.y.cos() * cos)
+}
+
 pub fn great_circle() -> Canvas {
     let mut plot = Plot::new(
         Axis::linear("longitude, in degrees", [-90.0, 90.0], 30.0),
@@ -1184,8 +1192,7 @@ pub fn great_circle() -> Canvas {
     });
     plot.dashed(constant, Color::Motion);
     let length = (BAIKONUR.y - CANAVERAL.y).to_radians() / heading.cos() * RADIUS;
-    let first = great[1].0 - great[0].0;
-    let start = (first * CANAVERAL.y.to_radians().cos()).atan2(great[1].1 - great[0].1);
+    let start = bearing(CANAVERAL, BAIKONUR);
     let text = format!(
         "great circle: {:.0} km, sets out at {:.0}°",
         angle * RADIUS / 1e3,

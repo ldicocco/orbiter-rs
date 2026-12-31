@@ -322,7 +322,7 @@ impl Relief {
     }
 }
 
-/// Two reliefs are the same if they belong to the same body.
+/// A relief is the same only as itself: nobody compares all its heights.
 impl PartialEq for Relief {
     fn eq(&self, other: &Self) -> bool {
         std::ptr::eq(self, other)

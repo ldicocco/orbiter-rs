@@ -66,6 +66,8 @@ impl Train {
             top_speed: fields.number("MAXSPEED")?.unwrap_or(30.0),
             slow_zone: fields.number("SLOWZONE")?.unwrap_or(100.0),
             skin: fields.skin("TEX"),
+            // DIVERGES: the original does not read this word here, although the monorail of
+            // Brighton Beach has it.
             is_solid: fields.last("COLLISION").is_some(),
         })
     }

@@ -183,7 +183,7 @@ pub enum Action {
     Pause,
     /// Lines and names in the sky. C++: `OAPI_LKEY_TogglePlanetarium`.
     Planetarium,
-    /// Names of places on the ground. C++: `OAPI_LKEY_ToggleSurfaceLabels`.
+    /// Names of places on the ground. C++: `OAPI_LKEY_ToggleLabels`.
     Places,
     /// Begins to record, or ends the recording or the film.
     /// C++: `OAPI_LKEY_ToggleRecPlay`.

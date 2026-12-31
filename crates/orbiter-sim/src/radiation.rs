@@ -9,8 +9,10 @@ use orbiter_core::radiation::{momentum_flux, on_hull};
 use orbiter_core::sunlight::Ball;
 
 use crate::celestials::{Orbits, Radius, Sky};
+use crate::feet::Footing;
 use crate::ground::Landed;
 use crate::modules::Moment;
+use crate::session::FlightResources;
 use crate::ships::Ship;
 use crate::turning::{Attitude, Push};
 use crate::vessels::Hull;
@@ -87,22 +89,26 @@ fn shine(
 /// A ship in space that does not know how light pushes it.
 type Plain = (Without<Sail>, Without<Landed>);
 
-/// Lets the light push all these ships.
-/// C++: `Vessel::UpdateRadiationForces`.
+/// Lets the light push all these ships, except those that touch the ground: a ship that
+/// something pushes never comes to rest. C++: `Vessel::UpdateRadiationForces`.
+// DIVERGES: in the original it also pushes ships that roll. There only engines keep a ship
+// awake.
 fn press(
     is_on: Res<RadiationPressure>,
-    mut ships: Query<(&Sunshine, &Hull, &mut Push), Plain>,
+    mut ships: Query<(&Sunshine, &Hull, Option<&Footing>, &mut Push), Plain>,
 ) {
     if is_on.0 {
-        for (light, hull, mut push) in &mut ships {
-            push.force += on_hull(light.0, hull.size);
+        for (light, hull, footing, mut push) in &mut ships {
+            if !footing.is_some_and(|footing| footing.touches) {
+                push.force += on_hull(light.0, hull.size);
+            }
         }
     }
 }
 // ANCHOR_END: press
 
 pub(crate) fn plugin(app: &mut App) {
-    app.init_resource::<RadiationPressure>().add_systems(
+    app.init_flight_resource::<RadiationPressure>().add_systems(
         SimStep,
         (
             shine

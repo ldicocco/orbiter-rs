@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 
 use glam::{DAffine3, DVec2, DVec3, dvec2, dvec3};
 
-use super::{Base, Fields, Object, Runway, Site, Skin, Stand};
+use super::{Base, Fields, Object, Runway, Site, Skin, Stand, count};
 use crate::config::Mistake;
 use crate::files::{FileError, Installation};
 use crate::frames::Place;
@@ -40,6 +40,9 @@ pub(super) fn corner(place: DVec3, normal: DVec3, picture: DVec2) -> Corner {
 }
 
 // ANCHOR: strokes
+/// The most corners of a part. The corners of a triangle have numbers of 16 bits.
+const MOST: usize = 1 << 16;
+
 /// The strokes from which all shapes are drawn.
 impl Part {
     /// Adds corners with triangles between them.
@@ -48,9 +51,14 @@ impl Part {
         corners: impl IntoIterator<Item = Corner>,
         triangles: impl IntoIterator<Item = [u16; 3]>,
     ) {
-        // `as` is exact: `gather` keeps every part below 65,536 corners.
-        let first = self.corners.len() as u16;
+        let first = self.corners.len();
         self.corners.extend(corners);
+        if self.corners.len() > MOST {
+            // The triangles cannot name so many corners.
+            return self.corners.truncate(first);
+        }
+        // So `as` is exact.
+        let first = first as u16;
         let triangles = triangles.into_iter();
         self.triangles
             .extend(triangles.map(|corners| corners.map(|corner| first + corner)));
@@ -464,7 +472,7 @@ impl Panels {
         Ok(Self {
             stand: Stand::read(fields)?,
             spacing: fields.numbers("SPACING")?.unwrap_or([40.0; 2]),
-            grid: grid.map(|count| count as u32),
+            grid: grid.map(count),
             skin: fields.skin("TEX"),
         })
     }
@@ -723,9 +731,6 @@ impl Object {
 /// Joins all parts with the same picture, so that a base of five hundred buildings is
 /// drawn in a few strokes. What lies flat comes first.
 pub fn gather(parts: impl IntoIterator<Item = Part>) -> Vec<Part> {
-    /// The corners of a triangle have numbers of 16 bits.
-    const MOST: usize = 1 << 16;
-
     let mut heaps: BTreeMap<_, Vec<Part>> = BTreeMap::new();
     for part in parts.into_iter().filter(|part| !part.triangles.is_empty()) {
         let picture = part.picture.as_ref().map(|name| name.to_ascii_lowercase());

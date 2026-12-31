@@ -26,6 +26,8 @@ pub struct Steering {
 
 impl Steering {
     /// The levels that make a torque. Thrusters that do not exist get none.
+    // DIVERGES: we divide by the torque of the thrusters that fire. The original often
+    // takes the opposite ones. In all its ships, both are equally strong.
     fn levels(&self, torque: DVec3) -> DVec3 {
         let strongest = DVec3::select(torque.cmpge(DVec3::ZERO), self.plus, self.minus);
         let levels = torque / strongest;

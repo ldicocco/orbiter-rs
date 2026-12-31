@@ -1,13 +1,13 @@
 //! The two panels of the Delta-glider: what is where.
 //!
 //! Port of: Src/Vessel/DeltaGlider/DeltaGlider.cpp, Src/Vessel/DeltaGlider/AerodynSubsys.cpp,
-//!   Src/Vessel/DeltaGlider/AAPSubsys.cpp, Src/Vessel/DeltaGlider/AirlockSwitch.cpp, Src/Vessel/DeltaGlider/DockingSubsys.cpp,
-//!   Src/Vessel/DeltaGlider/FailureSubsys.cpp, Src/Vessel/DeltaGlider/FuelMfd.cpp,
-//!   Src/Vessel/DeltaGlider/GearSubsys.cpp, Src/Vessel/DeltaGlider/HoverSubsys.cpp,
-//!   Src/Vessel/DeltaGlider/HudCtrl.cpp, Src/Vessel/DeltaGlider/LightSubsys.cpp,
-//!   Src/Vessel/DeltaGlider/MainRetroSubsys.cpp, Src/Vessel/DeltaGlider/MfdSubsys.cpp,
-//!   Src/Vessel/DeltaGlider/PressureSubsys.cpp, Src/Vessel/DeltaGlider/RcsSubsys.cpp,
-//!   Src/Vessel/DeltaGlider/ScramSubsys.cpp
+//!   Src/Vessel/DeltaGlider/AAPSubsys.cpp, Src/Vessel/DeltaGlider/AirlockSwitch.cpp,
+//!   Src/Vessel/DeltaGlider/DockingSubsys.cpp, Src/Vessel/DeltaGlider/FailureSubsys.cpp,
+//!   Src/Vessel/DeltaGlider/FuelMfd.cpp, Src/Vessel/DeltaGlider/GearSubsys.cpp,
+//!   Src/Vessel/DeltaGlider/HoverSubsys.cpp, Src/Vessel/DeltaGlider/HudCtrl.cpp,
+//!   Src/Vessel/DeltaGlider/LightSubsys.cpp, Src/Vessel/DeltaGlider/MainRetroSubsys.cpp,
+//!   Src/Vessel/DeltaGlider/MfdSubsys.cpp, Src/Vessel/DeltaGlider/PressureSubsys.cpp,
+//!   Src/Vessel/DeltaGlider/RcsSubsys.cpp, Src/Vessel/DeltaGlider/ScramSubsys.cpp
 //! Not ported: the dials and displays for the gimbals of the main engines and for the
 //!   balance of the hover engines; the cooling loop; the brightness of the head-up display
 //!

@@ -75,7 +75,9 @@ And this is the weight of the slices above an altitude:
 {{#include ../../code/output/ch01_fall.txt:1:6}}
 ```
 
-The air really carries itself. At 50 kilometers, two thousandths of it are left above you.
+The air really carries itself. At 50 kilometers, two thousandths of it are left above you. (The
+scale height is not the 8.4 kilometers that belong to 288 K, because the original's file gives the
+Earth the density of air at 0 °C.)
 
 ## Other worlds
 

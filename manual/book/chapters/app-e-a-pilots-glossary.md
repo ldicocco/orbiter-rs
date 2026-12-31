@@ -6,7 +6,7 @@ definitions with formulas are in Volume 1, Appendix H.
 
 ## How numbers are written
 
-The instruments shorten large numbers with a letter: `6.731M` are 6,731,000 meters, and `7.68k` are
+The instruments shorten large numbers with a letter: `6.731M` are 6,731,000 meters, and `7.680k` are
 7,680 meters per second. Without a letter the unit is meters, seconds, or meters per second.
 
 | Letter | Means | Example |
@@ -227,7 +227,7 @@ planet.
 
 **Scramjet.** An engine that takes its oxygen from the air and works only at high speed.
 
-**Skid, skip.** To bounce off the air during a flat entry.
+**Skip.** To bounce off the air during a flat entry.
 
 **Sphere of influence.** The region around a moon or planet in which it is sensible to refer the
 orbit to it. For the Moon about 66,000 kilometers.

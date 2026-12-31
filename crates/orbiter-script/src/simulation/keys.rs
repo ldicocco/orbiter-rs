@@ -5,7 +5,7 @@
 use mlua::{Error, Table, Value, Variadic};
 
 use crate::functions::Functions;
-use crate::interpreter::with_world;
+use crate::interpreter::{see_world, with_world};
 use crate::requests::{Elapsed, Keyboard, Question, Request, Requests};
 use crate::values::words;
 
@@ -20,7 +20,7 @@ pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
         })
     })?;
     oapi.add("receive_input", |lua, ()| {
-        with_world(lua, |world| {
+        see_world(lua, |world| {
             world.get_resource::<Question>()?.answer.clone()
         })
     })?;
@@ -46,7 +46,7 @@ pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
     })?;
     oapi.add("get_keystate", |lua, ()| {
         let keyboard =
-            with_world(lua, |world| world.get_resource::<Keyboard>().cloned())?;
+            see_world(lua, |world| world.get_resource::<Keyboard>().cloned())?;
         let held = keyboard.unwrap_or_default().held;
         lua.create_table_from(held.into_iter().map(|key| (key, true)))
     })?;
@@ -54,7 +54,7 @@ pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
     // A key that somebody holds counts again after some seconds of real time.
     // C++: `oapiAcceptDelayedKey`.
     oapi.add("acceptdelayedkey", |lua, (key, seconds): (u32, f64)| {
-        let now = with_world(lua, |world| {
+        let now = see_world(lua, |world| {
             world.get_resource::<Elapsed>().map_or(0.0, |it| it.sum)
         })?;
         let is_early = lua.app_data_ref::<LastKey>().is_some_and(|last| {

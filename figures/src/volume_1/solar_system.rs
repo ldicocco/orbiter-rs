@@ -593,7 +593,7 @@ pub fn precession() -> Canvas {
         Anchor::Right,
         Color::Orbit,
     );
-    c.note(v(-0.13, 1.25), "23.4°", Anchor::Left, Color::Neutral);
+    c.note(v(-0.32, 1.44), "23.4°", Anchor::Center, Color::Neutral);
     c.note(v(1.55, -0.62), "ecliptic", Anchor::Center, Color::Frame);
     c
 }

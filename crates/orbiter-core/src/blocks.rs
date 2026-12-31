@@ -30,14 +30,20 @@ pub fn exchange(text: &str, kinds: &[&str], new: &str, next: &[&str]) -> String 
     let mut kept = String::with_capacity(text.len() + new.len());
     let mut first = None;
     let mut place = Place::Outside;
+    let mut rest = text;
     for line in text.split_inclusive('\n') {
+        rest = &rest[line.len()..];
         place = match place {
             Place::Inside(kind) if is_edge(line, "END", kind) => Place::Behind,
             Place::Inside(kind) => Place::Inside(kind),
             Place::Behind if line.trim().is_empty() => Place::Outside,
             _ => {
-                let mut kinds = kinds.iter();
-                match kinds.find(|kind| is_edge(line, "BEGIN", kind)) {
+                // A block without an end would take the rest of the text with it.
+                let begins = |kind: &&&str| {
+                    is_edge(line, "BEGIN", kind)
+                        && rest.lines().any(|line| is_edge(line, "END", kind))
+                };
+                match kinds.iter().find(begins) {
                     Some(kind) => {
                         first.get_or_insert(kept.len());
                         Place::Inside(kind)
@@ -59,19 +65,23 @@ pub fn exchange(text: &str, kinds: &[&str], new: &str, next: &[&str]) -> String 
         });
         before - found.map_or(0, str::len)
     });
+    // The last line of a file may have no end.
+    let is_open = place > 0 && !kept[..place].ends_with('\n') && !new.is_empty();
+    let new = format!("{}{new}", if is_open { "\n" } else { "" });
     // Files from Windows have two characters at the end of a line.
     let is_windows = text.contains("\r\n");
     let new = if is_windows {
-        &new.replace('\n', "\r\n")
+        new.replace('\n', "\r\n")
     } else {
         new
     };
-    kept.insert_str(place, new);
+    kept.insert_str(place, &new);
     kept
 }
 
-/// Whether a line begins or ends a block of this kind.
+/// Whether a line begins or ends a block of this kind. A comment may follow.
 fn is_edge(line: &str, edge: &str, kind: &str) -> bool {
+    let line = line.split(';').next().unwrap_or_default();
     let word = line.split_whitespace().next().unwrap_or_default();
     word.split_once('_').is_some_and(|(first, rest)| {
         first.eq_ignore_ascii_case(edge) && rest.eq_ignore_ascii_case(kind)
@@ -118,6 +128,25 @@ mod tests {
             exchange("nothing\n", &["HUD"], &new, &["SHIPS"]),
             "nothing\n".to_owned() + &new
         );
+    }
+
+    #[test]
+    fn nothing_is_lost_in_a_file_with_a_flaw() {
+        let new = block("MFD", "Left", "  TYPE Map\n");
+        // The last line has no end.
+        assert_eq!(
+            exchange("END_SHIPS", &["MFD"], &new, &[]),
+            format!("END_SHIPS\n{new}")
+        );
+        assert_eq!(exchange("END_SHIPS", &["MFD"], "", &[]), "END_SHIPS");
+        // A comment follows without a space.
+        let text = "BEGIN_MFD Left\nEND_MFD;old\nBEGIN_SHIPS\nEND_SHIPS\n";
+        let changed = exchange(text, &["MFD"], "", &["SHIPS"]);
+        assert_eq!(changed, "BEGIN_SHIPS\nEND_SHIPS\n");
+        // The block has no end.
+        let text = "BEGIN_MFD Left\n  TYPE Orbit\nBEGIN_SHIPS\nEND_SHIPS\n";
+        let changed = exchange(text, &["MFD"], &new, &["SHIPS"]);
+        assert!(changed.ends_with(&format!("{new}BEGIN_SHIPS\nEND_SHIPS\n")));
     }
 
     #[test]

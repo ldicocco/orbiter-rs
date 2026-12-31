@@ -2,7 +2,7 @@
 
 Twenty-five years of Orbiter have produced thousands of planets, ships and flights, and all of them
 are text files. A port that can read them inherits a universe. The format looks trivial, a key, an
-equals sign and a value, until you meet the challenge flight whose date is `MJD` followed by
+equals sign and a value, until you meet the challenge flights whose date is `MJD` followed by
 nothing, the four configuration files that contain a Lua program, and the pilot who writes
 `Size = 6371 km`.
 
@@ -494,7 +494,7 @@ impl Installation {
 
     /// All files or folders with a path below one of the folders. The one that counts is
     /// the first.
-    fn all(&self, path: &str) -> impl Iterator<Item = PathBuf> {
+    pub(crate) fn all(&self, path: &str) -> impl Iterator<Item = PathBuf> {
         let roots = self.add_ons.iter().chain([&self.root]);
         roots.flat_map(move |root| below(root.clone(), path))
     }
@@ -569,7 +569,10 @@ fn below(folder: PathBuf, path: &str) -> Box<dyn Iterator<Item = PathBuf> + '_> 
 /// The files and folders with this name in `folder`: first the one that is written in the
 /// same way, then all others. No name leads out of the folder.
 fn spellings(folder: PathBuf, name: &str) -> impl Iterator<Item = PathBuf> {
-    let is_inside = !matches!(name, "." | "..");
+    // `..` is not the only way out. On Windows `C:` is one, too.
+    let mut parts = Path::new(name).components();
+    let is_inside = matches!(parts.next(), Some(Component::Normal(_)));
+    let is_inside = is_inside && parts.next().is_none();
     let exact = Some(folder.join(name)).filter(|path| is_inside && path.exists());
     let found = exact.clone();
     let others = iter::once_with(move || {
@@ -603,9 +606,10 @@ folder, for example all bases on a planet, and `folders` its folders.
 
 Three details have a reason:
 
-- **`..` is refused.** A scenario comes from the internet, from people you do not know. A file name
-  in it must not lead out of the folder of the installation. Reading a wrong file would do little
-  harm today. But the same function will be used for files that the program executes.
+- **`..` is refused**, and so is `C:`, which leads out on Windows. A scenario comes from the
+  internet, from people you do not know. A file name in it must not lead out of the folder of the
+  installation. Reading a wrong file would do little harm today. But the same function will be used
+  for files that the program executes.
 - **The candidates are sorted.** On Linux a folder can contain `Earth.cfg` *and* `earth.cfg`. The
   order in which a disk lists them is different from one computer to the next, and then the solar
   system would be, too.
@@ -626,6 +630,8 @@ pub fn decode(bytes: &[u8]) -> Cow<'_, str> {
         'Ž', '\u{8f}', '\u{90}', '‘', '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›',
         'œ', '\u{9d}', 'ž', 'Ÿ',
     ];
+    // Some editors put an invisible mark in front of UTF-8.
+    let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
     str::from_utf8(bytes).map_or_else(
         |_| {
             let letters = bytes.iter().map(|&byte| match byte {
@@ -1051,7 +1057,7 @@ of Saturn have one whose source code is in the original's repository, and we wil
 For eight moons this is not so: Phobos and Deimos, the five moons of Uranus and Triton have a DLL,
 and nobody has the source. The DLLs are for 32-bit processors, and a modern 64-bit Orbiter cannot
 load them either. It writes a warning into its log and uses the six numbers from the file. We do the
-same, without the warning.
+same, without the warning. (Triton's file has given up: the line with its DLL is only a comment.)
 
 Finally the ships of two flights:
 
@@ -1090,7 +1096,7 @@ Missing
 - **All files.** Two tests read the complete installation. One reads the solar system and checks
   that every body has a mass, a radius, a parent that comes before it, and something that says where
   it is. The other reads all 152 scenarios and looks up the body of every ship. It found the docked
-  glider, and a flight whose date is `MJD` without a number.
+  glider, and three flights whose date is `MJD` without a number.
 - **The catalogue.** The table of bodies from Chapter 1 has the same masses, radii and periods as
   the files.
 
@@ -1133,7 +1139,7 @@ cargo test -p orbiter-core -- --ignored
    keys. Try it on a file with `Obliqity = 0.5`. *Hint:* `items()` gives all items, and `Item::is`
    compares without regard to case.
 3. Read the solar system and compute the mean density of every body. Which three are the lightest,
-   which three the heaviest? One of them would float on water. *Hint:* a ball has the volume
+   which three the heaviest? The lightest one would float on water. *Hint:* a ball has the volume
    $\tfrac{4}{3}\pi R^3$.
 4. The file of Jupiter says `SidRotPeriod = 13500.3`, and in a comment `35729.685`, which is right.
    A synchronous orbit has the same period as the planet. How high above the clouds is it with

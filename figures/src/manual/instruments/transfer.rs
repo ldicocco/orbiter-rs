@@ -422,7 +422,7 @@ pub fn numerical() -> Canvas {
     let orbit = steps(-0.5, 0.5, 96)
         .map(|a| place(then.position_at(then.true_anomaly + a)))
         .filter(inside);
-    c.stroke(orbit.collect::<Vec<_>>(), Color::Sun, 1.2, "");
+    c.stroke(orbit, Color::Sun, 1.2, "");
     let ellipse = steps(0.0, TAU, 720).map(|a| place(plan.transfer.position_at(a)));
     c.stroke(ellipse, Color::Orbit, 1.1, "4 3");
     c.stroke(path.into_iter().filter(inside), Color::Motion, 1.8, "");

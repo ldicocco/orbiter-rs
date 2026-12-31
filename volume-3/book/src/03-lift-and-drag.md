@@ -59,8 +59,8 @@ with a model in a wind tunnel.
 
 For small angles, the lift grows evenly with the angle. It is not zero at zero degrees, because the
 wing is curved. At 20 degrees something breaks: the air can no longer follow the upper side of the
-wing, it separates, and the lift falls while the drag stays. This is the **stall**. It has nothing
-to do with the engine, and it can happen at every speed. All that counts is the angle.
+wing, it separates, and the lift falls while most of the drag stays. This is the **stall**. It has
+nothing to do with the engine, and it can happen at every speed. All that counts is the angle.
 
 These are the numbers for the wing of the Delta-glider:
 
@@ -131,8 +131,8 @@ freighter of Volume 4, whose author did without them.)
 
 ## From a wing to a ship
 
-A ship has more than one wing. The Delta-glider has a wing and a fin, five rudders, and three things
-that it can stick out into the air: the landing gear, the nose cone, and the air brakes.
+A ship has more than one wing. The Delta-glider has a wing and a fin, five rudders, and five things
+that it can stick out into the air, such as the landing gear, the nose cone, and the air brakes.
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/aerodynamics.rs:airframe}}
@@ -235,8 +235,8 @@ flight in space costs nothing more than before:
 ```
 
 Docked ships are a case of their own. They are one rigid body, but each of them has its wings and
-its own attitude. The struct `Formation` in the same file implements `Load` for them. It asks every
-ship for its force, turns it into the axes of the first one, and adds everything up.
+its own attitude. The struct `Formation` in `surroundings.rs` implements `Load` for them. It asks
+every ship for its force, turns it into the axes of the first one, and adds everything up.
 
 ## At work
 

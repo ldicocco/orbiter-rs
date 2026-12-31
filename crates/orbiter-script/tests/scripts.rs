@@ -7,6 +7,7 @@ use std::path::Path;
 use bevy::prelude::*;
 use orbiter_core::constants::MJD_J2000;
 use orbiter_core::scenario::Notes;
+use orbiter_script::Cage;
 use orbiter_script::requests::Question;
 use orbiter_script::scripts::{self, Script, ScriptPlugin};
 use orbiter_sim::trial::Trial;
@@ -97,6 +98,22 @@ fn jobs_work_beside_the_terminal() {
 }
 
 #[test]
+fn a_job_that_never_pauses_does_not_stop_the_others() {
+    let mut desk = Desk::new();
+    desk.say("proc.bg(function() proc.skip() while true do end end)");
+    desk.say("proc.bg(function() for i = 1, 3 do proc.skip() end term.out('on') end)");
+    let lines = desk.fly(1);
+    let [text] = lines.as_slice() else {
+        panic!("{lines:?}");
+    };
+    assert!(text.starts_with("! job 1: ") && text.contains("without a pause"));
+    assert_eq!(desk.fly(4), ["on"]);
+    // The end of a script is no mistake, also if a job wants it.
+    let line = "proc.bg(function() oapi.exit() end) term.out('never')";
+    assert_eq!(desk.say(line), ["job id=1 (1 jobs)"]);
+}
+
+#[test]
 fn a_script_that_never_pauses_is_stopped() {
     const PROBLEM: &str = "the script works without a pause, call proc.skip()";
     let mut desk = Desk::new();
@@ -107,6 +124,12 @@ fn a_script_that_never_pauses_is_stopped() {
         "coroutine.wrap(function() while true do end end)()",
         "local co = coroutine.create(function() while true do end end) \
          while true do coroutine.resume(co) end",
+        // Each of these is short, and there is no end to them.
+        "function nest(depth) for i = 1, 300 do \
+         if depth > 0 then coroutine.wrap(nest)(depth - 1) end end end nest(5)",
+        // Nobody can say that there is still time.
+        "proc.is_overdue = function() return false end function again() \
+         while true do pcall(again) end end again()",
     ] {
         let lines = desk.say(line);
         let [text] = lines.as_slice() else {
@@ -153,6 +176,35 @@ fn a_script_cannot_leave_its_cage() {
     assert!(!lines[0].starts_with("file"), "{lines:?}");
     let lines = desk.say("t = {} for i = 1, 1e7 do t[i] = 'x' .. i end");
     assert_eq!(lines, ["! the script needs too much memory"]);
+}
+
+#[test]
+fn a_script_cannot_open_files_without_end() {
+    let home =
+        std::env::temp_dir().join(format!("orbiter-files-{}", std::process::id()));
+    let cage = Cage {
+        own: Some(home.clone()),
+        ..Cage::default()
+    };
+    let mut desk = Desk::with(ScriptPlugin { cage });
+    // Whoever forgets the old ones can open others.
+    let lines = desk.say("for i = 1, 100 do io.open('notes.txt', 'w') end");
+    assert!(lines.is_empty(), "{lines:?}");
+    let lines =
+        desk.say("all = {} for i = 1, 100 do all[i] = io.open('notes.txt') end");
+    assert!(lines[0].ends_with("too many open files"), "{lines:?}");
+    std::fs::remove_dir_all(home).expect("our own folder");
+}
+
+#[test]
+fn a_terminal_shows_everything_that_is_strange() {
+    let mut desk = Desk::new();
+    let lines = desk.say("t = {} t[t] = t print(t)");
+    assert_eq!(lines, ["[table]=[table]"]);
+    let lines = desk.say("print(#oapi.formatvalue(1, 1e6))");
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    let lines = desk.say("for i = 1, 5000 do print(i) end");
+    assert_eq!(lines.last().map(String::as_str), Some("5000"));
 }
 
 #[test]

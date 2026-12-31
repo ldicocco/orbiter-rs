@@ -23,6 +23,7 @@ use orbiter_sim::session::{BeginFlight, OfFlight};
 
 use crate::camera::Observer;
 use crate::input::letter;
+use crate::pad::{Keyboard, KeysAreTaken};
 use crate::panels::{Around, Interiors};
 
 /// The image of a display in the window.
@@ -177,10 +178,22 @@ struct Hands<'w, 's> {
     displays: Res<'w, Displays>,
     screens: Query<'w, 's, (&'static Screen, &'static RelativeCursorPosition)>,
     mouse: Res<'w, ButtonInput<MouseButton>>,
-    keys: Res<'w, ButtonInput<KeyCode>>,
+    raw: Res<'w, ButtonInput<KeyCode>>,
+    taken: Res<'w, KeysAreTaken>,
+    keyboard: Res<'w, Keyboard>,
 }
 
 impl Hands<'_, '_> {
+    /// The keys as they are, because the displays want letters and no numeric pad.
+    /// While somebody types in a window, only those that a script presses are left.
+    fn keys(&self) -> &ButtonInput<KeyCode> {
+        if self.taken.0 {
+            &self.keyboard.0
+        } else {
+            &self.raw
+        }
+    }
+
     /// The button on which the mouse has just been clicked.
     fn click(&self) -> Option<(Finger, Side, Knob)> {
         let ship = self.observer.cockpit();
@@ -201,14 +214,15 @@ impl Hands<'_, '_> {
     /// The button for the key that has just been pressed. The key `Shift` on the left
     /// side is for the left display.
     fn key(&self) -> Option<(Finger, Side, Knob)> {
-        let side = if self.keys.pressed(KeyCode::ShiftLeft) {
+        let keys = self.keys();
+        let side = if keys.pressed(KeyCode::ShiftLeft) {
             Side::Left
-        } else if self.keys.pressed(KeyCode::ShiftRight) {
+        } else if keys.pressed(KeyCode::ShiftRight) {
             Side::Right
         } else {
             return None;
         };
-        self.keys.get_just_pressed().find_map(|&key| {
+        keys.get_just_pressed().find_map(|&key| {
             let knob = match key {
                 KeyCode::Escape => Knob::Power,
                 KeyCode::F1 => Knob::Select,
@@ -222,7 +236,7 @@ impl Hands<'_, '_> {
     fn holds(&self, finger: Finger) -> bool {
         match finger {
             Finger::Mouse => self.mouse.pressed(MouseButton::Left),
-            Finger::Key(key) => self.keys.pressed(key),
+            Finger::Key(key) => self.keys().pressed(key),
         }
     }
 }
@@ -276,8 +290,7 @@ pub(crate) fn plugin(app: &mut App) {
 mod tests {
     use super::*;
 
-    #[test]
-    fn a_held_key_counts_again_and_again() {
+    fn desk() -> App {
         let mut app = App::new();
         app.init_resource::<Observer>()
             .init_resource::<crate::panels::Deck>()
@@ -285,8 +298,40 @@ mod tests {
             .init_resource::<Time<Real>>()
             .init_resource::<ButtonInput<MouseButton>>()
             .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<KeysAreTaken>()
+            .init_resource::<Keyboard>()
             .add_message::<Pressed>()
             .add_systems(Update, feel);
+        app
+    }
+
+    /// A capital letter in a text field is no button of a display.
+    #[test]
+    fn who_types_presses_no_button() {
+        use KeyCode::{F1, ShiftLeft};
+        let mut app = desk();
+        app.insert_resource(KeysAreTaken(true));
+        let count = |app: &mut App| {
+            app.update();
+            let mut pressed = app.world_mut().resource_mut::<Messages<Pressed>>();
+            pressed.drain().count()
+        };
+        let mut raw = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        for key in [ShiftLeft, F1] {
+            raw.press(key);
+        }
+        assert_eq!(count(&mut app), 0);
+        // But a script can do it at any time.
+        let Keyboard(keys) = &mut *app.world_mut().resource_mut::<Keyboard>();
+        for key in [ShiftLeft, F1] {
+            keys.press(key);
+        }
+        assert_eq!(count(&mut app), 1);
+    }
+
+    #[test]
+    fn a_held_key_counts_again_and_again() {
+        let mut app = desk();
         let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
         keys.press(KeyCode::ShiftRight);
         keys.press(KeyCode::F1);

@@ -417,16 +417,21 @@ the main engines burn. Pull it back beyond the middle, and it is the turn of the
 
 ```rust
 impl Helm<'_, '_> {
-    /// Where the lever of a group is, from 0 to 1.
-    pub fn lever(&self, ship: Entity, group: Group) -> f64 {
+    /// The mean value of something in the throttles of a group.
+    fn mean(&self, ship: Entity, group: Group, value: fn(&Throttle) -> f64) -> f64 {
         let parts = self.ships.get(ship).into_iter().flat_map(Parts::iter);
         let mut groups = parts.filter_map(|part| self.groups.get(part).ok());
         let Some(members) = groups.find(|other| other.kind == group) else {
             return 0.0;
         };
         let throttles = members.thrusters.iter().map(|&one| self.throttles.get(one));
-        let levers: Vec<_> = throttles.flatten().map(|one| one.lever).collect();
-        levers.iter().sum::<f64>() / levers.len().max(1) as f64
+        let values: Vec<_> = throttles.flatten().map(value).collect();
+        values.iter().sum::<f64>() / values.len().max(1) as f64
+    }
+
+    /// Where the lever of a group is, from 0 to 1.
+    pub fn lever(&self, ship: Entity, group: Group) -> f64 {
+        self.mean(ship, group, |throttle| throttle.lever)
     }
 
     /// Moves the lever of a group.
@@ -436,6 +441,7 @@ impl Helm<'_, '_> {
     }
 
     /// Moves the lever that the main and the retro engines share. It stops in the middle.
+    /// It begins at what the engines do now, even if a key does it and not the lever.
     /// C++: `Vessel::IncMainRetroLevel`.
     pub fn shift_main(&mut self, ship: Entity, way: f64) {
         let [ahead, behind] = if way > 0.0 {
@@ -443,10 +449,15 @@ impl Helm<'_, '_> {
         } else {
             [Group::Retro, Group::Main]
         };
-        if self.lever(ship, behind) > 0.0 {
-            self.shift(ship, behind, -way.abs());
+        let thrust = |helm: &Self, group| {
+            helm.mean(ship, group, |throttle| throttle.lever.max(throttle.level))
+        };
+        let open = thrust(self, behind);
+        if open > 0.0 {
+            self.set(ship, behind, open - way.abs());
+            self.set(ship, ahead, 0.0);
         } else {
-            self.shift(ship, ahead, way.abs());
+            self.set(ship, ahead, thrust(self, ahead) + way.abs());
         }
     }
 }
@@ -455,6 +466,10 @@ impl Helm<'_, '_> {
 If one side is still open, `shift_main` closes it first. It never goes through the middle in one
 step. That is a kindness for the pilot, who can pull the lever back without looking and finds the
 engines off.
+
+The lever begins at what the engines do now, even if a key does it. Hold the key for full thrust,
+touch the key of the lever, and let go of both: The lever stands at the front, and the engines stay
+on. This works in the original, too, and it saves the pilot five seconds.
 
 The example flies with these commands, for 12 seconds:
 

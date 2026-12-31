@@ -21,7 +21,7 @@ use mlua::Lua;
 
 use crate::cage::line_of;
 use crate::functions::Functions;
-use crate::interpreter::{overdue, write};
+use crate::interpreter::{overdue, resume, write};
 
 // ANCHOR: add
 /// Fills the table `oapi`.
@@ -53,6 +53,8 @@ pub(crate) fn add_terminal(lua: &Lua) -> mlua::Result<()> {
     })?;
     let proc = lua.create_table()?;
     Functions::new(lua, "proc", proc.clone()).add("is_overdue", overdue)?;
+    // `init.lua` takes this one away again, and keeps it for itself.
+    proc.set("count_resume", lua.create_function(resume)?)?;
     lua.globals().set("term", term)?;
     lua.globals().set("proc", proc)
 }

@@ -264,13 +264,15 @@ original has theories for them, too, but only as programs for 32-bit Windows, an
 these. If you want to visit Titania, take the kernels.
 
 And how good is the kernel? Horizons, JPL's service on the web, computes with newer or older files,
-as it likes. On the two days that we have from it, all moons agree to the last decimeter:
+as it likes. On the two days that we have from it, the moons of the other planets agree to the last
+decimeter:
 
 ```text
 {{#include ../../code/output/ch12_theories.txt:39:47}}
 ```
 
-The planets differ by some meters. This is how much JPL has changed its mind between two versions.
+The planets and our Moon differ by some meters. This is how much JPL has changed its mind between
+two versions.
 
 ## How often must one ask?
 
@@ -362,7 +364,7 @@ Moon, 100 kilometers above the ground, while the small kernel ends:
 Within one second the Earth is somewhere else, 79 kilometers away, and the Moon has moved by 14
 kilometers besides. The ship's orbit has changed by a decimeter.
 
-It is worth to understand why. Our ships do not know where they are in space. They know where they
+It is worth understanding why. Our ships do not know where they are in space. They know where they
 are *relative to their body*, and the forces are computed there as well (Volume 1, Chapter 17). The
 place in space is a sum, and one of the two parts has changed. In a program that stores the absolute
 position, the glider would now be up to 93 kilometers away from its place above the Moon, and

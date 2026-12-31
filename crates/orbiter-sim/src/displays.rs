@@ -781,9 +781,7 @@ pub fn refresh(world: &mut World, frame: f64) {
     let ship = world.resource::<Focus>().0;
     world.resource_scope(|world, mut displays: Mut<Displays>| {
         let is_new = replace(&mut displays.ship, ship) != ship;
-        let others = (3..).map(Side::Number);
-        let sides = Side::BOTH.into_iter().chain(others);
-        for (mfd, side) in displays.mfds.iter_mut().zip(sides) {
+        for (mfd, side) in displays.mfds.iter_mut().zip(Side::all()) {
             if is_new {
                 mfd.picture = None;
             }

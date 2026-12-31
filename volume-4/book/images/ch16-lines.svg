@@ -28,28 +28,28 @@
 <polygon points="162.00,153.50 174.57,153.50 174.57,134.50 162.00,134.50" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="156.00" y="147.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">Sound: Sound/XRSound/src</text>
 <text x="187.78" y="147.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">8,000</text>
-<polygon points="162.00,187.50 285.26,187.50 285.26,168.50 162.00,168.50" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
-<polygon points="162.00,187.50 189.32,187.50 189.32,168.50 162.00,168.50" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="162.00,187.50 286.24,187.50 286.24,168.50 162.00,168.50" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="162.00,187.50 190.23,187.50 190.23,168.50 162.00,168.50" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="156.00" y="181.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">orbiter-core</text>
-<text x="291.26" y="181.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">49,000</text>
-<polygon points="162.00,209.50 237.46,209.50 237.46,190.50 162.00,190.50" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
-<polygon points="162.00,209.50 179.29,209.50 179.29,190.50 162.00,190.50" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="292.24" y="181.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">50,000</text>
+<polygon points="162.00,209.50 238.17,209.50 238.17,190.50 162.00,190.50" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="162.00,209.50 178.46,209.50 178.46,190.50 162.00,190.50" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="156.00" y="203.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">orbiter-sim</text>
-<text x="243.46" y="203.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">30,000</text>
-<polygon points="162.00,231.50 194.35,231.50 194.35,212.50 162.00,212.50" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
-<polygon points="162.00,231.50 164.75,231.50 164.75,212.50 162.00,212.50" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="244.17" y="203.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">30,000</text>
+<polygon points="162.00,231.50 194.69,231.50 194.69,212.50 162.00,212.50" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="162.00,231.50 165.04,231.50 165.04,212.50 162.00,212.50" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="156.00" y="225.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">orbiter-view</text>
-<text x="200.35" y="225.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">13,000</text>
-<polygon points="162.00,253.50 188.53,253.50 188.53,234.50 162.00,234.50" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
-<polygon points="162.00,253.50 165.10,253.50 165.10,234.50 162.00,234.50" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="200.69" y="225.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">13,000</text>
+<polygon points="162.00,253.50 189.06,253.50 189.06,234.50 162.00,234.50" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="162.00,253.50 165.42,253.50 165.42,234.50 162.00,234.50" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="156.00" y="247.79" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">orbiter-app</text>
-<text x="194.53" y="247.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">11,000</text>
-<polygon points="162.00,275.50 184.23,275.50 184.23,256.50 162.00,256.50" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
-<polygon points="162.00,275.50 164.29,275.50 164.29,256.50 162.00,256.50" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<text x="195.06" y="247.79" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">11,000</text>
+<polygon points="162.00,275.50 184.52,275.50 184.52,256.50 162.00,256.50" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="162.00,275.50 164.41,275.50 164.41,256.50 162.00,256.50" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="156.00" y="269.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">orbiter-script</text>
-<text x="190.23" y="269.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">9,000</text>
+<text x="190.52" y="269.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">9,000</text>
 <polygon points="162.00,297.50 163.39,297.50 163.39,278.50 162.00,278.50" fill="#1d4ed8" fill-opacity="0.8" stroke="#1d4ed8" stroke-width="0.8" stroke-linejoin="round"/>
-<polygon points="162.00,297.50 162.33,297.50 162.33,278.50 162.00,278.50" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="162.00,297.50 162.34,297.50 162.34,278.50 162.00,278.50" fill="#c2410c" fill-opacity="0.8" stroke="#c2410c" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="156.00" y="291.80" text-anchor="end" font-size="11.5" fill="#334155" xml:space="preserve">orbiter-extras</text>
 <text x="169.39" y="291.80" text-anchor="start" font-size="11.5" fill="#334155" xml:space="preserve">555</text>
 <polygon points="250.00,276.00 258.00,276.00 258.00,268.00 250.00,268.00" fill="#334155" fill-opacity="0.3" stroke="#334155" stroke-width="0.8" stroke-linejoin="round"/>

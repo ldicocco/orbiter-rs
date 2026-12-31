@@ -152,7 +152,7 @@ but no older Ubuntu would install it.
 
 Debian, Ubuntu and their relatives install packages that end with `.deb`. The format is 30 years old
 and so simple that we do not need a tool for it. It is an archive with three files: a version
-number, a label, and a compressed folder with everything that comes to `/usr`:
+number, a label, and a compressed folder with everything that goes to `/usr`:
 
 ```python
 def deb(files: dict[str, tuple[bytes, int]], processor: str) -> bytes:
@@ -441,7 +441,7 @@ def foreign(program: Path) -> list[str]:
 ```
 
 On a computer for developers there is always more installed than on others. This function finds it
-out before the first user does. At last, the program says its version, and flies for ten seconds at
+out before the first user does. Finally, the program says its version, and flies for ten seconds at
 the space station. On Linux another machine with a newer system installs the `.deb` with `apt`,
 flies a minute and removes it again.
 

@@ -487,11 +487,13 @@ pub(crate) mod tests {
     use super::*;
     use crate::advance;
     use crate::animations::{Turn, operate};
-    use crate::celestials::{Radius, Rotation};
+    use crate::celestials::{Radius, Rotation, Sky};
     use crate::composites::settle;
     use crate::docking::dock;
     use crate::engines::Helm;
     use crate::ground::land;
+    use crate::jump::jump_to;
+    use crate::radiation::{RadiationPressure, Sunshine};
     use crate::ships::tests::{seen, world};
     use crate::vessels::{DockingPort, Parts, equip};
 
@@ -565,6 +567,26 @@ pub(crate) mod tests {
         }
     }
     // ANCHOR_END: test_hop
+
+    #[test]
+    fn sunlight_does_not_keep_a_ship_awake() {
+        let (mut app, planet, ship) = standing(&delta_glider(false));
+        // Here, the tests begin at night.
+        let date = app.world().resource::<Clock>().date();
+        jump_to(app.world_mut(), date + 0.5);
+        let star = app.world().resource::<Sky>().entities()[0];
+        let to_star = -seen(&app, planet, star).position;
+        let up = seen(&app, ship, planet).position;
+        assert!(up.dot(to_star) > 0.0, "it is day");
+        app.world_mut().insert_resource(RadiationPressure(true));
+        push(&mut app, ship, Group::Hover, 1.0);
+        fly(&mut app, 2);
+        assert!(!is_landed(&app, ship));
+        push(&mut app, ship, Group::Hover, 0.0);
+        fly(&mut app, 60);
+        assert_ne!(app.world().get(ship), Some(&Sunshine::default()));
+        assert!(is_landed(&app, ship));
+    }
 
     #[test]
     fn a_glider_without_wheels_lies_on_its_belly() {

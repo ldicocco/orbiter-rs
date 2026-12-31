@@ -347,7 +347,9 @@ so it is in kilometers.
 
 ### Objects
 
-Every object ends with `END`. All take part in collisions if they contain the word `COLLISION`.
+Every object ends with `END`. Buildings, landing pads and meshes take part in collisions if they
+contain the word `COLLISION`. For the others the original ignores it. Our program knows it for
+trains, too.
 
 | Object | Parameters |
 |---|---|

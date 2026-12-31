@@ -9,7 +9,8 @@ use std::io::{self, Seek, SeekFrom, Write};
 #[derive(Debug)]
 pub struct WavWriter<W: Write + Seek> {
     file: W,
-    /// The number of bytes after the header.
+    /// The number of bytes after the header. The header has no room for more than a `u32`:
+    /// about six hours.
     length: u32,
 }
 
@@ -39,7 +40,7 @@ impl<W: Write + Seek> WavWriter<W> {
         for sample in samples {
             let sample = (sample.clamp(-1.0, 1.0) * f32::from(i16::MAX)) as i16;
             self.file.write_all(&sample.to_le_bytes())?;
-            self.length += 2;
+            self.length = self.length.saturating_add(2);
         }
         Ok(())
     }
@@ -47,7 +48,8 @@ impl<W: Write + Seek> WavWriter<W> {
     /// Writes the two lengths into the header, which nobody knew before, and gives the file
     /// back.
     pub fn finish(mut self) -> io::Result<W> {
-        let numbers = [(4, self.length + Self::HEADER - 8), (40, self.length)];
+        let all = self.length.saturating_add(Self::HEADER - 8);
+        let numbers = [(4, all), (40, self.length)];
         for (place, number) in numbers {
             self.file.seek(SeekFrom::Start(place))?;
             self.file.write_all(&number.to_le_bytes())?;
@@ -82,5 +84,16 @@ mod tests {
         let samples = bytes[44..].as_chunks::<2>().0.iter();
         let samples: Vec<_> = samples.map(|&two| i16::from_le_bytes(two)).collect();
         assert_eq!(samples, [0, i16::MAX, -i16::MAX, i16::MAX]);
+    }
+
+    #[test]
+    fn a_long_file_has_the_largest_numbers() {
+        let mut writer = WavWriter {
+            file: Cursor::new(Vec::new()),
+            length: u32::MAX - 1,
+        };
+        writer.write(&[0.0; 2]).expect("a file");
+        let bytes = writer.finish().expect("a file").into_inner();
+        assert_eq!([&bytes[4..8], &bytes[40..44]], [[0xff; 4]; 2]);
     }
 }

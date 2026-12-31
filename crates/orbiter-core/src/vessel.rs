@@ -6,6 +6,7 @@
 //! that describes them. The modules that this port knows are in
 //! [`ships`](crate::ships). A third way is a ship file: see [`blueprint`](crate::blueprint).
 
+use std::collections::BTreeSet;
 use std::fmt;
 
 use glam::DVec3;
@@ -602,7 +603,8 @@ pub fn classes(orbiter: &Installation) -> Vec<String> {
     let mut classes: Vec<_> = files.into_iter().flatten().filter_map(stem).collect();
     classes.extend(orbiter.modules().added().map(str::to_owned));
     classes.sort();
-    classes.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+    let mut known = BTreeSet::new();
+    classes.retain(|class| known.insert(class.to_ascii_lowercase()));
     classes.retain(is_offered);
     classes
 }
@@ -1104,6 +1106,20 @@ mod tests {
         std::fs::remove_dir_all(folder).expect("our own folder");
     }
     // ANCHOR_END: test_kinds
+
+    #[test]
+    fn a_class_is_on_the_list_only_once() {
+        let folder = std::env::temp_dir()
+            .join(format!("orbiter-class-list-{}", std::process::id()));
+        let vessels = folder.join("Config/Vessels");
+        std::fs::create_dir_all(&vessels).expect("a folder");
+        for name in ["Tug.cfg", "Zeppelin.cfg", "tug.toml"] {
+            std::fs::write(vessels.join(name), "size = 1\nmass = 1\n").expect("a file");
+        }
+        let found = classes(&Installation::new(&folder));
+        std::fs::remove_dir_all(folder).expect("our own folder");
+        assert_eq!(found, ["Tug", "Zeppelin"]);
+    }
 
     #[test]
     fn a_wrong_number_is_reported() {

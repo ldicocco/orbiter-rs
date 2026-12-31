@@ -221,7 +221,7 @@ question.
 
 ## Chapter 5
 
-**1.** A jump of half a meter starts with $\sqrt{2 g h} = 3.13$ m/s. For the same density $\rho$,
+**1.** A jump of half a meter starts with $\sqrt{2 g h} = 3.13$ m/s. For the same density $\varrho$,
 the mass grows like $R^3$, so $v = \sqrt{2GM/R}$ grows like $R$:
 
 ```text
@@ -450,8 +450,8 @@ after a turn the area has grown by $(1 + h^2)^{60} \approx 1.92$. It has almost 
 **2.** Three leapfrogs in a row are: half drift, kick, drift, kick, drift, kick, half drift. Three
 steps of Chapter 1 are: kick, drift, kick, drift, kick, drift. Apart from the first and the last
 half drift this is the same chain. So the positions of Chapter 1 after its drifts are those that the
-leapfrog has *between* its steps. Both follow the same path, and only the labels with the times are
-shifted by half a step.
+leapfrog has *in the middle* of its steps. Both follow the same path, and only the labels with the
+times are shifted by half a step.
 
 **3.** The symplectic ones do, up to a few millionths of a meter:
 
@@ -479,7 +479,7 @@ true for all symplectic chains of an order higher than 2.
 
 ## Chapter 10
 
-**1.** Five numbers and two mistakes:
+**1.** Four numbers and two mistakes:
 
 ```text
 {{#include ../../code/output/appj_chapter_10.txt:2:7}}
@@ -558,7 +558,7 @@ the error a hundred times smaller:
 {{#include ../../code/output/appj_chapter_11.txt:8:10}}
 ```
 
-If the derivative in the code had a mistake, the error would stop to fall at the size of this
+If the derivative in the code had a mistake, the error would stop falling at the size of this
 mistake.
 
 **3.** From $\frac{h^4}{384}\,\omega^4 r = 1$ m follows $h = 9.9$ hours. The test finds more:
@@ -691,7 +691,7 @@ takes one of these days away. If it turns backward, it adds one.
 
 When the pyramids were built, the pole was at Thuban, a weak star in the constellation Draco.
 Polaris comes nearest around 2100. Then it moves away, and in the year 13,700 bright Vega is five
-degrees from the pole. (The stars move a little, too, and for Thuban and Vega we left this out.)
+degrees from the pole. (The stars move a little, too, and we left this out.)
 
 **3.** The nearer to the equator, the better:
 
@@ -743,8 +743,8 @@ Phobos goes around Mars, on nearly the same orbit, and from Phobos this looks li
 (The simple formula for the distance of L1 and L2 is $a\sqrt[3]{m/3M}$, and its result is known as
 the *Hill radius*.)
 
-**2.** The Sun is at $1.5\cdot 10^{11}$ meters, and there a `f64` has steps of some hundredths of a
-millimeter. For a ship that is one meter from the origin this leaves five digits:
+**2.** The Sun is at $1.5\cdot 10^{11}$ meters, and there an `f64` has steps of three hundredths of
+a millimeter. For a ship that is one meter from the origin this leaves five digits:
 
 ```text
 {{#include ../../code/output/appj_chapter_14.txt:6:9}}
@@ -826,11 +826,11 @@ the bulge.
 {{#include ../../code/output/appj_chapter_15.txt:14:17}}
 ```
 
-The energy stays the same if you count the potential of the bulge. The vector $\vec h$ changes its
-direction by four degrees, but its part along the axis is constant. Emmy Noether showed in 1918 that
-each symmetry has such a constant. A planet that looks the same at all times keeps the energy, and
-one that looks the same from all sides of its axis keeps this part of $\vec h$. With all lumps,
-neither is true: a planet that turns can change the energy of a satellite.
+The energy stays the same if you count the potential of the bulge. The vector $\mathbf{h}$ changes
+its direction by four degrees, but its part along the axis is constant. Emmy Noether showed in 1918
+that each symmetry has such a constant. A planet that looks the same at all times keeps the energy,
+and one that looks the same from all sides of its axis keeps this part of $\mathbf{h}$. With all
+lumps, neither is true: a planet that turns can change the energy of a satellite.
 
 **5.** A pull to the east makes the orbit larger and the satellite *slower*, so it falls behind to
 the west. The size of the pull tells the cost:
@@ -867,8 +867,8 @@ two bodies went around each other.
 {{#include ../../code/output/appj_chapter_16.txt:5:11}}
 ```
 
-Our Moon has more than one percent of the mass of its planet. For the giants it is about two parts
-in ten thousand, and surprisingly the same for all of them. Nobody planned this. It seems to follow
+Our Moon has more than one percent of the mass of its planet. For the giants it is one or two parts
+in ten thousand, and surprisingly similar for all of them. Nobody planned this. It seems to follow
 from the way in which moons grow in the disk around a young planet.
 
 **3.** The Moon leaves the table of the bodies without satellites:
@@ -923,7 +923,7 @@ So the Earth does not glide, it goes in tiny jumps of up to two centimeters arou
 ship in its orbit is described relative to the Earth, and jumps with it. What it can notice is that
 the Sun and the Moon stand two centimeters beside their places, and no tide is that sensitive. In
 the original, ships are integrated in the global frame, and there the Earth really trembles under
-them, by a billionth of its distance.
+them, by about a billionth of the radius of a low orbit.
 
 **2.** Rotate the list of ships by one in every frame:
 
@@ -1178,8 +1178,8 @@ which cuts into the cockpit, and far mountains that flicker.
 ```
 
 More than half of this light comes from stars that we can see one by one. The stars that are too
-faint for the catalogue, the whole Milky Way, are missing. With them the sky of a dark night is some
-times brighter, and still hundreds of times darker than under a full Moon.
+faint for the catalogue, the whole Milky Way, are missing. With them the sky of a dark night is
+several times brighter, and still hundreds of times darker than under a full Moon.
 
 **2.** An observatory gives the moment at which we *see* the Moon beside the Sun. We see the Sun
 where it was 499 seconds ago. In this time the Earth has moved by 20 seconds of arc along its orbit,
@@ -1231,7 +1231,7 @@ little more frequent than total ones.
 let to_camera = normalize(view.world_position - in.world_position.xyz);
 let from_sun = max(dot(vertical, to_sun), 0.0);
 let to_eye = max(dot(vertical, to_camera), 0.0);
-var lit = 2.0 * from_sun / max(from_sun + to_eye, 0.001);
+var lit = vec3(2.0 * from_sun / max(from_sun + to_eye, 0.001));
 ```
 
 For a full Moon the Sun is behind the observer. Both cosines are equal, `lit` is 1 everywhere, and

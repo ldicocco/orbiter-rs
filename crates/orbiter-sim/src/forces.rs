@@ -46,7 +46,7 @@ impl Forces {
 
     /// The forces on a ship, or `None` if it is none or has no attitude.
     pub fn on(world: &World, ship: Entity) -> Option<Self> {
-        let ship = world.entity(ship);
+        let ship = world.get_entity(ship).ok()?;
         let Attitude(turning) = *ship.get()?;
         let Course(course) = *ship.get()?;
         let Mass(mass) = *ship.get()?;
@@ -120,5 +120,7 @@ mod tests {
         let weight = forces.weight.length() / mass;
         let expected = crate::ships::tests::MU / 7e6_f64.powi(2);
         assert!((weight / expected - 1.0).abs() < 1e-3, "{weight}");
+        crate::collisions::destroy(world, glider);
+        assert_eq!(Forces::on(world, glider), None);
     }
 }

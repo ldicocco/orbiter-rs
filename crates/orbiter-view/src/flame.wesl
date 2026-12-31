@@ -80,7 +80,8 @@ struct Fragment {
 }
 
 // ANCHOR: fragment
-/// What a flame, the front and the back of the hot air are called in `Glow`.
+/// What a flame, the front of the hot air, and a lamp are called in `Glow`. The rest is
+/// the back of the hot air.
 const FLAME: f32 = 0.0;
 const FRONT: f32 = 1.0;
 const LAMP: f32 = 3.0;

@@ -161,14 +161,16 @@ impl Canvas {
         let slope = if slope.is_finite() { slope } else { 0.0 };
         // Half a line, and half the diagonal of a pixel.
         let reach = width / 2.0 + 0.75;
-        let first = begin.x.min(end.x) - reach;
-        let last = begin.x.max(end.x) + reach;
+        // A line can end far outside of the picture. Nobody has to walk there.
+        let picture = swapped(DVec2::new(self.width.into(), self.height.into()));
+        let first = (begin.x.min(end.x) - reach).max(0.0);
+        let last = (begin.x.max(end.x) + reach).min(picture.x);
         for along in first.floor() as i32..=last.ceil() as i32 {
             let middle = begin.y + slope * (f64::from(along) + 0.5 - begin.x);
             let beside = reach * f64::hypot(1.0, slope);
-            let range =
-                (middle - beside).floor() as i32..=(middle + beside).ceil() as i32;
-            for across in range {
+            let low = (middle - beside).max(0.0);
+            let high = (middle + beside).min(picture.y);
+            for across in low.floor() as i32..=high.ceil() as i32 {
                 let center = DVec2::new(f64::from(along), f64::from(across)) + 0.5;
                 let part = covered(center, [begin, end], width);
                 let [column, row] = if is_flat {
@@ -330,6 +332,18 @@ mod tests {
         let mut canvas = Canvas::new([10, 20]);
         canvas.draw(&sketch, 2.0);
         assert!((light(&canvas) - 36.0).abs() < 0.02);
+    }
+
+    #[test]
+    fn a_line_that_ends_far_away_costs_nothing() {
+        for end in [DVec2::new(1e12, 3.5), DVec2::new(6.5, -1e12)] {
+            let mut sketch = Sketch::new(WHITE);
+            sketch.line([DVec2::new(6.5, 3.5), end]);
+            let mut canvas = Canvas::new([10, 8]);
+            canvas.draw(&sketch, 1.0);
+            // From the middle of a pixel, and half a width before it, to the edge.
+            assert!((light(&canvas) - 4.0).abs() < 0.01, "{}", light(&canvas));
+        }
     }
 
     // ANCHOR: test_glass

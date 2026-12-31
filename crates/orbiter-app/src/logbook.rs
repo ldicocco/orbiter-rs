@@ -19,6 +19,8 @@ use orbiter_sim::Clock;
 use orbiter_sim::loading;
 use orbiter_view::saving;
 
+use crate::places;
+
 // ANCHOR: choice
 /// The folder with scenarios in an installation, and in that of the saved flights.
 pub(crate) const SCENARIOS: &str = "Scenarios";
@@ -27,7 +29,7 @@ pub(crate) const SCENARIOS: &str = "Scenarios";
 pub(crate) const LAST: &str = "(Current state)";
 
 /// The folder for flights that were saved with a key.
-const QUICKSAVES: &str = "Quicksave";
+pub(crate) const QUICKSAVES: &str = "Quicksave";
 
 /// A flight that can begin.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -128,10 +130,7 @@ pub(crate) fn save(
 ) -> Result<(), SaveError> {
     let text = loading::save(world)?;
     let text = describe(&saving::save(world, &text), description);
-    if let Some(folder) = path.parent() {
-        fs::create_dir_all(folder)?;
-    }
-    fs::write(path, text)?;
+    places::write(path, &text)?;
     Ok(())
 }
 
@@ -162,12 +161,14 @@ pub(crate) fn quicksave(
     Ok(name)
 }
 
-/// The highest number that a flight with this name has in a folder, or 0.
+/// The highest number that a flight with this name has in a folder, or 0. On most Macs
+/// and on Windows, a file is the same with small and with large letters.
 // DIVERGES: the original counts from 1 again after every start, and overwrites older files.
 fn last_number(names: &[String], name: &str) -> u32 {
+    let name = name.to_lowercase();
     let numbers = names.iter().filter_map(|other| {
-        let number = other.strip_prefix(name)?.strip_prefix(' ')?;
-        number.parse().ok()
+        let (first, number) = other.rsplit_once(' ')?;
+        number.parse().ok().filter(|_| first.to_lowercase() == name)
     });
     numbers.max().unwrap_or(0)
 }
@@ -192,8 +193,13 @@ pub(crate) fn keep(saved: &str, flights: &Path, name: &str) -> io::Result<String
     check_name(name)?;
     let text = fs::read_to_string(flights.join(scenario(saved)))?;
     let text = describe(&text, &format!("Kept as “{name}”."));
-    let mut copy = File::create_new(flights.join(scenario(name)))?;
-    copy.write_all(text.as_bytes())?;
+    let path = flights.join(scenario(name));
+    let written = File::create_new(&path)?.write_all(text.as_bytes());
+    if written.is_err() {
+        // Otherwise half a flight would have this name.
+        fs::remove_file(path).ok();
+    }
+    written?;
     // The scenario of a film finds the recording by its own name.
     let recording = saved.rsplit('/').next().unwrap_or(saved);
     let [old, new] = [recording, name].map(|name| flights.join(FLIGHTS).join(name));
@@ -292,6 +298,8 @@ mod tests {
         assert_eq!(last_number(&names, "ISS"), 7);
         assert_eq!(last_number(&names, "Moon"), 3);
         assert_eq!(last_number(&names, "Mars"), 0);
+        // On some disks this would be the same file.
+        assert_eq!(last_number(&names, "iss"), 7);
         // A saved flight that is saved again belongs to the same row.
         assert_eq!(original_name("ISS 0007"), "ISS");
         assert_eq!(original_name("Mission 2"), "Mission 2");

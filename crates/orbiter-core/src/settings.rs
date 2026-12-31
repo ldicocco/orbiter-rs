@@ -569,7 +569,7 @@ impl Settings {
             *switch = number(key)?.map_or(*switch, |frame| frame != 0.0);
         }
         if let Some(color) = number("HUDColIdx")? {
-            self.view.head_up_color = color as usize;
+            self.view.head_up_color = color.clamp(0.0, 3.0) as usize;
         }
         if let Some(part) = number("JoystickDeadzone")? {
             self.controller.dead_zone = part / 10_000.0;
@@ -776,6 +776,12 @@ mod tests {
             ..
         } = settings.window;
         assert_eq!((width, height, vsync), (1400, 850, false));
+        // There are four colors, and a wrong one must not spoil the file of the settings.
+        let config = Config::parse("HUDColIdx = 1e30\n");
+        settings.import(&config).expect("a good file");
+        assert_eq!(settings.view.head_up_color, 3);
+        let (again, _) = Settings::read(&settings.changes()).expect("a file");
+        assert_eq!(again, settings);
         assert!(
             settings
                 .import(&Config::parse("StartPaused = 7\n"))

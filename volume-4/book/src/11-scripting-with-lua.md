@@ -2,7 +2,7 @@
 
 The scenario *ADI training* begins with a lesson. A text explains the attitude ball, the ball
 blinks, the ship turns a little, and the next text comes. Nobody has compiled this lesson. It is a
-file with 271 lines, and whoever finds a mistake in it corrects the file and starts again.
+file with 623 lines, and whoever finds a mistake in it corrects the file and starts again.
 
 ![A lesson about the attitude ball in the Shuttle-A. The text at the top and the orange light on the instrument come from a script.](../images/screens/ch11-lesson.png)
 
@@ -84,8 +84,11 @@ coroutine. When this pauses, it pauses as well:
 {{#include ../../../crates/orbiter-script/src/init.lua:catch}}
 ```
 
-What remains are functions that call back, such as `table.sort` with an own comparison. A script
-that waits in there gets an error, and with a thread it would work:
+The functions `is_overdue` and `count_resume` belong to the cage for scripts, further down in this
+chapter.
+
+What remains are functions that call back, such as `table.sort` with a comparison of your own. A
+script that waits in there gets an error, and with a thread it would work:
 
 ```text
 {{#include ../../code/output/ch11_terminal.txt:27:28}}
@@ -342,9 +345,14 @@ them, and stops a script that works for too long without a pause:
 {{#include ../../../crates/orbiter-script/src/interpreter.rs:patience}}
 ```
 
-It would be easier to look at the clock. But then the same script would be stopped on one computer
-and not on another. The third wall is a limit for the memory, 64 megabytes, and it is a line in the
-constructor. This is how it looks from inside:
+Lua begins to count anew in every coroutine. A script that starts one very short coroutine after the
+other would never be noticed. That is why each start, and each time that a coroutine goes on, counts
+as a thousand instructions.
+
+To look at the clock would be easier than to count. But then the same script would be stopped on one
+computer and not on another. The third wall is a limit for the memory, 64 megabytes, and it is a
+line in the constructor. Lua does not count what is in an open file, so a script can only have 16 of
+them at once. This is how it looks from inside:
 
 ```text
 {{#include ../../code/output/ch11_terminal.txt:19:26}}
@@ -468,7 +476,7 @@ whoever wants it, and no compiler is necessary for this.
 
 ## The terminal
 
-The window *Terminal* is in the list of the window *Functions* (Ctrl+F4). Each script has a tab
+The window *Terminal* is in the list of the window *Functions* (`Ctrl`+`F4`). Each script has a tab
 there, with everything it has written, and one can type into it. A line that you type is a script of
 its own. It begins when the one before has ended, and also while the time stands still.
 
@@ -504,7 +512,7 @@ trust our reading of the documentation.
 - *Delta-glider/Atmospheric autopilot* is a tour with this autopilot. Where it speaks of a terminal
   in a multifunction display, use the window.
 
-A script of your own belongs into the folder `Script` of an add-on (Chapter 10). It is found there
+A script of your own belongs in the folder `Script` of an add-on (Chapter 10). It is found there
 like every other file.
 
 ## How we know
@@ -547,7 +555,7 @@ like every other file.
 - A loop that looks every $\Delta t$ seconds is stable for $k_d\,\Delta t < 2$.
 - Take the version of a language that people have written for.
 - A cage has walls around files, time and memory. Count instructions and not seconds.
-- The best test of an interface are the programs that were written for it.
+- The best tests of an interface are the programs that were written for it.
 
 ## Exercises
 

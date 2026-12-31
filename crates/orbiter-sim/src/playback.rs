@@ -540,12 +540,11 @@ fn ship_named(world: &mut World, name: &str) -> Option<Entity> {
 }
 
 fn body_named(world: &World, name: &str) -> Option<(Entity, Spin)> {
-    let bodies = world.get_resource::<Sky>()?.entities().iter();
-    let is_it = |body: &&Entity| {
-        let other = world.get::<Name>(**body);
+    let mut bodies = world.get_resource::<Sky>()?.entities().iter();
+    let &body = bodies.find(|&&body| {
+        let other = world.get::<Name>(body);
         other.is_some_and(|other| other.as_str() == name)
-    };
-    let body = *bodies.copied().collect::<Vec<_>>().iter().find(is_it)?;
+    })?;
     Some((body, world.get::<Rotation>(body)?.0))
 }
 

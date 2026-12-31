@@ -4,8 +4,9 @@ use std::path::Path;
 
 use bevy::prelude::*;
 use orbiter_core::constants::MJD_J2000;
-use orbiter_core::files::Installation;
+use orbiter_core::files::{Installation, TextFile};
 use orbiter_core::settings::{Physics, Rules};
+use orbiter_golden::winter;
 use orbiter_sim::loading::Loaded;
 use orbiter_sim::pilot::Focus;
 use orbiter_sim::session::{begin, end};
@@ -97,3 +98,39 @@ fn the_same_flight_twenty_times() {
     }
 }
 // ANCHOR_END: twenty
+
+#[test]
+fn a_pilot_whose_ship_is_not_there_sits_in_the_first_one() {
+    let folder = winter("focus");
+    std::fs::create_dir_all(folder.join("Config/Vessels")).expect("a folder");
+    let probe = "ClassName = Probe\nMass = 1000\nSize = 5\n";
+    std::fs::write(folder.join("Config/Vessels/Probe.cfg"), probe).expect("a file");
+    let orbiter = Installation::new(folder);
+    let mut app = App::new();
+    app.add_plugins(SimulationPlugin { start: MJD_J2000 });
+    let world = app.world_mut();
+    let ship = |name: &str| {
+        format!(
+            "{name}:Probe\n STATUS Orbiting Earth\n RPOS 7000000 0 0\n \
+             RVEL 0 0 7546\nEND\n"
+        )
+    };
+    let ships = ["One", "Two"].map(ship).concat();
+    for (focus, expected) in [
+        ("", "One"),
+        ("BEGIN_FOCUS\n Ship Two\nEND_FOCUS\n", "Two"),
+        ("BEGIN_FOCUS\n Ship Three\nEND_FOCUS\n", "One"),
+    ] {
+        let file = TextFile {
+            path: "Scenarios/Focus.scn".into(),
+            text: format!(
+                "BEGIN_ENVIRONMENT\n System Sol\n Date MJD 61436.9\n\
+                 END_ENVIRONMENT\n{focus}BEGIN_SHIPS\n{ships}END_SHIPS\n"
+            ),
+        };
+        let loaded = Loaded::from_file(&orbiter, file);
+        begin(world, loaded.unwrap_or_else(|error| panic!("{error}")), 0.0);
+        let pilot = world.resource::<Focus>().0.expect("a ship");
+        assert_eq!(world.get::<Name>(pilot).expect("a name").as_str(), expected);
+    }
+}

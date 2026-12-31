@@ -352,9 +352,7 @@ impl Load for Formation<'_> {
 
 #[cfg(test)]
 mod tests {
-    use std::f64::consts::FRAC_PI_2;
-
-    use orbiter_golden::assert_close;
+    use orbiter_golden::{assert_close, assert_near};
 
     use super::*;
     use crate::atmosphere::{Model, US_STANDARD_1976};
@@ -366,7 +364,7 @@ mod tests {
         model: Model::Layered(US_STANDARD_1976),
     };
 
-    /// Somebody who moves with the ground feels no wind, and a satellite feels a lot.
+    /// Somebody who moves with the ground feels no wind, and a plane feels its own speed.
     #[test]
     fn the_air_turns_with_the_ground() {
         let spin = Spin {
@@ -413,8 +411,14 @@ mod tests {
                 assert_close(seen.stream.mach, 200.0 / 295.1, 1e-3);
             }
         }
-        // At noon the Sun is in the south, half a turn around the axis is midnight.
+        // From the place where the Sun is in the zenith, up is the way to the Sun.
         let (_, daylight) = body.moment(date);
-        assert!(daylight.sun[1].abs() < FRAC_PI_2);
+        let [longitude, latitude] = daylight.sun;
+        let zenith = Place {
+            longitude,
+            latitude,
+            radius: 1.0,
+        };
+        assert_near(attitude * DVec3::from(zenith), body.sun.into(), 1e-14);
     }
 }

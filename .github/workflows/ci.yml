@@ -61,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/data
-      # The recorded sounds, 200 MB. One test compares them with the lists of the original.
+      # The recorded sounds, 210 MB. One test compares them with the lists of the original.
       - uses: actions/cache@v4
         id: sounds
         with:

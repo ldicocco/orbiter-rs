@@ -588,9 +588,9 @@ One revolution at a warp of 100
 The same steps give the same flight, to the last bit. Other steps give another one. Mostly the
 difference is a few hundredths of a millimeter after 42,000 kilometers. The exception is funny: the *fastest*
 computer has the largest error. Its steps are shorter than half a second, and for those the
-original's table chooses RK2 with substeps of a tenth of a second (Chapter 9). For the way of 22
-centimeters per revolution nobody will complain. But whoever compares two flights should know about
-it, and tests and recordings should set a fixed step.
+original's table chooses RK2 with substeps of a tenth of a second (Chapter 9). Nobody will complain
+about 22 centimeters per revolution. But whoever compares two flights should know about it, and
+tests and recordings should set a fixed step.
 
 ## Two systems at once
 
@@ -706,5 +706,5 @@ physics at all. It fills the world, launches a ship and calls `advance`.
    say? Repair it in two ways: with an order, and with a filter. *Hint:* two queries for
    `&mut NextState` do not disturb each other if no entity can be in both.
 5. The Earth has the component `Uneven` if you give it one. Launch two ships into the same orbit in
-   two worlds, one with it and one without. How far apart are they after one revolution at normal
-   gravity? *Hint:* `Harmonics::zonal` with only $J_2$ is enough, and its size is in Chapter 15.
+   two worlds, one with it and one without. How far apart are they after one revolution? *Hint:*
+   `Harmonics::zonal` with only $J_2$ is enough, and its size is in Chapter 15.

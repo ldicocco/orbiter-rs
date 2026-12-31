@@ -237,11 +237,10 @@ impl Canvas {
         let points = self.list(corners);
         let hex = color.hex();
         let opacity = hundredths(opacity);
-        let outline = match opacity < 1.0 {
-            true => {
-                format!(r#" stroke="{hex}" stroke-width="0.8" stroke-linejoin="round""#)
-            }
-            false => String::new(),
+        let outline = if opacity < 1.0 {
+            format!(r#" stroke="{hex}" stroke-width="0.8" stroke-linejoin="round""#)
+        } else {
+            String::new()
         };
         self.write(format_args!(
             r#"<polygon points="{points}" fill="{hex}" fill-opacity="{opacity}"{outline}/>"#
@@ -428,9 +427,10 @@ impl Canvas {
         let letters = text.chars().filter(|c| !"_^{}".contains(*c)).count();
         let half = v(letters as f64 * per_letter, 0.7) * style.size / 2.0;
         // Sideways text is rare enough to treat it as upright or lying.
-        let half = match style.turn.sin().abs() > 0.7 {
-            true => half.yx(),
-            false => half,
+        let half = if style.turn.sin().abs() > 0.7 {
+            half.yx()
+        } else {
+            half
         };
         let middle = match style.anchor {
             Anchor::Left => at + v(half.x, 0.0),

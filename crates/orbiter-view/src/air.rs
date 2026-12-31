@@ -391,16 +391,18 @@ fn breathe(
         let mist = daylights.mist(*planet, eye.0, sunlight.direction(eye.0)?);
         Some(Air::new(&sky.mixture, center, eye.0, &light, mist))
     });
-    let list: Vec<_> = list.collect();
+    let mut list: Vec<_> = list.collect();
     for (&Shell(index), mut transform) in &mut shells {
         if let Some(air) = list.get(index) {
             *transform = Transform::from_translation(air.center)
                 .with_scale(Vec3::splat(air.radius + air.top));
         }
     }
-    if !list.is_empty()
-        && let Some(mut airs) = buffers.get_mut(&airs.airs)
-    {
+    // Without any air, that of the flight before must not stay there.
+    if list.is_empty() {
+        list.push(Air::default());
+    }
+    if let Some(mut airs) = buffers.get_mut(&airs.airs) {
         *airs = buffer(&list);
     }
 }
@@ -561,4 +563,40 @@ pub(crate) fn plugin(app: &mut App) {
             PostUpdate,
             (mix, serve, breathe).chain().in_set(crate::Place),
         );
+}
+
+#[cfg(test)]
+mod tests {
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy::render::storage::ShaderBufferData;
+    use orbiter_core::constants::MJD_J2000;
+    use orbiter_core::time::SimClock;
+
+    use super::*;
+
+    #[test]
+    fn a_flight_without_air_forgets_the_air_of_the_last_one() {
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.init_resource::<Assets<ShaderBuffer>>();
+        world.init_resource::<Airs>();
+        world.init_resource::<Skies>();
+        world.insert_resource(Clock(SimClock::new(MJD_J2000)));
+        world.init_resource::<Eye>();
+        let Airs { airs, .. } = world.resource::<Airs>().clone();
+        let size = |world: &World| {
+            let buffers = world.resource::<Assets<ShaderBuffer>>();
+            match buffers.get(&airs).expect("a buffer").data {
+                ShaderBufferData::Initialized { buffer_size, .. } => buffer_size,
+                ShaderBufferData::Uninitialized(size) => size,
+            }
+        };
+        let nothing = size(&world);
+        let mut buffers = world.resource_mut::<Assets<ShaderBuffer>>();
+        let old = buffer(&[Air::default(); 3]);
+        *buffers.get_mut(&airs).expect("a buffer") = old;
+        assert_ne!(size(&world), nothing);
+        world.run_system_once(breathe).expect("everything it needs");
+        assert_eq!(size(&world), nothing);
+    }
 }

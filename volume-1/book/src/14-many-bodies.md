@@ -1,10 +1,11 @@
 # Many Bodies
 
-On the way to the Moon, a pilot of Orbiter looks at the orbit instrument and is surprised. For a day
-and a half it has shown a long ellipse around the Earth. Now the ellipse is gone. The instrument
-says that the ship goes around the *Sun*, on nearly the same path as the Earth, and nothing has
-happened: no engine has run, and out of the window everything looks as before. A day later the Sun
-disappears from the display as well, and the Moon takes its place.
+On the way to the Moon, a pilot of Orbiter presses the button `AR` of the orbit instrument, *auto
+reference*, and is surprised. For a day and a half the instrument has shown a long ellipse around
+the Earth. Now the ellipse is gone. The instrument says that the ship goes around the *Sun*, on
+nearly the same path as the Earth, and nothing has happened: no engine has run, and out of the
+window everything looks as before. A day later the same button makes the Sun disappear as well, and
+the Moon takes its place.
 
 Nothing has happened to the ship. It has been falling in the pull of all bodies at once, from the
 first minute on. Only the instrument has to choose *one* of them to draw an ellipse, and it takes
@@ -23,11 +24,11 @@ quantities that help us to keep an overview.
 
 ## Who matters?
 
-The acceleration of a ship is a sum over all bodies. The body number $k$ is at the place $\vec r_k$
-and has the gravitational parameter $\mu_k$:
+The acceleration of a ship is a sum over all bodies. The body number $k$ is at the place
+$\mathbf{r}_k$ and has the gravitational parameter $\mu_k$:
 
 $$
-\vec a = \sum_k \frac{\mu_k}{\lvert \vec r_k - \vec r \rvert^3}\,(\vec r_k - \vec r).
+\mathbf{a} = \sum_k \frac{\mu_k}{\lvert \mathbf{r}_k - \mathbf{r} \rvert^3}\,(\mathbf{r}_k - \mathbf{r}).
 $$
 
 This is the whole physics of the chapter. The rest is bookkeeping, and the first question of a
@@ -39,7 +40,7 @@ the wrong question. The Sun pulls the Earth as well. For the orbit around the Ea
 difference counts, the **tide**:
 
 $$
-\vec a_k = \frac{\mu_k}{\lvert \vec r_k - \vec r \rvert^3}\,(\vec r_k - \vec r) - \frac{\mu_k}{r_k^3}\,\vec r_k.
+\mathbf{a}_k = \frac{\mu_k}{\lvert \mathbf{r}_k - \mathbf{r} \rvert^3}\,(\mathbf{r}_k - \mathbf{r}) - \frac{\mu_k}{r_k^3}\,\mathbf{r}_k.
 $$
 
 Here the center of the Earth is the origin. The first term is the pull at the ship, the second is
@@ -161,17 +162,17 @@ For its tide we could write `self.pull(position) - self.pull(DVec3::ZERO)`. But 
 of two numbers that are nearly equal, and Chapter 4 has a name for it: cancellation. For a ship in a
 low orbit, the two pulls of the Sun agree in the first four digits. For two ships that are ten
 meters apart, they agree in ten. It is possible to do the subtraction on paper, before any number is
-rounded. We write $\vec d$ for the place of the body and $\vec\rho = \vec d - \vec r$ for the way
-from the ship to it. The square of this way is
+rounded. We write $\mathbf{d}$ for the place of the body and $\rho$ for the length of
+$\mathbf{d} - \mathbf{r}$, the way from the ship to it. Its square is
 
 $$
-\rho^2 = d^2 - 2\,\vec r\cdot\vec d + r^2 = d^2\,(1 + q), \qquad q = \frac{\vec r\cdot(\vec r - 2\vec d)}{d^2}.
+\rho^2 = d^2 - 2\,\mathbf{r}\cdot\mathbf{d} + r^2 = d^2\,(1 + q), \qquad q = \frac{\mathbf{r}\cdot(\mathbf{r} - 2\mathbf{d})}{d^2}.
 $$
 
 So $1/d^3 = (1+q)^{3/2}/\rho^3$, and the tide becomes
 
 $$
-\vec a = \frac{\mu}{\rho^3}\left(\vec d - \vec r - (1+q)^{3/2}\,\vec d\right) = -\frac{\mu}{\rho^3}\left(\vec r + f\,\vec d\right), \qquad f = (1+q)^{3/2} - 1.
+\mathbf{a} = \frac{\mu}{\rho^3}\left(\mathbf{d} - \mathbf{r} - (1+q)^{3/2}\,\mathbf{d}\right) = -\frac{\mu}{\rho^3}\left(\mathbf{r} + f\,\mathbf{d}\right), \qquad f = (1+q)^{3/2} - 1.
 $$
 
 One subtraction is left, in $f$, and it is the same problem again: for a small $q$ it takes 1 from a
@@ -282,12 +283,12 @@ That is how a swing-by works. But on the merry-go-round nothing moves except the
 energy is constant. In the words of the frame that does not turn, it is
 
 $$
-C = \frac{v^2}{2} - \sum_k \frac{\mu_k}{\rho_k} - \vec n\cdot\vec h,
+C = \frac{v^2}{2} - \sum_k \frac{\mu_k}{\rho_k} - \mathbf{n}\cdot\mathbf{h},
 $$
 
-where $\vec n$ is the angular velocity of the two bodies and $\vec h$ the angular momentum of the
-ship, both seen from the center of mass. This is **Jacobi's constant**. (Many books multiply it by
-−2.) It is the only thing in the problem of three bodies that never changes:
+where $\mathbf{n}$ is the angular velocity of the two bodies and $\mathbf{h}$ the angular momentum
+of the ship, both seen from the center of mass. This is **Jacobi's constant**. (Many books multiply
+it by −2.) It is the only thing in the problem of three bodies that never changes:
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/lagrange.rs:jacobi}}
@@ -357,7 +358,7 @@ points of the Moon.
 
 ## Two skies
 
-Factors are dangerous. Remember the number of Chapter 3: at the distance of L1, a `f64` cannot say
+Factors are dangerous. Remember the number of Chapter 3: at the distance of L1, an `f64` cannot say
 where a ship is to better than 0.06 micrometers. A ship that is put there with the best possible
 care has an error of this size. It becomes ten times larger every three and a half days. After six
 weeks it is a thousand kilometers, and then it decides whether the ship falls to the Earth or to the

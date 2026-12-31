@@ -53,14 +53,14 @@ same lift in thin air you must fly faster.
 
 ![The speed at which the wings carry a full Delta-glider, at three angles of attack.](../images/ch12-speed-and-height.svg)
 
-At sea level, a full Delta-glider with ten degrees of angle of attack needs 88 meters per second,
-which is 317 kilometers per hour. At 30 kilometers it needs 735. To the left of the curve the ship
+At sea level, a full Delta-glider with ten degrees of angle of attack needs 94 meters per second,
+which is 338 kilometers per hour. At 30 kilometers it needs 775. To the left of the curve the ship
 sinks, and to the right it climbs, or you can lower the nose.
 
 Three things follow:
 
 1. **Take-off needs speed.** On the runway, wait for 150 meters per second before you pull the nose
-   up. A full ship still needs some seconds then, until it is fast enough to be carried.
+   up. A full ship still rolls for some seconds then, until the elevator can lift the nose.
 2. **High up, a wing needs patience.** On the climb to orbit, the wings help you up to about 30
    kilometers. Above that the engines do the work alone, and above 60 the flaps and rudders hardly
    act; use the thrusters.
@@ -125,7 +125,7 @@ change in the lift. Use it to come down steeply without getting faster, and to b
 touchdown. Close it before you give thrust.
 
 The Delta-glider can also break, if damage is switched on in the settings. Then it has limits. The
-wing of a full Delta-glider breaks at about 6.7 times its normal load, and the hull at the pressure
+wing of a full Delta-glider breaks at about 12.6 times its normal load, and the hull at the pressure
 that the air has at sea level at 700 meters per second. In other words: do not dive with full
 thrust, and do not pull hard at high speed.
 
@@ -135,10 +135,10 @@ The scenario `Checklists/Quickstart` places you on a runway in Florida, with the
 northwest.
 
 1. Look at the trim, which should be in the middle, and at the RCS mode, which should be `OFF`.
-2. Hold `Numpad +`, press `Ctrl`, let go of both. The ship rolls. Keep it in the middle with the
-   rudders, `Numpad 1` and `Numpad 3`. They need the wind of the flight. While the ship is slow, tap
-   the brake of one wheel instead, `,` for the left and `.` for the right. The nose wheel cannot be
-   steered.
+2. For full thrust, hold `Numpad +`, press `Ctrl`, and let go of both. The ship rolls. Keep it in
+   the middle with the rudders, `Numpad 1` and `Numpad 3`. They need the wind of the flight. While
+   the ship is slow, tap the brake of one wheel instead, `,` for the left and `.` for the right. The
+   nose wheel cannot be steered.
 3. At 150 meters per second, press `Numpad 2` gently until the nose is ten degrees up, and hold it
    there. A ship with full tanks leaves the ground at 207 meters per second, after 2.8 of the 5.1
    kilometers. With half of the load it is 187 after 1.5 kilometers, and nearly empty 170 after 0.9.

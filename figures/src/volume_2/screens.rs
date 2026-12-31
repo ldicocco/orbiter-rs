@@ -273,7 +273,12 @@ pub fn align_mfd() -> Canvas {
     };
     let plan = align::Plan::new(&facts, None);
     let screen = align::draw(&facts, plan.as_ref());
-    display(&mut c, v(92.0, 26.0), &screen, &["REF", "AR", "TGT"]);
+    display(
+        &mut c,
+        v(92.0, 26.0),
+        &screen,
+        &["REF", "AR", "TGT", "ELS", "MOD"],
+    );
     c
 }
 

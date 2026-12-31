@@ -197,7 +197,7 @@ struct Sheet {
     #[serde(default)]
     eyes: Place,
     transponder: Option<u32>,
-    receivers: Option<usize>,
+    receivers: Option<u8>,
     exhaust_speed: Option<Positive>,
     offered: Option<bool>,
     missing: Option<String>,
@@ -314,7 +314,7 @@ struct PortSheet {
     at: Place,
     /// Away from the ship.
     direction: Direction,
-    up: Direction,
+    up: Spanned<Direction>,
     channel: Option<u32>,
 }
 
@@ -329,7 +329,7 @@ struct HoldSheet {
     hangs: bool,
     at: Place,
     direction: Direction,
-    up: Direction,
+    up: Spanned<Direction>,
 }
 
 // ANCHOR: device
@@ -527,7 +527,7 @@ impl Sheet {
                 has_pilot: self.pilot.unwrap_or(usual.has_pilot),
                 camera: self.eyes.0,
                 transponder: self.transponder,
-                receivers: self.receivers.unwrap_or(usual.receivers),
+                receivers: self.receivers.map_or(usual.receivers, usize::from),
                 module: self.module,
                 ..usual
             },
@@ -535,9 +535,25 @@ impl Sheet {
         let meshes = self.meshes.into_iter().map(|mesh| (mesh.name, mesh.at.0));
         yard.design.meshes = meshes.collect();
         yard.propel(&self.tanks, &self.engines, self.exhaust_speed)?;
-        yard.design.ports = self.ports.iter().map(Port::from).collect();
-        yard.design.attachments =
-            self.holds.into_iter().map(Attachment::from).collect();
+        for port in &self.ports {
+            yard.design.ports.push(Port {
+                place: port.at.0,
+                direction: port.direction.0,
+                up: yard.upright(port.direction, &port.up)?,
+                channel: port.channel,
+            });
+        }
+        for hold in self.holds {
+            yard.design.attachments.push(Attachment {
+                to_parent: hold.hangs,
+                place: hold.at.0,
+                direction: hold.direction.0,
+                up: yard.upright(hold.direction, &hold.up)?,
+                name: hold.mark,
+                is_loose: false,
+                part: None,
+            });
+        }
         for device in self.devices {
             yard.add_device(device)?;
         }
@@ -560,6 +576,20 @@ impl Sheet {
 impl Yard<'_> {
     fn flaw<T>(&self, place: &Spanned<T>, reason: impl Into<String>) -> Flaw {
         Flaw::new(self.text, place.span().start, reason)
+    }
+
+    /// The direction `up` of a port or a hold. Together with the other direction it says
+    /// how a ship is turned, so the two cannot be the same.
+    fn upright(
+        &self,
+        direction: Direction,
+        up: &Spanned<Direction>,
+    ) -> Result<DVec3, Flaw> {
+        let Direction(axis) = *up.get_ref();
+        if axis.cross(direction.0).length() < 1e-3 {
+            return Err(self.flaw(up, "`up` must lead to the side of `direction`"));
+        }
+        Ok(axis)
     }
 
     // ANCHOR: propel
@@ -752,31 +782,6 @@ impl Yard<'_> {
     }
 }
 
-impl From<&PortSheet> for Port {
-    fn from(sheet: &PortSheet) -> Self {
-        Self {
-            place: sheet.at.0,
-            direction: sheet.direction.0,
-            up: sheet.up.0,
-            channel: sheet.channel,
-        }
-    }
-}
-
-impl From<HoldSheet> for Attachment {
-    fn from(sheet: HoldSheet) -> Self {
-        Self {
-            to_parent: sheet.hangs,
-            place: sheet.at.0,
-            direction: sheet.direction.0,
-            up: sheet.up.0,
-            name: sheet.mark,
-            is_loose: false,
-            part: None,
-        }
-    }
-}
-
 impl From<&BeaconSheet> for Beacon {
     fn from(sheet: &BeaconSheet) -> Self {
         Self {
@@ -951,6 +956,24 @@ turn = { hinge = [0, 1, 0], axis = [0, 0, 5], degrees = 180 }
         let text = format!("size = 1\nmass = 1\n{device}{device}");
         let flaw = text.parse::<Blueprint>().expect_err("a mistake");
         assert_eq!(flaw.line, 8, "{flaw}");
+    }
+
+    #[test]
+    fn a_port_knows_what_is_up() {
+        let ship = |up| {
+            let text = format!(
+                "size = 1\nmass = 1\n[[port]]\nat = [0, 0, 1]\ndirection = [0, 0, 1]\n\
+                 up = {up}\n"
+            );
+            text.parse::<Blueprint>()
+        };
+        let port = &ship("[0, 2, 0]").expect("a ship").design.ports[0];
+        assert_eq!((port.direction, port.up), (DVec3::Z, DVec3::Y));
+        let flaw = ship("[0, 0, -3]").expect_err("no such port");
+        assert_eq!(flaw.line, 6, "{flaw}");
+        let flaw = "size = 1\nmass = 1\nreceivers = 1000000000000";
+        let flaw = flaw.parse::<Blueprint>().expect_err("too many");
+        assert_eq!(flaw.line, 3, "{flaw}");
     }
 
     #[test]

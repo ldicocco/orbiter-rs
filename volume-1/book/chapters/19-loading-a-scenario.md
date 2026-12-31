@@ -57,7 +57,8 @@ pub struct Spot {
 
 A base needs one more file. `Config/Moon/Base/Brighton.cfg` has the name of the base, its location,
 and a list of its buildings and pads. Every body has a folder with such files, or it names other
-folders in a list. Some of them count only for a while: a base of 1969 looks different in 1981.
+folders in a list. Some of them count only for a while: a base of 1969 looks different in 1981. If
+two folders have a base with the same name, the first one counts.
 
 ```rust
 /// The folders below `Config` with the files of a body's bases at a date. The file of the
@@ -124,11 +125,17 @@ pub fn bases(
         base.map(Some).map_err(|mistake| file.wrong(mistake))
     };
     let files = files.filter_map(|path| read(path).transpose());
-    Ok(bare.chain(files).collect())
+    // Of several bases with the same name, the first one counts. C++: `Planet::AddBase`.
+    let mut names = BTreeSet::new();
+    let is_new = |base: &Result<Base, _>| match base {
+        Ok(base) => names.insert(base.name.to_ascii_lowercase()),
+        Err(_) => true,
+    };
+    Ok(bare.chain(files).filter(is_new).collect())
 }
 ```
 
-`Base::read` is the subject of (Volume 3, Chapter 12). Here we need only one answer from it: where
+`Base::read` is the subject of Volume 3, Chapter 12. Here we need only one answer from it: where
 is the pad with this number?
 
 ```rust
@@ -494,7 +501,7 @@ impl Loaded {
             orbiter: self.orbiter,
             model: self.rules.flight_model,
         });
-        let mut focus = None;
+        let [mut first, mut focus] = [None; 2];
         let mut bonds = Vec::new();
         let mut in_film = Vec::new();
         for (mut ship, (start, outfit)) in
@@ -505,9 +512,7 @@ impl Loaded {
                 // Whoever saves the world during the film gets a flight like any other.
                 ship.notes.remove(IN_FILM);
             }
-            // Without a word about it, the pilot sits in the first ship.
-            let has_focus = self.scenario.focus.as_ref();
-            let has_focus = has_focus.is_none_or(|name| *name == ship.name);
+            let has_focus = self.scenario.focus.as_ref() == Some(&ship.name);
             let entity = match start {
                 Start::Flying { body, relative } => {
                     let mu = GRAVITATIONAL_CONSTANT * self.system.bodies[body].mass;
@@ -527,9 +532,11 @@ impl Loaded {
             let Some(entity) = entity else { continue };
             world.entity_mut(entity).insert(VesselClass(ship.class));
             bonds.push(outfit.deliver(world, entity, ship.notes));
+            first = first.or(Some(entity));
             focus = focus.or(has_focus.then_some(entity));
         }
-        world.insert_resource(Focus(focus));
+        // If there is no ship with this name, the pilot sits in the first one.
+        world.insert_resource(Focus(focus.or(first)));
         world.insert_resource(Source(self.text));
         connect(world, bonds, self.head_up, self.instruments);
         look_around(world);
@@ -768,13 +775,21 @@ impl Scenario {
         let old = Self::from_config(&config)?;
         let mut page = Page::new(text);
 
+        let ships = config.list("SHIPS").unwrap_or_default();
+        if let Some(last) = ships.last().filter(|line| !line.is("END")) {
+            // The file breaks off in a ship. It needs an end before anything can follow.
+            page.append(*last, "END\n");
+            return self.write_into(&page.finish());
+        }
+
         if let Some(date) = self.date.filter(|_| self.date != old.date) {
             let line = format!("  Date MJD {date}\n");
             let environment = config.list("ENVIRONMENT").unwrap_or_default();
-            if let Some(old) = environment.iter().find(|line| line.entry().is("Date")) {
+            let mut lines = environment.iter();
+            if let Some(old) = lines.rfind(|line| line.entry().is("Date")) {
                 page.replace(*old, &line);
-            } else if let Some(last) = environment.last() {
-                page.append(*last, &line);
+            } else if let Some(last) = config.last_of("ENVIRONMENT") {
+                page.append(last, &line);
             } else {
                 let system = self.system.iter();
                 let system: String =
@@ -787,14 +802,18 @@ impl Scenario {
         if let Some(focus) = self.focus.as_ref().filter(|_| self.focus != old.focus) {
             let line = format!("  Ship {focus}\n");
             let block = config.list("FOCUS").unwrap_or_default();
-            match block.iter().find(|line| line.entry().is("Ship")) {
-                Some(old) => page.replace(*old, &line),
-                None => page.end += &format!("BEGIN_FOCUS\n{line}END_FOCUS\n"),
+            if let Some(old) = block.iter().find(|line| line.entry().is("Ship")) {
+                page.replace(*old, &line);
+            } else if let Some(last) = config.last_of("FOCUS") {
+                page.append(last, &line);
+            } else {
+                page.end += &format!("BEGIN_FOCUS\n{line}END_FOCUS\n");
             }
         }
 
-        let ships = config.list("SHIPS").unwrap_or_default();
         let blocks = ships.split_inclusive(|line| line.is("END"));
+        // An `END` without a ship is no block.
+        let blocks = blocks.filter(|block| !block[0].is("END"));
         for (before, block) in old.ships.iter().zip(blocks) {
             let now = self.ships.iter().find(|ship| ship.name == before.name);
             let Some(now) = now else {
@@ -843,9 +862,9 @@ impl Scenario {
             format!("{name}:{class}\n{place}{notes}END\n")
         });
         let new: String = new.collect();
-        match ships.last() {
+        match config.last_of("SHIPS") {
             _ if new.is_empty() => {}
-            Some(last) => page.append(*last, &new),
+            Some(last) => page.append(last, &new),
             None => page.end += &format!("\nBEGIN_SHIPS\n{new}END_SHIPS\n"),
         }
         Ok(page.finish())
@@ -888,7 +907,11 @@ impl Page {
     }
 
     fn finish(self) -> String {
-        self.lines.concat() + &self.end.replace('\n', self.line_end)
+        let mut text = self.lines.concat();
+        if !(self.end.is_empty() || text.is_empty() || text.ends_with('\n')) {
+            text += self.line_end;
+        }
+        text + &self.end.replace('\n', self.line_end)
     }
 }
 ```
@@ -900,6 +923,9 @@ How do we know that this is right? Two sentences describe it completely:
 
 1. If you write what you have read, the text does not change. Not a space.
 2. If you read what you have written, you get what you wrote.
+
+There is one exception to the first law. If a file breaks off in the middle of a ship, that ship
+gets its missing `END`, because nothing new could follow it otherwise.
 
 ```rust
 #[test]
@@ -1031,7 +1057,7 @@ has a function that writes its lines. If a part would write the same as at the b
 flight, its old lines stay.
 
 ```rust
-/// The part of the world that belongs into a scenario.
+/// The part of the world that belongs in a scenario.
 fn current(world: &mut World) -> Scenario {
     let mut ships = world.query_filtered::<(
         Entity,
@@ -1106,7 +1132,8 @@ show something else now.
 
 ## At work
 
-*Delta-glider/Brighton Beach* has ships on three planets and three stations in orbit:
+*Delta-glider/Brighton Beach* has ships on the Earth, the Moon and Mars, and three stations in
+orbit:
 
 ```sh
 cargo run --release -p volume-1 --example ch19_scenario -- data

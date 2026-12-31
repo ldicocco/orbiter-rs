@@ -158,7 +158,8 @@ fn mean_of_a_year(model: JacchiaGill, altitude: f64) -> f64 {
 ```
 
 The mistakes take a fifth of the drag from the station. Compared with what the Sun does, this is
-little: from a quiet to an active Sun, the density changes by a factor of twenty.
+little: from a quiet to an active Sun, the density changes by a factor of more than seven, as
+the third answer shows.
 
 **5.** With the model of Mars from its layers:
 
@@ -203,7 +204,7 @@ In 2001, an Airbus with empty tanks really glided 120 kilometers over the Atlant
 ```
 
 The thinner the air, the faster the glider must be, and in the same proportion it sinks faster. The
-dynamic pressure is the same in all three lines, and so is the way that it gets.
+dynamic pressure is the same in all three lines, and so is the glide ratio.
 
 **4.** We look for the smallest value of $c_D/c_L = c_0/c_L + k\thinspace c_L$. Its derivative is
 $-c_0/c_L^2 + k$, and it is zero for $c_0 = k\thinspace c_L^2$. So the lift is best when it costs as much as
@@ -356,7 +357,8 @@ moves or not:
 ```
 
 This is why no rocket waits on the pad with full thrust for longer than it takes to look at its
-engines. The last number is the acceleration with which it finally leaves: only a third of a g.
+engines. The last number is the acceleration with which it leaves if nobody holds it: only a third
+of a g.
 
 **2.** With $v^2 = 2ah$ the dynamic pressure is $q = \varrho_0 a\thinspace h\thinspace e^{-h/H}$. Its derivative is
 $\varrho_0 a\thinspace (1 - h/H)\thinspace e^{-h/H}$, which is zero at $h = H$. The acceleration $a$ is only a factor.
@@ -420,11 +422,11 @@ directly to 300 km: 10046 m/s, gravity 1763, steering 482, 293 x 312 km
 directly to 400 km: 10439 m/s, gravity 1997, steering 706, 391 x 411 km
 ```
 
-Every 100 kilometers of a direct climb cost 350 to 400 m/s, half of it for gravity and the rest for
-steering. The engines have to hold the ship up while it is still slow, and the higher the goal, the
-more they push upward instead of forward. The Hohmann transfer to 400 kilometers costs 116 m/s for
-the whole difference. So go low first, become fast, and then coast upward. All real launches do
-this, and the User Manual, too.
+Every 100 kilometers of a direct climb cost 350 to 400 m/s, more for gravity than for steering. The
+engines have to hold the ship up while it is still slow, and the higher the goal, the more they push
+upward instead of forward. The Hohmann transfer to 400 kilometers costs 116 m/s for the whole
+difference. So go low first, become fast, and then coast upward. All real launches do this, and the
+User Manual, too.
 
 ## Chapter 6
 
@@ -502,7 +504,7 @@ for longitude in [-60.0, -30.0, 0.0] {
 
 The Delta-glider can turn to a runway that is more than 5,000 kilometers beside its path. Nearly
 8,000 are too many. The burn was planned as if the way were straight, and the turn to the side costs
-too much of it. A pilot in this orbit waits: with every turn the Earth carries the runway 22 degrees
+too much of it. A pilot in this orbit waits: with every turn the Earth carries the runway 23 degrees
 closer or farther. The Space Shuttle, with less lift, could reach some 2,000 kilometers to the side,
 and so it had to wait more often.
 
@@ -747,8 +749,8 @@ earlier.
 throws it aside by $2\theta$. At the angle $\gamma$ from the point below you, the light has to go
 back to your eye with the angle $\beta$ from the vertical. A flat sea would need $\theta = \beta/2$.
 On the ball, the vertical there is inclined by $\gamma$ already, and to the wrong side, so
-$\theta = \gamma + \beta/2$. With $\sigma = 0.169$ and $\tan\theta = 2\sigma$, a few steps of trial
-and error give
+$\theta = \gamma + \beta/2$. The slope $\sigma = 0.169$ is an angle of 9.6 degrees. With twice this
+angle for $\theta$, a few steps of trial and error give
 
 ```text
 faces of 19.2°, a spot of 1520 km; on a flat sea 2536 km
@@ -1110,8 +1112,8 @@ ghosts: false
   after 97 minutes: 235 m away
 ```
 
-They touch when the centers are three meters apart, as at the beginning. That is a little after half
-of the 97 minutes. In a world of ghosts the capsule flies through the lorry at this moment, and
+They touch when the centers are three meters apart, as at the beginning. That is a little before
+half of the 97 minutes. In a world of ghosts the capsule flies through the lorry at this moment, and
 comes back to its place at the end. With collisions the bump changes its orbit a little, and that is
 enough to carry it away along the orbit. Next time, push forward.
 
@@ -1489,7 +1491,7 @@ below them:
                100 km          41.2    1.0000  1.0000  1.0000
 ```
 
-After 4 seconds the light is deep red, after 12 it is yellowish, and after 20 it is nearly white.
+After 4 seconds the light is deep red, after 12 it is pink, and after 20 it is nearly white.
 Look at the line for 20 kilometers. There is more blue than green in it: this ray goes through the
 layer of ozone, which swallows green and red light but hardly any blue. In our model such a ray is
 purple.

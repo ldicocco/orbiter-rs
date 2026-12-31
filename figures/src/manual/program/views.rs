@@ -111,9 +111,10 @@ pub fn ground() -> Canvas {
             }
             ship_side(&mut c, at, slope, 34.0, Color::Neutral);
         }
-        let toward = match locked {
-            true => (places[2] - eye).to_angle(),
-            false => 0.32,
+        let toward = if locked {
+            (places[2] - eye).to_angle()
+        } else {
+            0.32
         };
         if !locked {
             let edges = [0.32 - 0.38, 0.32 + 0.38].map(|a| eye + unit(a) * 150.0);

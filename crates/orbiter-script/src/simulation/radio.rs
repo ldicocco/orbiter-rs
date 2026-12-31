@@ -15,7 +15,7 @@ use orbiter_sim::vessels::PartOf;
 use super::bodies::bodies;
 use crate::asking::handle_in;
 use crate::functions::Functions;
-use crate::interpreter::with_world;
+use crate::interpreter::see_world;
 use crate::questions::body_attitude;
 use crate::values::{Handle, Kind, Vector};
 
@@ -58,7 +58,7 @@ fn with_sender<R>(
     handle: Handle,
     question: impl FnOnce(Cockpit, Sender) -> Option<R>,
 ) -> mlua::Result<R> {
-    let answer = with_world(lua, |world| {
+    let answer = see_world(lua, |world| {
         let sender = sender_of(world, handle)?;
         let (Sender::Transponder(ship)
         | Sender::Port { ship, .. }

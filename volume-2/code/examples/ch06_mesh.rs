@@ -106,7 +106,9 @@ fn main() -> Result<(), Failure> {
     let gear = delta_glider(true).animations;
     print!("\n{:<13}", "state");
     let states = [0.0, 0.25, 0.5, 0.75, 1.0];
-    states.iter().for_each(|state| print!("{state:>16}"));
+    for state in states {
+        print!("{state:>16}");
+    }
     println!();
     for (name, group) in [("nose wheel", 101), ("left wheel", 100)] {
         let corners = &glider.groups[group].corners;

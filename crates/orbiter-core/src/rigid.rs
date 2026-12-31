@@ -308,9 +308,10 @@ impl Flight {
                 let time = begin + time;
                 let pull = field.acceleration(self.center, time, course.position);
                 let planet = attitude.inverse() * -course.position;
-                let tide = match tides {
-                    true => craft.body.tide(planet, mu, turning.spin),
-                    false => DVec3::ZERO,
+                let tide = if tides {
+                    craft.body.tide(planet, mu, turning.spin)
+                } else {
+                    DVec3::ZERO
                 };
                 let aligned = Turning {
                     attitude,

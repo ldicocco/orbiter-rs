@@ -1,8 +1,8 @@
 # Appendix D · The Keyboard
 
-These are the actions that a port needs, with the default keys of the original, from
-`Src/Orbiter/Keymap.cpp`. The table for pilots, with all explanations, is in the
-User Manual, Appendix A. `Num` means a key of the numeric pad.
+These are the actions of the original with their default keys, from `Src/Orbiter/Keymap.cpp`. The
+port has them all, and some more for the doors and arms of the ships. The table for pilots, with all
+explanations, is in the User Manual, Appendix A. `Num` means a key of the numeric pad.
 
 ## How it works
 
@@ -19,8 +19,8 @@ HUDTarget = R CTRL ALT
 - The modifiers are `SHIFT`, `CTRL` and `ALT`, and with a letter in front only the left or the right
   key: `LSHIFT`, `RCTRL`.
 - The keys are *places*, not letters. On a German keyboard the action on `Z` is on the key with the
-  Y. Bevy's `KeyCode` works the same way. On the screen the port should show the letter that is
-  printed on the key.
+  Y. Bevy's `KeyCode` works the same way. The names, here and in the port, are those of an American
+  keyboard.
 - Some actions work as long as the key is held, others once when it is pressed. In the original they
   are asked in different functions of `Orbiter.cpp` (`KbdInputImmediate_…` and
   `KbdInputBuffered_…`). In the port the kind is part of the action.

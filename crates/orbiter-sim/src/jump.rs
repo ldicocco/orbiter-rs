@@ -17,7 +17,7 @@ use crate::ground::Landed;
 use crate::recorder::note_jump;
 use crate::ships::{Course, Ship};
 use crate::turning::{Attitude, Pointing, Standing, point};
-use crate::{Clock, State};
+use crate::{Clock, State, noises};
 
 // ANCHOR: moves
 /// How a flying ship comes to another date.
@@ -78,6 +78,7 @@ pub fn jump_to(world: &mut World, date: f64) {
 /// If the world was not set up by [`SimulationPlugin`](crate::SimulationPlugin).
 pub fn jump(world: &mut World, date: f64, moves: Moves) {
     note_jump(world, date);
+    noises::forget(world);
     let mut clock = world.resource_mut::<Clock>();
     let leap = Leap {
         dates: [clock.date(), date],

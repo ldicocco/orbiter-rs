@@ -5,6 +5,7 @@
 
 use std::fs;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use mlua::chunk::ChunkMode;
 use mlua::{
@@ -89,11 +90,42 @@ pub(crate) struct OpenFile {
     rights: Rights,
     target: Option<PathBuf>,
     is_new: bool,
+    ticket: Option<Arc<()>>,
+}
+
+/// Every open file has a copy of this. So one can count them.
+struct Tickets(Arc<()>);
+
+/// Opens a file for a script. What is in it does not count as memory of Lua, and so
+/// there cannot be many of them at once.
+pub(crate) fn open(
+    lua: &Lua,
+    path: &str,
+    mode: &str,
+) -> mlua::Result<Result<OpenFile, String>> {
+    /// So many files can be open.
+    const MOST: usize = 16;
+    let tickets = lua.app_data_ref::<Tickets>();
+    let ticket = tickets.map(|tickets| tickets.0.clone()).unwrap_or_default();
+    // Two more copies are here and in the interpreter.
+    let is_full = || Arc::strong_count(&ticket) >= MOST + 2;
+    if is_full() {
+        // Perhaps the script has forgotten some of them.
+        lua.gc_collect()?;
+    }
+    if is_full() {
+        return Err(Error::runtime("too many open files"));
+    }
+    let file = OpenFile::open(&cage_of(lua), path, mode);
+    Ok(file.map(|mut file| {
+        file.ticket = Some(ticket);
+        file
+    }))
 }
 
 impl OpenFile {
     /// Opens a file with a mode of Lua's `io.open`.
-    pub(crate) fn open(cage: &Cage, path: &str, mode: &str) -> Result<Self, String> {
+    fn open(cage: &Cage, path: &str, mode: &str) -> Result<Self, String> {
         let kind = mode.chars().next().unwrap_or('r');
         let is_both = mode.contains('+');
         let rights = Rights {
@@ -115,6 +147,7 @@ impl OpenFile {
             position: 0,
             rights,
             target,
+            ticket: None,
         })
     }
 
@@ -131,6 +164,7 @@ impl OpenFile {
             rights,
             target: None,
             is_new: false,
+            ticket: None,
         }
     }
 
@@ -263,7 +297,8 @@ impl UserData for OpenFile {
                     Some("end") => file.bytes.len(),
                     _ => file.position,
                 };
-                let place = i64::try_from(start).unwrap_or(0) + by.unwrap_or(0);
+                let start = i64::try_from(start).unwrap_or(0);
+                let place = start.saturating_add(by.unwrap_or(0));
                 file.position =
                     usize::try_from(place).unwrap_or(0).min(file.bytes.len());
                 Ok(file.position as u64)
@@ -299,6 +334,7 @@ pub(crate) fn cage_of(lua: &Lua) -> Cage {
 /// Closes the cage: takes away what is dangerous, and puts something harmless in its place.
 pub(crate) fn close(lua: &Lua, cage: Cage) -> mlua::Result<()> {
     lua.set_app_data(cage);
+    lua.set_app_data(Tickets(Arc::default()));
     lua.set_app_data(Dice(1));
     let globals = lua.globals();
 
@@ -351,14 +387,15 @@ pub(crate) fn close(lua: &Lua, cage: Cage) -> mlua::Result<()> {
     let io = lua.create_table()?;
     let files = Functions::new(lua, "io", io.clone());
     files.add("open", |lua, (path, mode): (String, Option<String>)| {
-        match OpenFile::open(&cage_of(lua), &path, mode.as_deref().unwrap_or("r")) {
-            Ok(file) => Ok((Some(lua.create_userdata(file)?), None)),
-            Err(problem) => Ok((None, Some(problem))),
-        }
+        let mode = mode.as_deref().unwrap_or("r");
+        Ok(match open(lua, &path, mode)? {
+            Ok(file) => (Some(lua.create_userdata(file)?), None),
+            Err(problem) => (None, Some(problem)),
+        })
     })?;
     files.add("lines", |lua, path: String| {
-        let file = OpenFile::open(&cage_of(lua), &path, "r");
-        let file = lua.create_userdata(file.map_err(Error::runtime)?)?;
+        let file = open(lua, &path, "r")?.map_err(Error::runtime)?;
+        let file = lua.create_userdata(file)?;
         lines(lua, file)
     })?;
     files.add("write", |lua, values: MultiValue| {

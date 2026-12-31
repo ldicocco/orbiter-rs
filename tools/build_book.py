@@ -259,7 +259,8 @@ def check_file(vol: Volume, md: Path) -> list[str]:
     fences = sum(1 for ln in text.splitlines() if FENCE_RE.match(ln))
     if fences % 2:
         errors.append(f"{name}: odd number of code fences ({fences})")
-    if not re.search(r"^# ", text, re.M):
+    # The title of a part stands in SUMMARY.md.
+    if not re.search(r"^# ", text, re.M) and not md.name.startswith("part-"):
         errors.append(f"{name}: missing H1 title")
     if len(re.findall(r"^# ", strip_code(text), re.M)) > 1:
         errors.append(f"{name}: more than one H1 heading")
@@ -346,7 +347,7 @@ def cmd_check(vols: list[Volume], files: list[str]) -> int:
     errors: list[str] = []
     checked = 0
     for vol, p in paths:
-        if p.name == "SUMMARY.md" or p.name.startswith("part-"):
+        if p.name == "SUMMARY.md":
             continue
         errors += check_file(vol, p)
         checked += 1

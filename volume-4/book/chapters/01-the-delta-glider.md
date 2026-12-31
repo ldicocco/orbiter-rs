@@ -113,10 +113,9 @@ and that is zero at Mach 7.8. So for the DG-S, the shocks end the ride before th
 
 The way out is not to slow the air down so far. Then it stays colder and loses less in shocks, but
 the fuel has to burn in a supersonic wind, in about a millisecond. Such an engine is a **scramjet**,
-a *supersonic combustion ramjet*. People compare it with lighting a match in a hurricane. Two of
-them have flown for more than a moment. NASA's X-43A burned hydrogen for about ten seconds in
-November 2004 and reached Mach 9.6. The X-51A of the US Air Force burned kerosene for 210 seconds in
-May 2013, at Mach 5.1.
+a *supersonic combustion ramjet*. People compare it with lighting a match in a hurricane. Two
+flights are famous. NASA's X-43A burned hydrogen for about ten seconds in November 2004 and reached
+Mach 9.6. The X-51A of the US Air Force burned kerosene for 210 seconds in May 2013, at Mach 5.1.
 
 The original calls the engine of the DG-S a scramjet, too. Its formulas slow the air down completely
 before it burns, and so they describe a ramjet. We take the formulas as they are, and name the thing
@@ -1124,7 +1123,7 @@ The other kind is there to light something: a lamp at the docking port, a search
 one for the runway, and the fire of the engines. Volume 3, Chapter 16 said that the flames do not
 light the ground. Now they do.
 
-![A DG-S on the runway after sunset, with its landing light, the lamp at the docking port and a red light at the wing tip.](../images/screens/ch01-lights.png)
+![A DG-S on the runway after sunset, with its landing light, the lamp at the docking port and a green light at the wing tip.](../images/screens/ch01-lights.png)
 
 Every surface in a picture asks how much light it gets from the Sun and from the sky. For a lamp it
 asks once more. A small buffer on the graphics card holds the 16 nearest lights. For each of them,
@@ -1345,4 +1344,4 @@ are up to 2.4 times this away, so there is no reason to distrust the formula.
    for the angle of attack at which the wings carry 25 tonnes.
 6. Programming: find a better corridor. How much fuel does the climb need in total with 40, 70 and
    100 kilopascals, and with the handover at Mach 3 instead of 3.5? *Hint:* `Corridor` has only five
-   numbers, and `ch01_ascent` shows how to add up the bill.
+   fields, and `ch01_ascent` shows how to add up the bill.

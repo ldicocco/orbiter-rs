@@ -108,8 +108,8 @@ $$
 h = \sqrt{R^2 + d^2} - R \approx \frac{d^2}{2R}.
 $$
 
-The square makes the difference between a small base and a large one. For the buildings of Brighton
-Beach the fall is a few centimeters. The ends of Cape Canaveral are another matter:
+The square makes the difference between a small base and a large one. For the pads around the hall
+of Brighton Beach the fall is one centimeter. The ends of Cape Canaveral are another matter:
 
 ![How far the round Earth falls below a flat base, and three places of Cape Canaveral.](../images/ch12-curvature.svg)
 
@@ -384,6 +384,10 @@ const WORDS: [(&str, &str); 15] = [
 ];
 ```
 
+Numbers can be wrong, too. A runway with four billion pieces would fill the memory before anybody
+sees it. So nothing in a base comes more than 1000 times in a row, whatever the file says. The
+original has no such limit, and no base that we know comes near it.
+
 ## Houses from three strokes
 
 ![The five buildings of the language, made of the triangles that the program draws.](../images/ch12-shapes.svg)
@@ -414,6 +418,9 @@ share the first corner. A *strip* is a band between two lines, such as a roof or
 And a *wall* is a rectangle that stands on the ground:
 
 ```rust
+/// The most corners of a part. The corners of a triangle have numbers of 16 bits.
+const MOST: usize = 1 << 16;
+
 /// The strokes from which all shapes are drawn.
 impl Part {
     /// Adds corners with triangles between them.
@@ -422,9 +429,14 @@ impl Part {
         corners: impl IntoIterator<Item = Corner>,
         triangles: impl IntoIterator<Item = [u16; 3]>,
     ) {
-        // `as` is exact: `gather` keeps every part below 65,536 corners.
-        let first = self.corners.len() as u16;
+        let first = self.corners.len();
         self.corners.extend(corners);
+        if self.corners.len() > MOST {
+            // The triangles cannot name so many corners.
+            return self.corners.truncate(first);
+        }
+        // So `as` is exact.
+        let first = first as u16;
         let triangles = triangles.into_iter();
         self.triangles
             .extend(triangles.map(|corners| corners.map(|corner| first + corner)));
@@ -524,9 +536,6 @@ with the same picture into one mesh:
 /// Joins all parts with the same picture, so that a base of five hundred buildings is
 /// drawn in a few strokes. What lies flat comes first.
 pub fn gather(parts: impl IntoIterator<Item = Part>) -> Vec<Part> {
-    /// The corners of a triangle have numbers of 16 bits.
-    const MOST: usize = 1 << 16;
-
     let mut heaps: BTreeMap<_, Vec<Part>> = BTreeMap::new();
     for part in parts.into_iter().filter(|part| !part.triangles.is_empty()) {
         let picture = part.picture.as_ref().map(|name| name.to_ascii_lowercase());

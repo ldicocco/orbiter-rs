@@ -247,13 +247,13 @@ egui draws with a camera of its own that sees no planets and no ships:
 ```
 
 It comes after all others (`order: 2`), and it does not clear what they have drawn. During a flight
-it is switched off.
+it is on only while the menu or a window is open.
 
 ## Settings
 
-The original knows 161 settings. It writes them into a file when the program ends, but only those
-that are not as they were in a new installation. That is a good idea. When a later version improves
-a default value, everybody gets it who has never touched it.
+The original knows more than 160 settings. It writes them into a file when the program ends, but
+only those that are not as they were in a new installation. That is a good idea. When a later
+version improves a default value, everybody gets it who has never touched it.
 
 In Rust, a structure holds the settings, and `Default` says how they begin:
 
@@ -312,8 +312,8 @@ original writes a new file from everything that it knows. We exchange blocks in 
 do not understand stays as it was.
 
 There are three occasions. When a flight ends, it is saved as `(Current state)`, and the first line
-of the list is then "Continue the last flight". When the pilot presses `Ctrl+S`, the flight is saved
-in the folder `Quicksave`, with a number:
+of the list is then "Continue the last flight". When the pilot presses `Ctrl`+`S`, the flight is
+saved in the folder `Quicksave`, with a number:
 
 ```rust
 {{#include ../../../crates/orbiter-app/src/logbook.rs:quicksave}}
@@ -442,7 +442,7 @@ Without options the program opens the Launchpad:
 cargo run --release
 ```
 
-Type a part of a name, and press `Enter` to fly. `Ctrl+Q` ends the flight and brings you back, and
+Type a part of a name, and press `Enter` to fly. `Ctrl`+`Q` ends the flight and brings you back, and
 the flight that you left is the first in the list. An option about a flight skips the Launchpad:
 
 ```sh

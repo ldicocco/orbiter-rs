@@ -412,7 +412,7 @@ pub fn gravity_gradient() -> Canvas {
                 nose.cross(up).y.atan2(nose.dot(up)).to_degrees()
             }))
             .take_while(|&(orbits, _)| orbits <= 4.0);
-        plot.curve(points.collect::<Vec<_>>(), color);
+        plot.curve(points, color);
         plot.label(at, v(6.0, 0.0), name, (Anchor::Left, color));
     }
     plot.finish()

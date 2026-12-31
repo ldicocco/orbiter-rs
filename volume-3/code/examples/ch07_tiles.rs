@@ -57,9 +57,12 @@ fn descent([longitude, latitude]: [f64; 2], pictures: &Archive) {
             coarseness: 512.0 * pixel,
         };
         let count = |is_there: &dyn Fn(Tile) -> bool| {
-            let tiles = viewer.cover(|tile| match is_there(tile) {
-                true => Supply::Ready,
-                false => Supply::Missing,
+            let tiles = viewer.cover(|tile| {
+                if is_there(tile) {
+                    Supply::Ready
+                } else {
+                    Supply::Missing
+                }
             });
             let finest = tiles.iter().map(|tile| tile.level).max();
             [tiles.len() as u32, finest.unwrap_or(0)]

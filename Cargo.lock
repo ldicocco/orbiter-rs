@@ -2940,6 +2940,7 @@ dependencies = [
  "orbiter-extras",
  "orbiter-golden",
  "orbiter-sim",
+ "volume-3",
 ]
 
 [[package]]

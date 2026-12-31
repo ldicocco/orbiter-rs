@@ -78,8 +78,10 @@ $$
 T = J\,\frac{w' - w}{\Delta t},
 $$
 
-and the level is this torque divided by the strongest one that the thrusters have. If the level is
-larger than 1, the ship needs more than one step. In the next step the program looks again.
+and the level is this torque divided by the strongest one that the thrusters have. We take the
+thrusters that fire. The original often takes those on the other side, which makes no difference as
+long as both sides are equally strong. If the level is larger than 1, the ship needs more than one
+step. In the next step the program looks again.
 
 These are pure functions. They get numbers and return numbers, and there is no ship, no world and no
 time in them. The curves in the figures of this chapter come from the same functions.
@@ -338,7 +340,7 @@ thruster. This one turns to the normal with steps of 0.02, 1 and 15 seconds:
 - In prograde flight the ship lies on its side, with its top to the normal.
 - A program that only reacts to an error follows a moving goal with a constant delay.
 - Long steps need a slower turn. Half of the angle in a step is a safe limit.
-- Rules between modes belong into types, not into the care of the programmer.
+- Rules between modes belong in types, not into the care of the programmer.
 
 ## Exercises
 

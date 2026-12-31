@@ -12,7 +12,7 @@ Nothing is scripted. The ship obeys gravity, its engines and the air, and nothin
 
 The manual describes version 1.0. It follows Orbiter, down to the keys, so whatever you learn here
 works in Orbiter too, and the other way round. Where the two programs differ, a note says so, and
-Appendix F has all the differences.
+Appendix F lists the differences.
 
 ## Who this manual is for
 
@@ -72,9 +72,8 @@ Instruments have little room, so they shorten numbers with a letter:
 | `k` | thousand | `Alt 285.4k` is 285,400 meters, or 285.4 kilometers |
 | `M` | million | `Rad 6.656M` is 6,656 kilometers |
 | `G` | billion | `149.6G` is the distance to the Sun in meters |
-| `m` | thousandth | `12.0m` is 0.012 |
 
-This also happens to seconds, which looks strange at first: `T 5.55k` is 5,550 seconds, or 92
+This also happens to seconds, which looks strange at first: `T 5.550k` is 5,550 seconds, or 92
 minutes and a half.
 
 Distances are in meters, speeds in meters per second, masses in kilograms, forces in newtons. Angles

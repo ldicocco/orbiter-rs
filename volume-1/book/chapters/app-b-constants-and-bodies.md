@@ -107,7 +107,8 @@ Triton      Neptune     0.3550   0.00237    0.0004        5.882    0.0120
   value.
 - The **sphere of influence** is $a\thinspace (m/M)^{2/5}$ (Chapter 14).
 - The **period** follows from Kepler's third law with both masses. For the Moon it gives 27.29
-  days instead of the 27.32 of the calendar, because the Sun widens the Moon's orbit.
+  days instead of the 27.32 of the calendar. The Sun pulls, too, and on average it weakens the hold
+  of the Earth on the Moon a little.
 
 Ganymede and Titan are larger than Mercury. Titan has more air per square meter than the
 Earth, and a person with wings could fly there.

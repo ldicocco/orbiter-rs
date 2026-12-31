@@ -70,15 +70,15 @@ impl Picture {
     /// Reads a Windows bitmap with 24 bits per pixel or a table of up to 256 colors. For
     /// anything else the answer is `None`.
     pub fn bmp(bytes: &[u8]) -> Option<Self> {
-        /// The two headers, after which the table of colors begins.
-        const HEADERS: usize = 14 + 40;
         if !bytes.starts_with(b"BM") {
             return None;
         }
         let [width, height] = [number(bytes, 18, 4)?, number(bytes, 22, 4)?];
-        if width.max(height) > 1 << 14 {
+        if width.min(height) == 0 || width.max(height) > 1 << 14 {
             return None;
         }
+        // The table of colors begins after two headers. The second one knows its size.
+        let table = 14 + number(bytes, 14, 4)?;
         let pixels = bytes.get(number(bytes, 10, 4)?..)?;
         let [bits, compression] = [number(bytes, 28, 2)?, number(bytes, 30, 4)?];
         // Every row is filled up to a multiple of four bytes.
@@ -103,7 +103,7 @@ impl Picture {
                 color(pixel)
             } else {
                 let entry = usize::from(*pixel.first()?);
-                color(bytes.get(HEADERS + 4 * entry..)?)
+                color(bytes.get(table + 4 * entry..)?)
             }
         });
         Some(Self {
@@ -123,7 +123,7 @@ impl Picture {
             return None;
         }
         let [height, width] = [number(bytes, 12, 4)?, number(bytes, 16, 4)?];
-        if width.max(height) > 1 << 14 {
+        if width.min(height) == 0 || width.max(height) > 1 << 14 {
             return None;
         }
         // The others have eight more bytes in front of every block, with the opacity.
@@ -295,6 +295,14 @@ const ROWS: [&[usize]; 4] = [
     &[6, 12, 18, 24, 28, 30, 32, 32],
 ];
 
+/// Whether all these tiles are squares of the same size. In a damaged file they may not be.
+fn fit_together(tiles: &&[Picture]) -> bool {
+    let size = tiles.first().map_or(0, |tile| tile.width);
+    tiles
+        .iter()
+        .all(|tile| [tile.width, tile.height] == [size; 2])
+}
+
 impl Picture {
     /// Reads the map of a whole globe from a texture file of the original (`.tex`).
     /// Such a file has the same map in several sizes, each cut into more tiles than the
@@ -313,7 +321,8 @@ impl Picture {
         let mut finest = None;
         for rows in ROWS.into_iter().take(largest.saturating_sub(4)) {
             let count = rows.iter().sum::<usize>();
-            let Some(level) = tiles.get(begin..begin + 2 * count) else {
+            let level = tiles.get(begin..begin + 2 * count);
+            let Some(level) = level.filter(fit_together) else {
                 break;
             };
             begin += 2 * count;
@@ -329,7 +338,7 @@ impl Picture {
                 ..north
             });
         }
-        match tiles.get(3..5) {
+        match tiles.get(3..5).filter(fit_together) {
             Some(sides) if largest >= 4 => Some(Self::half(sides, &[2])),
             _ => tiles.into_iter().take(largest.min(3)).next_back(),
         }
@@ -419,8 +428,14 @@ mod tests {
         let mut bytes = header(1, 2, 8, 62);
         bytes.extend([0, 0, 255, 0, 255, 0, 0, 0]);
         bytes.extend([1, 0, 0, 0, 0, 0, 0, 0]);
-        assert_eq!(Picture::bmp(&bytes), Some(picture));
+        assert_eq!(Picture::bmp(&bytes).as_ref(), Some(&picture));
         assert_eq!(Picture::bmp(&bytes[..64]), None);
+
+        // Newer programs write a longer header, and the table comes after it.
+        bytes.splice(54..54, [9; 84]);
+        [bytes[10], bytes[14]] = [62 + 84, 40 + 84];
+        assert_eq!(Picture::bmp(&bytes), Some(picture));
+        assert_eq!(Picture::bmp(&header(0, 2, 24, 54)), None);
     }
 
     #[test]
@@ -543,6 +558,23 @@ mod tests {
         assert_eq!([width(13, 4), width(5, 8)], [Some(8), Some(8)]);
         assert_eq!([width(13, 3), width(2, 8)], [Some(4), Some(4)]);
         assert_eq!(width(0, 8), None);
+    }
+
+    #[test]
+    fn tiles_of_different_sizes_are_no_globe() {
+        let mut wide = tile(b"DXT1");
+        wide[16] = 8;
+        wide.extend([0; 8]);
+        let tiles = |count| tile(b"DXT1").repeat(count);
+        let width = |bytes: &[u8]| Picture::globe(bytes, 8).map(|globe| globe.width);
+        // The finest level is damaged, so the one before it has to do.
+        let globe = [tiles(5), wide.clone(), tiles(7)].concat();
+        assert_eq!(width(&globe), Some(8));
+        assert_eq!(width(&[tiles(3), wide.clone(), tiles(1)].concat()), Some(4));
+        // A picture without pixels ends the file.
+        let mut empty = tile(b"DXT1");
+        empty[16] = 0;
+        assert_eq!(Picture::dds(&empty), None);
     }
 
     #[test]

@@ -99,6 +99,9 @@ fn curves(ui: &mut Ui, gauge: &Gauge) {
     }
     for (part, color) in Meter::CURVES {
         let times = gauge.of(part).iter();
+        // With `--times` the gauge remembers more than the window can show.
+        let old = times.len().saturating_sub(Gauge::FRAMES);
+        let times = times.skip(old);
         let step = area.width() / Gauge::FRAMES as f32;
         let places = (0_u16..).map(|number| area.left() + step * f32::from(number));
         let points = places

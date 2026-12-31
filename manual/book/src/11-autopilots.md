@@ -19,8 +19,8 @@ instruments and wait for the right moment.
 | `L` | level horizon | wings and nose level with the horizon |
 | `A` | hold altitude | holds the height with the hover engines |
 
-A second press of the same key switches an autopilot off. In the original, buttons in the cockpit do
-the same and show which one is active.
+A second press of the same key switches an autopilot off. The buttons in the window *Controls*
+(`Ctrl`+`Space`) and those on the panels do the same and show which one is active.
 
 Only one of the first six can be active, because a nose can point to one place only. If you choose
 another, the first one ends. There is one exception: `Numpad 5` does not switch *level horizon* off. *Hold
@@ -133,7 +133,7 @@ more.
 
 The reverse is just as confusing. The autopilots use the thrusters even if you have switched the RCS
 to `LIN` or to `OFF` for yourself. If the ship turns although you have switched off everything, look
-at the autopilot buttons.
+at the box with your ship. It names every autopilot that works.
 
 ## What is not here
 

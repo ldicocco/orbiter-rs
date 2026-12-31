@@ -27,6 +27,7 @@ use crate::logbook::{self, Choice};
 use crate::options::{Limits, Start};
 use crate::orrery;
 use crate::panel::Bare;
+use crate::pictures;
 use crate::places::Places;
 
 // ANCHOR: stage
@@ -258,6 +259,7 @@ pub(crate) fn leave(world: &mut World) {
 /// Saves the flight and empties the world. C++: `Orbiter::CloseSession`.
 fn finish(world: &mut World) {
     films::stop(world);
+    pictures::stop(world);
     let Some(current) = world.remove_resource::<Current>() else {
         return;
     };
@@ -317,4 +319,37 @@ pub(crate) fn plugin(app: &mut App) {
             check_limits.after(Fly).run_if(resource_exists::<Current>),
         )
         .add_systems(Last, close);
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{env, fs, process};
+
+    use orbiter_view::sound::Loudspeaker;
+
+    use super::*;
+    use crate::pictures::Shoot;
+
+    #[test]
+    fn a_video_ends_with_the_flight() {
+        let home = env::temp_dir().join(format!("orbiter-video-{}", process::id()));
+        fs::create_dir_all(&home).expect("a folder");
+        let mut speaker = Loudspeaker::None;
+        speaker.record(&home.join("sound.wav")).expect("a file");
+        let mut world = World::new();
+        world.init_resource::<Time<Real>>();
+        world.init_resource::<Flights>();
+        world.insert_resource(speaker);
+        world.insert_resource(Shoot::Many {
+            folder: home.clone(),
+            hides: false,
+            rate: 30.0,
+            count: 0,
+            has_film: false,
+        });
+        finish(&mut world);
+        assert!(matches!(world.resource::<Shoot>(), Shoot::Nothing));
+        assert!(matches!(world.resource::<Loudspeaker>(), Loudspeaker::None));
+        fs::remove_dir_all(home).expect("our own folder");
+    }
 }

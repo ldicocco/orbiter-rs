@@ -50,12 +50,12 @@ directly.
 | 9 | green line | the direction to your ship |
 | 10 | dashed green line | the direction to the place of the burn |
 | 11 | yellow line | the direction to the Moon now |
-| 12 | grey line and dashed yellow line | where *you* cross the Moon's orbit, and where the *Moon* will be at this time |
+| 12 | gray line and dashed yellow line | where *you* cross the Moon's orbit, and where the *Moon* will be at this time |
 
 The circle in yellow is the orbit of the Moon. The dashed green ellipse is the transfer orbit. Your
 own orbit is there too, but at this scale it is a dot in the middle.
 
-**The whole art is in number 12.** If the grey and the dashed yellow line coincide, or, which is the
+**The whole art is in number 12.** If the gray and the dashed yellow line coincide, or, which is the
 same, if TLi on the left equals TLi on the right, you and the Moon will meet. On the screen both are
 278.53°, so that only one line can be seen.
 
@@ -89,7 +89,7 @@ burn: the two lines then show whether you are on the right way.
 2. Choose the target with `TGT` and switch on `HTO`.
 3. Hold `DV+`. The dashed ellipse grows out of the middle. Go on until it reaches a little beyond
    the yellow orbit. From a low orbit around the Earth to the Moon this is at 3,110 to 3,130 m/s.
-4. The grey line appears. Turn it with `EJ+` and `EJ-` until it lies on the dashed yellow line.
+4. The gray line appears. Turn it with `EJ+` and `EJ-` until it lies on the dashed yellow line.
 5. Go back and forth between the two: a different strength means a different flight time, and then
    the Moon is somewhere else.
 
@@ -129,7 +129,7 @@ started on such a *free return* path, and Apollo 13 went back to one after its a
 2. A burn of 3,120 m/s is long. Begin it before DTe is zero, by half of its duration. If your main
    engine gives 20 m/s², it lasts 156 seconds, and you begin at DTe = 78.
 3. Burn at full power. Watch **ApA** in the Orbit MFD on the other screen; it explodes in the last
-   seconds. Stop when the speed has grown by Dv.
+   seconds. Stop when `Dv` has come down to 0.
 4. Switch `HTO` off. The two lines now show the real orbit. Correct small errors early, with a few
    m/s; the same correction costs much more two days later.
 5. Halfway, choose the Moon as the reference in the Orbit MFD, and see how close you will pass.
@@ -144,8 +144,8 @@ For Mars the source is not your ship but the Earth, with you around it: `REF` Su
 - **Dv** is now the speed that you must have left when you are far away from the Earth. The burn in
   a low orbit is a different one. For a transfer to Mars, Dv is about 2.9 km/s, and the burn is
   about 3.6 km/s.
-- **DTe** is counted in days. The Earth moves only 1° per day, so the right moment comes once in 26
-  months.
+- **DTe** is a long time now, and still in seconds: 8.640M are 100 days. The Earth moves only 1°
+  per day, so the right moment comes once in 26 months.
 - A small line at the source points toward your ship. It helps to choose the side of the Earth from
   which you leave.
 

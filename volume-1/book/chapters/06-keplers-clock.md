@@ -224,7 +224,7 @@ Of 10000 moments, 5856 have other last digits with a memory (at most 6e-13)
 More than half of the answers differ, in their last digits. (On Linux it is two more.) No pilot
 would ever see it. But a program whose results depend on its history is hard to test and impossible
 to repeat. If you save a flight, load it and fly on, you are somewhere else than without the pause:
-up to a meter and a half in the case of the comet, and that is before anything has amplified the
+up to 60 centimeters in the case of the comet, and that is before anything has amplified the
 difference.
 
 ## In Rust
@@ -237,8 +237,8 @@ so:
 ///
 /// The solution for a moment before is a good `guess`, and saves steps.
 /// C++: `Elements::EccAnomaly`.
-// DIVERGES: for open orbits the original begins at the mean anomaly, and its 16 steps end
-// before the solution if that is larger than about 100,000.
+// DIVERGES: for open orbits the original begins at the mean anomaly or, if that is worse,
+// at 0. If the mean anomaly is larger than about 100,000, 16 steps are not enough.
 pub fn eccentric_from_mean(mean: f64, e: f64, guess: Option<f64>) -> f64 {
     const TOLERANCE: f64 = 1e-14;
     const MOST_STEPS: usize = 16;
@@ -335,10 +335,11 @@ $1 + e\cos\nu$ is zero. The speed also has a limit. Of 87 kilometers per second 
 will be left.
 
 Here our code differs from the original. When $M$ is large, $\sinh E$ is almost all of the equation,
-and $E$ is about $\operatorname{asinh}(M/e)$. That is our first guess. The original begins with
-$E = M$, which is far too large, and walks back on its leash by one radian per step, for 16 steps.
-If the solution is farther away than that, it returns whatever it has. This happens when a ship on a
-slightly open orbit has been gone for a very long time, or when you jump far ahead with the date.
+and $E$ is about $\operatorname{asinh}(M/e)$. That is our first guess. The original tries
+$E = M$, which is far too large and worse than knowing nothing. So it starts at 0 and walks on its
+leash, one radian per step, for 16 steps. If the solution is farther away than that, it returns
+whatever it has. This happens when a ship on a slightly open orbit has been gone for a very long
+time, or when you jump far ahead with the date.
 
 ## At work
 
@@ -379,8 +380,8 @@ and Volume 2 uses it on every page.
 
 - **Golden vectors.** The original's function was asked 132 questions, with eleven eccentricities
   from 0 to 5 and twelve mean anomalies each, every one from a fresh start. Our answers agree with
-  it wherever it has found the solution. In the cases in which it gives up, we check our answer with
-  the equation itself.
+  all of them. For mean anomalies so large that the original gives up, we check our answer with the
+  equation itself.
 - **There and back.** From $E$ to $M$ and back to $E$, and from $E$ to $\nu$ and back.
 - **A real comet.** Halley's comet passed the Sun on 9 February 1986. With the period from the table
   it will be there again in 2061. It will not be exact, though: between 1531 and 1986 the time

@@ -123,7 +123,8 @@ fn draw(files: &mut Vec<PathBuf>, dice: &mut Dice) -> Option<PathBuf> {
 
 // ANCHOR: source
 impl Source {
-    /// Looks for the files of a sound. C++: `XRSoundConfigFileParser::GetSoundFiles`.
+    /// Looks for the files of a sound.
+    /// C++: `DefaultSoundGroupPreStep::LoadWavWithBasename`, `SetFolder`.
     fn new(orbiter: Option<&Installation>, book: &Book, sound: Sound) -> Self {
         /// The endings of files that we can play. C++: `SupportedSoundFileTypes`.
         const ENDINGS: [&str; 4] = ["wav", "ogg", "mp3", "flac"];

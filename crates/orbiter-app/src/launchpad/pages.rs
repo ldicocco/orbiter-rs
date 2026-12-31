@@ -23,7 +23,7 @@ use orbiter_core::stick::Role;
 use orbiter_core::vessel::{FlightModel, Support};
 
 use crate::joystick::Device;
-use crate::logbook::{Choice, LAST};
+use crate::logbook::{Choice, LAST, QUICKSAVES};
 
 // ANCHOR: model
 /// A page of the Launchpad.
@@ -84,6 +84,15 @@ pub(crate) struct Shelf {
     pub(crate) loading: Option<String>,
 }
 
+impl Shelf {
+    /// Whether the chosen flight can begin.
+    fn is_ready(&self) -> bool {
+        let has_flight = matches!(&self.preview, Some(Ok(_)))
+            || self.selected == Some(Choice::OnlyPlanets);
+        has_flight && self.loading.is_none()
+    }
+}
+
 // ANCHOR: request
 /// What somebody wants.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -123,6 +132,8 @@ pub(crate) fn show(
     settings: &mut Settings,
 ) -> Option<Request> {
     let mut request = None;
+    // The text field forgets that it had the focus when somebody presses this key.
+    let enter = shelf.is_ready() && wants_to_fly(ui);
     egui::Panel::top("pages").show(ui, |ui| {
         ui.add_space(6.0);
         ui.horizontal(|ui| {
@@ -154,7 +165,18 @@ pub(crate) fn show(
                 .inner
         }
     };
-    request.or(page)
+    request.or(page).or(enter.then_some(Request::Launch))
+}
+
+/// The field with the words for which somebody searches.
+const SEARCH: &str = "search";
+
+/// Whether somebody presses `Enter`, and does not end with it what is in a text field.
+/// Only the field for searching is there to fly.
+fn wants_to_fly(ui: &Ui) -> bool {
+    let is_searching = ui.memory(|memory| memory.has_focus(SEARCH.into()));
+    let is_typing = ui.text_edit_focused() && !is_searching;
+    !is_typing && ui.input(|input| input.key_pressed(egui::Key::Enter))
 }
 
 /// The row at the lower edge: what is wrong, and the large button.
@@ -178,12 +200,9 @@ fn actions(ui: &mut Ui, shelf: &Shelf) -> Option<Request> {
                 ui.spinner();
                 return;
             }
-            let is_ready = matches!(&shelf.preview, Some(Ok(_)))
-                || shelf.selected == Some(Choice::OnlyPlanets);
             let text = RichText::new("Launch").text_style(TextStyle::Heading);
-            let launch = ui.add_enabled(is_ready, Button::new(text));
-            let enter = ui.input(|input| input.key_pressed(egui::Key::Enter));
-            if launch.clicked() || is_ready && enter {
+            let launch = ui.add_enabled(shelf.is_ready(), Button::new(text));
+            if launch.clicked() {
                 request = Some(Request::Launch);
             }
         });
@@ -200,7 +219,7 @@ fn flights(ui: &mut Ui, form: &mut Form, shelf: &Shelf) -> Option<Request> {
     let mut request = list
         .show(ui, |ui| {
             ui.add_space(6.0);
-            let search = egui::TextEdit::singleline(&mut form.search);
+            let search = egui::TextEdit::singleline(&mut form.search).id(SEARCH.into());
             ui.add(search.hint_text("Search").desired_width(f32::INFINITY));
             ui.add_space(6.0);
             let area = ScrollArea::vertical().auto_shrink(false);
@@ -257,7 +276,8 @@ fn list(ui: &mut Ui, form: &mut Form, shelf: &Shelf) -> Option<Request> {
                 } else {
                     "Delete quicksaves"
                 };
-                if !saved.folders.is_empty() && ui.small_button(question).clicked() {
+                let has_some = saved.folders.iter().any(|it| it.name == QUICKSAVES);
+                if has_some && ui.small_button(question).clicked() {
                     if form.is_sure {
                         rows.request = Some(Request::ClearQuicksaves);
                     }
@@ -710,7 +730,7 @@ fn add_ons(ui: &mut Ui, shelf: &Shelf, without: &mut Vec<String>) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use bevy_egui::egui::accesskit::Toggled;
+    use bevy_egui::egui::accesskit::{self, Toggled};
     use egui_kittest::Harness;
     use egui_kittest::kittest::{NodeT, Queryable};
 
@@ -806,6 +826,26 @@ mod tests {
             desk.state().requests,
             [Request::Select(moon), Request::Launch]
         );
+    }
+
+    #[test]
+    fn who_types_a_name_does_not_fly_with_the_next_key() {
+        let mut desk = desk();
+        desk.get_by_label("Continue the last flight").click();
+        desk.run();
+        let last = Choice::Saved(LAST.to_owned());
+        let selected = [Request::Select(last)];
+        // The first field is the one for searching.
+        let fields = desk.get_all_by_role(accesskit::Role::TextInput);
+        fields.last().expect("the field for the name").click();
+        desk.run();
+        desk.key_press(egui::Key::Enter);
+        desk.run();
+        assert_eq!(desk.state().requests, selected);
+        // Now nobody types any more.
+        desk.key_press(egui::Key::Enter);
+        desk.run();
+        assert_eq!(desk.state().requests[1..], [Request::Launch]);
     }
 
     #[test]
@@ -918,6 +958,12 @@ mod tests {
         desk.get_by_label("Delete them, really?").click();
         desk.run();
         assert_eq!(desk.state().requests, [Request::ClearQuicksaves]);
+
+        // The folder with films is not theirs.
+        let folder = &mut desk.state_mut().shelf.saved.folders[0];
+        "Playback".clone_into(&mut folder.name);
+        desk.run();
+        assert!(desk.query_by_label("Delete quicksaves").is_none());
     }
 
     #[test]

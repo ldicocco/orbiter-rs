@@ -137,7 +137,7 @@ impl Map {
     }
 }
 
-/// What is on the map. C++: `DlgMap::TabDispprm`.
+/// What is on the map. C++: `DlgMap::DrawMenu`.
 fn show(ui: &mut Ui, show: &mut Show) {
     ui.horizontal(|ui| {
         ui.label("Orbits:");

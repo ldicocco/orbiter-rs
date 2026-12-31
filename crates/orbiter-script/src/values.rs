@@ -286,11 +286,13 @@ fn describe(table: &Table) -> String {
         });
         return rows.collect::<Vec<_>>().join("\n");
     }
+    // A table can also be the name of a field.
+    let words = |value: &Value| match value {
+        Value::Table(_) => "[table]".to_owned(),
+        value => words(value),
+    };
     let pairs = table.pairs::<Value, Value>().flatten();
-    let lines = pairs.map(|(key, value)| match value {
-        Value::Table(_) => format!("{}=[table]", words(&key)),
-        value => format!("{}={}", words(&key), words(&value)),
-    });
+    let lines = pairs.map(|(key, value)| format!("{}={}", words(&key), words(&value)));
     lines.collect::<Vec<_>>().join("\n")
 }
 // ANCHOR_END: words

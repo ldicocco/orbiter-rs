@@ -137,6 +137,10 @@ If one side is still open, `shift_main` closes it first. It never goes through t
 step. That is a kindness for the pilot, who can pull the lever back without looking and finds the
 engines off.
 
+The lever begins at what the engines do now, even if a key does it. Hold the key for full thrust,
+touch the key of the lever, and let go of both: The lever stands at the front, and the engines stay
+on. This works in the original, too, and it saves the pilot five seconds.
+
 The example flies with these commands, for 12 seconds:
 
 ```rust

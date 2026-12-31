@@ -56,13 +56,14 @@ labels and, in the same order, the keys.
 | Align Planes | `REF AR TGT ELS MOD` | `R A T E M` |
 | Sync Orbit | `TGT MOD LEN R- R+` | `T M N , .` |
 | Transfer | `REF SRC TGT NT HTO NUM UPD STP EJ- EJ+ DV- DV+` | `R S T N X M U Z , . - =` |
-| COM/NAV | `SL- SL+ << < > >> SC< SC>` | `, . [ - = ] Z X` |
+| COM/NAV | `SL- SL+ < << > >> SC< SC>` | `, . [ - ] = Z X` |
 
 Three more buttons belong to every display: `PWR` (`Esc`), `SEL` (`F1`) and `MNU` (the key left of
 the 1). In the port the labels, keys and help texts of a mode are one table, and the menu page is
 drawn from it. This table shows our Transfer mode. The original has two more buttons on a second
-page, `ST-` and `ST+` with the keys `F` and `G`, which change the length of the steps. Of the Align
-Planes mode, `ELS` is not ported yet. It needs a field for typing numbers.
+page, `ST-` and `ST+` with the keys `F` and `G`, which change the length of the steps. `ELS` of the
+Align Planes mode and `LEN` of the Sync Orbit mode ask for numbers that the pilot types
+(Chapter 10).
 
 ## When they are drawn
 

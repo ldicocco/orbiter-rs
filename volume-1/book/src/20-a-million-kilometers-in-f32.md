@@ -177,9 +177,10 @@ planets, with a near plane at a thousand kilometers, then they erase the depth a
 front of them. We do not need this. A bolt and the Moon are in the same picture, and Bevy gives us
 that without a word in our code.
 
-The near plane of our camera is one meter away, so everything gets another ten times better than in
-this table. There is not even a far plane. Bevy's camera has a value `far`, and by default it is
-1000 meters. But it is not used to cut the picture off.
+The near plane of our camera is only two centimeters away, because in a cockpit the hands of the
+pilot are that near. This makes the usual depth five times worse than in the table, but the reversed
+one does not care (Exercise 4). There is not even a far plane. Bevy's camera has a value `far`, and
+by default it is 1000 meters. But it is not used to cut the picture off.
 
 ## At work
 

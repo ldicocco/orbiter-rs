@@ -156,9 +156,10 @@ pub fn grapple(world: &mut World, ship: Entity) {
         }
     } else if let Some(hook) = cockpit.hooks_near(hand, REACH).first().copied() {
         // The clamp in the bay lets go before.
-        let load = cockpit.ship_of(hook);
-        if load.is_some() && cockpit.load_at(clamp) == load {
-            load.map(|load| release(world, load, 0.0));
+        if let Some(load) = cockpit.load_at(clamp)
+            && cockpit.ship_of(hook) == Some(load)
+        {
+            release(world, load, 0.0);
         }
         catch(world, hand, hook);
     }

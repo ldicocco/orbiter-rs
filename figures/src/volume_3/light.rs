@@ -9,11 +9,11 @@ use orbiter_core::exhaust::{Plasma, friction};
 use orbiter_core::glam::{DVec2, DVec3};
 use orbiter_core::maneuvers::Leap;
 use orbiter_core::skylight::{self, Gas, Mixture, Sight, WAVELENGTHS};
+use volume_3::entry::capsule;
+use volume_3::landing::{Gate, Model, Moment};
+use volume_3::path::{Flight, RADIUS, density};
 
-use super::entry::capsule;
 use super::flight::{falling_capsule, gliding_entry};
-use super::landing::{Gate, Model, Moment};
-use super::path::{Flight, RADIUS, density};
 use crate::canvas::{Anchor, Canvas, Color, steps, unit, v};
 use crate::orbit::{Ellipse, Projection};
 use crate::plot::{Axis, Plot};

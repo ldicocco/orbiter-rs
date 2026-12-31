@@ -2,8 +2,8 @@
 //!
 //! New: the original lives in one folder and writes into it.
 
-use std::env;
 use std::path::{Path, PathBuf};
+use std::{env, fs, io};
 
 use directories::ProjectDirs;
 use orbiter_core::files::Installation;
@@ -70,6 +70,24 @@ impl Places {
     }
 }
 // ANCHOR_END: places
+
+/// Writes a text file, and its folder if it is missing. The old file stays until the
+/// new one is complete, so a full disk costs nobody an older flight or the settings.
+pub(crate) fn write(path: &Path, text: &str) -> io::Result<()> {
+    if let Some(folder) = path.parent() {
+        fs::create_dir_all(folder)?;
+    }
+    // Behind a link, the file itself gets the new text.
+    let path = path.canonicalize().unwrap_or_else(|_| path.to_owned());
+    let mut draft = path.clone().into_os_string();
+    draft.push(".new");
+    let result = fs::write(&draft, text).and_then(|()| fs::rename(&draft, &path));
+    if result.is_err() {
+        // Half a file helps nobody. The first error says what is wrong.
+        fs::remove_file(&draft).ok();
+    }
+    result
+}
 
 // ANCHOR: search
 /// Where the files of the original could be. Whoever says it on the command line gets

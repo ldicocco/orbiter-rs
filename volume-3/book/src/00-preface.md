@@ -18,8 +18,8 @@ additions of Volume 1. Two kinds of new things come in:
 
 - **Physics that is not exact.** Kepler's laws are true to many digits. The drag of a real ship is
   known to perhaps five percent, and the air at the height of the space station changes by a factor
-  of twenty with the mood of the Sun. We learn to compute with numbers that are only roughly right,
-  and to know how rough they are.
+  of twenty with the hour and the mood of the Sun. We learn to compute with numbers that are only
+  roughly right, and to know how rough they are.
 - **Data that does not fit.** The Earth's surface, with a height every five meters, is many
   terabytes. A simulator has to be content with the few hundred megabytes that matter now, and to
   exchange them thirty seconds later without a hitch.

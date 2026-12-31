@@ -8,8 +8,8 @@ A scenario is a text file that describes one moment: the date, the ships and whe
 camera, and what the screens show. The launchpad reads it to begin a flight, and saving a flight
 writes one (Chapter 4). You can open it with any text editor and change it.
 
-This appendix explains every block and every line. Volume 1, Appendix F has the same format from the
-programmer's side.
+This appendix explains every block, and every line that you are likely to need. Volume 1, Appendix F
+has the same format from the programmer's side.
 
 ## Your first change
 
@@ -28,8 +28,8 @@ Before the details, try it once:
 - Upper and lower case do not matter, except that names of ships and bases should be written as they
   are.
 - Everything between a semicolon and the end of the line is a comment.
-- Blocks begin with `BEGIN_` and a name, and end with `END_` and the same name. These two words must
-  stand at the very beginning of the line. The lines between may be indented.
+- Blocks begin with `BEGIN_` and a name, and end with `END_` and the same name. For the original,
+  these two words must stand at the very beginning of the line. The lines between may be indented.
 - The order of the blocks does not matter, and most of them may be missing.
 - Lines are at most 255 characters long.
 - Numbers have a decimal point, never a comma.
@@ -40,10 +40,10 @@ Before the details, try it once:
 
 | Block | Contents | If it is missing |
 |---|---|---|
-| `DESC`, `HYPERDESC`, `URLDESC` | the text on the launchpad: plain, HTML, or the name of a help page | no text |
+| `DESC`, `HYPERDESC`, `URLDESC` | the text on the launchpad: plain, HTML, or the name of a help page (only in the original) | no text |
 | `ENVIRONMENT` | the planetary system and the date | our system, now |
 | `FOCUS` | the ship that you control | the first ship in the list |
-| `CAMERA` | where you look from | in the cockpit |
+| `CAMERA` | where you look from | from outside (in the original: from the cockpit) |
 | `HUD` | the head-up display | switched off |
 | `MFD` | one block for each screen | screens are off |
 | `PANEL`, `VC` | which kind of cockpit | the glass cockpit |
@@ -173,11 +173,11 @@ Delta-glider alone. The landing gear is down, and the nose cone is closed.
 | `Date MJD 52006.75` | the date as a Modified Julian Date (Chapter 5) |
 | `Date JD 2452007.25` | the same as a Julian Date |
 | `Date JE 2001.266` | the same as a year with a fraction |
-| `Help file,page` | a help page that belongs to the scenario |
+| `Help file,page` | a help page that belongs to the scenario; has no effect here |
 | `Script name` | a Lua script that starts with the scenario: a file in the folder `Script`, without its ending |
 | `Playback name` | the recording to play, for scenarios that show a recorded flight |
-| `Context name` | a word that some extensions use |
-| `SplashScreen color file` | another picture while loading |
+| `Context name` | a word that some extensions of the original use; has no effect here |
+| `SplashScreen color file` | another picture while loading; has no effect here |
 
 Leave out the date, and the scenario starts at this very moment, by the clock of your computer. That
 is a good way to see what is above your head tonight.
@@ -205,7 +205,8 @@ A block `BEGIN_PRESET` ... `END_PRESET` inside the camera block holds the views 
 ## The head-up display and the screens
 
 `BEGIN_HUD` contains `TYPE Orbit`, `TYPE Surface` or `TYPE Docking`. The first may have a line `REF`
-with the reference body, or `REF AUTO`; the last one has `NAV` with the number of a radio, or `VIS`.
+with the reference body, or `REF AUTO`. The last one has `NAV` with the number of a radio, `VIS`, or
+`REF` with a ship and the number of its port.
 
 `BEGIN_MFD` is followed by `Left`, `Right`, or a number from 3 to 12 for ships with more screens.
 The first line inside is the type:
@@ -291,7 +292,7 @@ the Earth, add its mean radius: a is 6,871,010 and e is 0.
 
 | Line | Meaning |
 |---|---|
-| `AROT x y z` | how the ship is turned, three angles in degrees; for ships in space |
+| `AROT x y z` | how the ship is turned, three angles in degrees; for a ship on the ground the program writes it to keep how it stands |
 | `VROT x y z` | how fast it is turning, in degrees per second |
 | `ALT h` | for landed ships: height of their center above the ground, in meters |
 
@@ -307,6 +308,8 @@ Do not use `ALT` and `VROT` for the same ship. The second one read replaces the 
 | `RCSMODE 0` | thrusters: 0 off, 1 turning, 2 moving; missing means turning |
 | `AFCMODE 7` | control surfaces: 0 off, 7 all, or the sum of 1 elevator, 2 rudder, 4 ailerons |
 | `TRIM 0.27` | trim, from -1 to 1 |
+| `NAVMODE 3` | new: the autopilots that are on: 1 stops turning, 2 level, 3 prograde, 4 retrograde, 5 normal, 6 antinormal, 7 holds the altitude |
+| `HOLDALT 1500` | new: the altitude for number 7, in meters |
 
 ### Docking and radio
 
@@ -352,13 +355,15 @@ Everything else belongs to a class of ships. The most common ones:
 | `NOSECONE 1 1.0` | Delta-glider | nose cone: 0 closed, 1 open |
 | `AIRLOCK 0 0.0` | Delta-glider, Shuttle-A | outer door |
 | `PSNGR 2 3 4` | Delta-glider | which passengers sit in the cabin, by the number of their seat |
-| `SKIN BLUE` | Delta-glider | another paint |
+| `SKIN BLUE` | Delta-glider | another paint; has no effect here |
 | `INSTRLIGHT 1 0 0.50` | Delta-glider | the labels in the virtual cockpit: 1 for lit, their color (0 green, 1 yellow, 2 blue), and how bright they are |
 | `AAP 1:5000 0:250 0:1.57` | Delta-glider | the autopilot for the air: altitude in meters, speed in meters per second and heading in radians, each behind a 1 if it is on and a 0 if it is off |
 | `FLOODLIGHT 2 0.70` | Delta-glider | the lamp above the pilot: 0 off, 1 white, 2 red, and how bright it is |
 | `PODANGLE 1.5708 1.5708` | Shuttle-A | the angles of the two engine pods in radians: 0 brakes, 1.5708 lifts, 3.1416 pushes |
 | `DOCKSTATE 1 1.0` | Shuttle-A | cover of the docking port |
 | `PAYLOAD MASS 120000.0 1` | Shuttle-A | the mass of the cargo, which the program computes itself, and 1 if the clamps are armed |
+| `LIGHTS 1 0 1 0` | Delta-glider | the position lights, the red flashes, the strobes and the lamps of the docking port: 1 on, 0 off |
+| `LANDDOCKLIGHT 2` | Delta-glider | the search light: 1 for docking, 2 for landing |
 | `PARACHUTE 0` | a container | 0 both in the bag, 1 the small one, 2 the large one, 3 on the ground |
 | `CONFIGURATION 0` | Atlantis | how far the flight is: 0 on the pad, 1 with boosters, 2 with its tank, 3 in space, 4 back in the air. The tank and the boosters need no lines of their own |
 | `MET 60.0 -1 -1 -1` | Atlantis | seconds since liftoff, and when the main engines stopped and the last burn began and ended; -1 for what has not happened |
@@ -392,9 +397,10 @@ another place on their orbit. Save and look, before you build on it.
 
 - *The scenario is not in the list.* The file name must end in `.scn`. Some editors add `.txt`
   behind it without telling you.
-- *The program stops with "base not found".* A name is misspelled, or `STATUS` comes after `BASE`,
-  or the body is the wrong one.
-- *A block is ignored.* Its `BEGIN_` does not stand at the beginning of the line.
+- *The flight does not begin, and the message says "nobody says where the ship `GL-01` is".* The
+  name of the base is misspelled, or `STATUS` comes after `BASE`, or the body is the wrong one.
+- *A block is ignored.* Its name is misspelled. The original also ignores a block whose `BEGIN_`
+  does not stand at the beginning of the line.
 - *The ship hangs in the air or sits in the ground.* Remove its `ALT` line.
 - *A docked ship flies next to the station.* One of the two `DOCKINFO` lines is missing, or the
   ports are exchanged.

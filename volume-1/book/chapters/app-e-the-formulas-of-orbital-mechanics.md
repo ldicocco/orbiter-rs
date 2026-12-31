@@ -23,7 +23,7 @@ Earth    altitude     speed    escape    period  degrees per minute
           1000 km  7354 m/s 10400 m/s   105.0 min     3.430
           2000 km  6900 m/s  9759 m/s   127.0 min     2.834
          20200 km  3873 m/s  5477 m/s   718.4 min     0.501
-         35786 km  3075 m/s  4349 m/s  1435.7 min     0.251
+         35793 km  3075 m/s  4348 m/s  1436.1 min     0.251
 
 Moon     altitude     speed    escape    period  degrees per minute
             15 km  1672 m/s  2365 m/s   109.8 min     3.280
@@ -37,11 +37,12 @@ Mars     altitude     speed    escape    period  degrees per minute
            300 km  3407 m/s  4818 m/s   113.4 min     3.174
            500 km  3318 m/s  4693 m/s   122.8 min     2.932
           6000 km  2136 m/s  3020 m/s   460.4 min     0.782
-         17032 km  1448 m/s  2048 m/s  1476.8 min     0.244
+         17038 km  1448 m/s  2048 m/s  1477.4 min     0.244
 ```
 
-The first table ends with the geostationary orbit: 1435.7 minutes are the 23 hours and 56 minutes of
-a sidereal day. An orbit with the period of the Martian day is 17,032 kilometers high.
+The first table ends with the geostationary orbit: 1436.1 minutes are the 23 hours and 56 minutes of
+a sidereal day. An orbit with the period of the Martian day is 17,038 kilometers high. (Both heights
+are those above the mean radius. Tables that count from the equator have 35,786 and 17,032.)
 
 ## Any orbit
 

@@ -1,7 +1,6 @@
 //! Docked ships that move as one body.
 //!
 //! Port of: Src/Orbiter/SuperVessel.cpp, Src/Orbiter/Psys.cpp
-//!
 
 use std::collections::VecDeque;
 use std::iter::once;

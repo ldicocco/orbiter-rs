@@ -29,17 +29,17 @@ can bring them along (`NAVFREQ`, Appendix B).
 | Button | Key | What it does |
 |---|---|---|
 | `SL-`, `SL+` | `,`, `.` | select the receiver above or below; the last line is the transponder |
-| `<`, `>` | `[`, `]` | 0.05 MHz down or up |
+| `<`, `>` | `[`, `]` | 0.05 MHz down or up, within the same megahertz |
 | `<<`, `>>` | `-`, `=` | 1 MHz down or up |
 | `SC<`, `SC>` | `Z`, `X` | scan down or up, until a signal is found |
 
-The frequencies go from 108.00 to 140.00 MHz in steps of 0.05 MHz.
+The frequencies go from 108.00 to 139.95 MHz in steps of 0.05 MHz.
 
 ## Five kinds of transmitters
 
 | Name | Stands for | Where | Range | Listen with |
 |---|---|---|---|---|
-| **VOR** | very high frequency omnidirectional range | at bases and as beacons in the country | differs, typically 500 km | HSI, VOR/VTOL |
+| **VOR** | very high frequency omnidirectional range | at bases and as beacons in the country | 400 or 500 km at a base, 130 or 270 km in the country | HSI, VOR/VTOL |
 | **ILS** | instrument landing system | at the threshold of a runway, one for each direction | 30 km | HSI |
 | **VTOL** | vertical takeoff and landing | on a landing pad | 30 km | VOR/VTOL |
 | **IDS** | instrument docking system | at a docking port | 20 km, or what the scenario says | Docking, HUD |
@@ -96,9 +96,9 @@ is as exact as one with five.
 - `SC>` finds a signal without any list, but it cannot find what is out of range.
 - The scenario file has the frequencies of ships and stations, in the lines `XPDR` and `IDS`. They
   are channels: 0 is 108.00 MHz, and each step is 0.05 MHz (Appendix B).
-- Later, with the windows of Chapter 8, `Ctrl`+`I` will open the object information of a ship, a
-  station or a base, and `Ctrl`+`M` a map with all beacons. The Map MFD shows beacons, too, if you
-  turn on *Navaid markers* (Chapter 16).
+- `Ctrl`+`I` opens the object information of a ship, a station or a base, and `Ctrl`+`M` a map with
+  all beacons (Chapter 8). The Map MFD shows beacons, too, if you turn on *Navaid markers* (Chapter
+  16).
 
 These frequencies are used in the chapters of this book:
 

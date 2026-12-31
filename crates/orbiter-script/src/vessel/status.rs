@@ -23,7 +23,7 @@ use orbiter_sim::vessels::{Hull, Tank, Throttle};
 use super::parts::hull;
 use crate::asking::{Ship, ask, handle_in, order};
 use crate::functions::Functions;
-use crate::interpreter::with_world;
+use crate::interpreter::{see_world, with_world};
 use crate::values::{Handle, Vector};
 
 pub(super) fn add(ship: &Functions) -> mlua::Result<()> {
@@ -82,11 +82,11 @@ fn identity(ship: &Functions) -> mlua::Result<()> {
         })
     })?;
     ship.add("get_flightmodel", |lua, _: Ship| {
-        let model = with_world(lua, |world| flight_model(world))?;
+        let model = see_world(lua, flight_model)?;
         Ok(u32::from(model == FlightModel::Complex))
     })?;
     ship.add("get_damagemodel", |lua, _: Ship| {
-        with_world(lua, |world| {
+        see_world(lua, |world| {
             let failures = world.get_resource::<Failures>();
             u32::from(failures.is_some_and(|failures| failures.is_on))
         })
@@ -102,7 +102,7 @@ fn identity(ship: &Functions) -> mlua::Result<()> {
     ship.add(
         "set_enablefocus",
         |lua, (ship, is_possible): (Ship, bool)| {
-            let has_pilot = with_world(lua, |world| {
+            let has_pilot = see_world(lua, |world| {
                 world
                     .get_resource::<Focus>()
                     .is_some_and(|it| it.0 == Some(ship.0))

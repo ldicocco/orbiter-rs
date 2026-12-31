@@ -75,7 +75,7 @@ impl Durations {
 ```
 
 The original has a plugin for this, `Framerate`, with a curve of the last frames in a window. Our
-window is among the functions (`Ctrl+F4`) and shows durations:
+window is among the functions (`Ctrl`+`F4`) and shows durations:
 
 ![The performance meter during a flight. The white curve is the time from one frame to the next, the blue one that of the renderer, and the orange one everything in the main world.](../images/screens/ch13-meter.png)
 
@@ -188,11 +188,11 @@ The answer was a surprise. Nearly all threads were waiting. The main thread, too
 time in functions that wake up another thread or go to sleep until another one is ready. Nobody was
 computing anything.
 
-`SimStep` has 50 systems, and most of them are tiny: go through three ships and change a number.
-Bevy looks at the parameters of all systems, finds those that do not touch the same data, and gives
-them to several threads. This is a wonderful thing for large systems. But to give work to another
-thread, one has to wake it up, and that costs one or two microseconds. For a system that takes half
-a microsecond it is a bad deal.
+`SimStep` has more than 50 systems, and most of them are tiny: go through three ships and change a
+number. Bevy looks at the parameters of all systems, finds those that do not touch the same data,
+and gives them to several threads. This is a wonderful thing for large systems. But to give work to
+another thread, one has to wake it up, and that costs one or two microseconds. For a system that
+takes half a microsecond it is a bad deal.
 
 One line changes it:
 
@@ -278,6 +278,8 @@ for the Moon 2, for Io half a day. How does the program know? It tries:
 /// itself: a date as one number is wrong by up to half a microsecond.
 pub fn new(theory: &dyn Ephemeris) -> Self {
     const LONGEST: f64 = 64.0 * DAY;
+    /// In seconds. Below it, the search gives up.
+    const SHORTEST: f64 = 10.0;
     const LATE: f64 = 1e-6;
     const ROUNDED: f64 = 1e-13;
     /// A place where the curve does not meet the theory, near the end of a piece.
@@ -293,9 +295,9 @@ pub fn new(theory: &dyn Ephemeris) -> Self {
             (ours - exact).position.length() <= allowed
         })
     };
-    let lengths = (0..20).map(|halvings| LONGEST * 0.5_f64.powi(halvings));
+    let mut lengths = (0..20).map(|halvings| LONGEST * 0.5_f64.powi(halvings));
     // Other days may be harder, so it takes half of what was good on these.
-    let length = lengths.clone().find(follows).unwrap_or(LONGEST) / 2.0;
+    let length = lengths.find(follows).unwrap_or(SHORTEST) / 2.0;
     Self::with_pieces(length)
 }
 ```
@@ -620,9 +622,9 @@ only one step along their line of sight, half of the time was gone. So the blue 
 expensive thing in the picture.
 
 Remember how it works (Volume 3, Chapter 14). For each pixel, a shader walks along the line of sight
-through the air and adds up the light, in 20 steps. A step looks at the air at one place. This place
-was shifted by a random part of the step, another one for each pixel, so that nobody would see the
-borders of the steps.
+through the air and adds up the light. In our first version it took 20 steps. A step looked at the
+air at one place. This place was shifted by a random part of the step, another one for each pixel,
+so that nobody would see the borders of the steps.
 
 Can we take fewer? Before one makes something less exact, one should know how exact it is. We
 compared the sum with one of 4,000 steps, for many lines and heights of the Sun. The result was not
@@ -663,7 +665,7 @@ needs a quarter less for the whole picture, and the picture is better:
 
 ![The sky over Florida, enlarged. On the left with 20 steps and shifted samples, on the right with 8 steps and shifted borders.](../images/screens/ch13-noise.png)
 
-In Volume 3 we wrote that this noise is so fine that no eye finds it. A clock would not have found
+We had thought that this noise was so fine that no eye would find it. A clock would not have found
 it either. We found it because we asked how much of the work was needed.
 
 ## In Orbiter
@@ -687,7 +689,7 @@ cargo run --release -- -s "Delta-glider/Docked at ISS" -T 20 --times
 ```
 
 - This flies for 20 seconds and prints the table. Make the window small and try it again.
-- `Ctrl+F4` opens the list of functions. The performance meter is one of them.
+- `Ctrl`+`F4` opens the list of functions. The performance meter is one of them.
 - `python3 tools/measure.py` makes all tables of this chapter for your computer. It takes fifteen
   minutes. Do not touch the computer meanwhile, and see that it does not fall asleep. Ours did, in
   the middle of a table, and for some hours we believed that shadows make a picture faster. On a

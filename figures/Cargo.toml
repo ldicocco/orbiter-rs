@@ -13,6 +13,8 @@ orbiter-core.workspace = true
 orbiter-extras.workspace = true
 orbiter-golden.workspace = true
 orbiter-sim.workspace = true
+# The volume's own functions, so that its figures show what its programs compute.
+volume-3 = { path = "../volume-3/code" }
 
 [lints.rust]
 unsafe_code = "warn"

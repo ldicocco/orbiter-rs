@@ -133,13 +133,13 @@ change, and Neptune is dark. Both are right.
 ## No gray in space
 
 How bright is a piece of the ground? If the light comes at an angle, the same light covers more
-ground. The brightness goes with the cosine of the angle between the vertical $\vec n$ and the
-direction to the Sun $\vec s$, and behind the horizon it is zero:
+ground. The brightness goes with the cosine of the angle between the vertical $\mathbf{n}$ and the
+direction to the Sun $\mathbf{s}$, and behind the horizon it is zero:
 
 ![The brightness of the ground depends on the angle between the vertical and the Sun. Behind the planet lies its shadow.](../images/ch21-light.svg)
 
 $$
-L = \frac{E}{\pi}\thinspace  a\thinspace  \max(0,\ \vec n \cdot \vec s)
+L = \frac{E}{\pi}\thinspace  a\thinspace  \max(0,\ \mathbf{n} \cdot \mathbf{s})
 $$
 
 Here $a$ is the **albedo**, the part of the light that the ground sends back.
@@ -232,7 +232,7 @@ impl Ball {
 
 The Moon is in the middle of the three cases, by one of the greatest accidents in the solar system.
 It is 400 times smaller than the Sun and 400 times closer. If it is a little closer, we get a total
-eclipse for some minutes. If it is a little farther, a ring of the Sun remains.
+eclipse for a few minutes. If it is a little farther, a ring of the Sun remains.
 
 ## In Orbiter
 
@@ -418,8 +418,9 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
 ```
 
 Read it with the formulas in mind. For the Sun itself, `glow` is the answer. For a planet,
-`vertical` is $\vec n$, `to_sun` is $\vec s$, and `lit` is their product. Then every ball that may
-stand in the light takes its part away. At the end comes $E/\pi$ and the exposure. That is all.
+`vertical` is $\mathbf{n}$, `to_sun` is $\mathbf{s}$, and `lit` is their product. Then every ball
+that may stand in the light takes its part away. At the end comes $E/\pi$ and the exposure. That is
+all.
 
 The rings of Saturn take the same way with two changes. They have two sides, and `mix` finds the
 place between their outer and their inner edge.
@@ -495,8 +496,8 @@ impl Ball {
 }
 ```
 
-It checks whether the half shadow of one ball reaches the other. Most new moons pass the Earth. Then
-the list is empty and the shader has nothing to do.
+It checks whether the half shadow of one ball reaches the other. At most new moons it misses the
+Earth. Then the list is empty and the shader has nothing to do.
 
 ### A map around a ball
 

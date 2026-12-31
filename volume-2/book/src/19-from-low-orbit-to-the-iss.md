@@ -324,7 +324,8 @@ is right, you have to ask each part.
 - **Doubt.** Our program reads the exact place of both ships out of the simulator. A real ship
   measures it, with errors, and has to guess how large these are.
 - **The station.** The program does not know that the station has solar panels. Nothing tells it
-  that it flies through one. The simulator does not know it either: ships touch only at their ports.
+  that it flies through one. The simulator does not know it either: in this volume, ships touch
+  only at their ports. Volume 3, Chapter 11 changes that.
 - **People.** In a real approach, there are points where the ship stops and somebody has to say yes.
   `same_velocity` ends at a place that would be good for that.
 

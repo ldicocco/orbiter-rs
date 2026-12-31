@@ -70,7 +70,7 @@ Thrusters rarely work alone. To lift the nose, a ShuttlePB fires four of its sma
 front that push up and two behind that push down. Such a team is a **group**. The original has 15
 kinds of groups with a fixed meaning, and the pilot commands groups, never single thrusters. (We add
 two for ships of Volume 4: engines that breathe air, and engines that turn. In the original they are
-the private matter of one ship.)
+the private matter of one ship. `Own` is for what a ship that is written as a script adds.)
 
 ```rust
 {{#include ../../../crates/orbiter-core/src/vessel.rs:group}}
@@ -342,11 +342,11 @@ their engines, as far as the port knows their classes.
 ## What it leaves out
 
 - Of the ships with a module, this volume has the ShuttlePB and the two versions of the
-  Delta-glider. Volume 4 adds the Shuttle-A and Atlantis. Others, such as the Dragonfly, take part
-  with what their files say, which is not much. They are heavier or lighter than they should be, and
-  have no engines.
-- Wings are missing in the designs (Volume 3). The meshes and the parts that move on them are there,
-  and Chapter 6 brings them to life.
+  Delta-glider. Volume 4 adds the Shuttle-A, Atlantis and, as files of a new kind, some others, such
+  as the Dragonfly. Until then they take part with what their files say, which is not much. They are
+  heavier or lighter than they should be, and have no engines.
+- Wings, feet and fire do nothing yet (Volume 3). The meshes and the parts that move on them come to
+  life in Chapter 6.
 - A ship cannot get a new design in flight through a command. The function `equip` is ready for it,
   though, because it removes the old parts first.
 - Only we can add a module, because it has to be compiled into the simulator. Volume 4, Chapter 10

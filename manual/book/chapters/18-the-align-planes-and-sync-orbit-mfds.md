@@ -53,7 +53,7 @@ and half after it. When it is time, the word *[BURN]* appears in the line.
 | `AR` | `A` | follow the body that pulls most strongly |
 | `TGT` | `T` | choose a target |
 | `ELS` | `E` | type a plane instead of a target: its inclination and the longitude of its ascending node |
-| `MOD` | `M` | what the ship is doing: Auto, Orbit, Ascent or Surface. In the mode Auto the instrument sees it by itself |
+| `MOD` | `M` | what the ship is doing: Orbit, Ballist (it is still climbing) or Surface. In the mode Auto the instrument sees it by itself |
 
 With `ELS` you can go into a plane in which nobody flies yet. A small window asks for the two
 numbers in degrees, with a space between them, such as `51.6 120`. Both are measured from the

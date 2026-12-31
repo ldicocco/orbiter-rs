@@ -10,7 +10,7 @@ use bevy::prelude::*;
 use orbiter_core::settings::Settings;
 
 use crate::options::Options;
-use crate::places::Places;
+use crate::places::{self, Places};
 
 // ANCHOR: choices
 /// What somebody has chosen: in the file, on the command line, and since then.
@@ -81,10 +81,7 @@ impl Choices {
             return Ok(());
         }
         if let Some(path) = &self.path {
-            if let Some(folder) = path.parent() {
-                fs::create_dir_all(folder)?;
-            }
-            fs::write(path, updated.changes())?;
+            places::write(path, &updated.changes())?;
         }
         self.file = updated;
         self.start = self.now.clone();
@@ -144,6 +141,13 @@ mod tests {
         // The next start without the option.
         let again = read(&Options::default());
         assert!(!again.now.rules.damage && !again.now.view.names);
+
+        // Where the draft should be is a folder. A full disk has the same effect.
+        fs::create_dir(home.join("settings.toml.new")).expect("a folder");
+        choices.now.view.names = true;
+        choices.write().expect_err("nobody can write here");
+        let after = fs::read_to_string(places.settings()).expect("the old file");
+        assert_eq!(after, text);
 
         // A file with a mistake is not overwritten.
         fs::write(places.settings(), "[view\n").expect("a file");

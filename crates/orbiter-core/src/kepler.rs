@@ -11,8 +11,8 @@
 ///
 /// The solution for a moment before is a good `guess`, and saves steps.
 /// C++: `Elements::EccAnomaly`.
-// DIVERGES: for open orbits the original begins at the mean anomaly, and its 16 steps end
-// before the solution if that is larger than about 100,000.
+// DIVERGES: for open orbits the original begins at the mean anomaly or, if that is worse,
+// at 0. If the mean anomaly is larger than about 100,000, 16 steps are not enough.
 pub fn eccentric_from_mean(mean: f64, e: f64, guess: Option<f64>) -> f64 {
     const TOLERANCE: f64 = 1e-14;
     const MOST_STEPS: usize = 16;

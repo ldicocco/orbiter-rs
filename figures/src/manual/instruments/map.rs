@@ -126,7 +126,11 @@ pub fn screen() -> Canvas {
         moons: Vec::new(),
         ships: Vec::new(),
         own: Some(traveler("GL-02", ship)),
-        target: Some(Target::Traveler(traveler("ISS", station))),
+        // The program writes the course of the pilot's own ship only.
+        target: Some(Target::Traveler(Traveler {
+            course: None,
+            ..traveler("ISS", station)
+        })),
     };
     let sketch = map::draw(&facts, &View::default(), Show::default(), false);
     glass::live(&BUTTONS, &sketch, |g| {

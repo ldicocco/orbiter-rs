@@ -294,7 +294,7 @@ impl StateVector {
     }
 
     /// The angular momentum per kilogram, in m²/s. Orbiter's axes are left-handed, so the
-    /// factors have changed places (Chapter 2). C++: `Elements::HVec`.
+    /// factors have changed places (Volume 1, Chapter 2). C++: `Elements::HVec`.
     pub fn angular_momentum(&self) -> DVec3 {
         self.velocity.cross(self.position)
     }
@@ -356,7 +356,7 @@ second, and reports what did happen:
    11       20°      1.63      69.99     -374        -      400   leaves
 ```
 
-The forecast is right to a kilometer or two. In the second and third line you see the four balls of
+The forecast is right to a kilometer or two. The second and third line are like the four balls of
 the picture: the same speed, the same energy, and the sum of the altitudes is the same, 8958
 kilometers. Some of these ships fly through the solid Earth, which is a point here, and we let them.
 

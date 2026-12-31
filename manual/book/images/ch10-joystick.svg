@@ -20,12 +20,10 @@
 <polyline points="96.00,246.00 96.00,200.00" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <polygon points="96.00,194.00 92.20,204.00 99.80,204.00" fill="#c2410c"/>
 <text x="300.00" y="117.80" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">left and right: roll</text>
-<text x="300.00" y="131.79" text-anchor="start" font-size="11.5" fill="#1d4ed8" xml:space="preserve">(with button 2: yaw)</text>
 <text x="276.00" y="41.80" text-anchor="start" font-size="11.5" fill="#15803d" xml:space="preserve">forward: nose down</text>
 <text x="276.00" y="55.80" text-anchor="start" font-size="11.5" fill="#15803d" xml:space="preserve">back: nose up</text>
 <text x="254.00" y="191.79" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">twist, or pedals: yaw</text>
 <text x="186.00" y="27.80" text-anchor="end" font-size="11.5" fill="#7e22ce" xml:space="preserve">hat: look around</text>
-<text x="186.00" y="41.80" text-anchor="end" font-size="11.5" fill="#7e22ce" xml:space="preserve">with button 2: move the panel</text>
 <text x="8.00" y="171.79" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">throttle:</text>
 <text x="8.00" y="185.79" text-anchor="start" font-size="11.5" fill="#c2410c" xml:space="preserve">main engines</text>
 <text x="220.00" y="289.80" text-anchor="middle" font-size="11.5" fill="#334155" xml:space="preserve">In translation mode the stick moves the ship up, down, left and right instead.</text>

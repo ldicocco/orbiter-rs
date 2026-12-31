@@ -264,8 +264,8 @@ The menu is a row of words. It appears when the mouse is at the upper edge, or s
 keyboard uses, so it cannot be wrong, even if you change the keys.
 
 There is one more thing to take care of. While you type a name into a window, the letters must not
-fly the ship. `G` would lower the landing gear, and `K` would open the hatch. egui knows whether a
-text field has the focus. If it has, a switch turns off all keys of the program at one place:
+fly the ship. `G` would lower the landing gear, and `K` would open the nose cone. egui knows whether
+a text field has the focus. If it has, a switch turns off all keys of the program at one place:
 
 ```rust
 #[test]
@@ -492,9 +492,10 @@ $$
 \dot\Omega = -\frac{3}{2}\thinspace J_2\left(\frac{R}{p}\right)^{\negthinspace 2} n\cos i ,
 $$
 
-and with $p = 6735$ km, $i = 51.6°$ and $n = 5655°$ per day it is about 5.1° per day to the west. At
-the northernmost and southernmost points of the orbit this moves the ship to the side by $p \sin i$
-times this angle, which is 470 kilometers. The 461 kilometers in the table fit well.
+and with $p = 6735$ km, $i = 51.6°$ and $n = 5655°$ per day it is about 5.1° per day to the west.
+Where the orbit crosses the equator, this moves the ship to the side by $p \sin i$ times this angle,
+which is 470 kilometers. After a day the station is close to such a point, and the 461 kilometers in
+the table fit well.
 
 One could put this turn into the jump. The original does not, and we do not either. Whoever jumps by
 a month gets an orbit of the right shape, at the right height and with the right inclination. If you
@@ -918,7 +919,7 @@ The two drags do not cancel, because the scale has changed between them.
 
 ## Names and arrows
 
-Some helpers are not in windows but in the scene. `Alt+F9` writes the names of cities, craters and
+Some helpers are not in windows but in the scene. `Alt`+`F9` writes the names of cities, craters and
 bases on the ground. The original has lists of them for the Earth, for Venus and for the large
 moons, with a longitude, a latitude and a name in each line. If all of them were written, nobody
 could read any. So every name has to find a free place:
@@ -1021,7 +1022,7 @@ impl Forces {
 
     /// The forces on a ship, or `None` if it is none or has no attitude.
     pub fn on(world: &World, ship: Entity) -> Option<Self> {
-        let ship = world.entity(ship);
+        let ship = world.get_entity(ship).ok()?;
         let Attitude(turning) = *ship.get()?;
         let Course(course) = *ship.get()?;
         let Mass(mass) = *ship.get()?;
@@ -1251,11 +1252,11 @@ Start a flight, and press `F4`:
 cargo run --release -- --scenario "Delta-glider/Docked at ISS"
 ```
 
-The menu opens the ship list (`F3`), the camera (`Ctrl+F1`), the time (`Ctrl+F2`), the information
-window (`Ctrl+I`), the map (`Ctrl+M`), the controls of the ship (`Ctrl+Space`), the helpers
-(`Ctrl+F9`), the settings (`F6`) and the list of the keys (`Alt+F1`). The scenario editor is behind
-"Functions", as in the original (`Ctrl+F4`). `Esc` closes the window that you opened last. On a Mac,
-the system takes some of these keys for itself. The menu works in any case.
+The menu opens the ship list (`F3`), the camera (`Ctrl`+`F1`), the time (`Ctrl`+`F2`), the
+information window (`Ctrl`+`I`), the map (`Ctrl`+`M`), the controls of the ship (`Ctrl`+`Space`),
+the helpers (`Ctrl`+`F9`), the settings (`F6`) and the list of the keys (`Alt`+`F1`). The scenario
+editor is behind "Functions", as in the original (`Ctrl`+`F4`). `Esc` closes the window that you
+opened last. On a Mac, the system takes some of these keys for itself. The menu works in any case.
 
 A good first experiment is an orbit that would take hours to reach. Pause, open the scenario editor,
 set the highest point to 35,786 km, and press "Put it there". Then look at the map.

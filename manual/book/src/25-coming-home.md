@@ -123,8 +123,8 @@ holds you up.
 5. At **5.8 km/s**, 66 kilometers high, let the nose come down to **11°** above the direction of
    flight, and keep banking. The air is denser now, and neither the elevator nor the thrusters could
    hold 40° much longer. The low nose also brakes less, and you need the distance.
-6. The load grows to **1.8 g** in this moment and stays below 1.5 g afterward. The wings carry six
-   times more.
+6. The load grows to **1.8 g** in this moment and then stays below 1.5 g until the glide. The wings
+   carry more than ten times as much.
 7. At **50 kilometers** the rudders are strong enough alone. Switch the thrusters off with
    `Ctrl`+`Numpad /`. If the ship does not obey, the rudders may be off: `Alt`+`Numpad /`.
 8. At **750 m/s**, 34 kilometers high and 166 kilometers before the Cape, level the wings. Now you

@@ -4,7 +4,7 @@
 //! Not ported: the settings that move the folders elsewhere
 
 use std::borrow::Cow;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::{fmt, fs, io, iter};
 
 use crate::blueprint::Flaw;
@@ -45,7 +45,7 @@ impl Installation {
 
     /// All files or folders with a path below one of the folders. The one that counts is
     /// the first.
-    fn all(&self, path: &str) -> impl Iterator<Item = PathBuf> {
+    pub(crate) fn all(&self, path: &str) -> impl Iterator<Item = PathBuf> {
         let roots = self.add_ons.iter().chain([&self.root]);
         roots.flat_map(move |root| below(root.clone(), path))
     }
@@ -120,7 +120,10 @@ fn below(folder: PathBuf, path: &str) -> Box<dyn Iterator<Item = PathBuf> + '_> 
 /// The files and folders with this name in `folder`: first the one that is written in the
 /// same way, then all others. No name leads out of the folder.
 fn spellings(folder: PathBuf, name: &str) -> impl Iterator<Item = PathBuf> {
-    let is_inside = !matches!(name, "." | "..");
+    // `..` is not the only way out. On Windows `C:` is one, too.
+    let mut parts = Path::new(name).components();
+    let is_inside = matches!(parts.next(), Some(Component::Normal(_)));
+    let is_inside = is_inside && parts.next().is_none();
     let exact = Some(folder.join(name)).filter(|path| is_inside && path.exists());
     let found = exact.clone();
     let others = iter::once_with(move || {
@@ -189,6 +192,8 @@ pub fn decode(bytes: &[u8]) -> Cow<'_, str> {
         'Ž', '\u{8f}', '\u{90}', '‘', '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›',
         'œ', '\u{9d}', 'ž', 'Ÿ',
     ];
+    // Some editors put an invisible mark in front of UTF-8.
+    let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
     str::from_utf8(bytes).map_or_else(
         |_| {
             let letters = bytes.iter().map(|&byte| match byte {
@@ -356,7 +361,13 @@ mod tests {
 
     #[test]
     fn nothing_leads_out() {
-        for path in ["src/../src/files.rs", "../orbiter-core", "nowhere.cfg"] {
+        for path in [
+            "src/../src/files.rs",
+            "src/./files.rs",
+            "../orbiter-core",
+            "C:/Windows",
+            "nowhere.cfg",
+        ] {
             let error = here().find(path).unwrap_err();
             assert!(matches!(error.problem, FileProblem::Missing), "{error}");
         }
@@ -366,5 +377,6 @@ mod tests {
     fn old_letters_are_readable() {
         assert_eq!(decode(b"Peenem\xfcnde \x96 V\x80"), "Peenemünde – V€");
         assert_eq!(decode("Peenemünde".as_bytes()), "Peenemünde");
+        assert_eq!(decode("\u{feff}Peenemünde".as_bytes()), "Peenemünde");
     }
 }

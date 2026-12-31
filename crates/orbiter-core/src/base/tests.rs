@@ -274,6 +274,11 @@ fn a_body_has_bases_with_and_without_files() {
     );
     write("Config/Rock/Towns/B.cfg", "Something else");
     write("Config/Rock/Towns/C.cfg", "BASE-V2.0\nName = C");
+    // There is an outpost already.
+    write(
+        "Config/Rock/Towns/D.cfg",
+        "BASE-V2.0\nName = OUTPOST\nLocation = 3 4",
+    );
 
     let found = bases(&Installation::new(&root), "Rock", 0.0).expect("a body");
     let names = |base: &Result<Base, _>| base.as_ref().map(|b| b.name.clone()).ok();
@@ -282,6 +287,31 @@ fn a_body_has_bases_with_and_without_files() {
     // `Nowhere` has only one number, and C does not say where it is.
     assert_eq!(names, [outpost, None, a, None]);
     std::fs::remove_dir_all(&root).ok();
+}
+
+#[test]
+fn a_wrong_number_does_not_fill_the_memory() {
+    let base = Base::read(
+        "BASE-V2.0\nName = A\nLocation = 1 2\nBEGIN_OBJECTLIST\n\
+         RUNWAY\nEND1 0 0 0\nEND2 1000 0 0\nNRWSEG 4e9\nRWSEG1 4e9 1 0 1 0 1\nEND\n\
+         RUNWAYLIGHTS\nEND1 0 0 0\nEND2 1000 0 0\nCOUNT1 4e9\nEND\n\
+         SOLARPLANT\nGRID 200 4e9\nEND\nEND_OBJECTLIST",
+    )
+    .expect("a base");
+    let [
+        Object::Runway(runway),
+        Object::RunwayLights(lights),
+        Object::Panels(panels),
+    ] = &*base.objects
+    else {
+        panic!("three objects, not {:?}", base.objects);
+    };
+    assert_eq!((runway.pieces.len(), lights.count), (1000, 1000));
+    // More corners than a triangle can name.
+    assert_eq!(panels.grid, [200, 1000]);
+    let part = panels.part(DVec3::Y, &Land::new(&base, 6e6, &|_| 0.0));
+    let largest = part.triangles.iter().flatten().max();
+    assert!(largest.is_some_and(|corner| usize::from(*corner) < part.corners.len()));
 }
 
 #[test]

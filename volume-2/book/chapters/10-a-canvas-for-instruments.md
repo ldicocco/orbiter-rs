@@ -739,7 +739,7 @@ Power
 
 The button `UNT` changes the unit. `MNU` shows the two lines of help for it, with the key in
 brackets, and `SEL` lists all modes: ours, the six that you will know at the end of this volume, and
-one for flights through the air, from Volume 3. Nobody wrote these pages. They come from the tables
+four for flights near the ground, from Volume 3. Nobody wrote these pages. They come from the tables
 of the modes. After `PWR` the screen is dark.
 
 ## How we know

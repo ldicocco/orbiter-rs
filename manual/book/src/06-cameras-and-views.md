@@ -21,8 +21,8 @@ the ship that you **control**, which makes it the key for getting home.
 ## Looking around in the cockpit
 
 Hold the **right** mouse button and move the mouse, or use `Alt` with the arrow keys. `Home` looks
-straight ahead again. The wheel narrows and widens the view, like binoculars. More about cockpits is
-in Chapter 7.
+straight ahead again. `Z` narrows the view, like binoculars, and `X` widens it. More about cockpits
+is in Chapter 7.
 
 The left button is for operating switches. Where no switch is under it, it turns your head as well.
 
@@ -77,10 +77,10 @@ best way to enjoy a launch.
 
 - **Free:** you turn the camera with the arrow keys, or with the right mouse button, and walk with
   `Ctrl` and the arrow keys.
-- **Locked on the target:** the camera always looks at the ship. The right mouse button and `Ctrl`
-  with the arrow keys now move your place.
-- `PgUp` raises you and `PgDn` lowers you, in both cases. Below 50 meters the camera follows the
-  hills, so that you do not walk into one.
+- **Locked on the target:** the camera always looks at the ship. The mouse does not turn it, but you
+  still walk with `Ctrl` and the arrow keys.
+- `PgUp` raises you and `PgDn` lowers you, in both cases. Your height counts from the ground below
+  you, so the camera follows the hills, and you do not walk into one.
 
 To get there, open the camera window. Under *From the ground* choose a base, or a body with a
 longitude, a latitude and a height, and press *Stand there*. The camera then follows its target.
@@ -101,7 +101,7 @@ The **field of view** is the angle between the upper and the lower edge of the p
 
 A small angle is a telescope. It brings the Moon near without moving you, and it makes distances
 look flat. A large angle shows more of the surroundings and stretches the edges. For cockpits, 50 to
-60 degrees feel natural. The cockpit and the outside each remember their own angle.
+60 degrees feel natural. The angle is the same in the cockpit and outside.
 
 > [!TIP]
 > Everything on the screen has turned tiny or huge? You have touched `Z` or `X`. The current angle
@@ -139,5 +139,5 @@ bring theirs along.
 
 - Lost? `F1`.
 - `F2` changes how the camera follows, `F3` changes the ship.
-- The right button turns, the wheel moves or zooms.
+- The right button turns the camera, and outside the wheel moves it closer.
 - `Z` and `X` change the angle and not the distance.

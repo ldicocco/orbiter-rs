@@ -48,14 +48,15 @@ impl MarkerList {
             lines.partition(|line| !line.contains(':'));
         for line in head {
             let mut words = line.split_whitespace();
-            match (words.next(), words.next()) {
-                (Some("InitialState"), Some(state)) => {
-                    list.is_on = state.eq_ignore_ascii_case("on");
-                }
-                (Some("ColourIdx"), Some(color)) => {
-                    list.color = color.parse().map_or(1, |color: usize| color.min(5));
-                }
-                _ => {}
+            let [Some(key), Some(value)] = [words.next(), words.next()] else {
+                continue;
+            };
+            if key.eq_ignore_ascii_case("InitialState") {
+                list.is_on = value.eq_ignore_ascii_case("on");
+            } else if key.eq_ignore_ascii_case("ColourIdx") {
+                list.color = value
+                    .parse()
+                    .map_or(1, |color: i32| color.clamp(0, 5) as usize);
             }
         }
         list.marks = data.into_iter().filter_map(marker).collect();
@@ -113,6 +114,9 @@ mod tests {
             marker([170.0, -10.0], "Cassini-Huygens"),
         ];
         assert_eq!(list.marks, expected);
+        // Capitals do not matter, and a color that does not exist is the nearest one.
+        let list = MarkerList::read("", "INITIALSTATE On\ncolouridx -3\n");
+        assert_eq!((list.is_on, list.color), (true, 0));
     }
 
     #[test]

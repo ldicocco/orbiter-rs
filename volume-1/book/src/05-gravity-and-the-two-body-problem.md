@@ -287,7 +287,7 @@ second, and reports what did happen:
 {{#include ../../code/output/ch05_energy.txt:1:8}}
 ```
 
-The forecast is right to a kilometer or two. In the second and third line you see the four balls of
+The forecast is right to a kilometer or two. The second and third line are like the four balls of
 the picture: the same speed, the same energy, and the sum of the altitudes is the same, 8958
 kilometers. Some of these ships fly through the solid Earth, which is a point here, and we let them.
 

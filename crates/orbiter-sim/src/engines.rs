@@ -150,24 +150,28 @@ impl Helm<'_, '_> {
 
     /// Puts the lever of a group to a level. C++: `Vessel::SetThrusterGroupLevel`.
     pub fn set(&mut self, ship: Entity, group: Group, level: f64) {
-        let level = level.clamp(0.0, 1.0);
-        self.command(ship, group, |throttle| throttle.lever = level);
+        self.command(ship, group, |throttle| throttle.put(level));
     }
 }
 // ANCHOR_END: helm
 
 // ANCHOR: levers
 impl Helm<'_, '_> {
-    /// Where the lever of a group is, from 0 to 1.
-    pub fn lever(&self, ship: Entity, group: Group) -> f64 {
+    /// The mean value of something in the throttles of a group.
+    fn mean(&self, ship: Entity, group: Group, value: fn(&Throttle) -> f64) -> f64 {
         let parts = self.ships.get(ship).into_iter().flat_map(Parts::iter);
         let mut groups = parts.filter_map(|part| self.groups.get(part).ok());
         let Some(members) = groups.find(|other| other.kind == group) else {
             return 0.0;
         };
         let throttles = members.thrusters.iter().map(|&one| self.throttles.get(one));
-        let levers: Vec<_> = throttles.flatten().map(|one| one.lever).collect();
-        levers.iter().sum::<f64>() / levers.len().max(1) as f64
+        let values: Vec<_> = throttles.flatten().map(value).collect();
+        values.iter().sum::<f64>() / values.len().max(1) as f64
+    }
+
+    /// Where the lever of a group is, from 0 to 1.
+    pub fn lever(&self, ship: Entity, group: Group) -> f64 {
+        self.mean(ship, group, |throttle| throttle.lever)
     }
 
     /// Moves the lever of a group.
@@ -177,6 +181,7 @@ impl Helm<'_, '_> {
     }
 
     /// Moves the lever that the main and the retro engines share. It stops in the middle.
+    /// It begins at what the engines do now, even if a key does it and not the lever.
     /// C++: `Vessel::IncMainRetroLevel`.
     pub fn shift_main(&mut self, ship: Entity, way: f64) {
         let [ahead, behind] = if way > 0.0 {
@@ -184,10 +189,15 @@ impl Helm<'_, '_> {
         } else {
             [Group::Retro, Group::Main]
         };
-        if self.lever(ship, behind) > 0.0 {
-            self.shift(ship, behind, -way.abs());
+        let thrust = |helm: &Self, group| {
+            helm.mean(ship, group, |throttle| throttle.lever.max(throttle.level))
+        };
+        let open = thrust(self, behind);
+        if open > 0.0 {
+            self.set(ship, behind, open - way.abs());
+            self.set(ship, ahead, 0.0);
         } else {
-            self.shift(ship, ahead, way.abs());
+            self.set(ship, ahead, thrust(self, ahead) + way.abs());
         }
     }
 }
@@ -241,7 +251,7 @@ pub fn put_lever(
             if engine.is_none_or(|engine| engine == number)
                 && let Some(mut throttle) = world.get_mut::<Throttle>(thruster)
             {
-                throttle.lever = level.clamp(0.0, 1.0);
+                throttle.put(level);
             }
         }
     }

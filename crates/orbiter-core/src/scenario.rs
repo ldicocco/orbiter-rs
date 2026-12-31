@@ -479,13 +479,21 @@ impl Scenario {
         let old = Self::from_config(&config)?;
         let mut page = Page::new(text);
 
+        let ships = config.list("SHIPS").unwrap_or_default();
+        if let Some(last) = ships.last().filter(|line| !line.is("END")) {
+            // The file breaks off in a ship. It needs an end before anything can follow.
+            page.append(*last, "END\n");
+            return self.write_into(&page.finish());
+        }
+
         if let Some(date) = self.date.filter(|_| self.date != old.date) {
             let line = format!("  Date MJD {date}\n");
             let environment = config.list("ENVIRONMENT").unwrap_or_default();
-            if let Some(old) = environment.iter().find(|line| line.entry().is("Date")) {
+            let mut lines = environment.iter();
+            if let Some(old) = lines.rfind(|line| line.entry().is("Date")) {
                 page.replace(*old, &line);
-            } else if let Some(last) = environment.last() {
-                page.append(*last, &line);
+            } else if let Some(last) = config.last_of("ENVIRONMENT") {
+                page.append(last, &line);
             } else {
                 let system = self.system.iter();
                 let system: String =
@@ -498,14 +506,18 @@ impl Scenario {
         if let Some(focus) = self.focus.as_ref().filter(|_| self.focus != old.focus) {
             let line = format!("  Ship {focus}\n");
             let block = config.list("FOCUS").unwrap_or_default();
-            match block.iter().find(|line| line.entry().is("Ship")) {
-                Some(old) => page.replace(*old, &line),
-                None => page.end += &format!("BEGIN_FOCUS\n{line}END_FOCUS\n"),
+            if let Some(old) = block.iter().find(|line| line.entry().is("Ship")) {
+                page.replace(*old, &line);
+            } else if let Some(last) = config.last_of("FOCUS") {
+                page.append(last, &line);
+            } else {
+                page.end += &format!("BEGIN_FOCUS\n{line}END_FOCUS\n");
             }
         }
 
-        let ships = config.list("SHIPS").unwrap_or_default();
         let blocks = ships.split_inclusive(|line| line.is("END"));
+        // An `END` without a ship is no block.
+        let blocks = blocks.filter(|block| !block[0].is("END"));
         for (before, block) in old.ships.iter().zip(blocks) {
             let now = self.ships.iter().find(|ship| ship.name == before.name);
             let Some(now) = now else {
@@ -554,9 +566,9 @@ impl Scenario {
             format!("{name}:{class}\n{place}{notes}END\n")
         });
         let new: String = new.collect();
-        match ships.last() {
+        match config.last_of("SHIPS") {
             _ if new.is_empty() => {}
-            Some(last) => page.append(*last, &new),
+            Some(last) => page.append(last, &new),
             None => page.end += &format!("\nBEGIN_SHIPS\n{new}END_SHIPS\n"),
         }
         Ok(page.finish())
@@ -599,7 +611,11 @@ impl Page {
     }
 
     fn finish(self) -> String {
-        self.lines.concat() + &self.end.replace('\n', self.line_end)
+        let mut text = self.lines.concat();
+        if !(self.end.is_empty() || text.is_empty() || text.ends_with('\n')) {
+            text += self.line_end;
+        }
+        text + &self.end.replace('\n', self.line_end)
     }
 }
 // ANCHOR_END: write
@@ -747,4 +763,44 @@ END_SHIPS
         }
     }
     // ANCHOR_END: test_laws
+
+    #[test]
+    fn a_file_with_a_flaw_can_be_changed_too() {
+        let mut flight = read(FLIGHT);
+        flight.date = Some(60_000.25);
+        flight.focus = Some("ISS".to_owned());
+        flight.ships[0].notes.set("AROT", "0.5 0 0");
+        // The angles of an orbit lose their last digit on the way from radians to degrees.
+        flight.ships[1].place = flight.ships[0].place.clone();
+        flight.ships[2].place = flight.ships[0].place.clone();
+        flight.ships[2].notes.set("SEAT", "cold");
+        flight.ships.push(Ship {
+            name: "New".to_owned(),
+            ..flight.ships[0].clone()
+        });
+        let (broken_off, _) = FLIGHT.split_once("END\nEND_SHIPS").expect("an end");
+        for text in [
+            // The last line has no end.
+            FLIGHT.trim_end(),
+            // The lists are empty.
+            "BEGIN_ENVIRONMENT\nEND_ENVIRONMENT\nBEGIN_FOCUS\nEND_FOCUS\n\
+             BEGIN_SHIPS\nEND_SHIPS\n",
+            // There is an `END` too many, or too few.
+            &FLIGHT.replace("END\nISS", "END\nEND\nISS"),
+            &FLIGHT.replace("END\nEND_SHIPS", "END_SHIPS"),
+            &format!("BEGIN_FOCUS\nEND_FOCUS\n{broken_off}"),
+            // The last of two dates counts.
+            &FLIGHT.replace("  Date", "  Date MJD 5\n  Date"),
+        ] {
+            let same = read(text).write_into(text).expect("a flight");
+            assert_eq!(read(&same), read(text));
+            let written = flight.write_into(text).expect("a flight");
+            let again = read(&written);
+            assert_eq!(again.ships, flight.ships, "{written}");
+            assert_eq!(
+                (again.date, again.focus),
+                (flight.date, flight.focus.clone())
+            );
+        }
+    }
 }

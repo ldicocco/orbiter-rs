@@ -87,17 +87,20 @@ proc.Frameskip = proc.skip
 -- In Lua 5.1 a function that is called through `pcall` cannot wait. In a coroutine it can:
 -- when it pauses, whoever called `pcall` pauses, too, and goes on with it afterwards.
 local resume, status = coroutine.resume, coroutine.status
+local is_overdue, count_resume = proc.is_overdue, proc.count_resume
+proc.count_resume = nil
 
 -- An error, or the news that the script has worked too long without a pause. Nobody can
 -- catch the second one.
 local function checked(ok, ...)
-  if not ok and proc.is_overdue() then
+  if not ok and is_overdue() then
     error((...), 0)
   end
   return ok, ...
 end
 
 function coroutine.resume(co, ...)
+  count_resume()
   return checked(resume(co, ...))
 end
 
@@ -153,7 +156,7 @@ end
 
 local function continue_job(n, ...)
   local job = branch[n]
-  local ok, problem = coroutine.resume(job, ...)
+  local ok, problem = resume(job, ...)
   if not ok then
     term.err('job ' .. n .. ': ' .. tostring(problem))
   end
@@ -173,6 +176,7 @@ function proc.bg(func, ...)
   branch.count = branch.count + 1
   term.out('job id=' .. n .. ' (' .. branch.count .. ' jobs)')
   continue_job(n, ...)
+  count_resume()
   return n
 end
 
@@ -184,9 +188,13 @@ function proc.kill(n)
 end
 
 -- The program calls this in every step, after the script itself. If no time passes,
--- because the simulation is paused, the jobs wait.
+-- because the simulation is paused, the jobs wait. If one has worked too long, the
+-- others wait for the next step.
 function _idle(time_passes)
   for n = 1, time_passes and branch.nslot or 0 do
+    if is_overdue() then
+      break
+    end
     -- One that has begun in this step has done its part already.
     if branch[n] ~= nil and begun[n] ~= now then
       continue_job(n)

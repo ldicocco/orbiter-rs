@@ -50,6 +50,8 @@ Chapter 13 explains it.
 show any of a dozen pages, an orbit, a map, a docking port. `Shift` with a letter operates them, the
 left `Shift` for the left screen and the right one for the right. Chapter 14 explains the buttons.
 
+The drawing has two more parts. They are the original's, and you will not find them on your screen.
+
 **Above on the left: the state of the ship.** From top to bottom:
 
 1. **Fuel** of the main tank, as a bar and in kilograms.
@@ -62,9 +64,7 @@ left `Shift` for the left screen and the right one for the right. Chapter 14 exp
 **Below in the middle: seven buttons for autopilots.** A lit button is a working autopilot, and a
 click switches it. From left to right they stop the rotation, level the ship with the horizon, point
 it forward along the orbit, backward, to the two sides of the orbit's plane, and hold the altitude.
-Chapter 11 is about them.
-
-How large the screens are, and whether you can see through them, is set in the options.
+Here you find the seven in the window *Controls*, `Ctrl`+`Space`. Chapter 11 is about them.
 
 ## Panels
 
@@ -72,8 +72,8 @@ A panel is often larger than your screen, and a ship can have several.
 
 ![Two panels of a ship: the arrow keys move the visible part, and Ctrl with an arrow key goes to the next panel.](../images/ch07-panels.svg)
 
-- **The arrow keys** move the panel. Move it down to see more of the world outside, and up to see
-  all of its gauges.
+- **The arrow keys** move your view over the panel. `↑` shows more of the world outside, and `↓`
+  shows the rest of the gauges.
 - **`Ctrl` with an arrow key** goes to the neighboring panel in that direction, if there is one. The
   Delta-glider has its main panel and one above your head: `Ctrl`+`↑` goes up, and `Ctrl`+`↓` comes
   back.
@@ -91,7 +91,7 @@ You sit in the ship's seat with your eyes where the pilot's are.
 ![The seats of the Delta-glider seen from above, and the keys for looking, leaning and changing the seat.](../images/ch07-lean.svg)
 
 **Looking:** the mouse, or `Alt` with the arrow keys. `Home` looks ahead. `Z` and `X` make the view
-narrower and wider, and the wheel does the same: a narrow view is good for small switches.
+narrower and wider. A narrow view is good for small switches.
 
 **Leaning:** `Ctrl`+`Alt` with `↑`, `←` or `→` moves your head forward or to a side, and it stays
 there. In the Delta-glider, leaning to the side brings you to the window. `Ctrl`+`Alt`+`↓` sits you
@@ -116,7 +116,7 @@ if you lean too far to the side, they leave the glass.
 | Learning the instruments | glass |
 | Long burns, planning, rendezvous | glass or panel |
 | Take-off and landing | panel with the arrow keys pressed until the runway is visible, or virtual |
-| Docking | glass with a transparent screen, or the outside camera on *target from* |
+| Docking | glass, or the outside camera on *target from* |
 | Showing it to friends | virtual |
 
 > [!TIP]

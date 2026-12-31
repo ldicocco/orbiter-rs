@@ -431,7 +431,7 @@ impl Placement {
 /// What the drawn instruments show. All angles are in radians.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Dials {
-    /// Where the nose points: up, and clockwise from north.
+    /// How far the nose points above the horizon.
     pub pitch: f64,
     /// Clockwise from north.
     pub heading: f64,

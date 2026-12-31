@@ -90,7 +90,7 @@ the ground rises by $a$ meters for each meter to the east and by $b$ for each me
 then the vector
 
 $$
-\vec n = (-a,\; 1,\; -b)
+\mathbf{n} = (-a,\; 1,\; -b)
 $$
 
 in the axes east, up, north is perpendicular to it. You can check it with the two directions in the
@@ -174,7 +174,7 @@ the north rim is higher and colder. The slopes of up to 35 degrees are smaller t
 see in photographs, where the walls are vertical steps with flat terraces between them. Again it is
 the distance of the points that makes the difference.
 
-The columns "near" and "from 50 km" are equal, because there are no finer data here. From far away
+The columns "height" and "from 50 km" are equal, because there are no finer data here. From far away
 there is no canyon at all.
 
 ## Ships that float

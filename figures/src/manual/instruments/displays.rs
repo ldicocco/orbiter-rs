@@ -8,7 +8,7 @@ use crate::canvas::{Anchor, Canvas, Color, Font, Text, v};
 use crate::instruments::SCREEN;
 use crate::shapes::heading;
 
-/// The modes in the order of the original, with their keys.
+/// The modes in the order of the program, with their keys.
 const MODES: [(&str, char); 10] = [
     ("Orbit", 'O'),
     ("Surface", 'S'),
@@ -22,21 +22,9 @@ const MODES: [(&str, char); 10] = [
     ("COM/NAV", 'C'),
 ];
 
-/// The modes that the simulator has already, in its order.
-const WORKING: [&str; 6] = [
-    "Orbit",
-    "Docking",
-    "Align Planes",
-    "Sync Orbit",
-    "Transfer",
-    "COM/NAV",
-];
-
 /// The page on which the pilot chooses a mode.
 pub fn selection() -> Canvas {
-    let key = |name: &str| MODES.iter().find(|(other, _)| *other == name);
-    let modes = WORKING.into_iter().filter_map(key);
-    let rows = modes.map(|(name, key)| ([*name, ""], *key));
+    let rows = MODES.map(|(name, key)| ([name, ""], key));
     glass::live(&[], &mfd::list("MODES", "LShift-", rows), |_| ())
 }
 

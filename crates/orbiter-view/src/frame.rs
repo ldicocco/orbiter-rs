@@ -35,6 +35,12 @@ pub fn rotation(rotation: DQuat) -> Quat {
 }
 // ANCHOR_END: frame
 
+/// A direction in the scene, such as that in which the camera looks, back in the frame
+/// of the simulation.
+pub(crate) fn from_scene(direction: Vec3) -> DVec3 {
+    direction.as_dvec3() * DVec3::new(1.0, 1.0, -1.0)
+}
+
 // ANCHOR: transform
 /// Where a part of a ship is, against the axes of the ship. A part that grows does so along
 /// these axes.
@@ -72,6 +78,12 @@ mod tests {
             let mirrored_first = rotation(turn) * direction(vector);
             assert!((turned_first - mirrored_first).length() < 1e-6);
         }
+    }
+
+    #[test]
+    fn the_way_back_ends_at_the_beginning() {
+        let way = DVec3::new(1.0, 2.0, 3.0);
+        assert_eq!(from_scene(direction(way)), way);
     }
 
     #[test]

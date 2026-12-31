@@ -26,11 +26,11 @@ longitude and latitude. The third is the distance.
 ![An external camera has two angles and a distance around its target.](../images/ch22-camera.svg)
 
 We follow the original and store the direction in which the camera *looks*, not the one in which it *stands*.
-Let $\vec d$ be this direction with the length 1, let $\vec p$ be the center of the target and $R$
-its radius. A camera at the distance of $D$ radii is at
+Let $\mathbf{d}$ be this direction with the length 1, let $\mathbf{p}$ be the center of the target
+and $R$ its radius. A camera at the distance of $D$ radii is at
 
 $$
-\vec c = \vec p - D R\thinspace  \vec d
+\mathbf{c} = \mathbf{p} - D R\thinspace  \mathbf{d}
 $$
 
 It goes backward from the target, against its own line of sight. So the target is always exactly in
@@ -134,8 +134,8 @@ pub enum TrackMode {
 | Target from | the second body, behind you | seeing what somebody there would see |
 
 The key `F2` goes through the first three. The two others need the name of a second body, so they
-belong to a dialog, which comes in Volume 2. Until then a scenario can ask for them, and `--from` on
-the command line.
+belong to a dialog, which comes in Volume 4, Chapter 7. Until then a scenario can ask for them, and
+`--from` on the command line.
 
 The example program puts one camera next to the Earth, waits six hours, and asks each mode where the
 camera is now:
@@ -255,7 +255,7 @@ camera looks, and then computes the angles that have the same direction in the n
 ## Standing on the ground
 
 There is a sixth way to look: from a place on a planet, like a spectator at a launch. A longitude, a
-latitude and a height give the place. The frame is the horizon of Chapter 13, so up is up, and the
+latitude and a height give the place. The frame is the horizon of Chapter 2, so up is up, and the
 angles are a direction over the ground.
 
 ```rust
@@ -348,8 +348,8 @@ A click on Jupiter, and the camera should go there. We could just put it there. 
 not know where you are, and where the Earth has gone. So the camera travels, and the original gives
 it three seconds.
 
-The simple way is to go from the first place $\vec a$ to the second place $\vec b$ with a number
-that grows smoothly from 0 to 1:
+The simple way is to go from the first place $\mathbf{a}$ to the second place $\mathbf{b}$ with a
+number that grows smoothly from 0 to 1:
 
 $$
 s(t) = t^2 (3 - 2t)
@@ -686,8 +686,9 @@ size at all.
 
 And there are three cases in which a body gets no name: it is behind the camera, it is hidden behind
 another ball, or it is a moon so close to its planet in the picture that the names would lie on top
-of each other. For the second case we already have a function. `covered_by` from Chapter 21 says how
-much of a disk another one covers, and it does not care that this time the disk is not the Sun.
+of each other. (A globe that fills the window needs no name either.) For the second case we already
+have a function. `covered_by` from Chapter 21 says how much of a disk another one covers, and it
+does not care that this time the disk is not the Sun.
 
 ## At work
 

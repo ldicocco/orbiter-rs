@@ -148,6 +148,14 @@ impl<'a> Config<'a> {
             Some((entry.value, &inside[..count.unwrap_or(inside.len())]))
         })
     }
+
+    /// The line behind which the list `name` can go on: its last one, or `BEGIN_NAME` if
+    /// there is nothing in it.
+    pub(crate) fn last_of(&self, name: &str) -> Option<Line<'a>> {
+        let begin = format!("BEGIN_{name}");
+        let first = self.lines.iter().find(|line| line.entry().is(&begin))?;
+        self.list(name)?.last().or(Some(first)).copied()
+    }
 }
 
 // ANCHOR: item

@@ -117,7 +117,9 @@ the Earth, 288 K everywhere, scale height 7980 m
      50 km       192.5 N     192.5 Pa
 ```
 
-The air really carries itself. At 50 kilometers, two thousandths of it are left above you.
+The air really carries itself. At 50 kilometers, two thousandths of it are left above you. (The
+scale height is not the 8.4 kilometers that belong to 288 K, because the original's file gives the
+Earth the density of air at 0 °C.)
 
 ## Other worlds
 

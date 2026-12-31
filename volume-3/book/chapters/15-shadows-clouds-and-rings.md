@@ -71,8 +71,8 @@ into the night at 400 km: how much of the sunlight is left
       0       -0.27°      0.000    0.000    0.000    0.000
 ```
 
-The straight line is wrong by a twentieth at most, for a second or two. The original needs it only
-for the tiny push of the sunlight on a ship, and there it is more than good enough.
+The straight line is wrong by 6 percent of the full light at most, for a second or two. The original
+needs it only for the tiny push of the sunlight on a ship, and there it is more than good enough.
 
 The last two columns are the news of Chapter 14. The Sun is still a whole disk when its light begins
 to come through the air. Twelve seconds before the end, half of the red light is left and a fifth of
@@ -270,7 +270,7 @@ impl Clouds {
     /// Date, in radians. C++: `Planet::Update`.
     pub fn lead(&self, date: f64) -> f64 {
         self.period
-            .map_or(0.0, |period| (date * 86_400.0 / period).fract() * TAU)
+            .map_or(0.0, |period| (date * DAY / period).fract() * TAU)
     }
 
     /// Where a ray from a place below the clouds goes through them. The place is seen
@@ -719,7 +719,7 @@ already: the camera is at the origin (Volume 1, Chapter 20).
 The note `lighting.tex` in the documentation of the original describes the formulas for the umbra
 and the penumbra, and what a graphics client should do with them. The core uses them in
 `Vessel::IlluminationFactor`, every ten seconds, and every second near the edge of a shadow. For
-clouds the core computes only one angle, `Planet::Update` divides the date by the period. All
+clouds the core computes only one angle: `Planet::Update` divides the date by the period. All
 drawing is left to the client.
 
 For shadows on the ground the original has a number, `ShadowDepth`. If a planet file does not give
@@ -834,8 +834,8 @@ one map, so they cannot drift apart.
 
 ## Summary
 
-- Between light and shadow lies the area of two overlapping disks. A straight line is wrong by a
-  twentieth at most.
+- Between light and shadow lies the area of two overlapping disks. A straight line is wrong by 6
+  percent at most.
 - Air bends light, and the lowest rays most. This is why light arrives in the middle of the Earth's
   shadow, and why it is red.
 - A surface looks as bright through a lens as without it. Only its size changes.

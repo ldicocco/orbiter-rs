@@ -6,8 +6,8 @@ Thank you for your interest. The most useful contributions are often small.
   or function, what you expected, and why.
 - **You know Orbiter well:** compare the user manual with your experience, and tell us where the
   port behaves differently.
-- **You have Linux or Windows, or a joystick:** run the tests and the simulator and report what
-  happens. We have tried little of this ourselves.
+- **You have Windows, Linux or a joystick:** fly, and report what happens. Machines test the
+  program on all three systems, but only on a Mac has a person flown it, and without a joystick.
 - **You want to port something:** open an issue first, because a chapter of the book belongs to
   it. [PORTING.md](PORTING.md) has the rules. The one about licenses is strict: nothing from
   Orbiter's Direct3D 9 client may be used here.

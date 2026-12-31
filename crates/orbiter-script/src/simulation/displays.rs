@@ -12,7 +12,7 @@ use orbiter_sim::hud::HeadUp;
 use orbiter_sim::panels::Highlight;
 
 use crate::functions::Functions;
-use crate::interpreter::with_world;
+use crate::interpreter::{see_world, with_world};
 use crate::tables::constants;
 use crate::values::Vector;
 
@@ -60,7 +60,7 @@ pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
     })?;
     oapi.add("get_mfdmode", |lua, number: usize| {
         let side = side(number)?;
-        with_world(lua, |world| mode_on(world, side))
+        see_world(lua, |world| mode_on(world, side))
     })?;
     oapi.add("toggle_mfdon", |lua, number: usize| {
         let side = side(number)?;
@@ -96,7 +96,7 @@ pub(super) fn add(oapi: &Functions) -> mlua::Result<()> {
         "mfd_buttonlabel",
         |lua, (number, button): (usize, usize)| {
             let side = side(number)?;
-            with_world(lua, |world| {
+            see_world(lua, |world| {
                 let mfd = world.get_resource::<Displays>()?.at(side);
                 mfd.labels().nth(button).map(ToOwned::to_owned)
             })
@@ -152,9 +152,7 @@ pub(crate) fn hud_mode(world: &World) -> usize {
 }
 
 fn head_up(oapi: &Functions) -> mlua::Result<()> {
-    oapi.add("get_hudmode", |lua, ()| {
-        with_world(lua, |world| hud_mode(world))
-    })?;
+    oapi.add("get_hudmode", |lua, ()| see_world(lua, hud_mode))?;
     oapi.add("set_hudmode", |lua, number: usize| {
         let mode = number.checked_sub(1).map(|mode| MODES.get(mode).copied());
         let is_wrong = mode.is_some_and(|mode| mode.is_none());

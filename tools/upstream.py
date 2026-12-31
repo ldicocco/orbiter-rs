@@ -4,7 +4,7 @@
     tools/upstream.py fetch      check out the pinned commit into upstream/ (sources and data)
     tools/upstream.py data       merge its data files into data/, laid out like an installation
     tools/upstream.py tiles DIR  link the tiles of planets from an installation of Orbiter
-    tools/upstream.py sounds     fetch the recorded sounds as well (200 MB), and link them into data/
+    tools/upstream.py sounds     fetch the recorded sounds as well (210 MB), and link them into data/
     tools/upstream.py check      every Rust module names its origin; the files named exist
     tools/upstream.py table      rewrite the table of ported files in PORTING.md
     tools/upstream.py status     what changed upstream since the pin in files we ported

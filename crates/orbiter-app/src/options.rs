@@ -54,7 +54,7 @@ pub(crate) enum Errand {
     Settings,
     /// Prints the version.
     Version,
-    /// Flies without a window. C++: `bConsoleNoGfx`.
+    /// Flies without a window. C++: `bDiableGraphics`.
     Headless,
 }
 
@@ -110,7 +110,7 @@ pub(crate) struct Limits {
     pub(crate) frames: Option<u64>,
     /// A file for the world as it is at the end.
     pub(crate) save: Option<PathBuf>,
-    /// Whether the program ends with the flight. C++: `bAlwaysExit`.
+    /// Whether the program ends with the flight. C++: `bFastExit`.
     pub(crate) exit: bool,
     /// Whether it tells how long its frames have taken.
     pub(crate) times: bool,

@@ -62,7 +62,7 @@ Exercise 1 looks for the smallest one.
 
 A configuration file of the original can have a mesh, a mass and docking ports, but no engine and no
 door. For these its ships need a program. If you look into such a program, though, most of it is a
-list: an engine here, with so much thrust, a door there, with a hinge. A list belongs into a file.
+list: an engine here, with so much thrust, a door there, with a hinge. A list belongs in a file.
 
 Our ship files can say all of this. They are written in TOML, the format in which Cargo describes a
 crate. This is the beginning of one, for a small ship that we will meet again:
@@ -346,8 +346,8 @@ Every ship wants to show something. A window needs a title and a function that g
 {{#include ../../../templates/cricket/src/main.rs:window}}
 ```
 
-It appears in the list of the window *Functions* (Ctrl+F4), next to those of the program. And this
-is the whole rest:
+It appears in the list of the window *Functions* (`Ctrl`+`F4`), next to those of the program. And
+this is the whole rest:
 
 ```rust
 {{#include ../../../templates/cricket/src/main.rs:main}}
@@ -415,7 +415,7 @@ we offer in a list of functions, with numbers in and numbers out. Such a list fo
 long as that of the original, and has to be kept stable for years.
 
 The next chapter needs exactly such a list, for Lua. It makes sense to write it once, learn from it
-what people need, and offer it to WebAssembly later. So our decision is: not before version 1.0.
+what people need, and offer it to WebAssembly later. So our decision is: not in version 1.0.
 
 ![How to choose. Most wishes end at a file or a script.](../images/ch10-options.svg)
 
@@ -430,7 +430,7 @@ great. It is also why most of these plugins need exactly the version for which t
 
 We have the opposite problem. Our interface consists of all public components, and it changes with
 every version of Bevy. A plugin names the version for which it was written, like every crate, and
-the compiler finds what has changed. Before version 1.0 we promise nothing more.
+the compiler finds what has changed. We do not promise more than this yet.
 
 May a plugin change the physics? Yes. In the original there is `AddForce`, and here a system can
 write whatever it can see. Our tests with golden numbers hold for the simulator without guests.
@@ -439,11 +439,13 @@ write whatever it can see. Our tests with golden numbers hold for the simulator 
 
 `cargo run --release -- --scenario "Navigation/Space Physics/Solar sail"` starts near the sail, and
 in the same orbit a Delta-glider is waiting with which you can look at it. Open the page of the sail
-with Shift+F1 and Shift+W. Then turn the sail with the stick, slowly. A fifth of a degree in a
-second is the fastest that the paddles allow, and light needs one or two minutes to get there. The
+with `Shift`+`F1` and `Shift`+`W`. Then turn the sail with the stick, slowly. A fifth of a degree in
+a second is the fastest that the paddles allow, and light needs one or two minutes to get there. The
 scenario asks you to enable the pressure of light in the settings. For the sail this is not
 necessary here: a ship that is made for light always feels it. The setting is for all others, on
-which light pushes as on a square half black and half a mirror.
+which light pushes as on a square half black and half a mirror. Ships that touch the ground are left
+out, because a ship that something pushes never comes to rest. In the original only engines keep it
+awake.
 
 Near the Earth, a sail that never turns gains nothing. On one half of the orbit it is pushed ahead,
 and on the other half back. Turn it so that it is edge-on when it flies toward the Sun, and tilted
@@ -481,7 +483,7 @@ when it flies away. The satellite LightSail 2 did this from 2019 to 2022, twice 
 ## Summary
 
 - In a wheel, gravity is $w^2 r$, and falling things go to the side.
-- Most of a ship is a list, and lists belong into files.
+- Most of a ship is a list, and lists belong in files.
 - Refuse what you do not know, and give every complaint a line.
 - Let types say what is possible: a `Positive` need not be checked twice.
 - A plugin has no interface of its own. It has components, and places in the schedule.

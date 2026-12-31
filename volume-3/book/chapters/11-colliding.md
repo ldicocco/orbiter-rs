@@ -6,8 +6,8 @@ array and bounced into the module *Spektr*. Air began to escape through a hole i
 closed the hatch in time, and *Spektr* stayed without air until the end of the station.
 
 In Orbiter, nothing would have happened. For twenty-five years its ships flew through each other
-like ghosts. In June 2026 the original learned to collide. It is the youngest part of its physics,
-and it brought some of the most elegant algorithms of computational geometry with it.
+like ghosts. In October 2026 the original learned to collide. It is the youngest part of its
+physics, and it brought some of the most elegant algorithms of computational geometry with it.
 
 **In this chapter you will learn:**
 
@@ -1098,11 +1098,16 @@ What becomes of the pilot if the ship is destroyed? The person at the keyboard c
 ship:
 
 ```rust
-/// Takes a ship out of the world. Whoever was docked to it flies on alone, and its pilot
-/// changes to another ship. C++: `Vessel::RequestDestruct`, `PlanetarySystem::DelVessel`.
+/// Takes a ship out of the world. Whoever was docked to it flies on alone, whoever carried
+/// it gets lighter, and its pilot changes to another ship.
+/// C++: `Vessel::RequestDestruct`, `PlanetarySystem::DelVessel`.
 pub fn destroy(world: &mut World, ship: Entity) {
+    let carrier = Cockpit { world, ship }.carrier_of(ship);
     world.despawn(ship);
     world.flush();
+    if let Some(carrier) = carrier {
+        stow_again(world, carrier);
+    }
     if world.resource::<Focus>().0 == Some(ship) {
         let mut pilots = world.query_filtered::<Entity, With<Pilot>>();
         let next = pilots.iter(world).min();
@@ -1113,7 +1118,8 @@ pub fn destroy(world: &mut World, ship: Entity) {
 
 In the ECS this is a short function. The parts of the ship go with it, its ports free their
 partners, and the picture disappears with the components from which it is drawn. The original has to
-tell each of them.
+tell each of them. (`stow_again` weighs a ship that has lost its cargo in this way. Cargo comes in
+Volume 4, Chapter 4.)
 
 ## At work
 

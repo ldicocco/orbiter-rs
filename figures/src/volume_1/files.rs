@@ -22,9 +22,10 @@ pub fn line() -> Canvas {
         0.35,
     );
     for (index, letter) in LINE.chars().enumerate() {
-        let color = match index < end_of_content {
-            true => Color::Neutral,
-            false => Color::Faint,
+        let color = if index < end_of_content {
+            Color::Neutral
+        } else {
+            Color::Faint
         };
         let shown = match letter {
             '\t' => "→".to_owned(),

@@ -44,6 +44,7 @@ pub(crate) struct Walls {
     /// How far they reach from its center, in meters.
     pub(crate) reach: f64,
 }
+
 /// The maps of a body.
 #[derive(Component, Clone, Debug)]
 #[component(immutable)]

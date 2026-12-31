@@ -206,6 +206,10 @@ impl FromStr for Date {
             [year, month @ 1..=12, day @ 1..=31] => Self::new(year, month, day),
             _ => return Err(NotADate),
         };
+        // The 30th of February would count as the 2nd of March, or as the 1st.
+        if Self::of_day(date.day_number()) != date {
+            return Err(NotADate);
+        }
         match numbers(time, ':')?[..] {
             [hour @ 0..24, minute @ 0..60] => Ok(date.at(hour, minute, 0)),
             [hour @ 0..24, minute @ 0..60, second @ 0..60] => {
@@ -363,6 +367,8 @@ mod tests {
             "",
             "today",
             "2026-13-01",
+            "2026-02-29",
+            "1582-10-10",
             "2026-08",
             "2026-08-12T24:00",
             "1-1-1T1",

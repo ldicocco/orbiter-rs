@@ -35,9 +35,12 @@ fn files(folder: &Path, extension: &str) -> Vec<PathBuf> {
     std::fs::read_dir(folder)
         .expect("a readable folder")
         .map(|entry| entry.expect("a readable folder").path())
-        .flat_map(|path| match path.is_dir() {
-            true => files(&path, extension),
-            false => vec![path],
+        .flat_map(|path| {
+            if path.is_dir() {
+                files(&path, extension)
+            } else {
+                vec![path]
+            }
         })
         .filter(|path| {
             path.extension()

@@ -85,9 +85,10 @@ fn ceiling(from: f64, least: f64, value: impl Fn(Air) -> f64) -> Option<f64> {
     }
     for _ in 0..40 {
         let middle = f64::midpoint(low, high);
-        match value(US_STANDARD_1976.at(middle)) >= least {
-            true => low = middle,
-            false => high = middle,
+        if value(US_STANDARD_1976.at(middle)) >= least {
+            low = middle
+        } else {
+            high = middle
         }
     }
     Some(low)
@@ -253,7 +254,7 @@ pub fn panel_areas() -> Canvas {
         c.fill(corners(area), color, opacity);
     }
     for (x, (color, opacity), text) in [
-        (0.0, Use::AtOnce.look(), "at once"),
+        (2.0, Use::AtOnce.look(), "at once"),
         (205.0, Use::WhileHeld.look(), "while held"),
         (445.0, Use::Follows.look(), "follows the hand"),
         (760.0, Use::Display.look(), "display button"),

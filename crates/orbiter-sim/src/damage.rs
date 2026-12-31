@@ -99,7 +99,8 @@ fn wear(
     if !failures.is_on {
         return;
     }
-    for mut ship in &mut ships {
+    // A query promises no order, but every ship takes its numbers from the same dice.
+    for mut ship in ships.iter_mut().sort::<Entity>() {
         let Some(stream) = ship.nearby.0.as_ref().map(|near| near.stream) else {
             continue;
         };

@@ -333,12 +333,7 @@ impl Autopilot {
         let numbers = numbers.unwrap_or_default();
         let mut autopilot = Self::default();
         // Level comes before "kill rotation", which leaves it waiting.
-        for (number, program) in (1..)
-            .zip(Program::ALL)
-            .collect::<Vec<_>>()
-            .into_iter()
-            .rev()
-        {
+        for (number, program) in (1..=u8::MAX).zip(Program::ALL).rev() {
             if numbers.contains(&f64::from(number)) {
                 autopilot.start(program);
             }
@@ -381,7 +376,9 @@ pub(crate) fn plugin(app: &mut App) {
             steer
                 .in_set(Thrust::Command)
                 .after(crate::pilot::obey)
-                .after(crate::stack::burn),
+                .after(crate::stack::burn)
+                // They ask how fast something changes, and divide by the step.
+                .run_if(|clock: Res<Clock>| clock.step() > 0.0),
         );
 }
 
@@ -395,7 +392,7 @@ mod tests {
     use crate::advance;
     use crate::ships::launch;
     use crate::ships::tests::{MU, circle, world};
-    use crate::vessels::equip;
+    use crate::vessels::{Throttle, equip};
 
     /// A ship in a low orbit, some time after a program has started.
     fn fly(
@@ -440,6 +437,24 @@ mod tests {
         }
     }
     // ANCHOR_END: test_stop
+
+    #[test]
+    fn steps_without_time_move_no_lever() {
+        let still = DVec3::ZERO;
+        let mut app = fly(&delta_glider(false), still, Program::HoldAltitude, 1.0, 0.1);
+        let world = app.world_mut();
+        let mut engines = world.query::<&Throttle>();
+        let mut levers = |world: &World| -> Vec<f64> {
+            let levers = engines.iter(world).map(|throttle| throttle.lever);
+            levers.collect()
+        };
+        let before = levers(world);
+        // After the first one, nothing has changed any more.
+        for _ in 0..2 {
+            advance(world, 0.0);
+        }
+        assert_eq!(levers(world), before);
+    }
 
     // ANCHOR: test_warp
     #[test]

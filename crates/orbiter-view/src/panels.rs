@@ -671,7 +671,13 @@ pub(crate) fn plugin(app: &mut App) {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
+    use bevy::light::CascadeShadowConfig;
+    use orbiter_sim::panels::cockpit;
+
     use super::*;
+    use crate::models::{Sunlight, shadows};
 
     #[test]
     fn a_ship_without_panels_stays_in_a_cockpit_of_glass() {
@@ -687,6 +693,31 @@ mod tests {
         assert!(deck.interior.around(None, None).console().is_none());
         deck.next(false, false);
         assert_eq!(deck.interior, Glass);
+    }
+
+    /// The second flight begins in a room, too, but with another lamp.
+    #[test]
+    fn every_lamp_gets_the_shadows_of_a_room() {
+        let mut app = App::new();
+        app.insert_resource(Deck {
+            interior: Interior::Room(0),
+            ..Deck::default()
+        })
+        .init_resource::<Observer>()
+        .add_systems(Update, room::fit_shadows);
+        let world = app.world_mut();
+        let cockpit = VirtualCockpit(Arc::new(cockpit::room(false)));
+        let ship = world.spawn(cockpit).id();
+        world.resource_mut::<Observer>().sit_down(ship);
+        let fine = format!("{:?}", shadows(true));
+        for _ in 0..2 {
+            let lamp = app.world_mut().spawn((Sunlight, shadows(false))).id();
+            app.update();
+            let now = app.world().get::<CascadeShadowConfig>(lamp);
+            assert_eq!(format!("{:?}", now.expect("a lamp")), fine);
+            app.world_mut().despawn(lamp);
+            app.update();
+        }
     }
 
     #[test]

@@ -163,10 +163,10 @@ the sum is a little longer than 1. So it divides:
 
 ![One step of the original in the plane in which the quaternion moves. The change goes along the tangent. Dividing by the length leads back to the circle, but not far enough.](../images/ch01-tangent.svg)
 
-All four numbers with the length 1 form a sphere, in a space of four dimensions. For a turn about
-one axis, we see only a circle of it. The step leaves the circle along the tangent, and the division
-brings it back. The angle that is reached is not $w\thinspace \Delta t/2$ but its arc tangent. The ship turns
-by
+All sets of four numbers with the length 1 form a sphere, in a space of four dimensions. For a turn
+about one axis, we see only a circle of it. The step leaves the circle along the tangent, and the
+division brings it back. The angle that is reached is not $w\thinspace \Delta t/2$ but its arc tangent. The
+ship turns by
 
 $$
 2\arctan\frac{w\thinspace \Delta t}{2} \approx w\thinspace \Delta t - \frac{(w\thinspace \Delta t)^3}{12},
@@ -204,8 +204,9 @@ $z$ comes first, then one about $y$, then one about $x$. For a file, three angle
 enough. Nobody integrates a file. But they have their bad place, too. If the middle angle is 90
 degrees, only the sum or the difference of the other two counts.
 
-For ships on the ground, `AROT` has another meaning. There the three angles belong to the horizon.
-The same word in the same file means two different things, depending on the line `STATUS`.
+For ships on the ground, `AROT` has another meaning. There the three angles belong to the axes of
+the planet, which turns and takes the ship along. The same word in the same file means two different
+things, depending on the line `STATUS`.
 
 ## In Rust
 

@@ -76,11 +76,15 @@ impl Instrument for SurfaceMode {
             [speed, facts.around.velocity.y]
         });
         if let (Some(speeds), Some((then, before))) = (speeds, self.last) {
-            if now <= then {
+            if now == then {
                 return;
             }
-            let change = |index: usize| (speeds[index] - before[index]) / (now - then);
-            self.accelerations = [change(0), change(1)];
+            // The time can also have jumped back.
+            if now > then {
+                let change =
+                    |index: usize| (speeds[index] - before[index]) / (now - then);
+                self.accelerations = [change(0), change(1)];
+            }
         }
         self.last = speeds.map(|speeds| (now, speeds));
     }
@@ -135,3 +139,28 @@ impl Instrument for SurfaceMode {
     }
 }
 // ANCHOR_END: mode
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::bases::tests::airfield;
+    use crate::jump::jump_to;
+    use crate::{Clock, advance};
+
+    #[test]
+    fn a_jump_back_in_time_does_not_stop_the_accelerations() {
+        let (mut app, _, ship) = airfield(0.0);
+        let world = app.world_mut();
+        let mut mode = SurfaceMode::default();
+        mode.observe(Cockpit { world, ship });
+        let date = world.resource::<Clock>().date();
+        jump_to(world, date - 1.0);
+        for _ in 0..2 {
+            mode.observe(Cockpit { world, ship });
+            advance(world, 0.1);
+        }
+        // The ship falls. This planet is small, but as heavy as the Earth.
+        let [_, climb] = mode.accelerations;
+        assert!((-399.0..-397.0).contains(&climb), "{climb}");
+    }
+}

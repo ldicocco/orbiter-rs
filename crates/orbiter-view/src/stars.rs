@@ -131,7 +131,10 @@ fn light_up(
     let Some(Pictures(orbiter)) = pictures.as_deref() else {
         return Ok(());
     };
-    let (_, bytes) = orbiter.read_bytes("Config/CSphere/Data/star.bin")?;
+    // Without the list, the sky is black, and the flight goes on.
+    let (_, bytes) = orbiter
+        .read_bytes("Config/CSphere/Data/star.bin")
+        .with_severity(Severity::Warning)?;
     let Airs {
         airs, rays, glows, ..
     } = airs.clone();
