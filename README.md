@@ -176,6 +176,13 @@ moons are worse.
 [PORTING.md](PORTING.md) lists what has been ported from which file, and the rules for it.
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to help.
 
+## How it was made
+
+Most of the code and of the text was written with [Claude Code](https://claude.com/claude-code), an
+AI tool by Anthropic. The author set the goals and made the decisions. The results do not have to be
+taken on trust: the tests compare them with the original's code and with JPL's numbers, and every
+output in the books comes from a program that you can run.
+
 ## Credits and license
 
 Orbiter was created by **Martin Schweiger**, who published its source code under the MIT license in

@@ -49,14 +49,16 @@ A fifth book, the *User Manual*, is for people who only want to fly.
 
 ## How the book is made
 
-This is a book in progress. This volume is complete. At its end stands a program that shows the
-solar system on any day, with an eclipse where the almanac says. The pictures of the program show it
-as it was at that point; today's program has more ships, more keys and more light. Of the later
-volumes, the chapters that are planned but not written yet are **sketches**: they say what the
-chapter will explain, with its central formulas and figures. The appendices came first, because
-everything leans on them.
+All four volumes are complete. At the end of this one stands a program that shows the solar system
+on any day, with an eclipse where the almanac says. The pictures of the program show it as it was at
+that point; today's program has more ships, more keys and more light.
 
 All code in the book is part of the simulator or of the examples, and it is included from files that
 compile. All outputs come from real runs. The figures are drawn by a program with the same physics
 that flies the ships. If a curve in this book is wrong, so is the simulator, and a test should have
 found it.
+
+Most of the code and of the text was written with [Claude Code](https://claude.com/claude-code), an
+AI tool by Anthropic. The author set the goals and made the decisions. You do not have to take the
+results on trust: the tests compare them with the original's code and with JPL's numbers, and every
+output comes from a program that you can run.

@@ -110,6 +110,13 @@ The PDF is set in Charter, with headings in Avenir Next and keys in Menlo and fo
 Computer Modern Math; the figures use STIX Two Math and Helvetica Neue. On a computer without these
 fonts the free ones Libertinus Serif, New Computer Modern and DejaVu Sans Mono take their place.
 
+## How it was made
+
+Most of the program and of this manual was written with [Claude
+Code](https://claude.com/claude-code), an AI tool by Anthropic. The author set the goals and made
+the decisions. You do not have to take the results on trust: tests compare the program with the
+original's code and with JPL's numbers.
+
 ## Licenses
 
 | What | License | In short |

@@ -52,7 +52,14 @@ repository of the original. They come with an installation of Orbiter 2016 or la
 says how to connect one. Without them the examples say what is missing, and the text shows what they
 print.
 
-The curves in the figures are computed, many of them with the code of this volume, and more than one of
-them has corrected the text next to it. Appendix A collects the formulas, Appendix B has the tables of
-the atmospheres, Appendix C describes the files with tiles and elevations byte by byte, for those who
-want to write their own reader, and Appendix D answers the exercises.
+The curves in the figures are computed, many of them with the code of this volume, and more than one
+of them has corrected the text next to it. Appendix A collects the formulas, Appendix B has the
+tables of the atmospheres, Appendix C describes the files with tiles and elevations byte by byte,
+for those who want to write their own reader, and Appendix D answers the exercises.
+
+## How this volume was made
+
+Most of the code and of the text was written with [Claude Code](https://claude.com/claude-code), an
+AI tool by Anthropic. The author set the goals and made the decisions. You do not have to take the
+results on trust: the tests compare them with the original's code and with JPL's numbers, and every
+output comes from a program that you can run.

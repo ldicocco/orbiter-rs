@@ -50,3 +50,10 @@ every change.
 
 Appendix A is for people who have written add-ons in C++. Appendix B lists what a script can do,
 Appendix C has all options, settings and folders, and Appendix D answers the exercises.
+
+## How this volume was made
+
+Most of the code and of the text was written with [Claude Code](https://claude.com/claude-code), an
+AI tool by Anthropic. The author set the goals and made the decisions. You do not have to take the
+results on trust: the tests compare them with the original's code and with JPL's numbers, and every
+output comes from a program that you can run.
